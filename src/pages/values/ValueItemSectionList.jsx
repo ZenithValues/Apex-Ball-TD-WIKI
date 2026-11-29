@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import PageShell from '../../components/PageShell';
-import PageIntro from '../../components/PageIntro';
+import WikiSectionHeader from '../../components/wiki/WikiSectionHeader';
 import ValuePillow from '../../components/ValuePillow';
 import { VALUES_NAV } from '../../config/navigation';
 import { WIKI_ITEM_SECTIONS, wikiSectionByPath } from '../../config/wikiSections';
+import { sectionArtFor } from '../../config/sectionArt';
 import { ALL_ITEMS, CRATES } from '../../data/items';
 import { itemIconFor } from '../../config/itemIcons';
 import { useData } from '../../context/DataContext';
@@ -86,27 +87,26 @@ export default function ValueItemSectionList({ sectionPath = null, section: sect
 
   return (
     <PageShell sidebarTitle="VALUES" navTree={VALUES_NAV}>
-      <PageIntro
+      <WikiSectionHeader
         eyebrow="Values"
-        title={`${section.label} values`}
+        eyebrowTo="/values"
+        crumbParent="Items & Gear"
+        crumbTo="/values/artifacts"
+        title={section.label}
+        count={items.length}
+        countLabel={`entries · ${priced} with live trade value`}
+        subtitle={SECTION_BLURBS[section.path] || 'Trade values for this section.'}
+        accent={accent}
+        art={sectionArtFor(section.path)}
         cutoutVariant="poseidon"
         actions={
-          <Link to={`/wiki/${section.path}`} className="hero-btn primary">
+          <Link to={`/wiki/${section.path}`} className="wsh-btn primary">
             {section.label} WIKI →
           </Link>
         }
-      >
-        <p>{SECTION_BLURBS[section.path] || 'Trade values for this section.'}</p>
-      </PageIntro>
+      />
 
-      <div className="value-item-head" style={{ '--section-accent': accent }}>
-        <span className="value-item-icon" aria-hidden="true">{itemIconFor(section.label)}</span>
-        <div>
-          <h2>{section.label}</h2>
-          <span className="value-item-count">
-            {items.length} entries · {priced} with a live trade value
-          </span>
-        </div>
+      <div className="value-item-subnav" style={{ '--section-accent': accent }}>
         <div className="value-item-tabs">
           {WIKI_ITEM_SECTIONS.filter((entry) => entry.path !== 'currencies').map((entry) => (
             <Link

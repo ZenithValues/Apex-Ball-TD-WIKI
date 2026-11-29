@@ -1,38 +1,62 @@
 import { Link } from 'react-router-dom';
-import './WikiSectionHeader.css';
 import ThemeCutout from '../ThemeCutout';
+import KineticText from '../KineticText';
+import './WikiSectionHeader.css';
 
 /**
- * Shared header for every WIKI section list page (Maps, Crates, Materials,
- * Artifacts, Skins, Traits, Items, …) so a list page never looks like a bare
- * <h1> again (operator, 2026-11-12).
+ * Unified top panel for every WIKI / Values subsection (Items & Gear, Skins,
+ * Maps, Reforges, Crates, etc.) matching the Values / WIKI unit header panel.
  */
-import KineticText from '../KineticText';
-
 export default function WikiSectionHeader({
+  eyebrow = 'WIKI',
+  eyebrowTo = '/wiki',
   title,
   subtitle = null,
   count = null,
+  countLabel = 'entries',
   accent = '#a7b0bd',
   crumbTo = null,
+  crumbParent = null,
   actions = null,
   art = null,
+  cutoutVariant = null,
 }) {
   return (
     <header className="wsh" style={{ '--wsh-accent': accent }}>
+      {(art || cutoutVariant) && (
+        <ThemeCutout
+          as="div"
+          src={art || undefined}
+          variant={cutoutVariant || undefined}
+          floating
+          tintColor={accent}
+          className="wsh-cutout"
+        />
+      )}
       <div className="wsh-text">
         <p className="wsh-crumb">
-          <Link to="/wiki">WIKI</Link>
-          {crumbTo && <><span aria-hidden="true"> / </span><Link to={crumbTo}>{title}</Link></>}
+          <Link to={eyebrowTo}>{eyebrow}</Link>
+          {crumbParent && (
+            <>
+              <span aria-hidden="true"> / </span>
+              {crumbTo ? <Link to={crumbTo}>{crumbParent}</Link> : <span>{crumbParent}</span>}
+            </>
+          )}
+          <span aria-hidden="true"> / </span>
+          <span>{title}</span>
         </p>
         <div className="wsh-title-row">
           <span className="wsh-dot" aria-hidden="true" />
           <KineticText as="h1" text={title} />
-          {count != null && <span className="wsh-count">{count}</span>}
         </div>
-        {subtitle && <p className="wsh-sub">{subtitle}</p>}
+        {(count != null || subtitle) && (
+          <p className="wsh-sub">
+            {count != null ? `${count} ${countLabel}` : ''}
+            {count != null && subtitle ? ' · ' : ''}
+            {subtitle || ''}
+          </p>
+        )}
       </div>
-      {art && <ThemeCutout as="div" src={art} className="wsh-art" />}
       {actions && <div className="wsh-actions">{actions}</div>}
     </header>
   );

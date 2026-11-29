@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import apexLogo from '../assets/apex-values-wiki-logo.png';
-import { TOP_NAV_LINKS } from '../config/navigation';
+import { ADMIN_TOP_NAV, TOP_NAV_LINKS } from '../config/navigation';
 import { useAdminStatus } from '../hooks/useAdminStatus';
 import { prefetchRoute } from '../AppRoutes';
 import { applyTheme, DEFAULT_THEME, loadTheme, saveTheme, THEME_PRESETS } from '../config/theme';
@@ -31,20 +31,11 @@ const NAV_ICONS = {
       <path d="M3.5 10h17M8.2 4.8 12 10l3.8-5.2" />
     </>
   ),
-  '/values/calculator': (
-    <>
-      <rect x="5" y="3.2" width="14" height="17.6" rx="2.4" />
-      <path d="M8.5 7.2h7M8.5 11.2h1.2m2.6 0h1.2m2.5 0h.1M8.5 14.8h1.2m2.6 0h1.2m2.5 0h.1" />
-    </>
-  ),
   '/minigames': (
     <>
       <path d="M7.2 8.2h9.6c1.9 0 2.9 1.4 3.5 4.2l.6 2.8c.4 1.9-1.3 2.8-2.6 1.7L16 14.8H8l-2.3 2.1c-1.3 1.1-3 .2-2.6-1.7l.6-2.8c.6-2.8 1.6-4.2 3.5-4.2z" />
       <path d="M7.4 10.2v3.6M5.6 12h3.6M15.8 11.1h.1M17.6 12.9h.1" />
     </>
-  ),
-  '/achievements': (
-    <path d="M8 4.2h8v3.8c0 3.8-1.5 5.8-4 5.8S8 11.8 8 8zM8 6H5.2v2c0 2 1 3 2.8 3M16 6h2.8v2c0 2-1 3-2.8 3M12 13.8v4M8.2 19.8h7.6" />
   ),
   '/theme-editor': (
     <>
@@ -54,22 +45,47 @@ const NAV_ICONS = {
       <circle cx="14.5" cy="7.9" r="0.9" fill="currentColor" stroke="none" />
     </>
   ),
+  '/admin': (
+    <path d="M12 3.2 19.5 6.4v4.8c0 4.9-3 8-7.5 9.8-4.5-1.8-7.5-4.9-7.5-9.8V6.4z" />
+  ),
 };
+
+function matchesNavLink(link, pathname) {
+  if (Array.isArray(link.matchPaths) && link.matchPaths.length > 0) {
+    return link.matchPaths.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  }
+  return link.to === '/'
+    ? pathname === '/'
+    : pathname === link.to || pathname.startsWith(`${link.to}/`);
+}
 
 export default function Header() {
   const { isAdmin } = useAdminStatus();
   const location = useLocation();
-  const links = TOP_NAV_LINKS;
+  const navItems = isAdmin ? [...TOP_NAV_LINKS, ADMIN_TOP_NAV] : TOP_NAV_LINKS;
+
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [openMobileGroup, setOpenMobileGroup] = useState(null);
+  const [openDropdown, setOpenDropdown] = useState(null);
   const [themePopOpen, setThemePopOpen] = useState(false);
   const [activeTheme, setActiveTheme] = useState(() => (typeof window === 'undefined' ? DEFAULT_THEME : loadTheme()));
   const [uxSettings, setUxSettings] = useState(() => (typeof window === 'undefined' ? { surfaceStyle: 'obsidian', headerStyle: 'dock' } : loadUXSettings()));
   const themePopRef = useRef(null);
+  const navRef = useRef(null);
+  const closeTimerRef = useRef(null);
 
   useEffect(() => {
     setMobileOpen(false);
+    setOpenMobileGroup(null);
+    setOpenDropdown(null);
     setThemePopOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const onTheme = (e) => {
@@ -89,14 +105,20 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
-    if (!themePopOpen) return undefined;
+    if (!themePopOpen && !openDropdown) return undefined;
     function onDocClick(event) {
-      if (themePopRef.current && !themePopRef.current.contains(event.target)) {
+      if (themePopOpen && themePopRef.current && !themePopRef.current.contains(event.target)) {
         setThemePopOpen(false);
+      }
+      if (openDropdown && navRef.current && !navRef.current.contains(event.target)) {
+        setOpenDropdown(null);
       }
     }
     function onKeyDown(event) {
-      if (event.key === 'Escape') setThemePopOpen(false);
+      if (event.key === 'Escape') {
+        setThemePopOpen(false);
+        setOpenDropdown(null);
+      }
     }
     document.addEventListener('mousedown', onDocClick);
     window.addEventListener('keydown', onKeyDown);
@@ -104,12 +126,19 @@ export default function Header() {
       document.removeEventListener('mousedown', onDocClick);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [themePopOpen]);
+  }, [themePopOpen, openDropdown]);
 
-  function openSearchPalette() {
-    setMobileOpen(false);
+  function openMenu(key) {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    setOpenDropdown(key);
     setThemePopOpen(false);
-    window.dispatchEvent(new CustomEvent('apex:open-palette'));
+  }
+
+  function scheduleCloseMenu(key) {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => {
+      setOpenDropdown((prev) => (prev === key ? null : prev));
+    }, 120);
   }
 
   function applyQuickPreset(preset) {
@@ -137,7 +166,6 @@ export default function Header() {
   }
 
   const isHome = location.pathname === '/';
-  const isCalcRoute = location.pathname.startsWith('/values/calculator');
   const quickPresets = QUICK_PRESET_IDS.map((id) => THEME_PRESETS.find((p) => p.id === id)).filter(Boolean);
 
   return (
@@ -145,9 +173,7 @@ export default function Header() {
       <div className="header-inner">
         <div className="brand">
           <NavLink to="/" className="brand-link">
-            <span className="brand-mark">
-              <img src={apexLogo} alt="" className="brand-logo" width={2000} height={2000} />
-            </span>
+            <img src={apexLogo} alt="" className="brand-logo" width={34} height={34} />
             <span className="brand-lockup">
               <span className="brand-text">APEX</span>
               <span className="brand-sep" aria-hidden="true" />
@@ -160,72 +186,109 @@ export default function Header() {
         </div>
 
         <LayoutGroup id="header-nav-group">
-          <nav className="main-nav" aria-label="Main navigation">
-            {links.map((link) => {
-              const matches =
-                link.to === '/'
-                  ? location.pathname === '/'
-                  : link.to === '/values'
-                    ? location.pathname.startsWith('/values') && !isCalcRoute
-                    : location.pathname === link.to || location.pathname.startsWith(`${link.to}/`);
+          <nav className="main-nav" ref={navRef} aria-label="Main navigation">
+            {navItems.map((link) => {
+              const matches = matchesNavLink(link, location.pathname);
+              const hasMenu = Array.isArray(link.children) && link.children.length > 0;
+              const isOpen = openDropdown === link.to;
 
               return (
-                <Link
+                <div
                   key={link.to}
-                  to={link.to}
-                  aria-current={matches ? 'page' : undefined}
-                  className={matches ? 'nav-item active' : 'nav-item'}
-                  onMouseEnter={() => prefetchRoute(link.to)}
-                  onFocus={() => prefetchRoute(link.to)}
+                  className={`nav-group${isOpen ? ' is-open' : ''}`}
+                  onMouseEnter={() => {
+                    prefetchRoute(link.to);
+                    if (hasMenu) openMenu(link.to);
+                  }}
+                  onMouseLeave={() => {
+                    if (hasMenu) scheduleCloseMenu(link.to);
+                  }}
                 >
-                  {matches && (
-                    <motion.span
-                      layoutId="header-nav-pill"
-                      className="nav-active-pill"
-                      aria-hidden="true"
-                      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                    />
-                  )}
-                  <span className="nav-item-content">
-                    <svg className="nav-item-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                      {NAV_ICONS[link.to]}
-                    </svg>
-                    <span className="nav-item-label">{link.label}</span>
-                  </span>
-                </Link>
+                  <div className="nav-item-wrap">
+                    <Link
+                      to={link.to}
+                      aria-current={matches ? 'page' : undefined}
+                      className={matches ? 'nav-item active' : 'nav-item'}
+                      onFocus={() => prefetchRoute(link.to)}
+                      onClick={() => setOpenDropdown(null)}
+                    >
+                      {matches && (
+                        <motion.span
+                          layoutId="header-nav-pill"
+                          className="nav-active-pill"
+                          aria-hidden="true"
+                          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                        />
+                      )}
+                      <span className="nav-item-content">
+                        <svg className="nav-item-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                          {NAV_ICONS[link.to]}
+                        </svg>
+                        <span className="nav-item-label">{link.label}</span>
+                        {hasMenu && (
+                          <svg className="nav-item-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="m6 9 6 6 6-6" />
+                          </svg>
+                        )}
+                      </span>
+                    </Link>
+                  </div>
+
+                  <AnimatePresence>
+                    {hasMenu && isOpen && (
+                      <motion.div
+                        className="nav-dropdown"
+                        role="menu"
+                        aria-label={`${link.label} subsections`}
+                        initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                        transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                      >
+                        <div className="nav-dropdown-panel">
+                          {link.children.map((sub) => {
+                            const subActive = (location.pathname + location.search) === sub.to
+                              || (sub.to.indexOf('?') === -1 && location.pathname === sub.to && !location.search);
+                            return (
+                              <Link
+                                key={sub.to}
+                                to={sub.to}
+                                role="menuitem"
+                                className={subActive ? 'nav-dropdown-link active' : 'nav-dropdown-link'}
+                                onMouseEnter={() => prefetchRoute(sub.to.split('?')[0])}
+                                onClick={() => setOpenDropdown(null)}
+                              >
+                                <span className="nav-dropdown-title">{sub.label}</span>
+                                {sub.desc && <span className="nav-dropdown-desc">{sub.desc}</span>}
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               );
             })}
           </nav>
         </LayoutGroup>
 
         <div className="header-utilities">
-          <button
-            type="button"
-            className="header-action-btn header-search-btn"
-            onClick={openSearchPalette}
-            aria-label="Open quick search (Ctrl+K)"
-            title="Quick search (Ctrl+K)"
-          >
-            <svg className="header-action-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.8-3.8" />
-            </svg>
-            <span className="header-action-label">Search</span>
-            <kbd className="header-kbd">Ctrl K</kbd>
-          </button>
-
           <div className="header-theme-wrap" ref={themePopRef}>
             <button
               type="button"
               className={`header-action-btn header-theme-btn${themePopOpen ? ' is-open' : ''}`}
-              onClick={() => setThemePopOpen((v) => !v)}
+              onClick={() => {
+                setOpenDropdown(null);
+                setThemePopOpen((v) => !v);
+              }}
               aria-expanded={themePopOpen}
               aria-haspopup="dialog"
               aria-label="Quick theme switcher"
               title="Quick theme & surface switcher"
             >
               <span className="header-theme-orb" style={{ background: activeTheme?.colors?.accent || 'var(--accent)' }} aria-hidden="true" />
-              <span className="header-theme-name">{activeTheme?.name?.replace(/[^\w\s-]/g, '').trim() || 'Theme'}</span>
+              <span className="header-theme-name">{activeTheme?.name?.replace(/[^\w\s()+-]/g, '').trim() || 'Theme'}</span>
               <svg className="header-theme-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="m6 9 6 6 6-6" />
               </svg>
@@ -325,15 +388,6 @@ export default function Header() {
             </AnimatePresence>
           </div>
 
-          {isAdmin && (
-            <NavLink
-              to="/admin"
-              className={({ isActive }) => (isActive ? 'header-chip header-chip-admin active' : 'header-chip header-chip-admin')}
-            >
-              <span className="header-admin-label">Admin</span>
-            </NavLink>
-          )}
-
           <button
             type="button"
             className={`header-menu-btn${mobileOpen ? ' is-open' : ''}`}
@@ -354,37 +408,56 @@ export default function Header() {
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
           >
-            <button type="button" className="header-mobile-search" onClick={openSearchPalette}>
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.8-3.8" />
-              </svg>
-              <span>Quick Search Units &amp; Pages…</span>
-              <kbd>Ctrl K</kbd>
-            </button>
-            {links.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.to === '/values' || link.to === '/'}
-                className={({ isActive }) => {
-                  const eff = link.to === '/values' && isCalcRoute ? false : isActive;
-                  return eff ? 'header-mobile-link active' : 'header-mobile-link';
-                }}
-              >
-                <svg className="nav-item-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                  {NAV_ICONS[link.to]}
-                </svg>
-                <span>{link.label}</span>
-              </NavLink>
-            ))}
-            {isAdmin && (
-              <NavLink to="/admin" className={({ isActive }) => (isActive ? 'header-mobile-link active' : 'header-mobile-link')}>
-                Admin Panel
-              </NavLink>
-            )}
+            {navItems.map((link) => {
+              const eff = matchesNavLink(link, location.pathname);
+              const hasSubs = Array.isArray(link.children) && link.children.length > 0;
+              const groupExpanded = openMobileGroup === link.to;
+              return (
+                <div key={link.to} className="header-mobile-group">
+                  <div className="header-mobile-row">
+                    <Link
+                      to={link.to}
+                      className={eff ? 'header-mobile-link active' : 'header-mobile-link'}
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      <svg className="nav-item-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                        {NAV_ICONS[link.to]}
+                      </svg>
+                      <span>{link.label}</span>
+                    </Link>
+                    {hasSubs && (
+                      <button
+                        type="button"
+                        className={`header-mobile-expand${groupExpanded ? ' is-open' : ''}`}
+                        aria-expanded={groupExpanded}
+                        aria-label={`Toggle ${link.label} subsections`}
+                        onClick={() => setOpenMobileGroup(groupExpanded ? null : link.to)}
+                      >
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="m6 9 6 6 6-6" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
+                  {hasSubs && groupExpanded && (
+                    <div className="header-mobile-subs">
+                      {link.children.map((sub) => (
+                        <Link
+                          key={sub.to}
+                          to={sub.to}
+                          className="header-mobile-sublink"
+                          onClick={() => setMobileOpen(false)}
+                        >
+                          {sub.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </motion.nav>
         )}
       </AnimatePresence>

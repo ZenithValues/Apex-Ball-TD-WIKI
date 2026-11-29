@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import PageShell from '../../components/PageShell';
 import EntityGrid from '../../components/EntityGrid';
 import WikiSectionHeader from '../../components/wiki/WikiSectionHeader';
@@ -18,8 +19,14 @@ export default function TraitsList() {
         title="Reforges"
         subtitle="Unit reforges and the effect each one applies."
         count={traits.length}
+        countLabel="reforges"
         accent="#c084fc"
         art={sectionArtFor('traits')}
+        actions={
+          <Link to="/wiki/units/search" className="wsh-btn primary">
+            Browse Units →
+          </Link>
+        }
       />
       <div className="sec-cards sec-traits">
         <EntityGrid entities={traits} linkBase="/wiki/traits" accent="#c084fc" emptyLabel="No reforges published yet." />

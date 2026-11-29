@@ -14,7 +14,7 @@ export const WIKI_NAV = [
     searchPath: '/wiki/units/search',
     children: UNIT_RARITIES.map((r) => ({ label: r, path: `/wiki/units/${encodeRouteParam(r)}` })),
   },
-  { label: 'Unit Compare', base: '/wiki/compare', path: '/wiki/compare' },
+  { label: 'Unit Comparison', base: '/wiki/compare', path: '/wiki/compare' },
 ];
 
 export const VALUES_NAV = [

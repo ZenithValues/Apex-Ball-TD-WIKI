@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useData } from '../../context/DataContext';
 import { getRarityGlow, isShinyRarity, getCardGlow, getRarityPalette } from '../../data/taxonomy';
@@ -6,26 +7,22 @@ import UnitIcon from '../../components/UnitIcon';
 import PageShell from '../../components/PageShell';
 import PageIntro from '../../components/PageIntro';
 import StatPillow from '../../components/StatPillow';
-import ValuePillow from '../../components/ValuePillow';
 import { getBaseStats, getUnitDps } from '../../utils/unitStats';
 import { WIKI_NAV } from '../../config/navigation';
-import { formatCompactNumber } from '../../utils/formatNumber';
+import { formatCompactNumber, formatSiteNumber } from '../../utils/formatNumber';
+import { encodeRouteParam } from '../../utils/routeParams';
 import '../../components/UnitValueCard.css';
 import './UnitCompareV2.css';
 import KineticText from '../../components/KineticText';
 
 /**
- * Unit Compare V2.
+ * Unit Comparison V2.
  *
- * Operator (rev 7): "improve the current design, add the card vs card
- * comparison and redesign the min -> max stats and upgrade paths too."
- *
- * So there are three honest sections, in the order a trader reads them:
- *   1. CARD VS CARD  — the real unit cards (same pillow as the Values grid),
- *      so the trade numbers are compared in the format the site already uses.
- *   2. MIN → MAX     — every stat as a rail from its level-1 value to its maxed
- *      value, one rail per unit, with the winner marked.
- *   3. UPGRADE PATH  — the level-by-level ladder for both units side by side.
+ * WIKI comparison arena:
+ *   1. STAT CARD VS STAT CARD — true WIKI StatPillow cards side by side (no market value!),
+ *      highlighting stat winners when both units are chosen.
+ *   2. MIN → MAX               — level-1 to maxed stat rails with winner indicators.
+ *   3. UPGRADE PATH            — level-by-level upgrade ladder comparison.
  */
 
 /* ---------- parsing ------------------------------------------------------- */
@@ -137,7 +134,7 @@ function UnitSearchBox({ label, side, value, onChange, query, setQuery, units })
   );
 }
 
-function CardVersus({ unit, side }) {
+function CardVersus({ unit, other, side }) {
   if (!unit) {
     return (
       <div className="cmp-card cmp-card-empty">
@@ -147,9 +144,72 @@ function CardVersus({ unit, side }) {
   }
   const glow = getCardGlow(unit);
   const shiny = isShinyRarity(unit.rarity);
+  const stats = getBaseStats(unit);
+  const otherStats = other ? getBaseStats(other) : null;
+  const dpsInfo = getUnitDps(unit);
+  const otherDps = other ? getUnitDps(other) : null;
+
+  const isBetter = (val, otherVal, lowerIsBetter = false) => {
+    const a = parseNumericish(val);
+    const b = parseNumericish(otherVal);
+    if (a == null || b == null || a === b) return false;
+    return lowerIsBetter ? a < b : a > b;
+  };
+
+  const winColor = '#a3e635';
+  const statRows = [
+    stats?.damage != null && {
+      term: 'damage',
+      label: 'Damage',
+      value: String(stats.damage),
+      color: isBetter(stats.damage, otherStats?.damage) ? winColor : undefined,
+    },
+    stats?.cooldown != null && {
+      term: 'cooldown',
+      label: 'Cooldown',
+      value: `${stats.cooldown}s`,
+      color: isBetter(stats.cooldown, otherStats?.cooldown, true) ? winColor : undefined,
+    },
+    stats?.range != null && {
+      term: 'range',
+      label: 'Range',
+      value: String(stats.range),
+      color: isBetter(stats.range, otherStats?.range) ? winColor : undefined,
+    },
+    dpsInfo?.dps != null && {
+      term: 'dps',
+      label: 'DPS',
+      value: formatSiteNumber(dpsInfo.dps),
+      color: isBetter(dpsInfo.dps, otherDps?.dps) ? winColor : undefined,
+    },
+    dpsInfo?.costPerDps != null && {
+      term: 'costPerDps',
+      label: '$/DPS',
+      value: formatSiteNumber(dpsInfo.costPerDps),
+      color: isBetter(dpsInfo.costPerDps, otherDps?.costPerDps, true) ? winColor : undefined,
+    },
+    stats?.placementLimit != null && {
+      term: 'placement',
+      label: 'Placement',
+      value: String(stats.placementLimit),
+      color: isBetter(stats.placementLimit, otherStats?.placementLimit) ? winColor : undefined,
+    },
+    unit.totalCost != null && {
+      term: 'placement',
+      label: 'Total Cost',
+      value: formatCompactNumber(unit.totalCost),
+      color: isBetter(unit.totalCost, other?.totalCost, true) ? winColor : undefined,
+    },
+    Array.isArray(unit.upgrades) && unit.upgrades.length > 0 && {
+      term: 'dps',
+      label: 'Upgrades',
+      value: `${unit.upgrades.length} lvls`,
+    },
+  ].filter(Boolean);
+
   return (
     <article
-      className={`cmp-card unit-card uv-card ${shiny ? 'unit-card-shiny' : ''}`}
+      className={`cmp-card unit-card uv-card uv-wiki-card ${shiny ? 'unit-card-shiny' : ''}`}
       style={{
         '--rarity-border': `linear-gradient(90deg, ${getRarityPalette(unit.rarity).join(', ')})`,
         '--rarity-glow': glow,
@@ -167,7 +227,19 @@ function CardVersus({ unit, side }) {
         </div>
       </div>
       <div className="unit-card-body uv-card-body">
-        {unit.hasValue ? <ValuePillow unit={unit} /> : <div className="uv-no-data">No market data yet</div>}
+        {statRows.length ? (
+          <StatPillow rows={statRows} />
+        ) : (
+          <div className="uv-no-data">No stats recorded yet</div>
+        )}
+        <div className="uv-card-foot">
+          <div className="uv-card-foot-rule" aria-hidden="true" />
+          <div className="uv-card-foot-row cmp-card-foot">
+            <Link to={`/wiki/units/${encodeRouteParam(unit.rarity)}/${unit.slug}`} className="cmp-sheet-link">
+              Full WIKI sheet →
+            </Link>
+          </div>
+        </div>
       </div>
     </article>
   );
@@ -299,7 +371,7 @@ export default function UnitCompareV2() {
     <PageShell sidebarTitle="WIKI" navTree={WIKI_NAV}>
       <PageIntro eyebrow="WIKI" title="Unit Comparison" cutoutVariant="hacker">
         <p>
-          Pick any two units. Their real value cards sit side by side, then every stat as a level-1 → maxed rail,
+          Pick any two units. Their WIKI combat stat cards sit side by side, then every stat as a level-1 → maxed rail,
           then both upgrade ladders level by level.
         </p>
       </PageIntro>
@@ -316,9 +388,24 @@ export default function UnitCompareV2() {
               setQuery={setQueryA}
               units={units}
             />
-            <CardVersus unit={unitA} side="a" />
+            <CardVersus unit={unitA} other={unitB} side="a" />
           </div>
-          <div className="cmp-arena-vs" aria-hidden="true"><span>VS</span></div>
+          <div className="cmp-arena-center">
+            <div className="cmp-arena-vs" aria-hidden="true"><span>VS</span></div>
+            {(unitA || unitB) && (
+              <button
+                type="button"
+                className="cmp-swap-btn"
+                title="Swap Slot A and Slot B"
+                onClick={() => {
+                  setSlugA(slugB);
+                  setSlugB(slugA);
+                }}
+              >
+                ⇄ Swap
+              </button>
+            )}
+          </div>
           <div className="cmp-side cmp-side-b">
             <UnitSearchBox
               label="Slot B"
@@ -329,7 +416,7 @@ export default function UnitCompareV2() {
               setQuery={setQueryB}
               units={units}
             />
-            <CardVersus unit={unitB} side="b" />
+            <CardVersus unit={unitB} other={unitA} side="b" />
           </div>
         </div>
 

@@ -9,8 +9,53 @@ import HeroAtmosphere from './HeroAtmosphere';
 import './HeroShowcase.css';
 import { resolveImageUrl } from '../utils/localAssets';
 
-const firstSlide = { artwork: HERO_ARTWORK[0], id: 0 };
+const HERO_PAUSED_STORAGE_KEY = 'apex-hero-paused-v1';
+const HERO_SLIDE_STORAGE_KEY = 'apex-hero-slide-v1';
 const DESKTOP_ART_MEDIA = '(min-width: 761px)';
+
+function getInitialSlideState() {
+  const fallback = { artwork: HERO_ARTWORK[0], id: 0 };
+  let current = fallback;
+  try {
+    if (typeof window !== 'undefined') {
+      const savedSlug = window.localStorage?.getItem(HERO_SLIDE_STORAGE_KEY);
+      if (savedSlug) {
+        const match = HERO_ARTWORK.find((item) => item.slug === savedSlug);
+        if (match) current = { artwork: match, id: 0 };
+      }
+    }
+  } catch {
+    current = fallback;
+  }
+  return { current, previous: null, pending: null };
+}
+
+function readSavedPaused() {
+  try {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage?.getItem(HERO_PAUSED_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function savePausedState(paused) {
+  try {
+    if (typeof window === 'undefined') return;
+    window.localStorage?.setItem(HERO_PAUSED_STORAGE_KEY, paused ? '1' : '0');
+  } catch {
+    /* ignore quota/private mode errors */
+  }
+}
+
+function saveSlideSlug(slug) {
+  try {
+    if (typeof window === 'undefined' || !slug) return;
+    window.localStorage?.setItem(HERO_SLIDE_STORAGE_KEY, slug);
+  } catch {
+    /* ignore quota/private mode errors */
+  }
+}
 
 function ArtworkLayer({ slide, phase, failed, onReady, onFailure, onTransitionComplete }) {
   const { artwork } = slide;
@@ -29,9 +74,6 @@ function ArtworkLayer({ slide, phase, failed, onReady, onFailure, onTransitionCo
     const image = event.currentTarget;
     setPrepared(isDesktopImage(image));
     if (phase !== 'pending') return;
-    // Keep the preceding portrait visible until the replacement is decoded.
-    // The pending style is sampled before the class changes so even a cached
-    // image transitions from opacity zero rather than popping into view.
     const ready = () => {
       const layer = image.closest('.apex-hero-art-layer');
       if (layer?.isConnected) getComputedStyle(layer).getPropertyValue('opacity');
@@ -42,8 +84,6 @@ function ArtworkLayer({ slide, phase, failed, onReady, onFailure, onTransitionCo
   };
 
   const handleFailure = (event) => {
-    // If a prepared desktop WebP cannot load, use the original supplied PNG;
-    // only show the placeholder if that original also fails.
     if (!desktopFailed && isDesktopImage(event.currentTarget)) {
       setDesktopFailed(true);
       setPrepared(false);
@@ -89,14 +129,19 @@ function ArtworkLayer({ slide, phase, failed, onReady, onFailure, onTransitionCo
 export default function HeroShowcase() {
   const heroRef = useRef(null);
   const requestId = useRef(0);
-  const [slides, setSlides] = useState({ current: firstSlide, previous: null, pending: null });
+  const engagedTimerRef = useRef(null);
+  const [slides, setSlides] = useState(() => getInitialSlideState());
   const [inView, setInView] = useState(true);
   const [tabVisible, setTabVisible] = useState(() => typeof document === 'undefined' || !document.hidden);
   const [failedImages, setFailedImages] = useState(() => new Set());
   const [announcement, setAnnouncement] = useState('');
+  const [userPaused, setUserPaused] = useState(() => readSavedPaused());
+  const [controlsEngaged, setControlsEngaged] = useState(false);
+  const [controlsHovered, setControlsHovered] = useState(false);
+  const userInteractedRef = useRef(false);
   const motionAllowed = useMotionPreference();
   const artwork = slides.current.artwork;
-  const playing = motionAllowed;
+  const playing = motionAllowed && !userPaused;
 
   useEffect(() => {
     const updateVisibility = () => setTabVisible(!document.hidden);
@@ -111,8 +156,13 @@ export default function HeroShowcase() {
     return () => observer.disconnect();
   }, []);
 
-  // The background scanline is obscured by the opaque hero. It is disabled on
-  // phones; pause it on desktop too while the hero is actually in view.
+  useEffect(() => {
+    return () => {
+      if (engagedTimerRef.current) window.clearTimeout(engagedTimerRef.current);
+    };
+  }, []);
+
+  // The background scanline is obscured by the hero; pause while hero is visible.
   useEffect(() => {
     const root = document.documentElement;
     if (inView) root.dataset.apexHeroVisible = 'true';
@@ -120,10 +170,37 @@ export default function HeroShowcase() {
     return () => { delete root.dataset.apexHeroVisible; };
   }, [inView]);
 
+  const pulseEngagement = useCallback(() => {
+    setControlsEngaged(true);
+    if (engagedTimerRef.current) window.clearTimeout(engagedTimerRef.current);
+    // Keep at 15% transparency briefly on click, then clear class so CSS runs the 5s fade back to 95% transparency
+    engagedTimerRef.current = window.setTimeout(() => {
+      setControlsEngaged(false);
+    }, 240);
+  }, []);
+
   const changeUnit = useCallback((direction, announce = true) => {
+    if (announce) userInteractedRef.current = true;
     const id = ++requestId.current;
     setSlides((current) => requestHeroSlide(current, HERO_ARTWORK, id, direction, announce));
   }, []);
+
+  const togglePaused = useCallback(() => {
+    pulseEngagement();
+    userInteractedRef.current = true;
+    saveSlideSlug(artwork.slug);
+    setUserPaused((prev) => {
+      const next = !prev;
+      savePausedState(next);
+      return next;
+    });
+  }, [pulseEngagement, artwork.slug]);
+
+  useEffect(() => {
+    if (userInteractedRef.current || userPaused) {
+      saveSlideSlug(artwork.slug);
+    }
+  }, [artwork.slug, userPaused]);
 
   const commitPending = useCallback((pending) => {
     if (requestId.current !== pending.id) return;
@@ -139,14 +216,10 @@ export default function HeroShowcase() {
     if (phase === 'pending') commitPending(slide);
   }, [commitPending]);
 
-  // A previously failed image has a fallback rather than an <img> load event.
   useEffect(() => {
     if (slides.pending && failedImages.has(slides.pending.artwork.slug)) commitPending(slides.pending);
   }, [slides.pending, failedImages, commitPending]);
 
-  // Watchdog: a slide must never sit in `pending` indefinitely. Some browsers
-  // do not resolve decode() for a cached/aborted image, and the rotation timer
-  // is intentionally suspended while a pending layer exists.
   useEffect(() => {
     if (!slides.pending || slides.pending.ready) return undefined;
     const pending = slides.pending;
@@ -154,8 +227,6 @@ export default function HeroShowcase() {
     return () => window.clearTimeout(timer);
   }, [slides.pending, commitPending]);
 
-  // Prefer transitionend to a wall-clock timeout. The longer fallback handles
-  // cancelled transitions and browsers that do not dispatch the event.
   useEffect(() => {
     if (!slides.previous) return undefined;
     const previousId = slides.previous.id;
@@ -171,8 +242,6 @@ export default function HeroShowcase() {
     if (slides.current.announce) setAnnouncement(slides.current.artwork.name);
   }, [slides.current]);
 
-  // Warm and decode the same responsive source that will be displayed next;
-  // data-saver visitors do not receive speculative downloads.
   useEffect(() => {
     if (navigator.connection?.saveData) return undefined;
     const next = nextHeroSlug(HERO_ARTWORK, artwork.slug);
@@ -220,6 +289,55 @@ export default function HeroShowcase() {
           {slides.pending && layer(slides.pending, 'pending')}
         </div>
       </figure>
+
+      <div
+        className={`apex-hero-mini-controls${(controlsEngaged || controlsHovered) ? ' is-engaged' : ''}`}
+        role="group"
+        aria-label="Hero showcase playback"
+        onMouseEnter={() => setControlsHovered(true)}
+        onMouseLeave={() => setControlsHovered(false)}
+      >
+        <button
+          type="button"
+          className="apex-hero-mini-btn"
+          aria-label="Previous hero artwork"
+          title="Previous artwork"
+          onClick={() => { pulseEngagement(); changeUnit(-1, true); }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+            <path d="M11 18V6l-8.5 6L11 18zm1-6l8.5 6V6L12 12z" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          className="apex-hero-mini-btn"
+          aria-label={userPaused ? 'Resume hero showcase' : 'Pause hero showcase'}
+          aria-pressed={userPaused}
+          title={userPaused ? 'Resume rotation (saved)' : 'Pause rotation (saved)'}
+          onClick={togglePaused}
+        >
+          {userPaused ? (
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+              <path d="M8 5.5v13l11-6.5z" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+              <path d="M7 5.5h3.5v13H7zm6.5 0H17v13h-3.5z" />
+            </svg>
+          )}
+        </button>
+        <button
+          type="button"
+          className="apex-hero-mini-btn"
+          aria-label="Next hero artwork"
+          title="Next artwork"
+          onClick={() => { pulseEngagement(); changeUnit(1, true); }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+            <path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z" />
+          </svg>
+        </button>
+      </div>
 
       <span className="apex-sr-only" aria-live="polite" aria-atomic="true">{announcement}</span>
     </section>

@@ -304,35 +304,38 @@ export default function AdminHome() {
   // effect below must not run, or it would rewrite ?view=maps to nothing.
   const [routeReady, setRouteReady] = useState(false);
   // Subpages live in the URL (?view=…&tool=…) so a refresh keeps you where
-  // you were and deep links (e.g. /admin?view=create) work.
+  // you were and deep links (e.g. /admin?view=wiki&tool=units) work both on
+  // mount AND when navigating from header dropdowns while already on /admin.
+  const searchStr = searchParams.toString();
   useEffect(() => {
     try {
-      const v = searchParams.get('view');
-      const t = searchParams.get('tool');
-      // rev 9: old deep links (?view=maps, ?view=skins, ?view=create …) fold
-      // into the two surviving editors instead of 404-ing or selecting nothing.
+      const params = new URLSearchParams(searchStr);
+      const v = params.get('view');
+      const t = params.get('tool');
+      const f = params.get('family');
       const LEGACY_TOOLS = ['maps', 'crates', 'materials', 'skins', 'traits', 'artifacts', 'gamepasses', 'currencies', 'items', 'consumables'];
       const known = SIDEBAR_ITEMS.some((i) => i.id === v);
       if (v === 'create') { setActiveView('wiki'); setActiveTool('new'); }
       else if (LEGACY_TOOLS.includes(v)) { setActiveView('wiki'); setActiveTool(v === 'consumables' ? 'items' : v); }
-      else if (known) setActiveView(v); // role gates are enforced at render time
-      // ?tool= / ?family= on their own must also open the editor that owns the
-      // family, otherwise the link renders the dashboard and looks broken.
+      else if (known) setActiveView(v);
+      else if (!v && !t && !f && routeReady) { setActiveView('dashboard'); setActiveTool('values'); }
+
       if (t === 'values') { setActiveView('values'); setActiveTool('values'); }
       else if (WIKI_TOOL_IDS.includes(t)) { setActiveView('wiki'); setActiveTool(t); }
-      const f = searchParams.get('family');
       if (WIKI_TOOL_IDS.includes(f)) { setActiveView('wiki'); setActiveTool(f); }
     } catch { /* ignore */ }
     setRouteReady(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [searchStr]);
   useEffect(() => {
     if (!routeReady) return;
     try {
       const next = {};
       if (activeView !== 'dashboard') next.view = activeView;
       if (activeTool !== 'values') next.tool = activeTool;
-      setSearchParams(next, { replace: true });
+      if (new URLSearchParams(next).toString() !== searchParams.toString()) {
+        setSearchParams(next, { replace: true });
+      }
     } catch { /* ignore */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeView, activeTool, routeReady]);

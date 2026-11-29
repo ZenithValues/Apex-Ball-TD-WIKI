@@ -244,7 +244,7 @@ export default function RotatingShortcutButton({ section = 'wiki' }) {
         {scope === 'wiki' ? (
           <>
             <Link to="/wiki/units/search" className="heh-portal-link">🔍 Search All Units</Link>
-            <Link to="/wiki/compare" className="heh-portal-link">⚖️ Unit Compare</Link>
+            <Link to="/wiki/compare" className="heh-portal-link">⚖️ Unit Comparison</Link>
             <Link to="/wiki/units/Omegas" className="heh-portal-link">👑 Omega Index</Link>
           </>
         ) : (

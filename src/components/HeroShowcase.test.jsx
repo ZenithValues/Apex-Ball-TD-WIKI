@@ -14,6 +14,10 @@ describe('supplied artwork hero', () => {
     expect(html).toContain('/hero-desktop/wukongball.webp');
     expect(html).toContain('media="(min-width: 761px)"');
     expect(html).toContain('Wukong artwork');
+    expect(html).toContain('apex-hero-mini-controls');
+    expect(html).toContain('Previous hero artwork');
+    expect(html).toContain('Pause hero showcase');
+    expect(html).toContain('Next hero artwork');
     expect(html).not.toContain('/not-supplied.png');
     expect(html).not.toContain('Unsupplied Live Unit');
     for (const oldCopy of ['Featured unit', 'A guide to Ball Tower Defense', 'Discover the index', 'Made for the game']) expect(html).not.toContain(oldCopy);

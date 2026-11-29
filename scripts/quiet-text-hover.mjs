@@ -5,6 +5,9 @@ function isDecorativeTarget(selector) {
   // The stat tooltip is a floating popover, not link text: it must keep its
   // opacity/transform hover transition (2026-11-12 tooltip redesign).
   if (/\.term-tip-pop\b/.test(selector)) return true;
+  // Hero playback mini controls are icon-only and reveal from 95% transparency
+  // (opacity: 0.05) to 15% transparency (0.85) on hover, fading back over 5s.
+  if (/\.apex-hero-mini-controls\b/.test(selector)) return true;
   const last = selector.trim().split(/\s+|\s*[>+~]\s*/).filter(Boolean).at(-1) || '';
   return /::(?:before|after)\b/i.test(last)
     || /^(?:svg|path|img|canvas)\b/i.test(last)

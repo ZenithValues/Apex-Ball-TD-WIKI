@@ -12,8 +12,16 @@
   gap: clamp(14px, 2vw, 26px);
 }
 .cmp-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.cmp-arena-vs {
+.cmp-arena-center {
   align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  top: 96px;
+}
+.cmp-arena-vs {
   display: grid;
   place-items: center;
   width: 74px;
@@ -22,8 +30,36 @@
   background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.14), rgba(5,5,7,.92) 62%);
   border: 1px solid color-mix(in srgb, var(--accent, #fff) 34%, transparent);
   box-shadow: var(--glow-soft, 0 12px 34px -18px #000);
-  position: sticky;
-  top: 96px;
+}
+.cmp-swap-btn {
+  padding: 5px 12px;
+  min-height: 30px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent, #fff) 28%, rgba(255, 255, 255, 0.14));
+  background: rgba(10, 12, 18, 0.86);
+  color: var(--text-dim, #9aa4b2);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .05em;
+  cursor: pointer;
+}
+.cmp-swap-btn:hover {
+  color: var(--text, #fff);
+  border-color: var(--accent, #fff);
+}
+.cmp-card-foot {
+  justify-content: center !important;
+}
+.cmp-sheet-link {
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--text-dim, #9292a0);
+  text-decoration: none;
+}
+.cmp-sheet-link:hover {
+  color: var(--accent, #fff);
 }
 .cmp-arena-vs span {
   font-weight: 950;
@@ -307,7 +343,8 @@
 
 @media (max-width: 940px) {
   .cmp-arena { grid-template-columns: 1fr; }
-  .cmp-arena-vs { position: static; width: 56px; height: 56px; justify-self: center; order: 0; }
+  .cmp-arena-center { position: static; justify-self: center; flex-direction: row; }
+  .cmp-arena-vs { width: 56px; height: 56px; }
   .cmp-side { order: 0; }
   .cmp-ladders { grid-template-columns: 1fr; }
   .cmp-minmax-legend, .cmp-minmax-row { grid-template-columns: minmax(0, 1fr) minmax(96px, auto) minmax(0, 1fr); gap: 8px; }

@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   applyTheme,
@@ -127,7 +128,17 @@ function contrastBadge(ratio) {
 }
 
 export default function ThemeStudio() {
-  const [activeSection, setActiveSection] = useState('colors');
+  const [searchParams] = useSearchParams();
+  const [activeSection, setActiveSection] = useState(() => {
+    const requested = searchParams.get('tab') || searchParams.get('section');
+    return SECTION_TABS.some((t) => t.id === requested) ? requested : 'colors';
+  });
+  useEffect(() => {
+    const requested = searchParams.get('tab') || searchParams.get('section');
+    if (requested && SECTION_TABS.some((t) => t.id === requested)) {
+      setActiveSection(requested);
+    }
+  }, [searchParams]);
   const [previewMode, setPreviewMode] = useState('showcase');
   const [presetCategory, setPresetCategory] = useState('all');
   const [presetQuery, setPresetQuery] = useState('');
@@ -295,17 +306,20 @@ export default function ThemeStudio() {
     const safeText = isLightBg ? '#0f172a' : '#f8fafc';
     const safeDim = isLightBg ? '#334155' : '#cbd5e1';
     const safeInverse = autoContrastColor(c.accent);
-    commitTheme((prev) => ({
-      ...prev,
-      id: 'custom',
-      name: `${prev.name || 'Custom'} (AA+)`,
-      colors: {
-        ...prev.colors,
-        text: contrastRatio(c.text, c.bg) >= 7 ? c.text : safeText,
-        textDim: contrastRatio(c.textDim, c.bgCard) >= 4.5 ? c.textDim : safeDim,
-        accentInverse: safeInverse,
-      },
-    }), '✨ Adjusted text & inverse contrast for WCAG AA+ legibility.');
+    commitTheme((prev) => {
+      const baseName = String(prev.name || 'Custom').replace(/(?:\s*\(AA\+\))+/gi, '').trim() || 'Custom';
+      return {
+        ...prev,
+        id: 'custom',
+        name: `${baseName} (AA+)`,
+        colors: {
+          ...prev.colors,
+          text: contrastRatio(c.text, c.bg) >= 7 ? c.text : safeText,
+          textDim: contrastRatio(c.textDim, c.bgCard) >= 4.5 ? c.textDim : safeDim,
+          accentInverse: safeInverse,
+        },
+      };
+    }, '✨ Adjusted text & inverse contrast for WCAG AA+ legibility.');
   }
 
   function handleColorChange(key, hex) {

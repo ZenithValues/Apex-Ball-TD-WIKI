@@ -70,22 +70,24 @@ export default function Home() {
         <div className="landing-container"><AdSlot placement="banner" /></div>
 
         <section className="landing-market landing-container" aria-labelledby="landing-market-title">
-          <div className="landing-market-copy" data-scroll-reveal>
-            <h2 id="landing-market-title" className="apex-sr-only"><KineticText text={'Unit\nvalues.'} /></h2>
-            <p>Compare current estimates, demand and scarcity for {unitCount} units.</p>
-            <Link to="/values" className="landing-text-link">Explore values <CoolIcon name="arrow-up-right" size={18} /></Link>
-          </div>
-          <div className="landing-market-list" data-scroll-reveal>
-            <div className="landing-list-head"><strong>Highest-valued units</strong><Link to="/values/units/search">View all <CoolIcon name="arrow-up-right" size={15} /></Link></div>
-            {featuredValueUnits.length ? featuredValueUnits.map((unit, index) => (
-              <Link key={unit.slug} className="landing-market-row" to={`/values/units/${encodeURIComponent(unit.rarity)}/${unit.slug}`}>
-                <span className="landing-row-number">{String(index + 1).padStart(2, '0')}</span>
-                <UnitIcon slug={unit.slug} name={unit.name} shiny={isShinyRarity(unit.rarity)} size={46} imageUrl={imageMap[unit.slug] || unit.imageUrl} />
-                <span className="landing-unit-name"><strong>{unit.name}</strong><small>{unit.rarity} · {unit.demand || 'Normal'} demand</small></span>
-                <span className="showcase-unit-price">{formatCompactNumber(unit.tradeValue)}</span>
-                <CoolIcon name="arrow-up-right" size={16} />
-              </Link>
-            )) : <p className="landing-empty">Value estimates are not available right now.</p>}
+          <div className="landing-market-main">
+            <div className="landing-market-copy" data-scroll-reveal>
+              <h2 id="landing-market-title"><KineticText text={'Unit\nvalues.'} /></h2>
+              <p>Compare current estimates, demand and scarcity for {unitCount} units.</p>
+              <Link to="/values" className="landing-text-link">Explore values <CoolIcon name="arrow-up-right" size={18} /></Link>
+            </div>
+            <div className="landing-market-list" data-scroll-reveal>
+              <div className="landing-list-head"><strong>Highest-valued units</strong><Link to="/values/units/search">View all <CoolIcon name="arrow-up-right" size={15} /></Link></div>
+              {featuredValueUnits.length ? featuredValueUnits.map((unit, index) => (
+                <Link key={unit.slug} className="landing-market-row" to={`/values/units/${encodeURIComponent(unit.rarity)}/${unit.slug}`}>
+                  <span className="landing-row-number">{String(index + 1).padStart(2, '0')}</span>
+                  <UnitIcon slug={unit.slug} name={unit.name} shiny={isShinyRarity(unit.rarity)} size={46} imageUrl={imageMap[unit.slug] || unit.imageUrl} />
+                  <span className="landing-unit-name"><strong>{unit.name}</strong><small>{unit.rarity} · {unit.demand || 'Normal'} demand</small></span>
+                  <span className="showcase-unit-price">{formatCompactNumber(unit.tradeValue)}</span>
+                  <CoolIcon name="arrow-up-right" size={16} />
+                </Link>
+              )) : <p className="landing-empty">Value estimates are not available right now.</p>}
+            </div>
           </div>
           <div className="landing-section-art" data-word="values" aria-hidden="true">
             <span>VALUES</span>
@@ -93,7 +95,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="landing-wiki" aria-labelledby="landing-wiki-title">
+        <section className="landing-wiki landing-container" aria-labelledby="landing-wiki-title">
           <div className="landing-wiki-art" aria-hidden="true">
             <span>WIKI</span>
             <ThemeCutout src={wikiFeatureDecoration} className="landing-wiki-cutout" />
@@ -103,20 +105,22 @@ export default function Home() {
             <p>See stats, upgrades and how to obtain each unit.</p>
             <div className="landing-link-stack">
               <Link to="/wiki/units/search" className="landing-text-link">Browse units <CoolIcon name="arrow-up-right" size={18} /></Link>
-              <Link to="/wiki/compare" className="landing-text-link">Compare units <CoolIcon name="arrow-up-right" size={18} /></Link>
+              <Link to="/wiki/compare" className="landing-text-link">Unit comparison <CoolIcon name="arrow-up-right" size={18} /></Link>
             </div>
           </div>
         </section>
 
         <section className="landing-trade landing-container" aria-labelledby="landing-trade-title">
           <DepthScene className="landing-trade-depth" />
-          <div className="landing-trade-copy" data-scroll-reveal>
-            <h2 id="landing-trade-title" className="apex-sr-only"><KineticText text={'Trade\ncalculator.'} /></h2>
-            <p>Compare the values on both sides of a trade.</p>
-            <Link to="/values/calculator" className="landing-text-link">Open calculator <CoolIcon name="arrow-up-right" size={18} /></Link>
-          </div>
-          <div className="landing-trade-demo" data-scroll-reveal>
-            <LandingCalculator unitValues={calculatorUnits} imageMap={imageMap} />
+          <div className="landing-trade-main">
+            <div className="landing-trade-copy" data-scroll-reveal>
+              <h2 id="landing-trade-title"><KineticText text={'Trade\ncalculator.'} /></h2>
+              <p>Compare the values on both sides of a trade.</p>
+              <Link to="/values/calculator" className="landing-text-link">Open calculator <CoolIcon name="arrow-up-right" size={18} /></Link>
+            </div>
+            <div className="landing-trade-demo" data-scroll-reveal>
+              <LandingCalculator unitValues={calculatorUnits} imageMap={imageMap} />
+            </div>
           </div>
           <div className="landing-section-art" data-word="trade" aria-hidden="true">
             <span>TRADE</span>
@@ -126,12 +130,17 @@ export default function Home() {
 
         <section className="landing-community landing-container" aria-labelledby="landing-community-title">
           <DepthScene className="landing-community-depth" />
-          <div className="landing-community-copy"><h2 id="landing-community-title" className="apex-sr-only"><KineticText text="Community." /></h2></div>
-          <div className="landing-community-links">
-            {COMMUNITY.map((item) => {
-              const body = <><span><strong>{item.label}</strong><small>{item.description}</small></span><CoolIcon name="arrow-up-right" size={18} /></>;
-              return item.to ? <Link key={item.label} to={item.to}>{body}</Link> : <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer">{body}</a>;
-            })}
+          <div className="landing-community-main">
+            <div className="landing-community-copy" data-scroll-reveal>
+              <h2 id="landing-community-title"><KineticText text="Community." /></h2>
+              <p>Connect with the Ball Tower Defense team, Discord server, and studio channels.</p>
+            </div>
+            <div className="landing-community-links">
+              {COMMUNITY.map((item) => {
+                const body = <><span><strong>{item.label}</strong><small>{item.description}</small></span><CoolIcon name="arrow-up-right" size={18} /></>;
+                return item.to ? <Link key={item.label} to={item.to}>{body}</Link> : <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer">{body}</a>;
+              })}
+            </div>
           </div>
           <div className="landing-section-art" data-word="community" aria-hidden="true">
             <span>COMMUNITY</span>

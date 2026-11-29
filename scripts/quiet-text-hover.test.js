@@ -33,4 +33,10 @@ describe('quiet text hover policy', () => {
     expect(css).toContain('color: var(--bg, #060609)');
     expect(css).toContain('.wiki-portal-tile:hover .wiki-portal-text strong');
   });
+
+  it('preserves hero mini control hover reveal opacity', async () => {
+    const css = await apply('.apex-hero-mini-controls:hover { opacity: 0.85; transition: opacity 220ms ease-out; }');
+    expect(css).toContain('opacity: 0.85');
+    expect(css).toContain('transition: opacity 220ms ease-out');
+  });
 });

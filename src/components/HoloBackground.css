@@ -32,7 +32,7 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(900px 420px at 50% -8%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%),
+    radial-gradient(92% 62% at 50% -6%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 72%),
     radial-gradient(140% 100% at 50% 0%, transparent 0%, transparent 58%, color-mix(in srgb, var(--bg) calc(var(--theme-vignette, 0.65) * 100%), transparent) 100%);
 }
 
@@ -41,13 +41,13 @@ html[data-bg-gradient="none"] .holo-vignette {
 }
 html[data-bg-gradient="spotlight"] .holo-vignette {
   background:
-    radial-gradient(760px 520px at 50% 24%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 72%),
+    radial-gradient(85% 65% at 50% 24%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 74%),
     radial-gradient(140% 100% at 50% 0%, transparent 0%, transparent 55%, color-mix(in srgb, var(--bg) calc(var(--theme-vignette, 0.65) * 100%), transparent) 100%);
 }
 html[data-bg-gradient="cyber"] .holo-vignette {
   background:
-    radial-gradient(620px 440px at 14% 12%, color-mix(in srgb, var(--you-color-theme, var(--accent)) 12%, transparent), transparent 72%),
-    radial-gradient(640px 460px at 88% 76%, color-mix(in srgb, var(--them-color-theme, var(--accent)) 11%, transparent), transparent 72%),
+    radial-gradient(70% 58% at 14% 12%, color-mix(in srgb, var(--you-color-theme, var(--accent)) 12%, transparent), transparent 72%),
+    radial-gradient(70% 58% at 88% 76%, color-mix(in srgb, var(--them-color-theme, var(--accent)) 11%, transparent), transparent 72%),
     radial-gradient(140% 100% at 50% 0%, transparent 0%, transparent 55%, color-mix(in srgb, var(--bg) calc(var(--theme-vignette, 0.65) * 100%), transparent) 100%);
 }
 html[data-bg-gradient="horizon"] .holo-vignette {

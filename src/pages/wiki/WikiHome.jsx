@@ -15,7 +15,7 @@ import { WIKI_PORTAL_ART, sectionArtFor } from '../../config/sectionArt';
 import './WikiHome.css';
 
 const WIKI_PORTALS = [
-  { to: '/wiki/compare', icon: WIKI_PORTAL_ART.compare, label: 'Compare Units', sub: 'Side-by-side level stats & cost' },
+  { to: '/wiki/compare', icon: WIKI_PORTAL_ART.compare, label: 'Unit Comparison', sub: 'Side-by-side unit stat cards & upgrades' },
   { to: '/wiki/units/search', icon: WIKI_PORTAL_ART.search, label: 'Unit Search', sub: 'Filter by role, passives & DPS' },
   { to: '/wiki/units/Omegas', icon: WIKI_PORTAL_ART.omega, label: 'Omega Stat Sheets', sub: 'Endgame upgrade paths & scaling' },
   { to: '/wiki/units/Shiny%20Omegas', icon: WIKI_PORTAL_ART.shiny, label: 'Shiny Index', sub: 'Shiny variants & stat multipliers' },

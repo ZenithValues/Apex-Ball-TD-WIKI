@@ -1,4 +1,4 @@
-import { useParams, Navigate } from 'react-router-dom';
+import { Link, useParams, Navigate } from 'react-router-dom';
 import { decodeRouteParam } from '../../utils/routeParams';
 import PageShell from '../../components/PageShell';
 import EntityGrid from '../../components/EntityGrid';
@@ -20,7 +20,21 @@ export default function ItemsList() {
 
   return (
     <PageShell sidebarTitle="WIKI" navTree={WIKI_NAV}>
-      <WikiSectionHeader title={group} count={items.length} accent="#ffd24d" subtitle="Artifacts, gear and everything else that is not a unit." art={sectionArtFor(group)} />
+      <WikiSectionHeader
+        title={group}
+        crumbParent="Items & Gear"
+        crumbTo="/wiki/items"
+        count={items.length}
+        countLabel={String(group).toLowerCase()}
+        accent="#ffd24d"
+        subtitle="Artifacts, gear and everything else that is not a unit."
+        art={sectionArtFor(group)}
+        actions={
+          <Link to="/wiki/units/search" className="wsh-btn">
+            Search Units →
+          </Link>
+        }
+      />
       <div className={`sec-cards sec-${String(group).toLowerCase()}`}>
         <EntityGrid entities={items} linkBase={`/wiki/items/${group}`} accent="#ffd24d" />
       </div>

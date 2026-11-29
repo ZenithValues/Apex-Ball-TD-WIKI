@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { decodeRouteParam } from '../../utils/routeParams';
 import PageShell from '../../components/PageShell';
 import EntityGrid from '../../components/EntityGrid';
@@ -77,15 +77,29 @@ export default function WikiItemSectionList({ sectionPath = null }) {
   if (!section) return <Navigate to="/wiki" replace />;
   const base = `/wiki/${section.path}`;
   const accent = SECTION_ACCENTS[section.path] || '#a7b0bd';
+  const hasValuePage = ['artifacts', 'gamepasses', 'crates', 'materials', 'items'].includes(section.path);
 
   return (
     <PageShell sidebarTitle="WIKI" navTree={WIKI_NAV}>
       <WikiSectionHeader
         title={section.label}
+        crumbParent="Items & Gear"
+        crumbTo="/wiki/artifacts"
         subtitle={SECTION_BLURBS[section.path] || null}
         count={items.length}
+        countLabel={section.label.toLowerCase()}
         accent={accent}
         art={sectionArtFor(section.path)}
+        actions={
+          <>
+            <Link to="/wiki/units/search" className="wsh-btn">Search Units</Link>
+            {hasValuePage && (
+              <Link to={`/values/${section.path}`} className="wsh-btn primary">
+                {section.label} Values →
+              </Link>
+            )}
+          </>
+        }
       />
       <div className={`sec-cards sec-${section.path}`}>
         <EntityGrid

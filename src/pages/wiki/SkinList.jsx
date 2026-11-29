@@ -1,4 +1,4 @@
-import { useParams, Navigate } from 'react-router-dom';
+import { Link, useParams, Navigate } from 'react-router-dom';
 import { decodeRouteParam } from '../../utils/routeParams';
 import PageShell from '../../components/PageShell';
 import EntityGrid from '../../components/EntityGrid';
@@ -29,11 +29,18 @@ export default function SkinsList() {
     <PageShell sidebarTitle="WIKI" navTree={WIKI_NAV}>
       <WikiSectionHeader
         title={`${title} skins`}
+        crumbParent="Skins"
         crumbTo="/wiki/skins"
         subtitle="Every skin in this rarity, with the crate it comes from."
         count={skins.length}
+        countLabel="skins"
         accent={accent}
         art={sectionArtFor('skins')}
+        actions={
+          <Link to="/wiki/crates" className="wsh-btn primary">
+            Browse Crates →
+          </Link>
+        }
       />
       <div className="sec-cards sec-skins">
         <EntityGrid entities={skins} linkBase={`${base}/${category}`} accent={accent} emptyLabel="No skins in this rarity yet." />

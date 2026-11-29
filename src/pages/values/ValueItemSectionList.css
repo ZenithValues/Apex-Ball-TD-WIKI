@@ -39,11 +39,19 @@
   letter-spacing: 0.03em;
 }
 
+.value-item-subnav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 20px;
+}
+
 .value-item-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-left: auto;
+  gap: 8px;
 }
 
 .value-item-tab {
