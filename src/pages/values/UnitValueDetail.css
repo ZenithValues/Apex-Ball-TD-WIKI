@@ -175,6 +175,7 @@
   font-weight: 600;
   color: var(--text-faint);
   letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Behaviour strips: the shared container already spaces them evenly. */

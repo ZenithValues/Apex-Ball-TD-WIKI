@@ -3,7 +3,7 @@
 .apex-guide-wrap {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 50;
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;

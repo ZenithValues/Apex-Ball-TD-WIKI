@@ -1,28 +1,138 @@
 /* ============================================================
-   BACKGROUND PATTERNS — grid, dots, lines
+   BACKGROUND PATTERNS — grid, dots, lines, crosshair, hex, circuit, noise
    Painted on the .holo-bg layer (the fixed backdrop that covers the
    page). Subtle architectural opacity so pure #000000 remains dominant.
    ============================================================ */
 [data-bg-pattern="grid"] .holo-bg {
   background-image:
-    linear-gradient(color-mix(in srgb, var(--bg-pattern-color, #fff) 6.5%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--bg-pattern-color, #fff) 6.5%, transparent) 1px, transparent 1px);
-  background-size: 64px 64px;
+    linear-gradient(color-mix(in srgb, var(--bg-pattern-color, #fff) calc(6.5% * var(--bg-pattern-alpha, 1)), transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(6.5% * var(--bg-pattern-alpha, 1)), transparent) 1px, transparent 1px);
+  background-size: calc(64px * var(--bg-pattern-scale, 1)) calc(64px * var(--bg-pattern-scale, 1));
 }
 
 [data-bg-pattern="dots"] .holo-bg {
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--bg-pattern-color, #fff) 14%, transparent) 1.25px, transparent 1.25px);
-  background-size: 32px 32px;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(14% * var(--bg-pattern-alpha, 1)), transparent) 1.25px, transparent 1.25px);
+  background-size: calc(32px * var(--bg-pattern-scale, 1)) calc(32px * var(--bg-pattern-scale, 1));
 }
 
 [data-bg-pattern="lines"] .holo-bg {
   background-image: repeating-linear-gradient(
     45deg,
     transparent,
-    transparent 40px,
-    color-mix(in srgb, var(--bg-pattern-color, #fff) 6%, transparent) 40px,
-    color-mix(in srgb, var(--bg-pattern-color, #fff) 6%, transparent) 41px
+    transparent calc(40px * var(--bg-pattern-scale, 1)),
+    color-mix(in srgb, var(--bg-pattern-color, #fff) calc(6% * var(--bg-pattern-alpha, 1)), transparent) calc(40px * var(--bg-pattern-scale, 1)),
+    color-mix(in srgb, var(--bg-pattern-color, #fff) calc(6% * var(--bg-pattern-alpha, 1)), transparent) calc(41px * var(--bg-pattern-scale, 1))
   );
+}
+
+[data-bg-pattern="crosshair"] .holo-bg {
+  background-image:
+    linear-gradient(90deg, transparent 47%, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(11% * var(--bg-pattern-alpha, 1)), transparent) 47%, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(11% * var(--bg-pattern-alpha, 1)), transparent) 53%, transparent 53%),
+    linear-gradient(0deg, transparent 47%, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(11% * var(--bg-pattern-alpha, 1)), transparent) 47%, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(11% * var(--bg-pattern-alpha, 1)), transparent) 53%, transparent 53%);
+  background-size: calc(48px * var(--bg-pattern-scale, 1)) calc(48px * var(--bg-pattern-scale, 1));
+  mask-image: radial-gradient(circle at center, #000 0 18%, transparent 20%);
+  -webkit-mask-image: radial-gradient(circle at center, #000 0 18%, transparent 20%);
+}
+
+[data-bg-pattern="hex"] .holo-bg {
+  background-image:
+    repeating-linear-gradient(60deg, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(6% * var(--bg-pattern-alpha, 1)), transparent) 0 1px, transparent 1px calc(44px * var(--bg-pattern-scale, 1))),
+    repeating-linear-gradient(-60deg, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(6% * var(--bg-pattern-alpha, 1)), transparent) 0 1px, transparent 1px calc(44px * var(--bg-pattern-scale, 1)));
+}
+
+[data-bg-pattern="circuit"] .holo-bg {
+  background-image:
+    radial-gradient(circle, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(15% * var(--bg-pattern-alpha, 1)), transparent) 1.5px, transparent 1.5px),
+    linear-gradient(to right, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(4.5% * var(--bg-pattern-alpha, 1)), transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(4.5% * var(--bg-pattern-alpha, 1)), transparent) 1px, transparent 1px);
+  background-size:
+    calc(28px * var(--bg-pattern-scale, 1)) calc(28px * var(--bg-pattern-scale, 1)),
+    calc(84px * var(--bg-pattern-scale, 1)) calc(84px * var(--bg-pattern-scale, 1)),
+    calc(84px * var(--bg-pattern-scale, 1)) calc(84px * var(--bg-pattern-scale, 1));
+}
+
+[data-bg-pattern="noise"] .holo-bg {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, calc(0.055 * var(--bg-pattern-alpha, 1))) 0.8px, transparent 0.8px),
+    radial-gradient(color-mix(in srgb, var(--bg-pattern-color, #fff) calc(5% * var(--bg-pattern-alpha, 1)), transparent) 0.7px, transparent 0.7px);
+  background-size: calc(14px * var(--bg-pattern-scale, 1)) calc(14px * var(--bg-pattern-scale, 1));
+  background-position: 0 0, 7px 7px;
+}
+
+/* ============================================================
+   UI DENSITY, BORDER TREATMENT & HEADING TRACKING
+   ============================================================ */
+html[data-ui-density="compact"] .page-content {
+  padding: clamp(14px, 1.5vw, 24px) clamp(14px, 1.8vw, 28px) 64px;
+}
+html[data-ui-density="compact"] .card,
+html[data-ui-density="compact"] .theme-section-card {
+  padding: 16px 18px;
+}
+html[data-ui-density="spacious"] .page-content {
+  padding: clamp(28px, 3vw, 48px) clamp(20px, 3vw, 56px) 104px;
+}
+html[data-ui-density="spacious"] .card,
+html[data-ui-density="spacious"] .theme-section-card {
+  padding: 32px;
+}
+
+html[data-border-style="crisp"] .card,
+html[data-border-style="crisp"] .theme-section-card,
+html[data-border-style="crisp"] .entity-card,
+html[data-border-style="crisp"] .uv-card {
+  border-color: color-mix(in srgb, var(--border-strong, #fff) 36%, var(--border, #222)) !important;
+}
+html[data-border-style="glow"] .card,
+html[data-border-style="glow"] .theme-section-card,
+html[data-border-style="glow"] .entity-card,
+html[data-border-style="glow"] .uv-card {
+  border-color: color-mix(in srgb, var(--accent, #fff) 54%, transparent) !important;
+  box-shadow: 0 0 22px -12px color-mix(in srgb, var(--accent, #fff) 45%, transparent), var(--panel-shadow, none);
+}
+html[data-border-style="minimal"] .card,
+html[data-border-style="minimal"] .theme-section-card {
+  border-color: transparent !important;
+}
+
+html[data-shadow-depth="flat"] .card,
+html[data-shadow-depth="flat"] .theme-section-card,
+html[data-shadow-depth="flat"] .uv-card,
+html[data-shadow-depth="flat"] .entity-card {
+  box-shadow: none !important;
+}
+html[data-shadow-depth="deep"] .card,
+html[data-shadow-depth="deep"] .theme-section-card,
+html[data-shadow-depth="deep"] .uv-card,
+html[data-shadow-depth="deep"] .entity-card,
+html[data-shadow-depth="neon"] .card,
+html[data-shadow-depth="neon"] .theme-section-card,
+html[data-shadow-depth="neon"] .uv-card,
+html[data-shadow-depth="neon"] .entity-card {
+  box-shadow: var(--panel-shadow);
+}
+
+html[data-heading-style="tight"] h1,
+html[data-heading-style="tight"] h2,
+html[data-heading-style="tight"] h3 {
+  letter-spacing: -0.045em;
+}
+html[data-heading-style="wide"] h1,
+html[data-heading-style="wide"] h2,
+html[data-heading-style="wide"] h3 {
+  letter-spacing: 0.045em;
+}
+html[data-heading-style="uppercase"] h1,
+html[data-heading-style="uppercase"] h2,
+html[data-heading-style="uppercase"] h3 {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+html[data-accent-links="true"] .page-content a:not(.btn):not(.button-link):not(.badge):not(.nav-item):not(.uv-card) {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent, #38bdf8) 65%, transparent);
+  text-underline-offset: 3px;
 }
 
 /* ============================================================
@@ -107,7 +217,8 @@
 }
 
 [data-high-contrast="true"] .card,
-[data-high-contrast="true"] .site-header,
+[data-high-contrast="true"] .header-inner,
+[data-high-contrast="true"] .header-theme-pop,
 [data-high-contrast="true"] .admin-topbar,
 [data-high-contrast="true"] .admin-sidebar,
 [data-high-contrast="true"] .dropdown-menu {
@@ -142,12 +253,11 @@
 
 
 /* ============================================================
-   FOCUS INDICATORS (Accessibility)
+   FOCUS INDICATORS (Accessibility — preserve element border-radius!)
    ============================================================ */
 :focus-visible {
   outline: 2px solid var(--accent, var(--c-info));
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
 button:focus-visible,

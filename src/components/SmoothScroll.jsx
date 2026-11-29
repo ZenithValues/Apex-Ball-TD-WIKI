@@ -119,7 +119,9 @@ export default function SmoothScroll({ children }) {
       lastTime = time;
       const easing = 1 - Math.exp(-dt / 105);
       x += (targetX - x) * easing; y += (targetY - y) * easing;
-      glow.style.transform = `translate3d(${(x - 150).toFixed(1)}px, ${(y - 150).toFixed(1)}px, 0)`;
+      const halfW = (glow.offsetWidth || 280) * 0.5;
+      const halfH = (glow.offsetHeight || 280) * 0.5;
+      glow.style.transform = `translate3d(${(x - halfW).toFixed(1)}px, ${(y - halfH).toFixed(1)}px, 0)`;
       if (Math.abs(targetX - x) > 0.4 || Math.abs(targetY - y) > 0.4) frame = requestAnimationFrame(update);
       else { frame = 0; lastTime = 0; }
     }

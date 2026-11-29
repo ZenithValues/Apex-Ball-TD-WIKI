@@ -56,14 +56,14 @@
 }
 
 @media (max-width: 760px) {
-  /* Keep the report link beside search instead of over page content. */
+  /* Keep the floating bug report badge neatly above the bottom nav, clear of the reimagined top bar. */
   .global-bug-report {
-    top: calc(var(--announcement-height, 0px) + 6px);
-    right: 82px;
-    bottom: auto;
-    width: 44px;
-    height: 44px;
-    min-height: 44px;
+    top: auto;
+    right: 14px;
+    bottom: calc(env(safe-area-inset-bottom) + 78px);
+    width: 42px;
+    height: 42px;
+    min-height: 42px;
     justify-content: center;
     padding: 0;
   }
