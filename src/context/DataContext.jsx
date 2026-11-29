@@ -34,9 +34,9 @@ const SYNC_MIN_INTERVAL_MS = 8000;
 const syncRef = { current: null };
 
 
-// Unit names must never carry the trailing "?" the creator forbids
-// (e.g. "SurvivorBall?") — display layer strips it, slugs stay untouched.
-const cleanUnitName = (value) => String(value ?? '').replace(/\s*\?+\s*$/, '').trim();
+// Strip invisible zero-width spacers (e.g. pasted workarounds) while
+// keeping legitimate punctuation like trailing "?" (e.g. "SurvivorBall?").
+const cleanUnitName = (value) => String(value ?? '').replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
 
 const DataContext = createContext(null);
 

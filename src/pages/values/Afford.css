@@ -54,7 +54,7 @@
 .afford-card-head { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; }
 .afford-card-head strong { display: block; font-size: 14.5px; font-weight: 800; overflow-wrap: anywhere; }
 .afford-card-head small { display: block; font-size: 11.5px; font-weight: 700; margin-top: 2px; }
-.afford-card-price { font-size: 17px; font-weight: 900; color: var(--afford-glow); white-space: nowrap; }
+.afford-card-price { font-size: 17px; font-weight: 800; color: var(--afford-glow); white-space: nowrap; }
 .afford-bar { height: 4px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
 .afford-bar > div { height: 100%; border-radius: 999px; background: var(--afford-glow); transition: width 500ms cubic-bezier(.2,.7,.2,1); }
 .afford-share { font-size: 11.5px; color: #8f8f9e; }
@@ -113,7 +113,6 @@ html[data-motion="off"] .afford-bar > div { transition: none; }
 .afford-shiny-toggle.on .afford-shiny-state { background: rgba(0,0,0,.14); }
 
 /* Value ranges + O/C */
-.afford-card-price { font-variant-numeric: tabular-nums; }
 .afford-card-pinned { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--afford-glow) 35%, transparent); }
 .afford-card-pin {
   display: inline-block; margin-left: 7px; padding: 1px 6px; border-radius: 999px;

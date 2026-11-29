@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import PageShell from '../../components/PageShell';
@@ -805,9 +806,7 @@ function TradeSide({ side, label, entries, setEntries, computed, valueEntries, r
           })}
         </AnimatePresence>
 
-        {entries.length === 0 && (
-          <div className="calc-empty-side">Use the search above to add units, items, gems or coins to {label}&apos;s side.</div>
-        )}
+
       </div>
     </div>
   );
@@ -834,7 +833,7 @@ function CurrencyAmountModal({ sideLabel, currency, existingAmount = 0, onClose,
     if (amount > 0) onConfirm(amount);
   }
 
-  return (
+  const modal = (
     <div
       className="cam-overlay"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
@@ -906,4 +905,6 @@ function CurrencyAmountModal({ sideLabel, currency, existingAmount = 0, onClose,
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modal, document.body) : modal;
 }

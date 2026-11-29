@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import apexLogo from '../assets/apex-values-wiki-logo.png';
 import { TOP_NAV_LINKS } from '../config/navigation';
@@ -45,9 +45,10 @@ export default function Header() {
                   : location.pathname === link.to || location.pathname.startsWith(`${link.to}/`);
 
             return (
-              <NavLink
+              <Link
                 key={link.to}
                 to={link.to}
+                aria-current={matches ? 'page' : undefined}
                 className={matches ? 'nav-item active' : 'nav-item'}
                 onMouseEnter={() => prefetchRoute(link.to)}
                 onFocus={() => prefetchRoute(link.to)}
@@ -61,7 +62,7 @@ export default function Header() {
                   />
                 )}
                 <span className="nav-item-label">{link.label}</span>
-              </NavLink>
+              </Link>
             );
           })}
         </nav>
@@ -101,6 +102,7 @@ export default function Header() {
               <NavLink
                 key={link.to}
                 to={link.to}
+                end={link.to === '/values' || link.to === '/'}
                 className={({ isActive }) => {
                   const eff = link.to === '/values' && isCalcRoute ? false : isActive;
                   return eff ? 'header-mobile-link active' : 'header-mobile-link';

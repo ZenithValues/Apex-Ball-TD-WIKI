@@ -73,8 +73,17 @@ git remote get-url origin >nul 2>&1
 if errorlevel 1 (git remote add origin !APEX_REMOTE!) else (git remote set-url origin !APEX_REMOTE!)
 
 echo [2/5] Reading the remote history...
-git fetch -q origin main
-if errorlevel 1 goto :failfetch
+if exist ".git\index.lock" (
+  tasklist /fi "imagename eq git.exe" 2>nul | find /i "git.exe" >nul
+  if errorlevel 1 del /f /q ".git\index.lock" ".git\shallow.lock" ".git\FETCH_HEAD.lock" >nul 2>&1
+)
+set "GIT_TERMINAL_PROMPT=0"
+set "GCM_INTERACTIVE=never"
+git -c credential.interactive=never -c http.version=HTTP/1.1 -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=20 fetch --depth=1 --progress origin main
+set "FETCH_ERR=!errorlevel!"
+set "GIT_TERMINAL_PROMPT="
+set "GCM_INTERACTIVE="
+if not "!FETCH_ERR!"=="0" goto :failfetch
 git reset -q --soft FETCH_HEAD
 if errorlevel 1 goto :failfetch
 
@@ -82,29 +91,23 @@ echo [3/5] Comparing this folder with origin/main and scanning for secrets...
 git add -A
 
 REM --- Unstage sensitive or .env files automatically so they are never uploaded ---
-for /f "delims=" %%F in ('git diff --cached --name-only') do (
-  echo(%%F| findstr /i /r "webhook\.txt \.env$ \.env\. \.pem$ \.key$ \.pfx$ credentials secret" >nul 2>&1
+for /f "delims=" %%F in ('git diff --cached --name-only ^| findstr /i /r "webhook\.txt \.env$ \.env\. \.pem$ \.key$ \.pfx$ credentials secret"') do (
+  git cat-file -e "FETCH_HEAD:%%F" >nul 2>&1
   if not errorlevel 1 (
-    git cat-file -e "FETCH_HEAD:%%F" >nul 2>&1
-    if not errorlevel 1 (
-      git reset -q HEAD -- "%%F" >nul 2>&1
-    ) else (
-      git rm -q --cached -- "%%F" >nul 2>&1
-    )
-    echo       [excluded] Sensitive/env file will not be uploaded: %%F
+    git reset -q HEAD -- "%%F" >nul 2>&1
+  ) else (
+    git rm -q --cached -- "%%F" >nul 2>&1
   )
+  echo       [excluded] Sensitive/env file will not be uploaded: %%F
 )
 
 REM --- Security Guard 1: verify no sensitive filename remains staged ---
-for /f "delims=" %%F in ('git diff --cached --name-only') do (
-  echo(%%F| findstr /i /r "webhook\.txt \.env$ \.env\. \.pem$ \.key$ \.pfx$ credentials secret" >nul 2>&1
-  if not errorlevel 1 (
-    echo.
-    echo SECURITY BLOCK: Sensitive file staged for commit: %%F
-    git reset -q
-    pause
-    exit /b 3
-  )
+for /f "delims=" %%F in ('git diff --cached --name-only ^| findstr /i /r "webhook\.txt \.env$ \.env\. \.pem$ \.key$ \.pfx$ credentials secret"') do (
+  echo.
+  echo SECURITY BLOCK: Sensitive file staged for commit: %%F
+  git reset -q
+  pause
+  exit /b 3
 )
 
 REM --- Security Guard 2: block leaked webhook URLs / tokens / private keys ---
@@ -226,7 +229,8 @@ exit /b 0
 
 :failfetch
 echo.
-echo Could not reach GitHub. Check your internet and your git credentials.
+echo Could not reach GitHub or fetch timed out.
+echo Check your internet connection / firewall, or delete the hidden ".git" folder and try again.
 pause
 exit /b 1
 

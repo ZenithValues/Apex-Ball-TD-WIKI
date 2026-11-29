@@ -67,9 +67,8 @@
   min-width: 0;
   font-weight: 800;
   font-size: 0.94rem;
-  font-variant-numeric: tabular-nums;
   color: var(--text);
-  font-family: var(--font-mono);
+  font-family: var(--font);
   white-space: nowrap;
   letter-spacing: -0.02em;
 }

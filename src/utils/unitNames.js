@@ -45,9 +45,9 @@ export function unitDisplayName(unit) {
     || NAME_OVERRIDES[stripShinyWord(unit.name)]
     || stripShinyWord(unit.name)
     || '';
-  // The creator forbids a trailing "?" on unit names (e.g. "SurvivorBall?").
-  // Slugs/ids are untouched — only the human-readable label is cleaned.
-  return String(name).replace(/\s*\?+\s*$/, '').trim();
+  // Clean invisible zero-width spacers (e.g. pasted workarounds) while keeping
+  // legitimate punctuation such as trailing "?" (e.g. "SurvivorBall?").
+  return String(name).replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
 }
 
 /** Return a copy with the corrected name, or the same object if unchanged. */

@@ -23,9 +23,8 @@
 
 .stat-value {
   font-size: 1.95rem;
-  font-weight: 900;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-family: var(--font);
   letter-spacing: -0.025em;
   color: var(--text);
 }
@@ -175,7 +174,6 @@
   font-size: 0.66rem;
   font-weight: 600;
   color: var(--text-faint);
-  font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
 }
 
