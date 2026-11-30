@@ -42,3 +42,17 @@ export function resolveImageUrl(url) {
   if (!url.startsWith(SUPABASE_PREFIX)) return url;
   return `${prefix}images/units/${localImageName(url)}`;
 }
+
+export function collectImageCandidates(...values) {
+  const out = [];
+  const seen = new Set();
+  for (const raw of values) {
+    const sanitized = sanitizeImageUrl(raw);
+    if (!sanitized) continue;
+    const resolved = resolveImageUrl(sanitized);
+    if (!resolved || seen.has(resolved)) continue;
+    seen.add(resolved);
+    out.push(resolved);
+  }
+  return out;
+}

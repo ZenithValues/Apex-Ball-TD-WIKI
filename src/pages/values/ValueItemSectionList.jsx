@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import PageShell from '../../components/PageShell';
 import WikiSectionHeader from '../../components/wiki/WikiSectionHeader';
@@ -9,8 +9,27 @@ import { sectionArtFor } from '../../config/sectionArt';
 import { ALL_ITEMS, CRATES } from '../../data/items';
 import { itemIconFor } from '../../config/itemIcons';
 import { useData } from '../../context/DataContext';
-import { resolveImageUrl } from '../../utils/localAssets';
+import { collectImageCandidates } from '../../utils/localAssets';
 import './ValueItemSectionList.css';
+
+function ValueItemArt({ item, fallbackLabel }) {
+  const candidates = collectImageCandidates(item.imageUrl, item.image_url, item.image);
+  const [idx, setIdx] = useState(0);
+  const key = candidates.join('|');
+  useEffect(() => {
+    setIdx(0);
+  }, [key]);
+  const src = candidates[idx] || null;
+  return (
+    <div className="value-item-art" aria-hidden="true">
+      {src ? (
+        <img key={src} src={src} alt="" loading="lazy" onError={() => setIdx((i) => i + 1)} />
+      ) : (
+        <span className="value-item-glyph">{itemIconFor(item.group || fallbackLabel)}</span>
+      )}
+    </div>
+  );
+}
 
 /**
  * Values → <item type>.
@@ -127,13 +146,7 @@ export default function ValueItemSectionList({ sectionPath = null, section: sect
           {items.map((item) => (
             <article key={item.slug} className="value-item-card card" data-item-slug={item.slug}>
               <div className="value-item-card-head">
-                <div className="value-item-art" aria-hidden="true">
-                  {item.imageUrl || item.image ? (
-                    <img src={resolveImageUrl(item.imageUrl || item.image)} alt="" loading="lazy" />
-                  ) : (
-                    <span className="value-item-glyph">{itemIconFor(item.group || section.label)}</span>
-                  )}
-                </div>
+                <ValueItemArt item={item} fallbackLabel={section.label} />
                 <div className="value-item-card-text">
                   <strong>{item.name || item.slug}</strong>
                   <small style={{ color: accent }}>{item.group || section.label}</small>

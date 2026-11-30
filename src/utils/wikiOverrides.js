@@ -8,10 +8,15 @@ function cleanEmpty(value) {
 export function rowToWikiOverride(row, slug) {
   const targetRow = row || (slug ? staticOverridesJson?.wikiOverrides?.[slug] : null);
   if (!targetRow) return null;
+  const primaryImage = cleanEmpty(targetRow.image_url) ?? cleanEmpty(targetRow.imageUrl);
+  const altImage = cleanEmpty(targetRow.imageUrl) && cleanEmpty(targetRow.imageUrl) !== primaryImage
+    ? cleanEmpty(targetRow.imageUrl)
+    : undefined;
   return {
     name: cleanEmpty(targetRow.name),
     rarity: cleanEmpty(targetRow.rarity),
-    imageUrl: cleanEmpty(targetRow.image_url),
+    imageUrl: primaryImage,
+    fallbackImageUrl: altImage,
     description: cleanEmpty(targetRow.description),
     type: cleanEmpty(targetRow.type),
     rawType: cleanEmpty(targetRow.raw_type),

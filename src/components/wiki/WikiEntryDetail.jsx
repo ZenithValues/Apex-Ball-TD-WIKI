@@ -1,4 +1,5 @@
-import { resolveImageUrl } from '../../utils/localAssets';
+import { useEffect, useState } from 'react';
+import { collectImageCandidates } from '../../utils/localAssets';
 import './WikiEntryDetail.css';
 
 /**
@@ -38,6 +39,13 @@ export default function WikiEntryDetail({
   const visibleFacts = facts.filter((fact) => fact && fact.value !== null && fact.value !== undefined && String(fact.value).trim() !== '');
   const visibleSections = sections.filter((section) => section && hasContent(section));
   const nothing = !summary && !visibleFacts.length && !visibleSections.length;
+  const imageCandidates = collectImageCandidates(image);
+  const [imgIdx, setImgIdx] = useState(0);
+  const candidatesKey = imageCandidates.join('|');
+  useEffect(() => {
+    setImgIdx(0);
+  }, [candidatesKey]);
+  const artSrc = imageCandidates[imgIdx] || null;
 
   return (
     <div className="wxd" style={{ '--wxd-accent': accent }}>
@@ -46,8 +54,8 @@ export default function WikiEntryDetail({
       <header className="wxd-hero">
         <span className="wxd-hero-glow" aria-hidden="true" />
         <div className="wxd-art">
-          {image
-            ? <img src={resolveImageUrl(image)} alt={title} className="wxd-art-img" loading="lazy" decoding="async" />
+          {artSrc
+            ? <img key={artSrc} src={artSrc} alt={title} className="wxd-art-img" loading="lazy" decoding="async" onError={() => setImgIdx((i) => i + 1)} />
             : <span className="wxd-art-mono" aria-hidden="true">{initials(title)}</span>}
         </div>
         <div className="wxd-hero-copy">

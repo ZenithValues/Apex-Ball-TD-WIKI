@@ -5,7 +5,8 @@ import './SpreadsheetMode.css';
 import Dropdown from '../Dropdown';
 import { makeSpreadsheetRow } from '../../utils/spreadsheetValues';
 import { parseCompactValue, formatSiteNumber, isSpecialBaseValue } from '../../utils/formatNumber';
-import { resolveImageUrl } from '../../utils/localAssets';
+import { collectImageCandidates } from '../../utils/localAssets';
+import { getPublicUnitIcon, getUnitIcon } from '../../data/unitIcons';
 
 // SPREADSHEET MODE — bulk value editing (v3, 2026-11-12).
 //   * EVERYTHING is visible by default. Columns can still be hidden, but the
@@ -107,9 +108,17 @@ function NumCell({ rowIdx, col, value, disabled, onChange, onKey }) {
   );
 }
 
-function UnitAvatar({ imageUrl }) {
-  return imageUrl
-    ? <img className="sms-unit-img" src={resolveImageUrl(imageUrl)} alt="" loading="lazy" decoding="async" />
+function UnitAvatar({ slug, imageUrl }) {
+  const shiny = Boolean(slug?.startsWith('shiny-'));
+  const candidates = useMemo(
+    () => collectImageCandidates(imageUrl, getUnitIcon(slug, shiny), getPublicUnitIcon(slug, shiny)),
+    [imageUrl, slug, shiny]
+  );
+  const [idx, setIdx] = useState(0);
+  useEffect(() => { setIdx(0); }, [candidates]);
+  const src = candidates[idx] || null;
+  return src
+    ? <img key={src} className="sms-unit-img" src={src} alt="" loading="lazy" decoding="async" onError={() => setIdx((i) => i + 1)} />
     : <span className="sms-unit-img fallback" aria-hidden="true" />;
 }
 
@@ -280,7 +289,7 @@ export default function SpreadsheetMode({ units, valueRows, onSaveRows, saving, 
           {rows.map((row) => (
             <div key={row.slug} className={`sms-card${isDirty(row.slug) ? ' dirty' : ''}`}>
               <div className="sms-card-head">
-                <UnitAvatar imageUrl={row.imageUrl} />
+                <UnitAvatar slug={row.slug} imageUrl={row.imageUrl} />
                 <strong className="sms-card-name">{row.name}</strong>
                 <span className="sms-card-rarity" style={{ color: getRarityGlow(row.rarity) }}>{row.rarity}</span>
               </div>
@@ -343,7 +352,7 @@ export default function SpreadsheetMode({ units, valueRows, onSaveRows, saving, 
               {rows.map((row, idx) => (
                 <tr key={row.slug} className={isDirty(row.slug) ? 'sms-row-dirty' : ''}>
                   <td className="sms-td-name">
-                    <UnitAvatar imageUrl={row.imageUrl} />
+                    <UnitAvatar slug={row.slug} imageUrl={row.imageUrl} />
                     <span className="sms-unit-id">
                       <span className="sms-unit-name" title={row.name}>{row.name}</span>
                       <span className="sms-unit-rarity" style={{ color: getCardGlow(row) }}>{row.rarity}</span>

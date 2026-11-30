@@ -285,4 +285,57 @@ describe('truthful audit storage', () => {
     expect(storedAfterFailure[email]).toBe(claimed.passcode);
     expect(storedAfterFailure[secondEmail]).toBe(secondPass);
   });
+
+  it('stores and serves /image/:slug as binary bytes (never root status JSON) and falls back to inline data URLs', async () => {
+    const samplePng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+
+    const unauthPut = await call('/image/ball', {
+      method: 'PUT',
+      body: JSON.stringify({ image: samplePng }),
+    });
+    expect(unauthPut.status).toBe(401);
+
+    const putRes = await call('/image/ball', {
+      method: 'PUT',
+      headers: auth,
+      body: JSON.stringify({ image: samplePng }),
+    });
+    expect(putRes.status).toBe(200);
+    const putBody = await putRes.json();
+    expect(putBody.url).toMatch(/^\/image\/ball\?v=\d+$/);
+
+    const getRes = await call('/image/ball');
+    expect(getRes.status).toBe(200);
+    expect(getRes.headers.get('content-type')).toBe('image/png');
+    const bytes = new Uint8Array(await getRes.arrayBuffer());
+    expect(bytes.length).toBe(68);
+    expect(bytes[0]).toBe(0x89); // PNG magic byte
+
+    const etag = getRes.headers.get('etag');
+    const cachedRes = await call('/image/ball', { headers: { 'If-None-Match': etag } });
+    expect(cachedRes.status).toBe(304);
+
+    // Inline fallback when unitImage:<slug> KV key is missing
+    const bundle = JSON.parse(database.get('staticOverrides'));
+    bundle.wikiOverrides['shiny-poisonball'] = { name: 'Shiny PoisonBall', imageUrl: samplePng };
+    database.set('staticOverrides', JSON.stringify(bundle));
+    const fallbackRes = await call('/image/shiny-poisonball');
+    expect(fallbackRes.status).toBe(200);
+    expect(fallbackRes.headers.get('content-type')).toBe('image/png');
+
+    // Missing image returns 404 JSON instead of 200 status JSON
+    const missingRes = await call('/image/does-not-exist');
+    expect(missingRes.status).toBe(404);
+
+    // Wiki override keeps image_url and imageUrl synchronized
+    const syncRes = await call('/overrides/wiki/poisonball', {
+      method: 'POST',
+      headers: auth,
+      body: JSON.stringify({ image_url: '/images/units/unit-images-poisonball-1784062254778-poisonball.png' }),
+    });
+    expect(syncRes.status).toBe(200);
+    const updated = JSON.parse(database.get('staticOverrides'));
+    expect(updated.wikiOverrides.poisonball.image_url).toBe('/images/units/unit-images-poisonball-1784062254778-poisonball.png');
+    expect(updated.wikiOverrides.poisonball.imageUrl).toBe('/images/units/unit-images-poisonball-1784062254778-poisonball.png');
+  });
 });

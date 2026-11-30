@@ -126,6 +126,33 @@ let IN_MEMORY_BUG_REPORTS = null;
 let IN_MEMORY_ANNOUNCEMENTS_FALLBACK = null;
 let IN_MEMORY_MAINTENANCE_FALLBACK = null;
 let IN_MEMORY_FANART_FALLBACK = null;
+const IN_MEMORY_UNIT_IMAGES_FALLBACK = new Map();
+
+function syncImageAliases(incoming) {
+  if (!incoming || typeof incoming !== 'object') return incoming;
+  const hasSnake = Object.prototype.hasOwnProperty.call(incoming, 'image_url');
+  const hasCamel = Object.prototype.hasOwnProperty.call(incoming, 'imageUrl');
+  if (hasSnake && !hasCamel) incoming.imageUrl = incoming.image_url;
+  else if (hasCamel && !hasSnake) incoming.image_url = incoming.imageUrl;
+  return incoming;
+}
+
+async function findInlineImageFallback(env, slug) {
+  if (!slug) return null;
+  try {
+    const bundle = await readOverridesBundle(env);
+    for (const sectionKey of Object.values(BUNDLE_SECTIONS)) {
+      const row = bundle?.[sectionKey]?.[slug];
+      if (!row || typeof row !== 'object') continue;
+      for (const candidate of [row.image_url, row.imageUrl]) {
+        if (typeof candidate === 'string' && /^data:image\/[a-zA-Z0-9.+-]+;base64,/i.test(candidate)) {
+          return candidate;
+        }
+      }
+    }
+  } catch { /* ignore fallback errors */ }
+  return null;
+}
 
 // ---- Per-isolate hot-path caches -------------------------------------------
 // An isolate serves many requests. KV is still the single source of truth;
@@ -2104,26 +2131,39 @@ async function handleRequest(request, env, ctx) {
   if (imageSeg[0] === 'image' && imageSeg.length === 2) {
     const imageSlug = decodeURIComponent(imageSeg[1]);
     const imageKey = `unitImage:${imageSlug}`;
-    if (request.method === 'GET') {
+    if (request.method === 'GET' || request.method === 'HEAD') {
       let stored = null;
-      try { stored = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get(imageKey) : null; } catch { /* treat as missing */ }
+      try {
+        stored = env.APEX_OVERRIDES
+          ? await env.APEX_OVERRIDES.get(imageKey)
+          : (IN_MEMORY_UNIT_IMAGES_FALLBACK.get(imageKey) || null);
+      } catch { /* treat as missing */ }
+      if (!stored) stored = await findInlineImageFallback(env, imageSlug);
       if (!stored) {
         return new Response(JSON.stringify({ error: 'No image stored for this unit.' }), {
           status: 404, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...corsFor(request) },
         });
       }
-      const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.*)$/s.exec(stored);
+      const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.*)$/is.exec(stored);
       if (!match) {
         // An http(s) URL was stored: redirect the <img> straight at it.
         return new Response(null, { status: 302, headers: { Location: stored, 'Cache-Control': 'no-store', ...corsFor(request) } });
       }
-      const [, mime, base64] = match;
-      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-      const etag = `W/"img-${imageSlug}-${bytes.length}-${base64.length}"`;
-      if (request.headers.get('If-None-Match') === etag) {
-        return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control': 'public, max-age=60' } });
+      const [, mime, rawBase64] = match;
+      let bytes;
+      try {
+        const cleanBase64 = rawBase64.replace(/\s+/g, '');
+        bytes = Uint8Array.from(atob(cleanBase64), (c) => c.charCodeAt(0));
+      } catch {
+        return new Response(JSON.stringify({ error: 'Stored image payload is corrupt.' }), {
+          status: 422, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...corsFor(request) },
+        });
       }
-      return new Response(bytes, {
+      const etag = `W/"img-${imageSlug}-${bytes.length}-${rawBase64.length}"`;
+      if (request.headers.get('If-None-Match') === etag) {
+        return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control': 'public, max-age=60', ...corsFor(request) } });
+      }
+      return new Response(request.method === 'HEAD' ? null : bytes, {
         status: 200,
         headers: {
           'Content-Type': mime,
@@ -2146,7 +2186,7 @@ async function handleRequest(request, env, ctx) {
       }
       const payload = await request.json().catch(() => null);
       const image = typeof payload?.image === 'string' ? payload.image : null;
-      if (!image || !/^data:image\/[a-zA-Z0-9.+-]+;base64,/.test(image)) {
+      if (!image || !/^data:image\/[a-zA-Z0-9.+-]+;base64,/i.test(image)) {
         return new Response(JSON.stringify({ error: 'Send { image: "data:image/...;base64,..." }.' }), {
           status: 400, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
         });
@@ -2160,8 +2200,12 @@ async function handleRequest(request, env, ctx) {
       }
       WRITES_IN_REQUEST = 0;
       try {
-        await env.APEX_OVERRIDES.put(imageKey, image);
-        countWrite();
+        if (env.APEX_OVERRIDES) {
+          await env.APEX_OVERRIDES.put(imageKey, image);
+          countWrite();
+        } else {
+          IN_MEMORY_UNIT_IMAGES_FALLBACK.set(imageKey, image);
+        }
       } catch (e) {
         return kvWriteFailure(e);
       }
@@ -2860,7 +2904,7 @@ async function handleRequest(request, env, ctx) {
         if (!item.row || typeof item.row !== 'object' || Array.isArray(item.row)) {
           return new Response(JSON.stringify({ error: `Invalid row payload for ${item.slug}` }), { status: 400, headers: { 'Content-Type': 'application/json' } });
         }
-        const incoming = Object.fromEntries(Object.entries(item.row).filter(([, v]) => v !== undefined));
+        const incoming = syncImageAliases(Object.fromEntries(Object.entries(item.row).filter(([, v]) => v !== undefined)));
         if (item.section === 'value' || item.section === 'item') incoming.updated_by_name = publicName(cleanEmail);
         const existing = bundle[item.sectionKey][item.slug];
         bundle[item.sectionKey][item.slug] = existing && typeof existing === 'object' && !Array.isArray(existing)
@@ -2951,9 +2995,9 @@ async function handleRequest(request, env, ctx) {
       // wiki save that doesn't include rarity) must not erase the stored
       // value — replacing rows is how units lost their rarity and vanished.
       const existing = bundle[sectionKey][slug];
-      const incoming = Object.fromEntries(
+      const incoming = syncImageAliases(Object.fromEntries(
         Object.entries(entry).filter(([, v]) => v !== undefined)
-      );
+      ));
       // Server-side byline: never trust a client-supplied display name.
       if (section === 'value' || section === 'item') incoming.updated_by_name = publicName(cleanEmail);
       bundle[sectionKey][slug] = existing && typeof existing === 'object' && !Array.isArray(existing)

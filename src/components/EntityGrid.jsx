@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getRarityPalette, getCardGlow, unitIsShiny } from '../data/taxonomy';
 import { getBaseStats, getUnitDps } from '../utils/unitStats';
@@ -11,7 +12,22 @@ import ExistCountBadge from './ExistCountBadge';
 import StatPillow from './StatPillow';
 import './EntityGrid.css';
 import './UnitValueCard.css';
-import { resolveImageUrl } from '../utils/localAssets';
+import { resolveImageUrl, sanitizeImageUrl } from '../utils/localAssets';
+
+function EntityCardImage({ imageUrl, name, initials }) {
+  const safeSrc = resolveImageUrl(sanitizeImageUrl(imageUrl));
+  const [broken, setBroken] = useState(false);
+  useEffect(() => { setBroken(false); }, [safeSrc]);
+
+  if (!safeSrc || broken) {
+    return (
+      <div className="entity-card-placeholder" aria-hidden="true">
+        <span className="entity-card-monogram">{initials}</span>
+      </div>
+    );
+  }
+  return <img src={safeSrc} alt={name} className="entity-card-img" onError={() => setBroken(true)} />;
+}
 
 export default function EntityGrid({ entities, linkBase, renderMeta, emptyLabel, rarityAccent, originDividers = false, accent = null }) {
   const highlighted = useScrollToHighlight();
@@ -141,13 +157,7 @@ export default function EntityGrid({ entities, linkBase, renderMeta, emptyLabel,
           >
             {accent && <span className="entity-card-stripe" aria-hidden="true" />}
             <div className="entity-card-image-wrap">
-              {imageUrl ? (
-                <img src={resolveImageUrl(imageUrl)} alt={e.name} className="entity-card-img" />
-              ) : (
-                <div className="entity-card-placeholder" aria-hidden="true">
-                  <span className="entity-card-monogram">{initials}</span>
-                </div>
-              )}
+              <EntityCardImage imageUrl={imageUrl} name={e.name} initials={initials} />
             </div>
 
             <div className="entity-card-inner">

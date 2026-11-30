@@ -15,6 +15,8 @@ import { getDisplayName } from '../../utils/teamMembers';
 import { OVERPAY_OPTIONS, UNDERPAY_OPTIONS, OVERPAY_COLORS, UNDERPAY_COLORS } from '../../utils/overpayOptions';
 import EditorLeaderboard from './EditorLeaderboard';
 import { UNIT_TAGS, normalizeUnitTag } from '../../utils/originTag';
+import { collectImageCandidates } from '../../utils/localAssets';
+import { getPublicUnitIcon, getUnitIcon } from '../../data/unitIcons';
 
 const TRENDS = [
   { value: 'stable', label: 'Stable' },
@@ -489,8 +491,32 @@ export function ValueEditor({ unit, meta = null, form = {}, tradeValue = 0, sele
 
 export function WikiEditor({ unit, form = {}, selectedRow, updateField, imageFile, setImageFile, saveWiki, resetWiki, refresh, saving, message, messageAction, dirty, imageMap = {}, wikiRows = [], canDeleteUnit, onDeleteUnit }) {
   const [dragging, setDragging] = useState(false);
+  const [objectUrl, setObjectUrl] = useState(null);
+  const [previewIdx, setPreviewIdx] = useState(0);
   const safeUnit = unit || { slug: 'ball', name: 'Ball', rarity: 'Normie', type: 'DPS' };
-  const previewSrc = imageFile ? URL.createObjectURL(imageFile) : form.imageUrl;
+  const isShiny = isShinyRarity(safeUnit.rarity) || String(safeUnit.slug || '').startsWith('shiny-');
+  useEffect(() => {
+    if (!imageFile) {
+      setObjectUrl(null);
+      return undefined;
+    }
+    const nextUrl = URL.createObjectURL(imageFile);
+    setObjectUrl(nextUrl);
+    return () => URL.revokeObjectURL(nextUrl);
+  }, [imageFile]);
+  const previewCandidates = collectImageCandidates(
+    objectUrl,
+    form.imageUrl,
+    safeUnit.fallbackImageUrl,
+    safeUnit.imageUrl,
+    getUnitIcon(safeUnit.slug, isShiny),
+    getPublicUnitIcon(safeUnit.slug, isShiny),
+  );
+  const candidatesKey = previewCandidates.join('|');
+  useEffect(() => {
+    setPreviewIdx(0);
+  }, [candidatesKey]);
+  const previewSrc = previewCandidates[previewIdx] || null;
   const safeUpgrades = ensureArray(form.upgradeForms);
 
   async function acceptImage(file) {
@@ -538,7 +564,7 @@ export function WikiEditor({ unit, form = {}, selectedRow, updateField, imageFil
             onPaste={onPaste}
           >
             {previewSrc ? (
-              <img src={previewSrc} alt="Selected unit preview" className="admin-image-preview" />
+              <img key={previewSrc} src={previewSrc} alt="Selected unit preview" className="admin-image-preview" onError={() => setPreviewIdx((i) => i + 1)} />
             ) : (
               <strong>Drop unit artwork image here</strong>
             )}
