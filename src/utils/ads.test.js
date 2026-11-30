@@ -104,13 +104,53 @@ describe('AdsTerra launch & placement configuration', () => {
     expect(csp).toContain("form-action 'self'");
   });
 
-  it('excludes legal, admin, theme-editor and unknown routes', () => {
+  it('excludes legal, admin, theme-editor and unknown routes while allowing minigames', () => {
     expect(isAdsAllowedPath('/privacy')).toBe(false);
     expect(isAdsAllowedPath('/terms')).toBe(false);
     expect(isAdsAllowedPath('/admin')).toBe(false);
     expect(isAdsAllowedPath('/theme-editor')).toBe(false);
+    expect(isAdsAllowedPath('/achievements')).toBe(false);
     expect(isAdsAllowedPath('/not-a-page')).toBe(false);
     expect(isAdsAllowedPath('/wiki')).toBe(true);
     expect(isAdsAllowedPath('/values/calculator')).toBe(true);
+    expect(isAdsAllowedPath('/minigames')).toBe(true);
+    expect(isAdsAllowedPath('/minigames/ball-knowledge')).toBe(true);
+    expect(isAdsAllowedPath('/minigames/ballonomics')).toBe(true);
+    expect(isAdsAllowedPath('/minigames/balling')).toBe(true);
+  });
+
+  it('keeps optional multi-unit sizes disabled until keys are configured and avoids duplicate slots on shared pages', () => {
+    for (const optionalSlot of ['banner300x250', 'banner468x60', 'banner160x600', 'banner160x300']) {
+      expect(resolvePlacement(optionalSlot, false, 'apexballvalueswiki.github.io')).toBeNull();
+      expect(resolvePlacement(optionalSlot, false, 'zenithvalues.github.io')).toBeNull();
+    }
+
+    // WikiHome, ValuesHome, TradeCalculator inherit top banner + bottom native from PageShell
+    for (const rel of [
+      'src/pages/wiki/WikiHome.jsx',
+      'src/pages/values/ValuesHome.jsx',
+      'src/pages/values/TradeCalculator.jsx',
+    ]) {
+      const src = readFileSync(resolve(process.cwd(), rel), 'utf8');
+      expect(src).not.toContain('<AdSlot');
+    }
+
+    const shellSrc = readFileSync(resolve(process.cwd(), 'src/components/PageShell.jsx'), 'utf8');
+    expect(shellSrc.match(/placement="banner"/g)?.length || 0).toBe(1);
+    expect(shellSrc.match(/placement="native"/g)?.length || 0).toBe(1);
+
+    const homeSrc = readFileSync(resolve(process.cwd(), 'src/pages/Home.jsx'), 'utf8');
+    expect(homeSrc.match(/placement="banner"/g)?.length || 0).toBe(1);
+    expect(homeSrc.match(/placement="native"/g)?.length || 0).toBe(1);
+
+    for (const rel of [
+      'src/pages/minigames/MinigamesHome.jsx',
+      'src/pages/minigames/Ballonomics.jsx',
+      'src/pages/minigames/Balling.jsx',
+    ]) {
+      const src = readFileSync(resolve(process.cwd(), rel), 'utf8');
+      expect(src.match(/placement="banner"/g)?.length || 0).toBe(1);
+      expect(src.match(/placement="native"/g)?.length || 0).toBe(1);
+    }
   });
 });

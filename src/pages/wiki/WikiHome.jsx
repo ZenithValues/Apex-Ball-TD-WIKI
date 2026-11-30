@@ -33,7 +33,6 @@ const WIKI_SECTION_LINKS = [
 
 import DepthScene from '../../components/DepthScene';
 import KineticText from '../../components/KineticText';
-import AdSlot from '../../components/AdSlot';
 
 export default function WikiHome() {
   // Counts come from the LIVE roster, so editor-added / deleted units and
@@ -128,7 +127,6 @@ export default function WikiHome() {
           })}
         </div>
       </section>
-      <AdSlot placement="native" />
     </PageShell>
   );
 }

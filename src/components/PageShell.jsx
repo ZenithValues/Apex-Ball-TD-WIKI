@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import Sidebar from './Sidebar';
+import AdSlot from './AdSlot';
 import { VALUES_NAV, WIKI_NAV } from '../config/navigation';
 import './PageShell.css';
 
-export default function PageShell({ sidebarTitle, navTree, sidebar, children }) {
+export default function PageShell({ sidebarTitle, navTree, sidebar, showAds = true, children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const openMobileNav = useCallback(() => setMobileOpen(true), []);
   const closeMobileNav = useCallback(() => setMobileOpen(false), []);
@@ -54,7 +55,12 @@ export default function PageShell({ sidebarTitle, navTree, sidebar, children }) 
         )}
       </AnimatePresence>
 
-      <main className="page-content">{children}</main>
+      <main className="page-content">
+        {showAds && <AdSlot placement="banner" className="apex-ad-shell-banner" />}
+        {children}
+        {showAds && <AdSlot placement="banner300x250" className="apex-ad-shell-mid" />}
+        {showAds && <AdSlot placement="native" className="apex-ad-shell-native" />}
+      </main>
     </div>
   );
 }

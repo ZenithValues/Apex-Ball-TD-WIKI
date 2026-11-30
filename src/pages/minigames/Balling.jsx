@@ -27,6 +27,7 @@ import { hintBalance, spendHint, grantHint, HINTS_EVENT } from '../../utils/hint
 import { useWikiImageOverrides } from '../../hooks/useWikiImageOverrides';
 import Autocomplete from '../../components/Autocomplete';
 import KineticText from '../../components/KineticText';
+import AdSlot from '../../components/AdSlot';
 
 const STATS_KEY = 'apex-balling-stats-v1';
 const USER_SEED_KEY = 'apex-balling-user-seed-v1';
@@ -347,10 +348,6 @@ export default function Balling() {
       </main>
     );
   }
-  if (pool.length === 0) {
-    return <main className="mg-page"><div className="mg-panel"><KineticText as="h1" text="Balling" /><p>No unit art available yet.</p></div></main>;
-  }
-
   return (
     <main className="mg-page">
       <header className="mg-hero">
@@ -361,7 +358,13 @@ export default function Balling() {
         <p className="mg-time-note">Daily resets at 3PM EST. Solve at fewer pixels = more points.</p>
       </header>
 
-      <section className="mg-mode-bar">
+      <AdSlot placement="banner" className="apex-ad-shell-banner" />
+
+      {pool.length === 0 ? (
+        <section className="mg-panel"><p>No unit art available yet.</p></section>
+      ) : (
+        <>
+          <section className="mg-mode-bar">
         <button type="button" className={mode === 'daily' ? 'mg-mode active' : 'mg-mode'} onClick={() => { setMode('daily'); setShareMessage(''); }}>
           📅 Daily
         </button>
@@ -465,6 +468,9 @@ export default function Balling() {
           </div>
         )}
       </section>
+        </>
+      )}
+      <AdSlot placement="native" />
     </main>
   );
 }

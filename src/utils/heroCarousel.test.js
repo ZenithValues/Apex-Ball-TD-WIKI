@@ -5,7 +5,7 @@ import {
 } from './heroCarousel';
 
 const expectedSlugs = [
-  'wukong', 'brainball', 'fancyball', 'hephaestus', 'autumn', 'baller',
+  'wukong', 'shadow-prince', 'nightmare-ball', 'jester', 'brainball', 'fancyball', 'hephaestus', 'autumn', 'baller',
   'showman', 'omega-knight', 'golem', 'dictator', 'plasma', 'mummy',
   'frutiger', 'king-ball', 'laser-minigunner', 'party-man', 'elf-commander',
   'overclocked-overlord', 'hacker-ball', 'forest-ball',
@@ -13,11 +13,11 @@ const expectedSlugs = [
 ];
 
 describe('supplied artwork rotation', () => {
-  it('contains only the thirty-six supplied images, in their provided order', () => {
+  it('contains only the thirty-nine supplied images, in their provided order', () => {
     expect(HERO_ARTWORK.map((item) => item.slug)).toEqual(expectedSlugs);
-    expect(new Set(HERO_ARTWORK.map((item) => item.image)).size).toBe(36);
+    expect(new Set(HERO_ARTWORK.map((item) => item.image)).size).toBe(39);
     expect(HERO_ARTWORK.every((item) => item.image.includes('/provided/') && item.name)).toBe(true);
-    expect(new Set(HERO_ARTWORK.map((item) => item.desktopImage)).size).toBe(36);
+    expect(new Set(HERO_ARTWORK.map((item) => item.desktopImage)).size).toBe(39);
     expect(HERO_ARTWORK.every((item) => item.desktopImage.includes('/hero-desktop/')
       && item.desktopImage.split('/').at(-1).replace(/\.webp$/, '') === item.image.split('/').at(-1).replace(/\.png$/, ''))).toBe(true);
     expect(HERO_ROTATION_MS).toBe(5000);
@@ -45,11 +45,11 @@ describe('decoded hero transition queue', () => {
     let slides = requestHeroSlide(initial(), HERO_ARTWORK, 1, 1);
     slides = requestHeroSlide(slides, HERO_ARTWORK, 2, 1);
     expect(slides.current.artwork.slug).toBe('wukong');
-    expect(slides.pending.artwork.slug).toBe('fancyball');
+    expect(slides.pending.artwork.slug).toBe(expectedSlugs[2]);
     expect(readyHeroSlide(slides, 1, 2)).toBe(slides);
     slides = readyHeroSlide(slides, 2, 2);
     expect(slides.previous.artwork.slug).toBe('wukong');
-    expect(slides.current.artwork.slug).toBe('fancyball');
+    expect(slides.current.artwork.slug).toBe(expectedSlugs[2]);
     expect(slides.pending).toBeNull();
   });
 
@@ -62,13 +62,13 @@ describe('decoded hero transition queue', () => {
     slides = requestHeroSlide(slides, HERO_ARTWORK, 3, 1);
     expect(readyHeroSlide(slides, 2, 3)).toBe(slides);
     slides = readyHeroSlide(slides, 3, 3);
-    expect(slides.current.artwork.slug).toBe('brainball');
+    expect(slides.current.artwork.slug).toBe(expectedSlugs[1]);
     expect(slides.previous.artwork.slug).toBe('wukong');
-    expect(slides.pending.artwork.slug).toBe('hephaestus');
+    expect(slides.pending.artwork.slug).toBe(expectedSlugs[3]);
     expect(finishHeroTransition(slides, 999, 3)).toBe(slides);
     slides = finishHeroTransition(slides, 0, 3);
-    expect(slides.previous.artwork.slug).toBe('brainball');
-    expect(slides.current.artwork.slug).toBe('hephaestus');
+    expect(slides.previous.artwork.slug).toBe(expectedSlugs[1]);
+    expect(slides.current.artwork.slug).toBe(expectedSlugs[3]);
     expect(slides.pending).toBeNull();
     slides = finishHeroTransition(slides, 1, 3);
     expect(slides.previous).toBeNull();
@@ -79,12 +79,12 @@ describe('decoded hero transition queue', () => {
     slides = readyHeroSlide(slides, 1, 1);
     slides = requestHeroSlide(slides, HERO_ARTWORK, 2, 1);
     slides = finishHeroTransition(slides, 0, 2);
-    expect(slides.current.artwork.slug).toBe('brainball');
+    expect(slides.current.artwork.slug).toBe(expectedSlugs[1]);
     expect(slides.previous).toBeNull();
-    expect(slides.pending.artwork.slug).toBe('fancyball');
+    expect(slides.pending.artwork.slug).toBe(expectedSlugs[2]);
     slides = readyHeroSlide(slides, 2, 2);
-    expect(slides.previous.artwork.slug).toBe('brainball');
-    expect(slides.current.artwork.slug).toBe('fancyball');
+    expect(slides.previous.artwork.slug).toBe(expectedSlugs[1]);
+    expect(slides.current.artwork.slug).toBe(expectedSlugs[2]);
   });
 
   it('cancels a request that returns to the current image', () => {

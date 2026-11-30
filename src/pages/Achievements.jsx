@@ -20,7 +20,7 @@ export default function Achievements() {
   });
 
   return (
-    <PageShell sidebarTitle="" navTree={[]}>
+    <PageShell sidebarTitle="" navTree={[]} showAds={false}>
       <PageIntro title="Achievements" cutoutVariant="king">
         <p>Track your progress and unlock badges across the WIKI, Trade Calculator, and Minigames.</p>
         <div className="ach-summary">

@@ -43,3 +43,12 @@
   align-items: center;
   justify-content: center;
 }
+
+.apex-ad-shell-banner {
+  margin: 0 auto 24px;
+  padding: 10px 14px 12px;
+}
+
+.apex-ad-shell-native {
+  margin: 36px auto 8px;
+}

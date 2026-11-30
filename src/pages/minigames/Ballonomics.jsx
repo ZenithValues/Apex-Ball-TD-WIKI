@@ -25,6 +25,7 @@ import {
 import { incrementStat } from '../../utils/achievements';
 import './Minigames.css';
 import KineticText from '../../components/KineticText';
+import AdSlot from '../../components/AdSlot';
 
 const STATS_KEY = 'apex-ballonomics-stats-v1';
 const USER_SEED_KEY = 'apex-ballonomics-user-seed-v1';
@@ -216,14 +217,6 @@ export default function Ballonomics() {
       </main>
     );
   }
-  if (pool.length < 2) {
-    return (
-      <main className="mg-page">
-        <div className="mg-panel"><KineticText as="h1" text="Ballonomics" /><p>No valued units available yet.</p></div>
-      </main>
-    );
-  }
-
   return (
     <main className="mg-page">
       <header className="mg-hero">
@@ -234,7 +227,13 @@ export default function Ballonomics() {
         <p className="mg-time-note">Daily resets at 3PM EST. Daily streak needs {WIN_THRESHOLD}/{CHAIN_LENGTH - 1} or better.</p>
       </header>
 
-      <section className="mg-mode-bar">
+      <AdSlot placement="banner" className="apex-ad-shell-banner" />
+
+      {pool.length < 2 ? (
+        <section className="mg-panel"><p>No valued units available yet.</p></section>
+      ) : (
+        <>
+          <section className="mg-mode-bar">
         <button type="button" className={mode === 'daily' ? 'mg-mode active' : 'mg-mode'} onClick={() => { setMode('daily'); setReveal(null); }}>
           📅 Daily
         </button>
@@ -406,6 +405,9 @@ export default function Ballonomics() {
           </>
         )}
       </section>
+        </>
+      )}
+      <AdSlot placement="native" />
     </main>
   );
 }

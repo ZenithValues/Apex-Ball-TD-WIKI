@@ -19,6 +19,7 @@ import Autocomplete from '../components/Autocomplete';
 import './BallKnowledge.css';
 import { hintBalance, spendHint, grantHint, HINTS_EVENT } from '../utils/hints';
 import KineticText from '../components/KineticText';
+import AdSlot from '../components/AdSlot';
 
 const STORAGE_PREFIX = 'apex-ball-knowledge';
 const STATS_KEY = 'apex-ball-knowledge-stats-v1';
@@ -533,6 +534,8 @@ export default function BallKnowledge() {
           <p className="bk-time-note">Level 7 loses DPS · 10 loses cost/DPS · 13 loses the level label · 16 is upgrade-name-only with a single guess.</p>
         </motion.section>
 
+        <AdSlot placement="banner" className="apex-ad-shell-banner" />
+
         <motion.section className="bk-mode-bar" variants={fadeUp} initial="initial" animate="animate" custom={0.05}>
           {Object.entries(MODES).map(([id, cfg]) => (
             <button key={id} type="button" className="bk-mode" onClick={() => setMode(id)}>
@@ -599,6 +602,7 @@ export default function BallKnowledge() {
             </div>
           )}
         </motion.section>
+        <AdSlot placement="native" />
       </main>
     );
   }
@@ -614,6 +618,8 @@ export default function BallKnowledge() {
         <p className="bk-tagline">Test your Ball TD unit knowledge.</p>
         <p className="bk-time-note">Personalized puzzle verified by global time. Normal/Hard/Impossible reset at 3PM EST. Nightmare resets every 3 days.</p>
       </motion.section>
+
+      <AdSlot placement="banner" className="apex-ad-shell-banner" />
 
       <motion.section className="bk-mode-bar" variants={fadeUp} initial="initial" animate="animate" custom={0.05}>
         {Object.entries(MODES).map(([id, cfg]) => (
@@ -701,6 +707,7 @@ export default function BallKnowledge() {
         )}
         {stats.wins > 0 && <GuessDistribution distribution={stats.guessDistribution} max={Math.max(...Object.values(stats.guessDistribution || {}), 1)} />}
       </motion.section>
+      <AdSlot placement="native" />
     </main>
   );
 }

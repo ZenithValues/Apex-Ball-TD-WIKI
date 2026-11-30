@@ -11,6 +11,7 @@ import kingBallDecoration from '../../assets/units/provided/kingball.png';
 import elfCommanderDecoration from '../../assets/units/provided/elfcommander.png';
 import './Minigames.css';
 import KineticText from '../../components/KineticText';
+import AdSlot from '../../components/AdSlot';
 
 const BK_STATS_KEY = 'apex-ball-knowledge-stats-v1';
 const BONO_STATS_KEY = 'apex-ballonomics-stats-v1';
@@ -78,6 +79,8 @@ export default function MinigamesHome() {
         <p className="mg-time-note">Daily puzzles reset at 3PM EST.</p>
       </motion.section>
 
+      <AdSlot placement="banner" />
+
       <motion.div className="mg-grid" variants={fadeUp} initial="initial" animate="animate" custom={0.08}>
         {games.map((game) => (
           <Link key={game.to} to={game.to} className="mg-card">
@@ -92,6 +95,8 @@ export default function MinigamesHome() {
           </Link>
         ))}
       </motion.div>
+
+      <AdSlot placement="native" />
     </main>
   );
 }

@@ -1,4 +1,4 @@
-/* Full-bleed resolution-adaptive hero — fills 100% of any viewport size */
+/* Full-bleed resolution-adaptive hero — darker void than the rest of the site */
 .apex-hero {
   position: relative;
   isolation: isolate;
@@ -7,8 +7,14 @@
   min-height: 100vh;
   min-height: 100dvh;
   color: var(--text);
-  background: transparent;
+  background: #000000;
+  background: color-mix(in srgb, var(--bg, #000000) 40%, #000000);
   z-index: 0;
+}
+
+html[data-apex-theme="daylight"] .apex-hero,
+html[data-apex-theme="paper-editorial"] .apex-hero {
+  background: color-mix(in srgb, var(--bg, #f2f5fa) 82%, #000000);
 }
 
 .hero-atmosphere {
@@ -17,10 +23,20 @@
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(135% 115% at 50% 48%,
-      color-mix(in srgb, var(--accent) calc(var(--hero-tint, 24%) * 1.15), transparent) 0%,
-      color-mix(in srgb, var(--accent) 4%, transparent) 55%,
-      transparent 100%);
+    radial-gradient(62% 54% at 50% 48%,
+      color-mix(in srgb, var(--accent) calc(var(--hero-tint, 24%) * 0.22), transparent) 0%,
+      transparent 72%),
+    radial-gradient(125% 108% at 50% 48%,
+      transparent 18%,
+      rgba(0, 0, 0, 0.78) 76%,
+      rgba(0, 0, 0, 0.96) 100%);
+}
+html[data-apex-theme="daylight"] .hero-atmosphere,
+html[data-apex-theme="paper-editorial"] .hero-atmosphere {
+  background:
+    radial-gradient(65% 55% at 50% 48%,
+      color-mix(in srgb, var(--accent) 8%, transparent) 0%,
+      transparent 72%);
 }
 .hero-atmosphere-canvas,
 .hero-atmosphere-canvas canvas {
@@ -107,6 +123,14 @@
 }
 .apex-hero-portrait.is-prepared .apex-hero-unit {
   filter: grayscale(1) contrast(1.32) brightness(0.94);
+}
+.apex-hero-art-layer[data-artwork="shadow-prince"] .apex-hero-portrait.is-prepared .apex-hero-unit,
+.apex-hero-art-layer[data-artwork="shadow-prince"] .apex-hero-unit {
+  filter: grayscale(1) contrast(1.06) brightness(1.22) drop-shadow(0 0 20px rgba(255, 255, 255, 0.22));
+}
+.apex-hero-art-layer[data-artwork="nightmare-ball"] .apex-hero-portrait.is-prepared .apex-hero-unit,
+.apex-hero-art-layer[data-artwork="nightmare-ball"] .apex-hero-unit {
+  filter: grayscale(1) contrast(1.16) brightness(1.08) drop-shadow(0 0 16px rgba(255, 255, 255, 0.16));
 }
 .apex-hero-unit-contrast {
   position: absolute;

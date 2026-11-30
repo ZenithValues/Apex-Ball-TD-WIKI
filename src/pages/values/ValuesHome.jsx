@@ -14,7 +14,6 @@ import '../wiki/WikiHome.css';
 
 import DepthScene from '../../components/DepthScene';
 import KineticText from '../../components/KineticText';
-import AdSlot from '../../components/AdSlot';
 
 export default function ValuesHome() {
   const { unitValues, wikiRows } = useData();
@@ -125,7 +124,6 @@ export default function ValuesHome() {
           })}
         </div>
       </section>
-      <AdSlot placement="native" />
     </PageShell>
   );
 }

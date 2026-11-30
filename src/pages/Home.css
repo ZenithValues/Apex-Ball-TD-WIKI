@@ -1,7 +1,20 @@
 /* Landing page: spacious product-led composition and theme-aware surfaces.
    Decorative art is separate from the original unit data. */
 .home-layout-wrapper { display: flex; justify-content: center; width: 100%; position: relative; }
-.home { flex: 1; min-width: 0; width: 100%; margin: 0 auto; padding: 0 0 100px; }
+.home { flex: 1; min-width: 0; width: 100%; margin: 0 auto; padding: 0; }
+.landing-surface {
+  position: relative;
+  padding: 0 0 100px;
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--bg-elevated, #090a0f) 91%, var(--text, #ffffff) 5%) 0%,
+      color-mix(in srgb, var(--bg-elevated, #08080b) 94%, var(--text, #ffffff) 3%) 100%);
+  border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+}
+html[data-apex-theme="daylight"] .landing-surface,
+html[data-apex-theme="paper-editorial"] .landing-surface {
+  background: var(--bg-elevated, #ffffff);
+}
 .home-side-ad { width: 160px; flex-shrink: 0; position: sticky; top: 80px; height: fit-content; margin-top: 80px; }
 .home-side-ad:empty { display: none; }
 @media (max-width: 1480px) { .home-side-ad { display: none !important; } }
@@ -238,7 +251,8 @@
   .landing-wiki-copy { padding: 20px 10px; }
 }
 @media (max-width: 760px) {
-  .home { padding-bottom: 76px; }
+  .home { padding-bottom: 0; }
+  .landing-surface { padding-bottom: 76px; }
   .landing-container { padding-left: 22px; padding-right: 22px; }
   .landing-intro { scroll-margin-top: 75px; padding-top: 76px; padding-bottom: 90px; }
   .landing-section-label { font-size: .63rem; padding-bottom: 19px; }
