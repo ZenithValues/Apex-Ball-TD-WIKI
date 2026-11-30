@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apex-values-offline-a8f60a9a';
+const CACHE_NAME = 'apex-values-offline-39a0af59';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './favicon.svg'];
 
 // Bump the cache with each coordinated frontend release so installed clients

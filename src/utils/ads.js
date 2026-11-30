@@ -198,12 +198,12 @@ export function buildAdsterraBannerSrcDoc(spec) {
   <head>
     <meta charset="utf-8" />
     <style>
-      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; display: grid; place-items: center; }
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; display: flex; align-items: center; justify-content: center; }
     </style>
   </head>
   <body>
-    <script type="text/javascript">var atOptions = ${optionsJson};</script>
-    <script type="text/javascript"${cfAsyncAttr} src="${invokeUrl}"></script>
+    <script type="text/javascript">var atOptions = ${optionsJson}; window.__apexAdError = false;</script>
+    <script type="text/javascript"${cfAsyncAttr} src="${invokeUrl}" onerror="window.__apexAdError=true"></script>
   </body>
 </html>`;
 }

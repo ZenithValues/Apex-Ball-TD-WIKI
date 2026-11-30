@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, it, expect, vi } from 'vitest';
@@ -88,22 +87,21 @@ describe('AdsTerra launch & placement configuration', () => {
     expect(isAdsAllowedHost('example.com')).toBe(false);
   });
 
-  it('ships valid CSP hashes and bauval.org origins in index.html for every banner placement', () => {
+  it('permits bauval.org and dynamic ad-creative sub-resources in index.html CSP', () => {
     const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
-    expect(html).toContain('https://bauval.org');
-    expect(html).toContain('https://*.bauval.org');
-    for (const spec of [
-      ADSTERRA_PLACEMENTS.banner320x50,
-      ADSTERRA_PLACEMENTS.banner728x90,
-      TEST_REALM_ADSTERRA_PLACEMENTS.banner320x50,
-      TEST_REALM_ADSTERRA_PLACEMENTS.banner728x90,
-    ]) {
-      const srcDoc = buildAdsterraBannerSrcDoc(spec);
-      const match = srcDoc.match(/<script type="text\/javascript">(var atOptions = .*?;)<\/script>/);
-      expect(match).toBeTruthy();
-      const sha = createHash('sha256').update(match[1]).digest('base64');
-      expect(html).toContain(`'sha256-${sha}'`);
-    }
+    const cspMatch = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/);
+    expect(cspMatch).toBeTruthy();
+    const csp = cspMatch[1];
+    expect(csp).toContain('https://bauval.org');
+    expect(csp).toContain('https://*.bauval.org');
+    expect(csp).toMatch(/script-src[^;]*'unsafe-inline'[^;]*https:/);
+    expect(csp).toMatch(/script-src[^;]*'unsafe-eval'/);
+    expect(csp).not.toMatch(/script-src[^;]*'sha256-/);
+    expect(csp).toMatch(/frame-src[^;]*https:/);
+    expect(csp).toMatch(/connect-src[^;]*https:/);
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain("base-uri 'self'");
+    expect(csp).toContain("form-action 'self'");
   });
 
   it('excludes legal, admin, theme-editor and unknown routes', () => {
