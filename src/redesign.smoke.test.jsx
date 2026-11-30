@@ -29,8 +29,14 @@ describe('redesign regression suite', () => {
     for (const link of TOP_NAV_LINKS) {
       expect(html).toContain(link.label.replace(/&/g, '&amp;'));
       expect(Array.isArray(link.children) && link.children.length).toBeGreaterThan(0);
+      for (const child of link.children) {
+        expect(typeof child.icon === 'string' && child.icon.length > 0).toBe(true);
+      }
     }
     expect(Array.isArray(ADMIN_TOP_NAV.children) && ADMIN_TOP_NAV.children.length).toBeGreaterThan(0);
+    for (const child of ADMIN_TOP_NAV.children) {
+      expect(typeof child.icon === 'string' && child.icon.length > 0).toBe(true);
+    }
   });
 
   it('places Values, Trade, and Community artwork on the right column with no distinct WIKI block', () => {
