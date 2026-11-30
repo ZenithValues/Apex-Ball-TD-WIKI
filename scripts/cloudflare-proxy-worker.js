@@ -914,6 +914,8 @@ let TEAM_ROLES = { ...BASE_TEAM_ROLES };
 let TEAM_EMAILS = Object.keys(TEAM_ROLES);
 let TEAM_DETAILS = {};
 let ROSTER_CACHE = { at: 0, raw: null, loaded: false };
+let ROSTER_READ_FAILED = false;
+let IN_MEMORY_ROSTER_FALLBACK = null;
 let TEAM_PRESENCE = {};
 let PRESENCE_LAST_WRITE = 0;
 
@@ -948,19 +950,30 @@ function applyRoster(store) {
 
 async function ensureRoster(env, force = false) {
   const now = Date.now();
-  if (!force && ROSTER_CACHE.loaded && now - ROSTER_CACHE.at < 30000) return;
+  if (!force && ROSTER_CACHE.loaded && !ROSTER_READ_FAILED && now - ROSTER_CACHE.at < 30000) return true;
   let raw = null;
-  try { if (env.APEX_OVERRIDES) raw = JSON.parse((await env.APEX_OVERRIDES.get('teamRoster')) || 'null'); }
-  catch { raw = ROSTER_CACHE.raw; }
-  ROSTER_CACHE = { at: now, raw, loaded: true };
+  let failed = false;
+  try {
+    const serialized = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get('teamRoster') : IN_MEMORY_ROSTER_FALLBACK;
+    raw = serialized ? JSON.parse(serialized) : null;
+  } catch {
+    raw = ROSTER_CACHE.raw;
+    failed = true;
+  }
+  ROSTER_READ_FAILED = failed;
+  ROSTER_CACHE = { at: now, raw, loaded: !failed };
   applyRoster(raw);
+  return !failed;
 }
 
 async function saveRoster(env, store) {
   const serialized = JSON.stringify(store);
   if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('teamRoster', serialized);
+  else IN_MEMORY_ROSTER_FALLBACK = serialized;
+  ROSTER_READ_FAILED = false;
   ROSTER_CACHE = { at: Date.now(), raw: store, loaded: true };
   applyRoster(store);
+  invalidateCredentialCache();
 }
 
 async function touchPresence(email, env) {
@@ -1099,9 +1112,22 @@ async function readLiveVersionMarker() {
 }
 
 async function handleRequest(request, env, ctx) {
-  await ensureRoster(env);
   const url = new URL(request.url);
   const path = url.pathname;
+  const hasAuthHeaders = Boolean(
+    request.headers.get('x-admin-email')
+    || request.headers.get('x-admin-passcode')
+    || request.headers.get('x-admin-session')
+  );
+  const forceRoster = hasAuthHeaders
+    || path === '/login'
+    || path === '/session'
+    || path === '/roles'
+    || path === '/changes'
+    || path === '/change-password'
+    || path === '/logout-all'
+    || path.startsWith('/admin/');
+  await ensureRoster(env, forceRoster);
 
   // CSRF: browsers always send Origin on cross-origin writes. Only the two
   // official realms may mutate the shared database.
@@ -1271,7 +1297,7 @@ async function handleRequest(request, env, ctx) {
     // This handler runs BEFORE authHeaders is built, so read the raw headers.
     const email = String(request.headers.get('x-admin-email') || '').trim().toLowerCase();
     const passcode = request.headers.get('x-admin-passcode') || '';
-    const passwords = await getPasswordsMap();
+    const passwords = await getPasswordsMap(true);
     if (!Object.prototype.hasOwnProperty.call(TEAM_ROLES, email)) {
       recordLoginFail(clientIp(request));
       return authFailure('not_on_roster');
@@ -1295,7 +1321,7 @@ async function handleRequest(request, env, ctx) {
     const passHash = await sha256Hex(passwords[email]);
     const payload = `${emailB64}.${expiresAt}.${passHash}`;
     const signature = await hmacHex(env.APEX_SESSION_SECRET, payload);
-    return new Response(JSON.stringify({ token: `${payload}.${signature}`, expiresAt, email }), {
+    return new Response(JSON.stringify({ token: `${payload}.${signature}`, expiresAt, email, role: TEAM_ROLES[email], name: publicName(email) }), {
       status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
     });
   }
@@ -1321,8 +1347,8 @@ async function handleRequest(request, env, ctx) {
   }
 
   // Helper: Retrieve all individual admin passwords map (KV or fallback or defaults)
-  async function getPasswordsMap() {
-    if (CREDENTIAL_CACHE.value && Date.now() - CREDENTIAL_CACHE.at < CREDENTIAL_TTL_MS) return CREDENTIAL_CACHE.value;
+  async function getPasswordsMap(force = false) {
+    if (!force && CREDENTIAL_CACHE.value && Date.now() - CREDENTIAL_CACHE.at < CREDENTIAL_TTL_MS) return CREDENTIAL_CACHE.value;
     let passwordsText = null;
     try {
       if (env.APEX_OVERRIDES) {
@@ -1350,11 +1376,20 @@ async function handleRequest(request, env, ctx) {
     // Roster changes must actually revoke access: /login, /overrides and the
     // delete routes all authorise against this map rather than TEAM_ROLES, so
     // anyone still listed here keeps a working passcode after leaving the team.
-    const roster = new Set(TEAM_EMAILS.map((e) => e.toLowerCase().trim()));
-    for (const stored of Object.keys(map)) {
-      if (!roster.has(stored.toLowerCase().trim())) {
-        delete map[stored];
-        updated = true;
+    // Re-read the dynamic KV roster right before pruning so an older isolate
+    // cache can never erase a newly added teammate's passcode.
+    const mapKeys = Object.keys(map);
+    const preliminary = new Set(TEAM_EMAILS.map((e) => e.toLowerCase().trim()));
+    if (mapKeys.some((stored) => !preliminary.has(stored.toLowerCase().trim()))) {
+      await ensureRoster(env, true);
+    }
+    if (!ROSTER_READ_FAILED) {
+      const roster = new Set(TEAM_EMAILS.map((e) => e.toLowerCase().trim()));
+      for (const stored of mapKeys) {
+        if (!roster.has(stored.toLowerCase().trim())) {
+          delete map[stored];
+          updated = true;
+        }
       }
     }
 
@@ -1425,8 +1460,12 @@ async function handleRequest(request, env, ctx) {
         let candidate = '';
         try { candidate = atob(emailB64).trim().toLowerCase(); } catch { /* invalid */ }
         if (candidate && Object.prototype.hasOwnProperty.call(TEAM_ROLES, candidate)) {
-          const passwords = await getPasswordsMap();
-          const currentHash = await sha256Hex(passwords[candidate] || '');
+          let passwords = await getPasswordsMap();
+          let currentHash = await sha256Hex(passwords[candidate] || '');
+          if (currentHash !== passHash) {
+            passwords = await getPasswordsMap(true);
+            currentHash = await sha256Hex(passwords[candidate] || '');
+          }
           if (currentHash === passHash) {
             authHeaders.set('x-admin-email', candidate);
             authHeaders.set('x-admin-passcode', passwords[candidate] || '');
@@ -1446,7 +1485,10 @@ async function handleRequest(request, env, ctx) {
       recordLoginFail(ip);
       return null;
     }
-    const passwords = await getPasswordsMap();
+    let passwords = await getPasswordsMap();
+    if (!passwords[email] || passwords[email] !== passcode) {
+      passwords = await getPasswordsMap(true);
+    }
     if (passwords[email] && passwords[email] === passcode) {
       LOGIN_ATTEMPTS.delete(ip);
       await touchPresence(email, env);
@@ -1486,7 +1528,7 @@ async function handleRequest(request, env, ctx) {
   if (path === '/admin/accounts' && request.method === 'GET') {
     const admin = await requireAdminRole(['owner', 'admin']);
     if (!admin) return denyAdmin('forbidden', 403);
-    const passwords = await getPasswordsMap();
+    const passwords = await getPasswordsMap(true);
     const presence = await readPresence(env);
     const now = Date.now();
     return jsonResponse({
@@ -1534,17 +1576,17 @@ async function handleRequest(request, env, ctx) {
       if (TEAM_ROLES[email] === 'owner') return jsonResponse({ error: 'The owner account cannot be removed.' }, 400);
       store.accounts[email] = { removed: true, role: 'editor', joinedAt: existing.joinedAt || null };
       try {
-        const passwords = await getPasswordsMap();
+        const passwords = await getPasswordsMap(true);
         delete passwords[email];
-        if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('adminPasswords', JSON.stringify(passwords));
+        await writePasswordsMap(passwords);
         // One-click removal also kills outstanding single-use invite links.
-        const rawInvites = await env.APEX_OVERRIDES.get('adminInvites');
+        const rawInvites = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get('adminInvites') : null;
         const invites = rawInvites ? JSON.parse(rawInvites) : {};
         let changed = false;
         for (const [hash, invite] of Object.entries(invites)) {
           if (String(invite?.email || '').toLowerCase() === email) { delete invites[hash]; changed = true; }
         }
-        if (changed) await env.APEX_OVERRIDES.put('adminInvites', JSON.stringify(invites));
+        if (changed && env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('adminInvites', JSON.stringify(invites));
       } catch { /* best effort */ }
     } else if (action === 'role') {
       if (!['owner', 'admin', 'editor'].includes(payload?.role)) return jsonResponse({ error: 'Invalid role.' }, 400);
@@ -1646,7 +1688,7 @@ async function handleRequest(request, env, ctx) {
       return authFailure('not_on_roster', 403);
     }
     const passcode = strongPasscode(24);
-    const passwords = await getPasswordsMap();
+    const passwords = await getPasswordsMap(true);
     const replacing = Boolean(passwords[email]);
     passwords[email] = passcode;
     await writePasswordsMap(passwords);
@@ -1674,7 +1716,7 @@ async function handleRequest(request, env, ctx) {
     const rl = rateLimited(`reset:${clientIp(request)}`, 12, 10 * 60 * 1000);
     if (rl) return tooManyResponse(rl);
     const passcode = strongPasscode(24);
-    const passwords = await getPasswordsMap();
+    const passwords = await getPasswordsMap(true);
     passwords[email] = passcode;
     await writePasswordsMap(passwords);
     // Rotation also revokes every HMAC session bound to the old passcode.
@@ -2409,7 +2451,7 @@ async function handleRequest(request, env, ctx) {
       return new Response(JSON.stringify({ error: 'Too many failed attempts. Try again in a few minutes.' }), { status: 429, headers: { 'Content-Type': 'application/json' } });
     }
 
-    const passwordsMap = await getPasswordsMap();
+    const passwordsMap = await getPasswordsMap(true);
 
     if (!Object.prototype.hasOwnProperty.call(passwordsMap, cleanEmail)) {
       return new Response(JSON.stringify({ error: 'Email not found on the APEX team roster.' }), {
@@ -2476,7 +2518,7 @@ async function handleRequest(request, env, ctx) {
     }
 
     const cleanEmail = normalizeTeamEmail(rawEmail);
-    const passwordsMap = await getPasswordsMap();
+    const passwordsMap = await getPasswordsMap(true);
 
     if (!Object.prototype.hasOwnProperty.call(TEAM_ROLES, cleanEmail)) {
       recordLoginFail(ip);
@@ -2495,7 +2537,14 @@ async function handleRequest(request, env, ctx) {
     }
 
     LOGIN_ATTEMPTS.delete(ip);
-    return new Response(JSON.stringify({ success: true, message: 'Authenticated successfully!', mustChangePassword: false }), {
+    return new Response(JSON.stringify({
+      success: true,
+      email: cleanEmail,
+      role: TEAM_ROLES[cleanEmail],
+      name: publicName(cleanEmail),
+      message: 'Authenticated successfully!',
+      mustChangePassword: false,
+    }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });

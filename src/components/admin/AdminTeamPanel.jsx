@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   listAdminAccounts, createAdminInvite, resetAdminPasscode, mutateAdminRoster,
 } from '../../utils/adminAccounts';
+import { registerRuntimeTeamMember } from '../../utils/teamMembers';
 import OCRankEditor from './OCRankEditor';
 import './AdminTeamPanel.css';
 
@@ -38,6 +39,7 @@ export default function AdminTeamPanel({ role }) {
   const load = useCallback(async () => {
     const res = await listAdminAccounts();
     if (res.ok && Array.isArray(res.accounts)) {
+      res.accounts.forEach((a) => registerRuntimeTeamMember(a.email, { name: a.name, roleKey: a.role }));
       setAccounts(res.accounts);
       setCanEditRanks(Boolean(res.canEditRanks));
       setError('');

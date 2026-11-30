@@ -12,8 +12,10 @@ import {
   getAdminCredentials,
   getAdminSessionToken,
   saveAdminSessionToken,
+  saveAdminRole,
   clearAdminCredentials,
 } from './adminSession';
+import { registerRuntimeTeamMember } from './teamMembers';
 
 /** Admin auth headers. A short-lived session token is preferred; a scoped,
  *  expiring passcode is only used when the worker has no session support. */
@@ -42,9 +44,36 @@ export async function requestAdminSession(email, passcode) {
   try {
     const data = await response.json();
     if (!data?.token) return false;
-    saveAdminSessionToken(data.token, data.expiresAt, data.email || email);
+    saveAdminSessionToken(data.token, data.expiresAt, data.email || email, data.role || null);
+    if (data.role || data.name) {
+      registerRuntimeTeamMember(data.email || email, { name: data.name, roleKey: data.role });
+    }
     return true;
   } catch { return false; }
+}
+
+/** Resolve the authenticated member's live roster role from `/roles`. */
+export async function fetchAdminRoles() {
+  const response = await fetch(`${APEX_KV_URL}/roles`, {
+    headers: getAdminHeaders(),
+    cache: 'no-store',
+  }).catch(() => null);
+  if (!response) return { ok: false, status: 0, roles: null };
+  if (!response.ok) return { ok: false, status: response.status, roles: null };
+  try {
+    const data = await response.json();
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      return { ok: false, status: response.status, roles: null };
+    }
+    const roles = Object.fromEntries(
+      Object.entries(data).map(([k, v]) => [String(k).trim().toLowerCase(), String(v || '').trim().toLowerCase()]),
+    );
+    const { email } = getAdminCredentials();
+    if (email && roles[email]) saveAdminRole(roles[email]);
+    return { ok: true, status: response.status, roles };
+  } catch {
+    return { ok: false, status: response.status, roles: null };
+  }
 }
 
 export function clearAdminAuth() { clearAdminCredentials(); }

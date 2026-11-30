@@ -195,4 +195,94 @@ describe('truthful audit storage', () => {
     expect((await call('/changes', { headers: auth })).status).toBe(503);
     expect((await call('/history/wiki/unit')).status).toBe(503);
   });
+
+  it('onboards and authenticates dynamically added team members without stale-cache or pruning failures', async () => {
+    env.APEX_SESSION_SECRET = 'test-session-secret-for-unit-tests';
+    const email = 'www.author.yeh@gmail.com';
+    // 1. Owner adds Mark via /admin/roster
+    const createRes = await call('/admin/roster', {
+      method: 'POST',
+      headers: auth,
+      body: JSON.stringify({ action: 'create', email, name: 'Mark', role: 'editor' }),
+    });
+    expect(createRes.status).toBe(200);
+    expect((await createRes.json()).ok).toBe(true);
+
+    // 2. Owner creates invite link for Mark immediately and Mark claims it
+    const inviteRes = await call('/admin/invite', {
+      method: 'POST',
+      headers: auth,
+      body: JSON.stringify({ email, ttlMinutes: 60 }),
+    });
+    expect(inviteRes.status).toBe(200);
+    const { token } = await inviteRes.json();
+    expect(token).toBeTruthy();
+
+    const claimRes = await call('/admin/claim', {
+      method: 'POST',
+      body: JSON.stringify({ token }),
+    });
+    expect(claimRes.status).toBe(200);
+    const claimed = await claimRes.json();
+    expect(claimed.email).toBe(email);
+    expect(claimed.passcode).toBeTruthy();
+
+    // 3. Mark logs in via /login and exchanges for /session
+    const loginRes = await call('/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password: claimed.passcode }),
+    });
+    expect(loginRes.status).toBe(200);
+    const loginBody = await loginRes.json();
+    expect(loginBody.success).toBe(true);
+    expect(loginBody.email).toBe(email);
+    expect(loginBody.role).toBe('editor');
+    expect(loginBody.name).toBe('Mark');
+
+    const markAuth = { 'x-admin-email': email, 'x-admin-passcode': claimed.passcode };
+    const sessionRes = await call('/session', { method: 'POST', headers: markAuth });
+    expect(sessionRes.status).toBe(200);
+    const sessionBody = await sessionRes.json();
+    expect(sessionBody.token).toBeTruthy();
+    expect(sessionBody.role).toBe('editor');
+    expect(sessionBody.name).toBe('Mark');
+
+    const rolesRes = await call('/roles', { headers: { 'x-admin-session': sessionBody.token } });
+    expect(rolesRes.status).toBe(200);
+    const rolesMap = await rolesRes.json();
+    expect(rolesMap[email]).toBe('editor');
+
+    // 4. Another isolate adding a teammate directly in KV works immediately without waiting 30s
+    const secondEmail = 'second.dynamic@example.com';
+    const secondPass = 'StrongDynamicPasscode#2026!';
+    const currentRoster = JSON.parse(database.get('teamRoster'));
+    currentRoster.accounts[secondEmail] = { role: 'admin', name: 'Second', addedAt: new Date().toISOString() };
+    database.set('teamRoster', JSON.stringify(currentRoster));
+    const currentPasswords = JSON.parse(database.get('adminPasswords'));
+    currentPasswords[secondEmail] = secondPass;
+    database.set('adminPasswords', JSON.stringify(currentPasswords));
+
+    const secondLogin = await call('/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: secondEmail, password: secondPass }),
+    });
+    expect(secondLogin.status).toBe(200);
+    expect((await secondLogin.json()).role).toBe('admin');
+
+    // 5. Transient KV error on teamRoster never prunes existing dynamic passcodes
+    const origGet = env.APEX_OVERRIDES.get;
+    env.APEX_OVERRIDES.get = vi.fn(async (key) => {
+      if (key === 'teamRoster') throw new Error('KV transient error');
+      return origGet(key);
+    });
+    const resetRes = await call('/admin/reset-passcode', {
+      method: 'POST',
+      headers: auth,
+      body: JSON.stringify({ email: TEAM_EMAIL }),
+    });
+    expect(resetRes.status).toBe(200);
+    const storedAfterFailure = JSON.parse(database.get('adminPasswords'));
+    expect(storedAfterFailure[email]).toBe(claimed.passcode);
+    expect(storedAfterFailure[secondEmail]).toBe(secondPass);
+  });
 });

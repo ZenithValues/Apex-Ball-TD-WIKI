@@ -12,6 +12,7 @@
 const EMAIL_KEY = 'apex-admin-email-v1';
 const PASSCODE_KEY = 'apex-admin-passcode-v1';
 const TOKEN_KEY = 'apex-admin-session-v1';
+const ROLE_KEY = 'apex-admin-role-v1';
 const EXPIRES_KEY = 'apex-admin-expires-v1';
 // The signed worker token has its OWN, shorter lifetime. When it lapses the
 // editor falls back to their passcode instead of being thrown out.
@@ -19,6 +20,7 @@ const TOKEN_EXPIRES_KEY = 'apex-admin-token-expires-v1';
 
 // One "shift" used to be 8h in a single tab. Persistent login = 30 days.
 const PERSIST_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const VALID_ROLES = new Set(['owner', 'admin', 'editor']);
 
 function local() {
   try { return typeof localStorage === 'undefined' ? null : localStorage; }
@@ -62,10 +64,25 @@ function expired() {
   return Boolean(expires) && Date.now() > expires;
 }
 
-export function saveAdminCredentials(email, passcode) {
+export function saveAdminRole(role) {
+  const clean = String(role || '').trim().toLowerCase();
+  if (VALID_ROLES.has(clean)) write(ROLE_KEY, clean);
+}
+
+export function getAdminRole() {
+  if (expired()) {
+    clearAdminCredentials();
+    return null;
+  }
+  const clean = String(read(ROLE_KEY) || '').trim().toLowerCase();
+  return VALID_ROLES.has(clean) ? clean : null;
+}
+
+export function saveAdminCredentials(email, passcode, role = null) {
   write(EMAIL_KEY, String(email || '').trim().toLowerCase());
   write(PASSCODE_KEY, String(passcode || ''));
   write(EXPIRES_KEY, String(Date.now() + PERSIST_TTL_MS));
+  if (role) saveAdminRole(role);
   drop(TOKEN_KEY);
 }
 
@@ -80,13 +97,14 @@ export function getAdminCredentials() {
   };
 }
 
-export function saveAdminSessionToken(token, expiresAt, email) {
+export function saveAdminSessionToken(token, expiresAt, email, role = null) {
   write(TOKEN_KEY, String(token || ''));
   write(TOKEN_EXPIRES_KEY, String(Number(expiresAt) || Date.now() + 8 * 60 * 60 * 1000));
   // The LOGIN itself keeps its own (30-day) shift, so an expiring token does
   // not sign the editor out — see getAdminSessionToken().
   if (!read(EXPIRES_KEY)) write(EXPIRES_KEY, String(Date.now() + PERSIST_TTL_MS));
   if (email) write(EMAIL_KEY, String(email).trim().toLowerCase());
+  if (role) saveAdminRole(role);
 }
 
 export function getAdminSessionToken() {
@@ -112,7 +130,7 @@ export function getAdminEmail() {
 }
 
 export function clearAdminCredentials() {
-  [EMAIL_KEY, PASSCODE_KEY, TOKEN_KEY, TOKEN_EXPIRES_KEY, EXPIRES_KEY].forEach(drop);
+  [EMAIL_KEY, PASSCODE_KEY, TOKEN_KEY, ROLE_KEY, TOKEN_EXPIRES_KEY, EXPIRES_KEY].forEach(drop);
 }
 
 export function hasAdminAuth() {

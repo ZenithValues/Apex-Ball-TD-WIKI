@@ -20,10 +20,10 @@ import { UNIT_RARITIES, isShinyRarity } from '../../data/taxonomy';
 import { computeTradeValue } from '../../utils/calculator';
 import { slugify } from '../../utils/slug';
 import { announceSelfPublish } from '../../utils/liveStatus';
-import { APEX_KV_URL, requestAdminSession, getAdminHeaders, pushKvEntry, pushBatchToKV, deleteKvEntry, fetchChangeLog, logoutEverywhere, addDeletedUnit, restoreDeletedUnit, fetchUnitHistory, fetchMaintenanceStatus, setMaintenance } from '../../utils/apexClient';
+import { APEX_KV_URL, requestAdminSession, getAdminHeaders, fetchAdminRoles, pushKvEntry, pushBatchToKV, deleteKvEntry, fetchChangeLog, logoutEverywhere, addDeletedUnit, restoreDeletedUnit, fetchUnitHistory, fetchMaintenanceStatus, setMaintenance } from '../../utils/apexClient';
 import { noteWrites, isQuotaFailure, quotaState, formatResetIn } from '../../utils/kvQuota';
 import { enqueuePublish, removePublish, listPublishes, asBatchEntries, clearOutbox } from '../../utils/publishOutbox';
-import { saveAdminCredentials, getAdminCredentials, getAdminEmail, clearAdminCredentials } from '../../utils/adminSession';
+import { saveAdminCredentials, saveAdminRole, getAdminCredentials, getAdminEmail, getAdminRole, getAdminSessionToken, clearAdminCredentials } from '../../utils/adminSession';
 import AnnouncementStudio from '../../components/admin/AnnouncementStudio';
 import AdminDashboard from '../../components/admin/AdminDashboard';
 import AdminCommandHeader from '../../components/admin/AdminCommandHeader';
@@ -67,7 +67,7 @@ import {
   unmarkLocalOverrideDeleted,
   clearLocalDeletedOverrides
 } from '../../utils/localOverrides';
-import { getDisplayName, TEAM_MEMBERS } from '../../utils/teamMembers';
+import { getDisplayName, registerRuntimeTeamMember, TEAM_MEMBERS } from '../../utils/teamMembers';
 import { buildShinyPayload, findShinyUnit, makeShinySlug, scaleDamageStats, scaleUpgrades, SHINY_DAMAGE_MULTIPLIER } from '../../utils/shinySync';
 import { notifyAdminAuthChange } from '../../hooks/useAdminStatus';
 import { AdminLog, AdminMessage, AuthPanel, ContentEditor, DeletedUnitsPanel, UnitPicker, ValueEditor, WikiEditor, loadPersistedLogs, persistLog } from '../../components/admin/AdminParts';
@@ -474,22 +474,20 @@ export default function AdminHome() {
 
   useEffect(() => {
     const savedEmail = getAdminEmail();
-    const savedPasscode = getAdminCredentials().passcode;
-    if (savedEmail && savedPasscode) {
+    const hasAuth = Boolean(getAdminCredentials().passcode || getAdminSessionToken());
+    if (savedEmail && hasAuth) {
       const cleanEmail = savedEmail.trim().toLowerCase();
-      const member = TEAM_MEMBERS[cleanEmail];
-      if (member) {
-        setSession({
-          user: {
-            id: cleanEmail,
-            email: cleanEmail,
-          }
-        });
-        setAdminUser({
+      const initialRole = getAdminRole() || TEAM_MEMBERS[cleanEmail]?.roleKey || 'editor';
+      setSession({
+        user: {
+          id: cleanEmail,
           email: cleanEmail,
-          role: member.roleKey,
-        });
-      }
+        }
+      });
+      setAdminUser({
+        email: cleanEmail,
+        role: initialRole,
+      });
     }
     setAuthLoading(false);
   }, []);
@@ -497,20 +495,35 @@ export default function AdminHome() {
   useEffect(() => {
     if (!session?.user?.email) {
       setAdminUser(null);
-      return;
+      return undefined;
     }
-    setAdminLoading(true);
+    let active = true;
     const cleanEmail = session.user.email.toLowerCase();
-    const member = TEAM_MEMBERS[cleanEmail];
-    if (member) {
-      setAdminUser({
-        email: cleanEmail,
-        role: member.roleKey,
-      });
+    const fallbackRole = getAdminRole() || TEAM_MEMBERS[cleanEmail]?.roleKey || null;
+    if (fallbackRole) {
+      setAdminUser({ email: cleanEmail, role: fallbackRole });
+      setAdminLoading(false);
     } else {
-      setAdminUser(null);
+      setAdminLoading(true);
     }
-    setAdminLoading(false);
+
+    fetchAdminRoles().then(({ ok, status, roles }) => {
+      if (!active) return;
+      if (ok && roles) {
+        const liveRole = roles[cleanEmail];
+        if (liveRole) {
+          saveAdminRole(liveRole);
+          registerRuntimeTeamMember(cleanEmail, { roleKey: liveRole });
+          setAdminUser({ email: cleanEmail, role: liveRole });
+        } else if (Object.keys(roles).length > 0) {
+          setAdminUser(null);
+        }
+      } else if (status === 401 || status === 403 || status === 404) {
+        setAdminUser(null);
+      }
+      setAdminLoading(false);
+    });
+    return () => { active = false; };
   }, [session]);
 
   const role = adminUser?.role || null;
@@ -1115,12 +1128,11 @@ export default function AdminHome() {
     event.preventDefault();
     setAuthMessage('');
     const cleanEmail = email.trim().toLowerCase();
-    const member = TEAM_MEMBERS[cleanEmail];
-    if (!member) {
-      setAuthMessage('⚠️ Email not found on the Testing team roster.');
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      setAuthMessage('⚠️ Enter your team email address.');
       return;
     }
-    
+
     setAdminLoading(true);
     try {
       const response = await fetch(`${APEX_KV_URL}/login`, {
@@ -1130,13 +1142,26 @@ export default function AdminHome() {
         },
         body: JSON.stringify({ email: cleanEmail, password: password.trim() }),
       });
-      
+
       if (response.ok) {
         const loginData = await response.json().catch(() => ({}));
-        saveAdminCredentials(cleanEmail, password.trim());
+        saveAdminCredentials(cleanEmail, password.trim(), loginData.role || null);
         await requestAdminSession(cleanEmail, password.trim());
+        let resolvedRole = loginData.role || getAdminRole() || TEAM_MEMBERS[cleanEmail]?.roleKey || null;
+        if (!resolvedRole) {
+          const { ok, roles } = await fetchAdminRoles();
+          if (ok && roles?.[cleanEmail]) resolvedRole = roles[cleanEmail];
+        }
+        if (!resolvedRole) {
+          clearAdminCredentials();
+          setAuthMessage('⚠️ Your account role could not be verified on the team roster.');
+          setAdminLoading(false);
+          return;
+        }
+        saveAdminRole(resolvedRole);
+        registerRuntimeTeamMember(cleanEmail, { name: loginData.name, roleKey: resolvedRole });
         setMustChangePassword(loginData.mustChangePassword === true || password.trim() === 'apex2026');
-        
+
         const mockSession = {
           user: {
             id: cleanEmail,
@@ -1146,7 +1171,7 @@ export default function AdminHome() {
         setSession(mockSession);
         setAdminUser({
           email: cleanEmail,
-          role: member.roleKey,
+          role: resolvedRole,
         });
         setPreviewMode(true);
         setAuthMessage('✓ Authenticated in Serverless Sandbox Editor mode!');

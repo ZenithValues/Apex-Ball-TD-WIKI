@@ -82,8 +82,9 @@ export default function ContributionGraph({ valueLogs = [], wikiLogs = [] }) {
     const allMembersList = [];
     let colorIdx = 0;
 
-    // First collect all team members and compute exact percentage share
-    Object.keys(TEAM_MEMBERS).forEach((email) => {
+    // First collect all team members (static roster + any dynamic log editors)
+    const memberEmails = [...new Set([...Object.keys(TEAM_MEMBERS), ...counts.keys()])];
+    memberEmails.forEach((email) => {
       const count = counts.get(email) || 0;
       const member = getTeamMember(email);
       const percent = total > 0 ? count / total : 0;
