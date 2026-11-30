@@ -58,6 +58,7 @@ export default function AdSlot({ placement = 'banner', ready = true, className =
 
     const script = document.createElement('script');
     script.async = true;
+    if (spec.fetchPriority) script.setAttribute('fetchpriority', spec.fetchPriority);
     script.setAttribute('data-cfasync', 'false');
     script.setAttribute('data-apex-adsterra', 'true');
     script.setAttribute('data-apex-adsterra-key', spec.key);

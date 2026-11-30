@@ -66,7 +66,7 @@ export default function Privacy() {
 
       <section id="ads" className="legal-section">
         <h2>5. Advertising</h2>
-        <p>On the public site (<code>apexballvalueswiki.github.io</code>), display advertising is served via <strong>AdsTerra</strong> (Native Banner, 728×90 desktop banner, and 320×50 mobile banner) only after you opt in through the Privacy choices banner and never on the Test Realm.</p>
+        <p>On both the public site (<code>apexballvalueswiki.github.io</code>) and the Test Realm (<code>zenithvalues.github.io</code>), display advertising is served via <strong>AdsTerra</strong> (Native Banner, 728×90 desktop banner, and 320×50 mobile banner) only after you opt in through the Privacy choices banner.</p>
         <p>Ads are excluded from all legal, contact, theme-editor, and admin pages. Banner tags run inside isolated sandboxed frames and do not collect account profiles from this site.</p>
         <p>You can withdraw or change your advertising choice at any time via “Privacy choices” in the footer or in the <Link to="/cookies">Cookie notice</Link>. See <Link to="/about">About this site</Link> for how the site is funded.</p>
       </section>

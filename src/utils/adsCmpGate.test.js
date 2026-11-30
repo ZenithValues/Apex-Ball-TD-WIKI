@@ -30,13 +30,16 @@ describe('AdsTerra consent and kill-switch gates', () => {
     expect(ads.areAdsAllowed()).toBe(false);
   });
 
-  it('allows AdsTerra placements on production once visitor consents', async () => {
-    const ads = await setupBuild({ consented: true });
-    ads.setAdsEnabled(true);
-    ads.setAdsRoute('/');
-    expect(ads.areAdsAllowed()).toBe(true);
-    ads.setAdsRoute('/values/calculator');
-    expect(ads.areAdsAllowed()).toBe(true);
+  it('allows AdsTerra placements on both production and Test Realm once visitor consents', async () => {
+    for (const host of ['apexballvalueswiki.github.io', 'zenithvalues.github.io']) {
+      vi.resetModules();
+      const ads = await setupBuild({ consented: true, host });
+      ads.setAdsEnabled(true);
+      ads.setAdsRoute('/');
+      expect(ads.areAdsAllowed()).toBe(true);
+      ads.setAdsRoute('/values/calculator');
+      expect(ads.areAdsAllowed()).toBe(true);
+    }
   });
 
   it('respects VITE_ADS_ENABLED=false kill switch even with consent', async () => {

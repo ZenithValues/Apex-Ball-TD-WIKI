@@ -1,8 +1,8 @@
 // Advertising via AdsTerra (Native Banner, 320x50 Mobile Banner, 728x90 Desktop Banner).
-// Test Realm (zenithvalues.github.io) NEVER serves ads.
-// Production (apexballvalueswiki.github.io) serves AdsTerra ads only on allowed
-// content routes when maintenance is clear, VITE_ADS_ENABLED !== 'false', and
-// the visitor has opted into advertising via Privacy Choices.
+// Production (apexballvalueswiki.github.io) and Test Realm (zenithvalues.github.io)
+// serve their respective AdsTerra placements only on allowed content routes when
+// maintenance is clear, VITE_ADS_ENABLED !== 'false', and the visitor has opted
+// into advertising via Privacy Choices.
 import { adsConsentAllowed } from './privacyChoices';
 
 export const ADS_LAUNCH_READY = import.meta.env.VITE_ADS_ENABLED !== 'false';
@@ -50,6 +50,9 @@ const EXCLUDED_EXACT = new Set([
 const DEFAULT_BANNER_BASE = (import.meta.env.VITE_ADSTERRA_BANNER_BASE || 'https://www.highperformanceformat.com').replace(/\/+$/, '');
 const DEFAULT_NATIVE_URL = import.meta.env.VITE_ADSTERRA_NATIVE_URL || 'https://www.effectivegatecpm.com/e0c885251e9929836e281ac4ae518b0c/invoke.js';
 
+const DEFAULT_TEST_REALM_BANNER_BASE = (import.meta.env.VITE_ADSTERRA_TEST_BANNER_BASE || 'https://bauval.org/22').replace(/\/+$/, '');
+const DEFAULT_TEST_REALM_NATIVE_URL = import.meta.env.VITE_ADSTERRA_TEST_NATIVE_URL || 'https://bauval.org/21/0197186d1e4aaf73127d83fa1af85879';
+
 export const ADSTERRA_PLACEMENTS = Object.freeze({
   native: Object.freeze({
     id: 'native',
@@ -76,19 +79,52 @@ export const ADSTERRA_PLACEMENTS = Object.freeze({
   }),
 });
 
+export const TEST_REALM_ADSTERRA_PLACEMENTS = Object.freeze({
+  native: Object.freeze({
+    id: 'native',
+    format: 'native',
+    key: '0197186d1e4aaf73127d83fa1af85879',
+    containerId: 'container-0197186d1e4aaf73127d83fa1af85879',
+    fetchPriority: 'high',
+    invokeUrl: DEFAULT_TEST_REALM_NATIVE_URL,
+  }),
+  banner320x50: Object.freeze({
+    id: 'banner320x50',
+    format: 'iframe',
+    key: '98bab32ea9c468d489bf3976e833f07f',
+    width: 320,
+    height: 50,
+    cfAsync: false,
+    invokeUrl: `${DEFAULT_TEST_REALM_BANNER_BASE}/98bab32ea9c468d489bf3976e833f07f`,
+  }),
+  banner728x90: Object.freeze({
+    id: 'banner728x90',
+    format: 'iframe',
+    key: '74afa53b161a84947d2a7ff89f4143da',
+    width: 728,
+    height: 90,
+    cfAsync: false,
+    invokeUrl: `${DEFAULT_TEST_REALM_BANNER_BASE}/74afa53b161a84947d2a7ff89f4143da`,
+  }),
+});
+
 let maintenanceClear = false;
 let currentPath = '';
 
-export function isTestRealmHost() {
-  if (typeof window === 'undefined') return false;
-  const host = String(window.location?.hostname || '').toLowerCase();
+export function isTestRealmHost(hostOverride) {
+  if (typeof window === 'undefined' && hostOverride === undefined) return false;
+  const host = String(hostOverride ?? window.location?.hostname ?? '').toLowerCase();
   return TEST_REALM_HOSTS.has(host) || host.includes('zenithvalues');
 }
 
-export function isAdsAllowedHost() {
-  if (typeof window === 'undefined' || isTestRealmHost()) return false;
-  const host = String(window.location?.hostname || '').toLowerCase();
-  return PRODUCTION_HOSTS.has(host);
+export function isAdsAllowedHost(hostOverride) {
+  if (typeof window === 'undefined' && hostOverride === undefined) return false;
+  const host = String(hostOverride ?? window.location?.hostname ?? '').toLowerCase();
+  return PRODUCTION_HOSTS.has(host) || isTestRealmHost(host);
+}
+
+export function getPlacementsForHost(hostOverride) {
+  return isTestRealmHost(hostOverride) ? TEST_REALM_ADSTERRA_PLACEMENTS : ADSTERRA_PLACEMENTS;
 }
 
 export function isAdsAllowedPath(path) {
@@ -132,12 +168,13 @@ export function areAdsAllowed() {
     && isAdsAllowedPath(currentPath);
 }
 
-export function resolvePlacement(placement, isMobile = false) {
-  if (placement === 'native') return ADSTERRA_PLACEMENTS.native;
-  if (placement === 'banner320x50') return ADSTERRA_PLACEMENTS.banner320x50;
-  if (placement === 'banner728x90') return ADSTERRA_PLACEMENTS.banner728x90;
+export function resolvePlacement(placement, isMobile = false, hostOverride) {
+  const placements = getPlacementsForHost(hostOverride);
+  if (placement === 'native') return placements.native;
+  if (placement === 'banner320x50') return placements.banner320x50;
+  if (placement === 'banner728x90') return placements.banner728x90;
   if (placement === 'banner' || placement === 'home' || placement === 'calculator') {
-    return isMobile ? ADSTERRA_PLACEMENTS.banner320x50 : ADSTERRA_PLACEMENTS.banner728x90;
+    return isMobile ? placements.banner320x50 : placements.banner728x90;
   }
   return null;
 }
@@ -148,6 +185,7 @@ export function buildAdsterraBannerSrcDoc(spec) {
   const width = Number(spec.width) || 320;
   const height = Number(spec.height) || 50;
   const invokeUrl = String(spec.invokeUrl || '');
+  const cfAsyncAttr = spec.cfAsync === false ? ' data-cfasync="false"' : '';
   const optionsJson = JSON.stringify({
     key: safeKey,
     format: 'iframe',
@@ -165,7 +203,7 @@ export function buildAdsterraBannerSrcDoc(spec) {
   </head>
   <body>
     <script type="text/javascript">var atOptions = ${optionsJson};</script>
-    <script type="text/javascript" src="${invokeUrl}"></script>
+    <script type="text/javascript"${cfAsyncAttr} src="${invokeUrl}"></script>
   </body>
 </html>`;
 }

@@ -38,7 +38,7 @@ export default function Cookies() {
 
       <section id="third" className="legal-section">
         <h2>5. Third parties</h2>
-        <p>Only GitHub Pages (hosting) and Cloudflare (the shared values database) receive ordinary network information required to deliver the site. When you opt into optional advertising on the public site, display placements are served by <strong>AdsTerra</strong> (Native Banner, 728×90 desktop banner, and 320×50 mobile banner). The Test Realm never serves ads. Opt out or change your choice at any time through “Privacy choices” in the footer.</p>
+        <p>Only GitHub Pages (hosting) and Cloudflare (the shared values database) receive ordinary network information required to deliver the site. When you opt into optional advertising on the public site or the Test Realm, display placements are served by <strong>AdsTerra</strong> (Native Banner, 728×90 desktop banner, and 320×50 mobile banner). Opt out or change your choice at any time through “Privacy choices” in the footer.</p>
       </section>
 
       <section className="legal-section">
