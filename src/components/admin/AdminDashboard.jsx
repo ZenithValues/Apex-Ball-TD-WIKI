@@ -71,7 +71,7 @@ export default function AdminDashboard({
         className="admin-hero-banner card"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
       >
         <ThemeCutout variant="overlord" floating className="admin-hero-cutout" />
         <div className="admin-hero-copy">
@@ -165,24 +165,17 @@ export default function AdminDashboard({
 
       <div className="admin-dashboard-columns">
         {/* System controls */}
-        <section className="card" style={{ padding: '20px' }}>
+        <section className="card admin-panel-card">
           <div className="admin-section-head">
-            <h2>🛠️ Site status</h2>
-            <p className="admin-muted" style={{ margin: '4px 0 0', fontSize: '11.5px' }}>Whether the site is open, which server version is running, and who can get in.</p>
-          </div>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '10px',
-              padding: '12px 0',
-              borderBottom: '1px solid rgba(255,255,255,0.06)',
-            }}
-          >
             <div>
-              <strong style={{ fontSize: '14px' }}>Maintenance Mode</strong>
-              <p className="admin-muted" style={{ margin: '4px 0 0', fontSize: '12px' }}>
+              <h2>🛠️ Site status</h2>
+              <p className="admin-muted admin-section-sub">Whether the site is open, which server version is running, and who can get in.</p>
+            </div>
+          </div>
+          <div className="admin-status-row">
+            <div>
+              <strong>Maintenance Mode</strong>
+              <p className="admin-muted admin-status-copy">
                 {maintenance?.on
                   ? 'ON — visitors see the maintenance page. Team keeps access.'
                   : 'OFF — the site is open to everyone.'}
@@ -191,12 +184,7 @@ export default function AdminDashboard({
             {canManage ? (
               <button
                 type="button"
-                className={maintenance?.on ? 'filled' : ''}
-                style={
-                  maintenance?.on
-                    ? { background: 'var(--c-danger, #e5484d)', borderColor: 'var(--c-danger, #e5484d)' }
-                    : undefined
-                }
+                className={maintenance?.on ? 'filled admin-btn-danger-fill' : 'ghost'}
                 onClick={onToggleMaintenance}
                 disabled={maintenance?.loading}
               >
@@ -206,20 +194,10 @@ export default function AdminDashboard({
               <span className="admin-count-badge">{maintenance?.on ? 'ON' : 'OFF'}</span>
             )}
           </div>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '10px',
-              padding: '12px 0',
-              borderBottom: '1px solid rgba(255,255,255,0.06)',
-            }}
-            data-admin-build-row=""
-          >
+          <div className="admin-status-row" data-admin-build-row="">
             <div>
-              <strong style={{ fontSize: '14px' }}>🧱 Front-end build (this page)</strong>
-              <p className="admin-muted" style={{ margin: '4px 0 0', fontSize: '12px' }}>
+              <strong>🧱 Front-end build (this page)</strong>
+              <p className="admin-muted admin-status-copy">
                 {BUILD_STAMP.label} · built{' '}
                 {new Date(BUILD_STAMP.builtAt).toLocaleString()} · id <code>{BUILD_STAMP.id}</code>
                 <br />
@@ -228,46 +206,25 @@ export default function AdminDashboard({
                 matches this one, the deploy really landed.
               </p>
             </div>
-            <span
-              className="admin-count-badge"
-              data-admin-build-id={BUILD_STAMP.id}
-              style={{
-                fontSize: '11px',
-                padding: '4px 10px',
-                color: '#7cd4ff',
-                border: '1px solid rgba(124,212,255,0.45)',
-                whiteSpace: 'nowrap',
-              }}
-            >
+            <span className="admin-count-badge admin-status-pill is-info" data-admin-build-id={BUILD_STAMP.id}>
               {BUILD_STAMP.hash}
             </span>
           </div>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '10px',
-              padding: '12px 0',
-              borderBottom: '1px solid rgba(255,255,255,0.06)',
-            }}
-            data-admin-quota-row=""
-            data-quota-level={budget.level}
-          >
+          <div className="admin-status-row" data-admin-quota-row="" data-quota-level={budget.level}>
             <div>
-              <strong style={{ fontSize: '14px' }}>✍️ Cloudflare write budget (free plan)</strong>
-              <p className="admin-muted" style={{ margin: '4px 0 0', fontSize: '12px' }}>
+              <strong>✍️ Cloudflare write budget (free plan)</strong>
+              <p className="admin-muted admin-status-copy">
                 ~{budget.used.toLocaleString()} / {budget.limit.toLocaleString()} KV writes used today
                 (estimate from this browser) · resets in {budget.resetIn} (00:00 UTC).
                 {queued > 0 ? ` ${queued} edit${queued === 1 ? '' : 's'} queued locally — they publish on the next retry.` : ''}
                 {' '}Bulk saves go out as ONE commit, so a 40-row spreadsheet save costs ~4 writes instead of ~160.
                 {batchLive === true && (
-                  <span data-admin-batch-capability="live" style={{ display: 'block', color: '#42d392' }}>
+                  <span data-admin-batch-capability="live" className="admin-status-note is-ok">
                     ✓ Batch commits are live on the deployed worker.
                   </span>
                 )}
                 {batchLive === false && (
-                  <span data-admin-batch-capability="missing" style={{ display: 'block', color: '#ffd24d' }}>
+                  <span data-admin-batch-capability="missing" className="admin-status-note is-warn">
                     ⚠ The deployed worker predates batch commits (needs 2026-11-03.1) — saves fall back to one
                     publish per row, ~4 writes each. Deploy the worker before bulk editing.
                   </span>
@@ -275,35 +232,17 @@ export default function AdminDashboard({
               </p>
             </div>
             <span
-              className="admin-count-badge"
-              style={{
-                fontSize: '11px',
-                padding: '4px 10px',
-                whiteSpace: 'nowrap',
-                color: budget.level === 'exhausted' ? '#ff5c5c' : budget.level === 'warning' ? '#ffd24d' : '#42d392',
-                border: `1px solid ${
-                  budget.level === 'exhausted' ? 'rgba(255,92,92,0.5)'
-                    : budget.level === 'warning' ? 'rgba(255,210,77,0.5)'
-                      : 'rgba(66,211,146,0.45)'
-                }`,
-              }}
+              className={`admin-count-badge admin-status-pill ${
+                budget.level === 'exhausted' ? 'is-danger' : budget.level === 'warning' ? 'is-warn' : 'is-ok'
+              }`}
             >
               {budget.level === 'exhausted' ? '⚠ Limit reached' : `${budget.remaining.toLocaleString()} left`}
             </span>
           </div>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '10px',
-              padding: '12px 0',
-              borderBottom: '1px solid rgba(255,255,255,0.06)',
-            }}
-          >
+          <div className="admin-status-row">
             <div>
-              <strong style={{ fontSize: '14px' }}>☁️ Worker (database server)</strong>
-              <p className="admin-muted" style={{ margin: '4px 0 0', fontSize: '12px' }}>
+              <strong>☁️ Worker (database server)</strong>
+              <p className="admin-muted admin-status-copy">
                 {worker.loading
                   ? 'Checking deploy status…'
                   : worker.version === null
@@ -315,74 +254,45 @@ export default function AdminDashboard({
             </div>
             {!worker.loading && (
               <span
-                className="admin-count-badge"
-                style={{
-                  fontSize: '11px',
-                  padding: '4px 10px',
-                  color: worker.version === EXPECTED_WORKER_VERSION ? '#42d392' : '#ffd24d',
-                  border: `1px solid ${
-                    worker.version === EXPECTED_WORKER_VERSION
-                      ? 'rgba(66,211,146,0.45)'
-                      : 'rgba(255,210,77,0.45)'
-                  }`,
-                }}
+                className={`admin-count-badge admin-status-pill ${
+                  worker.version === EXPECTED_WORKER_VERSION ? 'is-ok' : 'is-warn'
+                }`}
               >
                 {worker.loading ? '…' : worker.version === EXPECTED_WORKER_VERSION ? '✓ Current' : '⚠ Deploy due'}
               </span>
             )}
           </div>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '10px',
-              padding: '12px 0',
-            }}
-          >
+          <div className="admin-status-row">
             <div>
-              <strong style={{ fontSize: '14px' }}>🔒 Test Realm Gate</strong>
-              <p className="admin-muted" style={{ margin: '4px 0 0', fontSize: '12px' }}>
+              <strong>🔒 Test Realm Gate</strong>
+              <p className="admin-muted admin-status-copy">
                 Active — the Test Realm asks for an admin account before letting anyone in.
               </p>
             </div>
-            <span className="admin-count-badge">ON</span>
+            <span className="admin-count-badge admin-status-pill is-ok">ON</span>
           </div>
         </section>
 
         {/* Recent activity */}
-        <section className="card" style={{ padding: '20px' }}>
+        <section className="card admin-panel-card">
           <div className="admin-section-head">
-            <h2>🕒 Units you edited lately</h2>
-            <p className="admin-muted" style={{ margin: '4px 0 0', fontSize: '11.5px' }}>Click one to jump back to that editor.</p>
+            <div>
+              <h2>🕒 Units you edited lately</h2>
+              <p className="admin-muted admin-section-sub">Click one to jump back to that editor.</p>
+            </div>
           </div>
           {recentEdits && recentEdits.length ? (
-            <div>
+            <div className="admin-recent-list">
               {recentEdits.slice(0, 8).map((e) => (
                 <button
                   key={`${e.slug}-${e.kind}`}
                   type="button"
+                  className="admin-recent-item"
                   onClick={() => onNavigate(e.kind === 'values' ? 'values' : 'wiki')}
-                  style={{
-                    display: 'flex',
-                    width: '100%',
-                    gap: '10px',
-                    alignItems: 'center',
-                    padding: '9px 6px',
-                    background: 'none',
-                    border: 'none',
-                    borderBottom: '1px solid rgba(255,255,255,0.06)',
-                    color: 'inherit',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                    fontSize: '13px',
-                  }}
                 >
-                  <span>{EDIT_ICONS[e.kind] || '•'}</span>
-                  <span style={{ flex: 1, fontWeight: 700 }}>{e.name || e.slug}</span>
-                  <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: '11px', textTransform: 'uppercase' }}>
-                    {e.kind}
-                  </span>
+                  <span className="admin-recent-icon">{EDIT_ICONS[e.kind] || '•'}</span>
+                  <span className="admin-recent-name">{e.name || e.slug}</span>
+                  <span className="admin-recent-kind">{e.kind}</span>
                 </button>
               ))}
             </div>

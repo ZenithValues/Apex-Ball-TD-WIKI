@@ -320,8 +320,10 @@ export default function AdminHome() {
       else if (known) setActiveView(v);
       else if (!v && !t && !f && routeReady) { setActiveView('dashboard'); setActiveTool('values'); }
 
-      if (t === 'values') { setActiveView('values'); setActiveTool('values'); }
-      else if (WIKI_TOOL_IDS.includes(t)) { setActiveView('wiki'); setActiveTool(t); }
+      if (!v || v === 'values' || v === 'wiki') {
+        if (t === 'values') { setActiveView('values'); setActiveTool('values'); }
+        else if (WIKI_TOOL_IDS.includes(t)) { setActiveView('wiki'); setActiveTool(t); }
+      }
       if (WIKI_TOOL_IDS.includes(f)) { setActiveView('wiki'); setActiveTool(f); }
     } catch { /* ignore */ }
     setRouteReady(true);
@@ -332,7 +334,7 @@ export default function AdminHome() {
     try {
       const next = {};
       if (activeView !== 'dashboard') next.view = activeView;
-      if (activeTool !== 'values') next.tool = activeTool;
+      if (activeView === 'wiki' && activeTool) next.tool = activeTool;
       if (new URLSearchParams(next).toString() !== searchParams.toString()) {
         setSearchParams(next, { replace: true });
       }
@@ -2144,31 +2146,17 @@ export default function AdminHome() {
       {/* Maintenance notice — the admin exception page: the panel keeps
           working while the public site shows the maintenance screen. */}
       {maintenance?.on && (
-        <div
-          role="status"
-          style={{
-            display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap',
-            margin: '0 0 14px', padding: '12px 16px',
-            background: 'rgba(229, 72, 77, 0.12)',
-            border: '1px solid rgba(229, 72, 77, 0.45)',
-            borderRadius: '12px', color: '#ffb3b6', fontSize: '13.5px',
-          }}
-        >
-          <span style={{ fontSize: '18px' }}>🛠️</span>
-          <span style={{ flex: 1, minWidth: '220px' }}>
+        <div role="status" className="admin-maintenance-banner">
+          <span className="admin-maintenance-icon" aria-hidden="true">🛠️</span>
+          <span className="admin-maintenance-copy">
             <strong>Maintenance mode is ON.</strong> Visitors are seeing the “We’re under maintenance” page — the admin panel stays open for the team.
           </span>
           {canManageSite && (
             <button
               type="button"
+              className="admin-maintenance-btn"
               onClick={handleToggleMaintenance}
               disabled={maintenance.loading}
-              style={{
-                padding: '7px 14px', borderRadius: '9px', cursor: 'pointer',
-                border: '1px solid rgba(229, 72, 77, 0.6)',
-                background: 'rgba(229, 72, 77, 0.25)', color: '#ffd6d8',
-                fontSize: '13px', fontWeight: 600,
-              }}
             >
               {maintenance.loading ? '…' : 'Turn maintenance OFF'}
             </button>
@@ -2210,9 +2198,9 @@ export default function AdminHome() {
         <motion.div
           key={activeView}
           className="admin-content"
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
         >
           {/* Dashboard View */}
           {activeView === 'dashboard' && (
@@ -2229,6 +2217,11 @@ export default function AdminHome() {
               deletedCount={deletedUnitSlugs.length}
               recentEdits={recentEdits}
               onNavigate={(view) => {
+                if (view === 'create') {
+                  setActiveView('wiki');
+                  setActiveTool('new');
+                  return;
+                }
                 setActiveView(view);
                 setActiveTool(view === 'values' ? 'values' : 'units');
               }}

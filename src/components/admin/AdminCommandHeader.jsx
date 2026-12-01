@@ -1,6 +1,4 @@
 import React, { useRef } from 'react';
-import ThemeCutout from '../ThemeCutout';
-import Dropdown from '../Dropdown';
 import { getDisplayName } from '../../utils/teamMembers';
 import { openAdminGuide } from './AdminGuide';
 import AdminDraftsPanel from './AdminDraftsPanel';
@@ -37,66 +35,26 @@ export default function AdminCommandHeader({
 }) {
   const email = session?.user?.email;
   const draftsPillRef = useRef(null);
+  const rawName = getDisplayName(email, true);
+  const cleanName = rawName.replace(/\s*\([^)]+\)\s*$/u, '').replace(/\s*[\u{1F300}-\u{1FAFF}\u2600-\u27BF]+$/u, '').trim() || rawName;
 
   return (
     <header className="admin-topbar command-center-header">
-      <ThemeCutout
-        variant="hacker"
-        floating
-        className="admin-topbar-cutout"
-      />
-
       <div className="admin-topbar-left">
         <div className="admin-brand-cluster">
+          <span className="admin-live-dot" aria-hidden="true" />
           <span className="admin-topbar-title">APEX Editor</span>
         </div>
         <span className="admin-topbar-user">
-          {getDisplayName(email, true)} {ROLE_EMOJI[role] || '🔧'}{' '}
-          <span className="admin-role-tag">{role}</span>
+          <span className="admin-user-name">{cleanName}</span>
+          <span className="admin-role-tag">
+            <span aria-hidden="true">{ROLE_EMOJI[role] || '🔧'}</span> {role}
+          </span>
         </span>
       </div>
 
-      {/* Jump-to dropdown: every section reachable in one click, role-gated */}
-      <div className="admin-jump-menu">
-        <Dropdown
-          value={activeView}
-          onChange={(view) => {
-            setActiveView(view);
-            if (view === 'values') setActiveTool?.('values');
-            if (view === 'wiki') setActiveTool?.('units');
-          }}
-          ariaLabel="Jump to an admin section"
-          placeholder="Go to…"
-          groups={[
-            {
-              label: 'Start',
-              options: [{ value: 'dashboard', label: '📊 Dashboard' }, { value: 'logs', label: '📈 Logs & Info' }],
-            },
-            {
-              label: 'Editors',
-              options: [
-                ...(valueAllowed ? [{ value: 'values', label: '💰 Values' }] : []),
-                // rev 9: two editors only — every family is a tab inside them.
-                ...(wikiAllowed ? [{ value: 'wiki', label: '📖 WIKI' }] : []),
-              ],
-            },
-            {
-              label: 'Community',
-              options: [
-                ...(['owner', 'admin'].includes(role)
-                  ? [
-                      { value: 'bugs', label: '🐛 Bug Reports' },
-                      { value: 'announcements', label: '📢 Announcements' },
-                    ]
-                  : []),
-              ],
-            },
-          ].filter((group) => group.options.length)}
-        />
-      </div>
-
-      {/* Quick Mode Switcher */}
-      <div className="admin-command-pills">
+      {/* Desktop quick mode switcher (mobile & tablet use the unified pill rail below) */}
+      <div className="admin-command-pills" role="navigation" aria-label="Quick admin views">
         <button
           type="button"
           className={`admin-cmd-pill ${activeView === 'dashboard' ? 'active' : ''}`}
@@ -114,7 +72,7 @@ export default function AdminCommandHeader({
               setActiveView('values');
               setActiveTool('values');
             }}
-          title="Edit trade values one unit at a time"
+            title="Edit trade values one unit at a time"
           >
             💰 Values
           </button>
@@ -128,7 +86,7 @@ export default function AdminCommandHeader({
               setActiveView('values');
               setActiveTool('values');
             }}
-          title="Spreadsheet view: edit many values in a table at once"
+            title="Spreadsheet view: edit many values in a table at once"
           >
             📋 Spreadsheet
           </button>
@@ -139,9 +97,9 @@ export default function AdminCommandHeader({
             className={`admin-cmd-pill ${activeView === 'wiki' ? 'active' : ''}`}
             onClick={() => {
               setActiveView('wiki');
-              setActiveTool('wiki');
+              setActiveTool('units');
             }}
-          title="Edit unit stats, descriptions and images"
+            title="Edit unit stats, descriptions and images"
           >
             📖 WIKI
           </button>
@@ -182,10 +140,10 @@ export default function AdminCommandHeader({
           </div>
         )}
         <button type="button" className="admin-topbar-btn" onClick={openAdminGuide} title="Show the beginner quick start guide" aria-label="Show help guide">
-          ❓ Help
+          ❓ <span>Help</span>
         </button>
         <button type="button" className="admin-topbar-btn" onClick={onResetPassword} title="Change your own passcode">
-          🔒 Password
+          🔒 <span>Password</span>
         </button>
         <button type="button" className="admin-topbar-btn danger" onClick={onSignOut}>
           Logout
