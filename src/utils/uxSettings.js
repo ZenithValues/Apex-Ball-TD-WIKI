@@ -84,7 +84,12 @@ export function applyUXSettings(settings) {
 
   // Background pattern + fine tuning
   root.dataset.bgPattern = BG_PATTERNS.some((item) => item.value === s.bgPattern) ? s.bgPattern : 'none';
-  root.style.setProperty('--bg-pattern-color', /^#[0-9a-fA-F]{6}$/.test(String(s.bgPatternColor || '')) ? s.bgPatternColor : '#ffffff');
+  const rawPatColor = /^#[0-9a-fA-F]{6}$/.test(String(s.bgPatternColor || '')) ? s.bgPatternColor : '';
+  if (rawPatColor && rawPatColor.toLowerCase() !== '#ffffff') {
+    root.style.setProperty('--bg-pattern-color', rawPatColor);
+  } else {
+    root.style.removeProperty('--bg-pattern-color');
+  }
   root.style.setProperty('--bg-pattern-alpha', String(clamp(s.bgPatternOpacity, 0.25, 2.4, 1)));
   root.style.setProperty('--bg-pattern-scale', String(clamp(s.bgPatternScale, 0.6, 2.0, 1)));
 

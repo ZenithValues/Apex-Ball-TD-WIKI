@@ -131,7 +131,7 @@
 }
 
 .calc-side {
-  --side-accent: #34d399;
+  --side-accent: var(--you-color-theme, #34d399);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -146,7 +146,7 @@
 }
 
 .calc-side-them {
-  --side-accent: #fb7185;
+  --side-accent: var(--them-color-theme, #fb7185);
 }
 
 .calc-side-header {
@@ -414,8 +414,8 @@
 
 /* ---- Central Bridge Column ---------------------------------------------- */
 .calc-verdict-col {
-  --you-color: #34d399;
-  --them-color: #fb7185;
+  --you-color: var(--you-color-theme, #34d399);
+  --them-color: var(--them-color-theme, #fb7185);
   position: sticky;
   top: 84px;
   display: flex;
@@ -916,8 +916,8 @@
 }
 
 @media (max-width: 1120px) {
-  .calc-arena { grid-template-columns: 1fr; }
-  .calc-verdict-col { position: static; order: -1; }
+  .calc-arena { grid-template-columns: 1fr; gap: 14px; }
+  .calc-verdict-col { position: static; order: -1; padding: 16px; gap: 11px; }
   .calc-entry {
     grid-template-columns: auto minmax(0, 1fr) auto auto auto;
     grid-template-areas: none;
@@ -936,6 +936,8 @@
 
 @media (max-width: 600px) {
   .calc-page-head { padding: 16px; }
+  .calc-page-actions { width: 100%; gap: 6px; }
+  .calc-action-btn, .calc-swap, .calc-share { flex: 1 1 auto; justify-content: center; padding: 8px 10px; font-size: 0.74rem; }
   .calc-side { padding: 14px; }
   .calc-entry {
     grid-template-columns: auto minmax(0, 1fr) auto;

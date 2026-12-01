@@ -27,15 +27,15 @@
 .afford-quick { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 14px; }
 .afford-quick > span { font-size: 12px; font-weight: 800; color: #7f7f8c; margin-right: 3px; }
 .afford-quick button:hover { color: var(--text, #fff); border-color: var(--accent, #fff); }
-.afford-filters { display: grid; grid-template-columns: 1.4fr 1fr 1.3fr auto; gap: 8px; align-items: center; margin-top: 14px; }
+.afford-filters { display: grid; grid-template-columns: minmax(180px, 1.4fr) minmax(150px, 1fr) minmax(170px, 1.2fr) auto; gap: 8px; align-items: center; margin-top: 14px; }
 .afford-check { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: var(--text-dim, #a5a5b2); white-space: nowrap; }
 
 .afford-summary {
-  display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+  display: flex; align-items: center; gap: 18px 22px; flex-wrap: wrap;
   padding: 18px 22px; margin-bottom: 18px; border-radius: var(--radius, 15px);
   border: 1px solid rgba(255,255,255,.1); background: rgba(0,0,0,.28);
 }
-.afford-summary > div { display: grid; gap: 2px; }
+.afford-summary > div { display: grid; gap: 2px; min-width: 0; }
 .afford-summary strong { font-size: 21px; font-weight: 900; letter-spacing: -.03em; }
 .afford-summary span { font-size: 12px; color: var(--text-dim, #a5a5b2); }
 .afford-cta {
@@ -43,7 +43,7 @@
   background: var(--accent, #fff); color: var(--accent-inverse, #000); font-size: 13px; font-weight: 900;
 }
 
-.afford-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+.afford-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 288px), 1fr)); gap: 14px; }
 .afford-card {
   display: grid; gap: 10px; padding: 18px; border-radius: var(--radius, 15px); text-decoration: none;
   color: var(--text, #fff); border: 1px solid rgba(255,255,255,.1);
@@ -64,10 +64,21 @@
 .afford-foot { margin: 28px 0 0; font-size: 12.5px; color: #7f7f8c; line-height: 1.6; }
 .afford-foot a { color: var(--accent, #fff); }
 
+@media (max-width: 1120px) {
+  .afford-filters { grid-template-columns: 1fr 1fr; }
+  .afford-filters > input.afford-input { grid-column: 1 / -1; }
+  .afford-shiny-toggle { grid-column: 1 / -1; justify-self: start; }
+}
 @media (max-width: 760px) {
+  .afford-controls { padding: 18px; }
   .afford-filters { grid-template-columns: 1fr 1fr; }
   .afford-check { justify-self: start; }
   .afford-cta { margin-left: 0; }
+}
+@media (max-width: 520px) {
+  .afford-controls { padding: 16px; }
+  .afford-filters { grid-template-columns: 1fr; }
+  .afford-shiny-toggle { width: 100%; justify-content: space-between; }
 }
 html[data-motion="off"] .afford-card,
 html[data-motion="off"] .afford-bar > div { transition: none; }
@@ -90,7 +101,6 @@ html[data-motion="off"] .afford-bar > div { transition: none; }
   background: color-mix(in srgb, var(--afford-glow) 12%, transparent);
   color: var(--afford-glow); font-size: 10px; font-weight: 900; letter-spacing: .06em;
 }
-.afford-summary > div { max-width: 220px; }
 
 /* Better "Include Shiny" control — a real toggle button, not a bare checkbox. */
 .afford-shiny-toggle {

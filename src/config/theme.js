@@ -726,5 +726,6 @@ export function applyTheme(theme) {
   root.style.setProperty('--panel-shadow', shadowMap[custom.shadowDepth] || shadowMap.subtle);
 
   root.dataset.apexTheme = merged.id || 'custom';
+  root.dataset.themePolarity = relativeLuminance(colors.bg) > 0.35 ? 'light' : 'dark';
   return merged;
 }

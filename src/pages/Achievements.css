@@ -1,6 +1,7 @@
 .ach-summary {
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   gap: 6px;
   margin-top: 12px;
 }
@@ -57,8 +58,12 @@
 
 .ach-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 275px), 1fr));
   gap: 14px;
+}
+
+@media (max-width: 560px) {
+  .ach-summary-art { width: 48px; height: 48px; flex-basis: 48px; }
 }
 
 .ach-card {

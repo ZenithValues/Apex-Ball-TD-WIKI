@@ -431,9 +431,9 @@ function formatDemand(value) {
 function MeterRow({ label, value, display, max, colorVar, rangeMax }) {
   const safeMax = Math.max(1, Number(max) || 1);
   const current = Number(value) || 0;
-  const percent = Math.max(3, Math.min(100, (current / safeMax) * 100));
+  const percent = current <= 0 ? 0 : Math.max(3, Math.min(100, (current / safeMax) * 100));
   const top = Number(rangeMax) || current;
-  const rangePercent = Math.max(percent, Math.min(100, (top / safeMax) * 100));
+  const rangePercent = top <= 0 ? 0 : Math.max(percent, Math.min(100, (top / safeMax) * 100));
   return (
     <div className="calc-meter-row" style={{ '--meter-color': `var(${colorVar})` }}>
       <div className="calc-meter-head">

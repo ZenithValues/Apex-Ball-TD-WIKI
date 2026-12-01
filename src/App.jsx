@@ -40,6 +40,7 @@ import { loadUXSettings, applyUXSettings } from './utils/uxSettings';
 import { trackPageVisit, trackDailyVisit } from './utils/achievements';
 import './styles/ux-enhancements.css';
 import './styles/motion-refresh.css';
+import './styles/light-polarity.css';
 import { initHeaderSpotlight } from './utils/spotlight.js';
 
 initHeaderSpotlight();

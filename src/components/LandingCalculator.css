@@ -1,6 +1,9 @@
 /* Landing quick calculator — mirrors the real /values/calculator silhouette
    (two sides, live totals, outcome badge) without duplicating its feature set. */
 .landing-calc {
+  --text: #f4f6fb;
+  --text-dim: #b4bccb;
+  --text-faint: #848e9f;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: var(--radius-lg, 18px);
   overflow: hidden;

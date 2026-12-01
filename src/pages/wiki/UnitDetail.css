@@ -475,6 +475,24 @@
     padding: 18px;
   }
 
+  .unit-header h1 {
+    margin-inline: auto;
+  }
+
+  .unit-title-copy {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .kv-table th {
+    width: 128px;
+    padding: 11px 12px;
+  }
+
+  .kv-table td {
+    padding: 11px 12px;
+  }
+
   .attack-block {
     min-width: 100%;
   }
@@ -521,6 +539,10 @@
   .unit-header-actions {
     width: 100%;
     align-items: center;
+  }
+
+  .unit-header-btn-group {
+    justify-content: center;
   }
 }
 

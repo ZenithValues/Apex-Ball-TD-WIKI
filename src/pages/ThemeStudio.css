@@ -757,3 +757,23 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
   .ts-hero { padding: 30px 22px; min-height: 200px; }
   .ts-hero-meta { position: static; margin-bottom: 4px; }
 }
+@media (max-width: 760px) {
+  .theme-studio-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .theme-studio-tabs button {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 11px;
+    min-height: 40px;
+  }
+  .ts-tab-label { font-size: 0.78rem; }
+  .theme-section-card { padding: 18px 16px; }
+  .theme-section-card::after { left: 16px; right: 16px; top: 50px; }
+  .theme-colors-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 145px), 1fr)); }
+  .theme-presets-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); }
+  .ts-preview-tabs button { font-size: 0.65rem; }
+}

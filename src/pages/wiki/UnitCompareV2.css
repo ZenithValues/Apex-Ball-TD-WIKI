@@ -345,7 +345,13 @@
   .cmp-arena { grid-template-columns: 1fr; }
   .cmp-arena-center { position: static; justify-self: center; flex-direction: row; }
   .cmp-arena-vs { width: 56px; height: 56px; }
+  .cmp-results { max-height: 196px; }
   .cmp-side { order: 0; }
   .cmp-ladders { grid-template-columns: 1fr; }
   .cmp-minmax-legend, .cmp-minmax-row { grid-template-columns: minmax(0, 1fr) minmax(96px, auto) minmax(0, 1fr); gap: 8px; }
+}
+@media (max-width: 600px) {
+  .cmp-quick-row { grid-template-columns: 1fr minmax(92px, auto) 1fr; gap: 8px; padding: 11px 10px 16px; }
+  .cmp-quick-val { font-size: 0.92rem; }
+  .cmp-level { gap: 8px; padding: 8px 10px; }
 }

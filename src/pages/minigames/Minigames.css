@@ -86,11 +86,12 @@
 
 .mg-card-cutout {
   position: absolute;
-  right: -10px;
-  bottom: -10px;
-  width: 205px;
-  height: 205px;
-  opacity: 0.3;
+  right: -6px;
+  top: -8px;
+  bottom: auto;
+  width: 146px;
+  height: 146px;
+  opacity: 0.24;
   pointer-events: none;
   z-index: 0;
   transition: opacity 240ms var(--ease-out), transform 280ms var(--ease-out);
@@ -683,6 +684,11 @@
   flex-wrap: wrap;
   justify-content: center;
   margin-top: 6px;
+}
+
+@media (max-width: 640px) {
+  .mg-page { padding: 24px 14px 72px; }
+  .mg-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -125,7 +125,7 @@
 /* Expanded Unit Value Grid */
 .uv-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(336px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 288px), 1fr));
   gap: 20px;
 }
 

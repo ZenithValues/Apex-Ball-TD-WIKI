@@ -5,13 +5,13 @@
    ============================================================ */
 [data-bg-pattern="grid"] .holo-bg {
   background-image:
-    linear-gradient(color-mix(in srgb, var(--bg-pattern-color, #fff) calc(6.5% * var(--bg-pattern-alpha, 1)), transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(6.5% * var(--bg-pattern-alpha, 1)), transparent) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--bg-pattern-color, var(--text, #fff)) calc(6.5% * var(--bg-pattern-alpha, 1)), transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--bg-pattern-color, var(--text, #fff)) calc(6.5% * var(--bg-pattern-alpha, 1)), transparent) 1px, transparent 1px);
   background-size: calc(64px * var(--bg-pattern-scale, 1)) calc(64px * var(--bg-pattern-scale, 1));
 }
 
 [data-bg-pattern="dots"] .holo-bg {
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(14% * var(--bg-pattern-alpha, 1)), transparent) 1.25px, transparent 1.25px);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--bg-pattern-color, var(--text, #fff)) calc(14% * var(--bg-pattern-alpha, 1)), transparent) 1.25px, transparent 1.25px);
   background-size: calc(32px * var(--bg-pattern-scale, 1)) calc(32px * var(--bg-pattern-scale, 1));
 }
 
@@ -20,15 +20,15 @@
     45deg,
     transparent,
     transparent calc(40px * var(--bg-pattern-scale, 1)),
-    color-mix(in srgb, var(--bg-pattern-color, #fff) calc(6% * var(--bg-pattern-alpha, 1)), transparent) calc(40px * var(--bg-pattern-scale, 1)),
-    color-mix(in srgb, var(--bg-pattern-color, #fff) calc(6% * var(--bg-pattern-alpha, 1)), transparent) calc(41px * var(--bg-pattern-scale, 1))
+    color-mix(in srgb, var(--bg-pattern-color, var(--text, #fff)) calc(6% * var(--bg-pattern-alpha, 1)), transparent) calc(40px * var(--bg-pattern-scale, 1)),
+    color-mix(in srgb, var(--bg-pattern-color, var(--text, #fff)) calc(6% * var(--bg-pattern-alpha, 1)), transparent) calc(41px * var(--bg-pattern-scale, 1))
   );
 }
 
 [data-bg-pattern="crosshair"] .holo-bg {
   background-image:
-    linear-gradient(90deg, transparent 47%, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(11% * var(--bg-pattern-alpha, 1)), transparent) 47%, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(11% * var(--bg-pattern-alpha, 1)), transparent) 53%, transparent 53%),
-    linear-gradient(0deg, transparent 47%, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(11% * var(--bg-pattern-alpha, 1)), transparent) 47%, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(11% * var(--bg-pattern-alpha, 1)), transparent) 53%, transparent 53%);
+    linear-gradient(90deg, transparent 47%, color-mix(in srgb, var(--bg-pattern-color, var(--text, #fff)) calc(11% * var(--bg-pattern-alpha, 1)), transparent) 47%, color-mix(in srgb, var(--bg-pattern-color, var(--text, #fff)) calc(11% * var(--bg-pattern-alpha, 1)), transparent) 53%, transparent 53%),
+    linear-gradient(0deg, transparent 47%, color-mix(in srgb, var(--bg-pattern-color, var(--text, #fff)) calc(11% * var(--bg-pattern-alpha, 1)), transparent) 47%, color-mix(in srgb, var(--bg-pattern-color, var(--text, #fff)) calc(11% * var(--bg-pattern-alpha, 1)), transparent) 53%, transparent 53%);
   background-size: calc(48px * var(--bg-pattern-scale, 1)) calc(48px * var(--bg-pattern-scale, 1));
   mask-image: radial-gradient(circle at center, #000 0 18%, transparent 20%);
   -webkit-mask-image: radial-gradient(circle at center, #000 0 18%, transparent 20%);
@@ -36,15 +36,15 @@
 
 [data-bg-pattern="hex"] .holo-bg {
   background-image:
-    repeating-linear-gradient(60deg, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(6% * var(--bg-pattern-alpha, 1)), transparent) 0 1px, transparent 1px calc(44px * var(--bg-pattern-scale, 1))),
-    repeating-linear-gradient(-60deg, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(6% * var(--bg-pattern-alpha, 1)), transparent) 0 1px, transparent 1px calc(44px * var(--bg-pattern-scale, 1)));
+    repeating-linear-gradient(60deg, color-mix(in srgb, var(--bg-pattern-color, var(--text, #fff)) calc(6% * var(--bg-pattern-alpha, 1)), transparent) 0 1px, transparent 1px calc(44px * var(--bg-pattern-scale, 1))),
+    repeating-linear-gradient(-60deg, color-mix(in srgb, var(--bg-pattern-color, var(--text, #fff)) calc(6% * var(--bg-pattern-alpha, 1)), transparent) 0 1px, transparent 1px calc(44px * var(--bg-pattern-scale, 1)));
 }
 
 [data-bg-pattern="circuit"] .holo-bg {
   background-image:
-    radial-gradient(circle, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(15% * var(--bg-pattern-alpha, 1)), transparent) 1.5px, transparent 1.5px),
-    linear-gradient(to right, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(4.5% * var(--bg-pattern-alpha, 1)), transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--bg-pattern-color, #fff) calc(4.5% * var(--bg-pattern-alpha, 1)), transparent) 1px, transparent 1px);
+    radial-gradient(circle, color-mix(in srgb, var(--bg-pattern-color, var(--text, #fff)) calc(15% * var(--bg-pattern-alpha, 1)), transparent) 1.5px, transparent 1.5px),
+    linear-gradient(to right, color-mix(in srgb, var(--bg-pattern-color, var(--text, #fff)) calc(4.5% * var(--bg-pattern-alpha, 1)), transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--bg-pattern-color, var(--text, #fff)) calc(4.5% * var(--bg-pattern-alpha, 1)), transparent) 1px, transparent 1px);
   background-size:
     calc(28px * var(--bg-pattern-scale, 1)) calc(28px * var(--bg-pattern-scale, 1)),
     calc(84px * var(--bg-pattern-scale, 1)) calc(84px * var(--bg-pattern-scale, 1)),
@@ -53,8 +53,8 @@
 
 [data-bg-pattern="noise"] .holo-bg {
   background-image:
-    radial-gradient(rgba(255, 255, 255, calc(0.055 * var(--bg-pattern-alpha, 1))) 0.8px, transparent 0.8px),
-    radial-gradient(color-mix(in srgb, var(--bg-pattern-color, #fff) calc(5% * var(--bg-pattern-alpha, 1)), transparent) 0.7px, transparent 0.7px);
+    radial-gradient(color-mix(in srgb, var(--text, #fff) calc(5.5% * var(--bg-pattern-alpha, 1)), transparent) 0.8px, transparent 0.8px),
+    radial-gradient(color-mix(in srgb, var(--bg-pattern-color, var(--text, #fff)) calc(5% * var(--bg-pattern-alpha, 1)), transparent) 0.7px, transparent 0.7px);
   background-size: calc(14px * var(--bg-pattern-scale, 1)) calc(14px * var(--bg-pattern-scale, 1));
   background-position: 0 0, 7px 7px;
 }

@@ -9,9 +9,9 @@
 
 /* Headline reveals are kinetic now (KineticText) — no second parent fade. */
 .page-intro .page-intro-copy > p, .page-intro-body, .wsh-sub {
-  animation: text-fade 1.7s .25s var(--motion-ease) both;
+  animation: text-fade .45s .05s var(--motion-ease) both;
 }
-@keyframes text-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes text-fade { from { opacity: .45; } to { opacity: 1; } }
 
 /* Interactive states: colour only, deliberately slow, never layout-shifting. */
 .btn, .preset-chip, .admin-cat-tab, .theme-preset-chip, .nav-item {
@@ -51,9 +51,6 @@
 .wsh-art {
   filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent, #fff) 45%, transparent));
 }
-.apex-hero-unit {
-  filter: drop-shadow(0 0 26px color-mix(in srgb, var(--accent, #fff) 26%, transparent));
-}
 
 /* Cursor-light inversion (operator 2026-11-19, rev 3 — "no box in the text,
    only the portion the cursor glow touches"):
@@ -66,7 +63,13 @@
      still can't produce a box: the glow is a gradient, the ink is clipped to
      text). Text only, headers only; pointer-driven (utils/spotlight.js), no
      :hover rules, so quiet-text-hover cannot strip it. */
-h1, h2 { width: fit-content; border-radius: .16em; padding: 0 .16em; margin-left: -.16em; }
+.home .landing-surface h1,
+.home .landing-surface h2 {
+  width: fit-content;
+  border-radius: .16em;
+  padding: 0 .16em;
+  margin-left: -.16em;
+}
 .spot-head { position: relative; }
 .spot-layer {
   position: absolute;
@@ -150,8 +153,8 @@ html[data-motion="off"] .spot-layer, html[data-anim-speed="none"] .spot-layer { 
 html[data-motion="off"] .spot-blob, html[data-anim-speed="none"] .spot-blob { animation: none !important; }
 
 /* Every page's content fades in smoothly as it appears. */
-.page-content { animation: page-content-in .65s var(--motion-ease) both; }
-@keyframes page-content-in { from { opacity: 0; } to { opacity: 1; } }
+.page-content { animation: page-content-in .26s var(--motion-ease) both; }
+@keyframes page-content-in { from { opacity: .45; } to { opacity: 1; } }
 html[data-motion="off"] .page-content, html[data-anim-speed="none"] .page-content {
   animation: none;
 }

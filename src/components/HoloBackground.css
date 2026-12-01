@@ -28,6 +28,18 @@
   opacity: calc(var(--theme-vfx, 0.9) * 0.55);
 }
 
+html[data-theme-polarity="light"] .holo-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.06) 1px, transparent 1px);
+}
+html[data-theme-polarity="light"] .holo-particles {
+  background-image:
+    radial-gradient(1.2px 1.2px at 15% 25%, rgba(15, 23, 42, 0.16), transparent),
+    radial-gradient(1px 1px at 45% 65%, rgba(15, 23, 42, 0.12), transparent),
+    radial-gradient(1.5px 1.5px at 75% 35%, rgba(15, 23, 42, 0.14), transparent);
+}
+
 .holo-vignette {
   position: absolute;
   inset: 0;
@@ -69,10 +81,6 @@ html[data-bg-gradient="horizon"] .holo-vignette {
   0% { transform: translateY(-240px); }
   100% { transform: translateY(100vh); }
 }
-
-/* The opaque landing hero hides this layer. Remove it entirely instead of
-   leaving a paused (but still allocated) animation running behind the hero. */
-html[data-apex-hero-visible="true"] .holo-scanline { visibility: hidden; animation: none; }
 
 /* Lightweight CRT texture. No mix-blend-mode (the old full-screen screen
    blend caused a ~90% FPS drop on Firefox Mobile). Desktop only, GPU-cheap

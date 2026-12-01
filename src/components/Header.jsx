@@ -617,6 +617,11 @@ export default function Header() {
                 </div>
               );
             })}
+            <div className="header-mobile-foot">
+              <Link to="/" className="header-mobile-foot-link" onClick={() => setMobileOpen(false)}>Home</Link>
+              <Link to="/bug-report" className="header-mobile-foot-link bug" onClick={() => setMobileOpen(false)}>Report a Bug</Link>
+              <Link to="/credits" className="header-mobile-foot-link" onClick={() => setMobileOpen(false)}>Credits</Link>
+            </div>
           </motion.nav>
         )}
       </AnimatePresence>

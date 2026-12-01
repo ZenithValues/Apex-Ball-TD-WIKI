@@ -1,4 +1,5 @@
-/* Full-bleed resolution-adaptive hero — darker void than the rest of the site */
+/* Full-bleed resolution-adaptive hero — transparent stage over the theme
+   backdrop with a localized contrast halo strictly around the hero lockup */
 .apex-hero {
   position: relative;
   isolation: isolate;
@@ -7,14 +8,39 @@
   min-height: 100vh;
   min-height: 100dvh;
   color: var(--text);
-  background: #000000;
-  background: color-mix(in srgb, var(--bg, #000000) 40%, #000000);
+  background: transparent;
   z-index: 0;
 }
 
-html[data-apex-theme="daylight"] .apex-hero,
-html[data-apex-theme="paper-editorial"] .apex-hero {
-  background: color-mix(in srgb, var(--bg, #f2f5fa) 82%, #000000);
+.apex-hero::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  top: 50%;
+  left: 50%;
+  width: min(86vw, 94dvh);
+  height: min(74vw, 80dvh);
+  transform: translate(-50%, -52%);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgba(0, 0, 0, 0.8) 0%,
+    rgba(0, 0, 0, 0.56) 44%,
+    color-mix(in srgb, var(--accent) calc(var(--hero-tint, 24%) * 0.14), rgba(0, 0, 0, 0.2)) 66%,
+    transparent 100%
+  );
+}
+
+html[data-theme-polarity="light"] .apex-hero::before,
+html[data-apex-theme="daylight"] .apex-hero::before,
+html[data-apex-theme="paper-editorial"] .apex-hero::before {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--bg, #f2f5fa) 66%, transparent) 0%,
+    color-mix(in srgb, var(--accent, #2563eb) 10%, color-mix(in srgb, var(--bg, #f2f5fa) 24%, transparent)) 58%,
+    transparent 100%
+  );
 }
 
 .hero-atmosphere {
@@ -22,21 +48,7 @@ html[data-apex-theme="paper-editorial"] .apex-hero {
   inset: 0;
   z-index: -2;
   pointer-events: none;
-  background:
-    radial-gradient(62% 54% at 50% 48%,
-      color-mix(in srgb, var(--accent) calc(var(--hero-tint, 24%) * 0.22), transparent) 0%,
-      transparent 72%),
-    radial-gradient(125% 108% at 50% 48%,
-      transparent 18%,
-      rgba(0, 0, 0, 0.78) 76%,
-      rgba(0, 0, 0, 0.96) 100%);
-}
-html[data-apex-theme="daylight"] .hero-atmosphere,
-html[data-apex-theme="paper-editorial"] .hero-atmosphere {
-  background:
-    radial-gradient(65% 55% at 50% 48%,
-      color-mix(in srgb, var(--accent) 8%, transparent) 0%,
-      transparent 72%);
+  background: transparent;
 }
 .hero-atmosphere-canvas,
 .hero-atmosphere-canvas canvas {
@@ -119,10 +131,10 @@ html[data-apex-theme="paper-editorial"] .hero-atmosphere {
   height: 100%;
   object-fit: contain;
   object-position: center;
-  filter: grayscale(1) contrast(1.55) brightness(0.9);
+  filter: grayscale(1) contrast(1.55) brightness(0.9) drop-shadow(0 0 24px color-mix(in srgb, var(--accent, #fff) 24%, transparent));
 }
 .apex-hero-portrait.is-prepared .apex-hero-unit {
-  filter: grayscale(1) contrast(1.32) brightness(0.94);
+  filter: grayscale(1) contrast(1.32) brightness(0.94) drop-shadow(0 0 24px color-mix(in srgb, var(--accent, #fff) 24%, transparent));
 }
 .apex-hero-art-layer[data-artwork="shadow-prince"] .apex-hero-portrait.is-prepared .apex-hero-unit,
 .apex-hero-art-layer[data-artwork="shadow-prince"] .apex-hero-unit {
@@ -239,7 +251,7 @@ html[data-apex-theme="paper-editorial"] .hero-atmosphere {
   .apex-hero-unit-contrast { opacity: .4; }
   .apex-hero-mini-controls {
     right: 14px;
-    bottom: calc(env(safe-area-inset-bottom) + 130px);
+    bottom: calc(env(safe-area-inset-bottom) + 76px);
   }
 }
 
@@ -248,8 +260,8 @@ html[data-apex-theme="paper-editorial"] .hero-atmosphere {
   display: inline-block;
   opacity: 0;
   transform: translateY(0.35em);
-  animation: kt-letter-rise 1.15s cubic-bezier(.16, 1, .3, 1) both;
-  animation-delay: calc(var(--kt-i) * 95ms + 200ms);
+  animation: kt-letter-rise 0.65s cubic-bezier(.16, 1, .3, 1) both;
+  animation-delay: calc(var(--kt-i) * 55ms + 40ms);
 }
 @keyframes kt-letter-rise {
   0% { opacity: 0; transform: translateY(0.35em); filter: blur(6px); }
