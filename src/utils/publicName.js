@@ -27,10 +27,10 @@ export function publicDisplayName(row) {
 }
 
 /** "Updated by X | 3h ago", falling back to the old wording when no name is known. */
-export function updatedByline(row, updatedAt, relativeTime, { prefix = '' } = {}) {
+export function updatedByline(row, updatedAt, relativeTime, { prefix = '', label = 'Updated' } = {}) {
   if (!updatedAt) return null;
   const name = publicDisplayName(row);
   return name
-    ? `${prefix}Updated by ${name} | ${relativeTime}`
-    : `${prefix}Updated ${relativeTime}`;
+    ? `${prefix}${label} by ${name} | ${relativeTime}`
+    : `${prefix}${label} ${relativeTime}`;
 }

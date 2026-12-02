@@ -93,14 +93,29 @@ export default function GlobalUnitSearch({ open, onClose, basePath }) {
       });
     };
     for (const u of unitValues || []) push(u, 'unit', 'Units', `${basePath}/${encodeURIComponent(u.rarity)}/${u.slug}`, u.rarity);
-    for (const row of ALL_ITEMS || []) push(row, 'item', row.group || 'Items', `/wiki/items/${encodeURIComponent(row.group || 'Items')}/${encodeURIComponent(row.slug)}`, row.group);
-    for (const row of crates || []) push(row, 'item', 'Crates', `/wiki/items/Crates/${encodeURIComponent(row.slug)}`, 'Crates');
-    for (const row of itemRows || []) {
+    for (const row of ALL_ITEMS || []) {
       const section = wikiSectionForAdminGroup(row.group);
-      const to = section && section.path !== 'items'
+      const to = section
         ? `/wiki/${section.path}/${encodeURIComponent(row.slug)}`
-        : `/wiki/items/${encodeURIComponent(row.group || 'Items')}/${encodeURIComponent(row.slug)}`;
-      push(row, 'item', row.group || 'Items', to, row.group);
+        : `/wiki/items/${encodeURIComponent(row.group || 'Artifacts')}/${encodeURIComponent(row.slug)}`;
+      push(row, 'item', row.group || 'Artifacts', to, row.group);
+    }
+    for (const row of crates || []) push(row, 'item', 'Crates', `/wiki/crates/${encodeURIComponent(row.slug)}`, 'Crates');
+    for (const row of itemRows || []) {
+      if (/^items?$/i.test(String(row.group || '').trim())) continue;
+      if (row.group === 'Skin') {
+        push(row, 'item', 'Skins', `/wiki/skins/${encodeURIComponent(row.category || 'Normie')}/${encodeURIComponent(row.slug)}`, 'Skins');
+        continue;
+      }
+      if (row.group === 'Trait') {
+        push(row, 'item', 'Reforges', `/wiki/traits/${encodeURIComponent(row.slug)}`, 'Reforges');
+        continue;
+      }
+      const section = wikiSectionForAdminGroup(row.group);
+      const to = section
+        ? `/wiki/${section.path}/${encodeURIComponent(row.slug)}`
+        : `/wiki/artifacts/${encodeURIComponent(row.slug)}`;
+      push(row, 'item', row.group || 'Artifacts', to, row.group);
     }
     for (const row of [...(ALL_SKINS || []), ...(createdSkins || [])]) {
       const category = row.category || 'Normie';
@@ -112,7 +127,7 @@ export default function GlobalUnitSearch({ open, onClose, basePath }) {
       push({ ...(typeof row === 'string' ? { name: row, slug } : row), slug }, 'item', 'Maps', `/wiki/maps/${encodeURIComponent(slug)}`, 'Maps');
     }
     for (const row of (ALL_TRAITS || [])) push(row, 'item', 'Reforges', `/wiki/traits/${encodeURIComponent(row.slug)}`, 'Reforges');
-    for (const row of (createdMaterials || [])) push(row, 'item', 'Materials', `/wiki/items/Materials/${encodeURIComponent(row.slug)}`, 'Materials');
+    for (const row of (createdMaterials || [])) push(row, 'item', 'Materials', `/wiki/materials/${encodeURIComponent(row.slug)}`, 'Materials');
     return [...byKey.values()];
   }, [unitValues, crates, itemRows, itemValues, maps, createdSkins, createdMaps, createdMaterials, basePath]);
 

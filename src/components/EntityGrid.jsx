@@ -13,6 +13,7 @@ import StatPillow from './StatPillow';
 import './EntityGrid.css';
 import './UnitValueCard.css';
 import { resolveImageUrl, sanitizeImageUrl } from '../utils/localAssets';
+import { isEntryDocumented } from '../utils/documented';
 
 function EntityCardImage({ imageUrl, name, initials }) {
   const safeSrc = resolveImageUrl(sanitizeImageUrl(imageUrl));
@@ -108,7 +109,7 @@ export default function EntityGrid({ entities, linkBase, renderMeta, emptyLabel,
               <div className="uv-card-foot-rule" aria-hidden="true" />
               <div className="uv-card-foot-row">
                 <ExistCountBadge slug={e.slug} compact />
-                {!e.documented && <span className="badge dim">Pending</span>}
+                {!isEntryDocumented(e, { isUnit: true }) && <span className="badge dim">Pending</span>}
               </div>
             </div>
           </div>
@@ -163,7 +164,7 @@ export default function EntityGrid({ entities, linkBase, renderMeta, emptyLabel,
             <div className="entity-card-inner">
               <div className="entity-card-top">
                 <span className="entity-name">{e.name}</span>
-                {!e.documented && <span className="badge dim entity-pending">Pending</span>}
+                {!isEntryDocumented(e) && <span className="badge dim entity-pending">Pending</span>}
               </div>
 
               {showExist && <ExistCountBadge slug={e.slug} compact />}

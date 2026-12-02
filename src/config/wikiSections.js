@@ -1,20 +1,17 @@
-import { SKIN_CATEGORIES } from '../data/taxonomy';
-
 /**
- * Public WIKI sections that were hidden behind redirects. Every non-unit
- * entity created in the admin panel belongs to one of these admin groups.
- * `staticGroups` point at the built-in item database; `adminGroups` point at
- * the KV-backed item overrides.
+ * Restored WIKI item sections — ONE source of truth shared by:
+ *   • AppRoutes (registers /wiki/<path> and /wiki/<path>/:slug)
+ *   • WIKI_NAV  (renders the sidebar links in the same order)
+ *   • WikiHome  (renders the quick-browse cards)
+ *   • GlobalUnitSearch (resolves admin-created items to their section URL)
  */
+
 export const WIKI_ITEM_SECTIONS = [
-  // Keys ARE artifacts (operator, 2026-11-12) — one section, one admin group.
-  // Legacy rows saved with group 'Key' still resolve here.
   { path: 'artifacts', label: 'Artifacts', adminGroups: ['Artifact', 'Key'], staticGroups: ['Artifacts'] },
   { path: 'gamepasses', label: 'Gamepasses', adminGroups: ['Gamepass'], staticGroups: [] },
-  { path: 'materials', label: 'Materials', adminGroups: ['Material'], staticGroups: ['Materials'] },
-  { path: 'currencies', label: 'Currencies', adminGroups: ['Currency'], staticGroups: ['Currencies'] },
-  { path: 'crates', label: 'Crates', adminGroups: ['Crate'], staticGroups: ['Crates'] },
-  { path: 'items', label: 'Items', adminGroups: ['Item', 'Skin'], staticGroups: [] },
+  { path: 'materials', label: 'Materials', adminGroups: ['Material', 'Materials'], staticGroups: ['Materials'] },
+  { path: 'currencies', label: 'Currencies', adminGroups: ['Currency', 'Currencies'], staticGroups: ['Currencies'] },
+  { path: 'crates', label: 'Crates', adminGroups: ['Crate', 'Crates'], staticGroups: ['Crates'] },
 ];
 
 export function wikiSectionByPath(path) {
@@ -24,5 +21,3 @@ export function wikiSectionByPath(path) {
 export function wikiSectionForAdminGroup(group) {
   return WIKI_ITEM_SECTIONS.find((section) => section.adminGroups.includes(group)) || null;
 }
-
-export const WIKI_SKIN_CATEGORIES = SKIN_CATEGORIES;

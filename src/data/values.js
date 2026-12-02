@@ -50,9 +50,10 @@ function withComputedValue(entry) {
 }
 
 export const UNIT_VALUES = ALL_UNITS.map(withComputedValue);
-// Every non-unit row with a market value (was CONSUMABLE_VALUES before the
-// Consumables family was deleted — it always held the whole item pool).
-export const ITEM_VALUES = ALL_ITEMS.map(withComputedValue);
+// Every tradable non-unit row with a market value (Materials stay WIKI-only).
+export const ITEM_VALUES = ALL_ITEMS
+  .filter((item) => item.group !== 'Materials' && item.group !== 'Material')
+  .map(withComputedValue);
 
 export function getUnitValueBySlug(slug) {
   return UNIT_VALUES.find((u) => u.slug === slug);

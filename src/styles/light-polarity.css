@@ -289,6 +289,16 @@ html[data-theme-polarity="light"] .data-table td {
   border-color: rgba(15, 23, 42, 0.1);
 }
 
+html[data-theme-polarity="light"] .uv-card-foot-rule {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(15, 23, 42, 0.14) 10%,
+    rgba(15, 23, 42, 0.14) 90%,
+    transparent 100%
+  );
+}
+
 html[data-theme-polarity="light"] .data-table th {
   background: rgba(15, 23, 42, 0.04);
   color: var(--text-dim, #475569);

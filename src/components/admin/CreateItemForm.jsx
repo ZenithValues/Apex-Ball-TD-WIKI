@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { pushKvEntry, deleteKvEntry } from '../../utils/apexClient';
 import { useData } from '../../context/DataContext';
+import { isEntryDocumented } from '../../utils/documented';
 import './CreateItemForm.css';
 
 export const ITEM_GROUPS = [
   'Gamepass', 'Artifact', 'Key', 'Crate',
-  'Currency', 'Skin', 'Material', 'Item',
+  'Currency', 'Skin', 'Material',
 ];
 const RARITIES = ['', 'Normie', 'Odd', 'Rare', 'Awesome', 'Legendary', 'Mythical', 'Transcendent', 'Ultra'];
 const blank = { name: '', group: 'Gamepass', rarity: '', description: '', effect: '', obtain: '', imageUrl: '', baseValue: '' };
@@ -37,7 +38,7 @@ export default function CreateItemForm() {
   function edit(row) {
     setEditing(row.slug);
     setForm({
-      name: row.name || '', group: row.group || 'Item', rarity: row.rarity || '',
+      name: row.name || '', group: row.group && ITEM_GROUPS.includes(row.group) ? row.group : 'Artifact', rarity: row.rarity || '',
       description: row.description || '', effect: row.effect || '', obtain: row.obtain || '',
       imageUrl: row.imageUrl || row.image_url || '', baseValue: row.baseValue ?? '',
     });
@@ -59,6 +60,7 @@ export default function CreateItemForm() {
       baseValue: form.baseValue === '' ? null : Number(form.baseValue),
       updated_at: new Date().toISOString(),
     };
+    payload.documented = isEntryDocumented(payload);
     const res = await pushKvEntry('item', slug, payload);
     setNote(res.ok ? `✓ ${name} saved to ${form.group}.` : (res.error || 'Could not save. Are you signed in?'));
     if (res.ok) { reset(); await refresh?.(); }

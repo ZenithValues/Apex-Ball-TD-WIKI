@@ -18,11 +18,12 @@ export default function ValueEntryPicker({ onPick, onPickCurrency = null, curren
     if (currencyOptions.length) buckets.set('Currency', currencyOptions);
     for (const entry of (entries || ALL_VALUE_ENTRIES)) {
       if (!entry.hasValue || !match(entry)) continue;
-      const key = entry.kind === 'unit' ? (UNIT_RARITIES.includes(entry.rarity) ? entry.rarity : 'Other') : 'Items & Materials';
+      if (/^materials?$/i.test(String(entry.group || '').trim())) continue;
+      const key = entry.kind === 'unit' ? (UNIT_RARITIES.includes(entry.rarity) ? entry.rarity : 'Other') : 'Items';
       if (!buckets.has(key)) buckets.set(key, []);
       buckets.get(key).push({ value: `${entry.kind}:${entry.slug}`, label: entry.name, kind: 'entry', item: entry });
     }
-    const order = ['Currency', ...UNIT_RARITIES, 'Items & Materials', 'Other'];
+    const order = ['Currency', ...UNIT_RARITIES, 'Items', 'Other'];
     return order.filter((key) => buckets.has(key)).map((key) => ({ label: key, options: buckets.get(key) }));
   }, [entries, currencies, query]);
 

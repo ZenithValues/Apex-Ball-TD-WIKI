@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, useRef, useCallback} from 'react';
 import { formatSiteNumber } from '../../utils/formatNumber';
+import { publicDisplayName } from '../../utils/publicName';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ALL_UNITS } from '../../data/units';
@@ -11,6 +12,7 @@ import ItemFamilyEditor from '../../components/admin/ItemFamilyEditor';
 import Dropdown from '../../components/Dropdown';
 import staticOverridesJson from '../../data/overrides/staticOverrides.json';
 import { ALL_ITEMS, CRATES, MATERIALS } from '../../data/items';
+import { ALL_TRAITS } from '../../data/traits';
 import { ALL_MAPS } from '../../data/maps';
 import { ALL_SKINS } from '../../data/skins';
 import { useData } from '../../context/DataContext';
@@ -128,13 +130,11 @@ const SIDEBAR_ITEMS = ADMIN_NAV_GROUPS.flatMap((group) => group.items);
 const VALUE_CATEGORIES = [
   { id: 'units', label: 'Units', icon: '🗿' },
   // rev 8: "merge every other item/gear into the WIKI editor and Value Editor" —
-  // every non-unit family is priced here, in the same editor as the units.
+  // every tradable non-unit family is priced here (Materials stay WIKI-only).
   { id: 'artifacts', label: 'Artifacts', icon: '🗝️', groups: ['artifact', 'key'] },
   { id: 'gamepasses', label: 'Gamepasses', icon: '🎟️', groups: ['gamepass'] },
-  { id: 'crates', label: 'Crates', icon: '📦', groups: ['crate'] },
-  { id: 'currencies', label: 'Currencies', icon: '💎', groups: ['currency'] },
-  { id: 'materials', label: 'Materials', icon: '🧪', groups: ['material'] },
-  { id: 'items', label: 'Items', icon: '🎒', groups: ['item'] },
+  { id: 'crates', label: 'Crates', icon: '📦', groups: ['crate', 'crates'] },
+  { id: 'currencies', label: 'Currencies', icon: '💎', groups: ['currency', 'currencies'] },
   { id: 'traits', label: 'Reforges', icon: '🧬', groups: ['trait'] },
 ];
 
@@ -148,7 +148,6 @@ const WIKI_TOOLS = [
   { id: 'artifacts', label: 'Artifacts', icon: '🗝️', accent: '#ffd24d' },
   { id: 'gamepasses', label: 'Gamepasses', icon: '🎟️', accent: '#7cd4ff' },
   { id: 'currencies', label: 'Currencies', icon: '💎', accent: '#facc15' },
-  { id: 'items', label: 'Items', icon: '🎒', accent: '#c084fc' },
   { id: 'crates', label: 'Crates', icon: '📦', accent: '#59d1ff' },
   { id: 'materials', label: 'Materials', icon: '🧪', accent: '#7dd3fc' },
   { id: 'maps', label: 'Maps', icon: '🗺️', accent: '#4ade80' },
@@ -258,23 +257,33 @@ export default function AdminHome() {
 
   const valueCategoryPool = useMemo(() => {
     const bySlug = new Map();
+    const isMaterialGroup = (group) => /^materials?$/i.test(String(group || '').trim());
     (ALL_ITEMS || []).forEach((item) => {
-      if (!item?.slug) return;
+      if (!item?.slug || isMaterialGroup(item.group)) return;
       bySlug.set(item.slug, {
         slug: item.slug,
         name: item.name || item.slug,
-        group: item.group || 'Items',
+        group: item.group || 'Artifact',
         isItem: true,
       });
     });
     (itemRows || []).forEach((row) => {
-      if (!row?.slug) return;
+      if (!row?.slug || isMaterialGroup(row.group)) return;
       bySlug.set(row.slug, {
         ...(bySlug.get(row.slug) || {}),
         slug: row.slug,
         name: row.name || row.slug,
-        group: row.group || 'Items',
+        group: row.group || 'Artifact',
         imageUrl: row.imageUrl || row.image_url || null,
+        isItem: true,
+      });
+    });
+    (ALL_TRAITS || []).forEach((trait) => {
+      if (!trait?.slug || bySlug.has(trait.slug)) return;
+      bySlug.set(trait.slug, {
+        slug: trait.slug,
+        name: trait.name || trait.slug,
+        group: 'Trait',
         isItem: true,
       });
     });
@@ -316,12 +325,13 @@ export default function AdminHome() {
       const LEGACY_TOOLS = ['maps', 'crates', 'materials', 'skins', 'traits', 'artifacts', 'gamepasses', 'currencies', 'items', 'consumables'];
       const known = SIDEBAR_ITEMS.some((i) => i.id === v);
       if (v === 'create') { setActiveView('wiki'); setActiveTool('new'); }
-      else if (LEGACY_TOOLS.includes(v)) { setActiveView('wiki'); setActiveTool(v === 'consumables' ? 'items' : v); }
+      else if (LEGACY_TOOLS.includes(v)) { setActiveView('wiki'); setActiveTool((v === 'consumables' || v === 'items') ? 'artifacts' : v); }
       else if (known) setActiveView(v);
       else if (!v && !t && !f && routeReady) { setActiveView('dashboard'); setActiveTool('values'); }
 
       if (!v || v === 'values' || v === 'wiki') {
         if (t === 'values') { setActiveView('values'); setActiveTool('values'); }
+        else if (t === 'items') { setActiveView('wiki'); setActiveTool('artifacts'); }
         else if (WIKI_TOOL_IDS.includes(t)) { setActiveView('wiki'); setActiveTool(t); }
       }
       if (WIKI_TOOL_IDS.includes(f)) { setActiveView('wiki'); setActiveTool(f); }
@@ -1645,7 +1655,11 @@ export default function AdminHome() {
       const local = loadLocalValueOverrides() || {};
       const batchEntries = [];
       for (const row of validated) {
-        const stamp = { updated_at: new Date().toISOString(), updated_by: session.user.email };
+        const stamp = {
+          updated_at: new Date().toISOString(),
+          updated_by: session.user.email,
+          updated_by_name: publicDisplayName({ updated_by: session.user.email }),
+        };
         // Keep current visible values and other draft data locally. Publish
         // only changed columns for existing records, avoiding stale overwrites.
         const previous = valueRows.find((item) => item.slug === row.slug) || {};
@@ -1740,23 +1754,25 @@ export default function AdminHome() {
         coins_max: next.coinsMax, coinsMax: next.coinsMax,
         demand: next.demand, scarcity: next.scarcity, trend: next.trend, notes: next.notes,
         getsOverpays: next.getsOverpays || null, getsUnderpays: next.getsUnderpays || null,
-        updated_at: new Date().toISOString(), updated_by: session.user.email
+        updated_at: new Date().toISOString(),
+        updated_by: session.user.email,
+        updated_by_name: publicDisplayName({ updated_by: session.user.email }),
       };
       setLocalValueOverride(target.slug, payload);
       setValueRows((prev) => {
-        const filtered = prev.filter((r) => r.slug !== selectedUnit.slug);
+        const filtered = prev.filter((r) => r.slug !== target.slug);
         return [payload, ...filtered];
       });
       justSavedRef.current = true;
-      logChange(selectedUnit.slug, 'value', `Value: ${formatSiteNumber(next.baseValue)}${next.baseValueMax ? '-' + formatSiteNumber(next.baseValueMax) : ''} | Gems: ${formatSiteNumber(next.gems)} | Coins: ${formatSiteNumber(next.coins)} | ${next.demand} / ${next.scarcity}`);
+      logChange(target.slug, 'value', `Value: ${formatSiteNumber(next.baseValue)}${next.baseValueMax ? '-' + formatSiteNumber(next.baseValueMax) : ''} | Gems: ${formatSiteNumber(next.gems)} | Coins: ${formatSiteNumber(next.coins)} | ${next.demand} / ${next.scarcity}`);
       setMessage(`✓ Saved! Value: ${formatSiteNumber(next.baseValue)}${next.baseValueMax ? '-' + formatSiteNumber(next.baseValueMax) : ''} | Gems: ${formatSiteNumber(next.gems)} | Coins: ${formatSiteNumber(next.coins)} — ☁️ publishing live…`);
       setMessageAction(null);
       baseline('value', valueForm); // the on-screen form IS what was saved
-      clearFormDraft('value', selectedUnit.slug);
-      pushRecentEdit({ slug: selectedUnit.slug, name: selectedUnit.name || selectedUnit.slug, kind: 'values' });
+      clearFormDraft('value', target.slug);
+      pushRecentEdit({ slug: target.slug, name: target.name || target.slug, kind: 'values' });
       setRecentEdits(loadRecentEdits());
       setDraftsVersion((v) => v + 1);
-      queueCloudPublish('value', selectedUnit.slug); // background: never blocks the button
+      queueCloudPublish('value', target.slug); // background: never blocks the button
     } catch (error) {
       setMessage(`Save failed: ${errorMessage(error)}`);
     }
@@ -1764,11 +1780,12 @@ export default function AdminHome() {
   }
 
   async function resetValue() {
-    if (!valueAllowed || !selectedUnit) return;
-    clearFormDraft('value', selectedUnit.slug);
-    setLocalValueOverride(selectedUnit.slug, null);
-    markLocalOverrideDeleted('value', selectedUnit.slug);
-    setMessage(`Marked ${selectedUnit.name} for deletion locally; publishing…`);
+    const target = valueTarget;
+    if (!valueAllowed || !target) return;
+    clearFormDraft('value', target.slug);
+    setLocalValueOverride(target.slug, null);
+    markLocalOverrideDeleted('value', target.slug);
+    setMessage(`Marked ${target.name || target.slug} for deletion locally; publishing…`);
     setValueRows((prev) => [...prev]);
     try {
       await refresh();
@@ -1776,7 +1793,7 @@ export default function AdminHome() {
     } catch {
       // ignore
     }
-    deleteEntryFromKV('value', selectedUnit.slug);
+    deleteEntryFromKV('value', target.slug);
   }
 
   async function saveWiki() {
@@ -2353,7 +2370,7 @@ export default function AdminHome() {
                 </>
               ) : (
                 <>
-                  <SoftLockBanner slug={(valueTarget || selectedUnit)?.slug} selfEmail={session?.user?.email} />
+                  <SoftLockBanner slug={(activeTool === 'values' ? valueTarget : selectedUnit)?.slug} selfEmail={session?.user?.email} />
                   {activeTool === 'units' && (
                     <ShinySyncPanel units={units} wikiRows={wikiRows} canEdit={wikiAllowed} onSyncSelected={handleShinySync} />
                   )}
@@ -2430,16 +2447,14 @@ export default function AdminHome() {
             </div>
           )}
 
-          {/* Skins / Traits editors */}
-          {/* Artifacts / Gamepasses / Currencies / Items — the merged item families. */}
-          {activeView === 'wiki' && ['artifacts', 'gamepasses', 'currencies', 'items'].includes(activeTool) && wikiAllowed && (
+          {/* Artifacts / Gamepasses / Currencies — the merged item families. */}
+          {activeView === 'wiki' && ['artifacts', 'gamepasses', 'currencies'].includes(activeTool) && wikiAllowed && (
             <ItemFamilyEditor
               session={session}
               family={{
                 artifacts: 'Artifact',
                 gamepasses: 'Gamepass',
                 currencies: 'Currency',
-                items: 'Item',
               }[activeTool]}
             />
           )}

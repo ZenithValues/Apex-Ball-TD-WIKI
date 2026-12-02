@@ -94,6 +94,11 @@
   padding: 14px;
 }
 
+.value-item-card .uv-card-foot {
+  margin-top: auto;
+  padding-top: 2px;
+}
+
 .value-item-card-head {
   display: flex;
   align-items: center;

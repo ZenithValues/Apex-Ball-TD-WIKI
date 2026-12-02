@@ -20,7 +20,7 @@ import { ITEM_GROUPS } from '../../src/data/items.js';
 import { ALL_SKINS } from '../../src/data/skins.js';
 import { ALL_TRAITS } from '../../src/data/traits.js';
 import { ALL_MAPS } from '../../src/data/maps.js';
-import { WIKI_ITEM_SECTIONS, wikiSectionForAdminGroup, wikiSectionByPath } from '../../src/config/wikiSections.js';
+import { WIKI_ITEM_SECTIONS, wikiSectionForAdminGroup } from '../../src/config/wikiSections.js';
 
 export const SITE_NAME = 'Apex WIKI & Values';
 
@@ -100,8 +100,6 @@ export function buildRouteManifest() {
     ['artifacts', 'Artifacts'],
     ['gamepasses', 'Gamepasses'],
     ['crates', 'Crates'],
-    ['materials', 'Materials'],
-    ['items', 'Items'],
   ]) {
     addRoute(`/values/${section}`, {
       title: `${label} values — APEX Values`,
@@ -113,7 +111,6 @@ export function buildRouteManifest() {
   addRoute('/wiki/compare', { title: 'Compare Units', priority: '0.5' });
   addRoute('/wiki/units', { title: 'Units', priority: '0.7' });
   addRoute('/wiki/units/search', { title: 'Search Units', priority: '0.4' });
-  addRoute('/wiki/items', { title: 'Items', priority: '0.6' });
   addRoute('/bug-report', { title: 'Report a Bug', priority: '0.3' });
   addRoute('/values', { title: 'Trade Values — live Ball TD values', priority: '0.9' });
   addRoute('/values/units', { title: 'Unit Values', priority: '0.7' });
@@ -178,7 +175,6 @@ export function buildRouteManifest() {
 
   // ---- Restored WIKI sections (2026-11-12) -------------------------------
   for (const section of WIKI_ITEM_SECTIONS) {
-    if (section.path === 'items') continue; // /wiki/items is already above.
     addRoute(`/wiki/${section.path}`, {
       title: `${section.label} — WIKI`,
       description: `${section.label} in Ball Tower Defense — browse entries on ${SITE_NAME}.`,
@@ -208,7 +204,6 @@ export function buildRouteManifest() {
     });
   }
   for (const section of WIKI_ITEM_SECTIONS) {
-    if (section.path === 'items') continue;
     const staticItems = section.staticGroups.flatMap((group) => ITEM_GROUPS[group] || []);
     for (const item of staticItems) {
       addRoute(`/wiki/${section.path}/${enc(item.slug)}`, {
@@ -230,22 +225,20 @@ export function buildRouteManifest() {
   }
   for (const item of BAKED_ITEMS) {
     // Editor-created traits / skins have their own routes. Reforges were
-    // removed (they duplicated Traits), so a legacy 'Reforge' row is skipped.
+    // removed (they duplicated Traits), and standalone generic Items were deleted.
     if (item.group === 'Trait') {
       addRoute(`/wiki/traits/${enc(item.slug)}`, { title: `${item.name} — Trait`, description: item.description || `${item.name} trait in Ball Tower Defense.`, type: 'article', priority: '0.5' });
       continue;
     }
-    if (item.group === 'Reforge') continue;
+    if (item.group === 'Reforge' || /^items?$/i.test(String(item.group || '').trim())) continue;
     if (item.group === 'Skin') {
       addRoute(`/wiki/skins/${enc(item.category || 'Normie')}/${enc(item.slug)}`, { title: `${item.name} Skin — WIKI`, description: item.description || `${item.name} skin in Ball Tower Defense.`, type: 'article', priority: '0.5' });
       continue;
     }
-    const section = wikiSectionForAdminGroup(item.group) || wikiSectionByPath('items');
-    const group = item.group || 'Item';
-    const path = section && section.path !== 'items'
-      ? `/wiki/${section.path}/${enc(item.slug)}`
-      : `/wiki/items/${enc(group)}/${enc(item.slug)}`;
-    const label = section && section.path !== 'items' ? section.label : group;
+    const section = wikiSectionForAdminGroup(item.group);
+    if (!section) continue;
+    const path = `/wiki/${section.path}/${enc(item.slug)}`;
+    const label = section.label;
     addRoute(path, {
       title: `${item.name} — ${label}`,
       description: `${item.name} (${label}) in Ball Tower Defense.`,

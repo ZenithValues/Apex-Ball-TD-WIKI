@@ -3,6 +3,7 @@ import { pushKvEntry, deleteKvEntry } from '../../utils/apexClient';
 import { useData } from '../../context/DataContext';
 import { slugify } from '../../utils/slug';
 import { ALL_TRAITS } from '../../data/traits';
+import { isEntryDocumented } from '../../utils/documented';
 import Dropdown from '../Dropdown';
 import './CreateItemForm.css';
 
@@ -86,6 +87,7 @@ export default function CollectionEditor({ group, title = 'Entry', icon = '🧩'
         : null,
       updated_at: new Date().toISOString(),
     };
+    payload.documented = isEntryDocumented(payload);
     const res = await pushKvEntry('item', slug, payload);
     if (res.ok) {
       setNote(`✓ ${name} saved — live on /wiki/traits.`);

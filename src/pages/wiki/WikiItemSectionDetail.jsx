@@ -14,7 +14,6 @@ const SECTION_ACCENTS = {
   materials: '#7dd3fc',
   currencies: '#facc15',
   crates: '#59d1ff',
-  items: '#c084fc',
 };
 
 function asLines(value) {

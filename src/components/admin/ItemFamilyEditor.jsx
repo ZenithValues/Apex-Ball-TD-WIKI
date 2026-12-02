@@ -5,6 +5,8 @@ import { compressImage } from '../../utils/adminSafety';
 import { useData } from '../../context/DataContext';
 import { slugify } from '../../utils/slug';
 import { ITEM_ARTIFACTS, ITEM_CURRENCIES } from '../../data/taxonomy';
+import { publicDisplayName } from '../../utils/publicName';
+import { isEntryDocumented } from '../../utils/documented';
 import Dropdown from '../Dropdown';
 import './ItemFamilyEditor.css';
 
@@ -89,28 +91,10 @@ export const ITEM_FAMILIES = {
       ['obtain', 'How you earn it', 'text'],
     ],
   },
-  Item: {
-    title: 'Item',
-    plural: 'Items',
-    icon: '🎒',
-    accent: '#c084fc',
-    groups: ['Item'],
-    builtIn: [],
-    wiki: (slug) => `/wiki/items/Item/${slug}`,
-    blurb: 'Anything that does not belong to another family. Grouped on the WIKI as "Item".',
-    fields: [
-      ['name', 'Item name', 'text'],
-      ['rarity', 'Rarity', 'text'],
-      ['description', 'Description', 'textarea'],
-      ['effect', 'Effect', 'textarea'],
-      ['obtain', 'How to obtain', 'text'],
-      ['baseValue', 'Base value', 'text'],
-    ],
-  },
 };
 
 /** Families that live inside the WIKI / Values editors, in sidebar order. */
-export const MERGED_FAMILIES = ['Artifact', 'Gamepass', 'Currency', 'Item'];
+export const MERGED_FAMILIES = ['Artifact', 'Gamepass', 'Currency'];
 
 /** "an Artifact" / "a Gamepass" — the picker placeholders read as English. */
 function article(word) {
@@ -208,8 +192,9 @@ export default function ItemFamilyEditor({ family = 'Artifact', session = null }
       group: config.groups[0],
       name,
       updated_at: new Date().toISOString(),
+      ...(session?.user?.email ? { updated_by_name: publicDisplayName({ updated_by: session.user.email }) } : {}),
     };
-    for (const [key, , type] of config.fields) {
+    for (const [key] of config.fields) {
       if (key === 'name') continue;
       const raw = String(form[key] ?? '').trim();
       if (key === 'baseValue' || key === 'price') {
@@ -220,6 +205,7 @@ export default function ItemFamilyEditor({ family = 'Artifact', session = null }
     }
     payload.image_url = artwork;
     payload.imageUrl = artwork;
+    payload.documented = isEntryDocumented(payload);
     const res = await pushKvEntry('item', slug, payload);
     if (res.ok) {
       setSelected(slug);

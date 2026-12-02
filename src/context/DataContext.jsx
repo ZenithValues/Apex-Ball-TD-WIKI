@@ -5,6 +5,7 @@ import { ALL_UNITS, createShinyUnit } from '../data/units';
 import { isSpecialBaseValue } from '../utils/formatNumber';
 import { withUnitDisplayName } from '../utils/unitNames';
 import { publicDisplayName } from '../utils/publicName';
+import { isEntryDocumented } from '../utils/documented';
 import { computeTradeValue } from '../utils/calculator';
 import { APEX_KV_URL, fetchKvBundle, fetchBundleMeta } from '../utils/apexClient';
 import { startLiveStatus, ensureLiveStatus, subscribeLiveStatus, refreshLiveStatus } from '../utils/liveStatus';
@@ -97,7 +98,7 @@ function withLiveValue(entry, rowsBySlug, localValueOverrides = {}) {
   return {
     ...entry, ...live, gems, coins, tradeValue,
     gemsMax, coinsMax, tradeValueMax,
-    updatedByName: live?.updatedByName ?? publicDisplayName(dbRow) ?? null,
+    updatedByName: live?.updatedByName ?? publicDisplayName(dbRow) ?? publicDisplayName(entry) ?? null,
     getsOverpays: live?.getsOverpays ?? dbRow?.getsOverpays ?? null,
     getsUnderpays: live?.getsUnderpays ?? dbRow?.getsUnderpays ?? null,
     hasValue: true
@@ -205,15 +206,17 @@ function bundleToWikiRows(data = {}) {
 }
 
 function bundleToItemRows(data = {}) {
-  // Every non-unit entity (Gamepass, Artifact/Key, Crate, Consumable,
-  // Currency, Skin, Material, Item) created in the admin panel lives here.
+  // Every non-unit entity (Gamepass, Artifact/Key, Crate,
+  // Currency, Skin, Material) created in the admin panel lives here.
   return Object.entries(data?.itemOverrides || {}).map(([slug, row]) => ({
     ...(row && typeof row === 'object' ? row : {}),
     slug,
     name: row?.name || slug,
-    group: row?.group || 'Items',
+    group: row?.group || 'Artifact',
     imageUrl: row?.image_url ?? row?.imageUrl ?? null,
-    updatedAt: row?.updated_at ?? null,
+    updatedAt: row?.updated_at ?? row?.updatedAt ?? null,
+    updatedByName: publicDisplayName(row),
+    documented: isEntryDocumented(row),
   }));
 }
 
@@ -844,24 +847,44 @@ export function DataProvider({ children }) {
     [rowsBySlug, localValueOverrides]
   );
 
-  // Non-unit entities (Artifacts, Gamepasses, Crates, ...) can hold a trade
-  // value too (rev 7 admin tabs), so their rows join the value index and the
-  // Values → <section> pages can render the same pillow.
+  // Non-unit tradable entities (Artifacts, Gamepasses, Crates, ...) can hold
+  // trade values too; Materials remain WIKI-only and are excluded from Values.
   const itemValueEntries = useMemo(
     () => (itemRows || [])
-      .filter((entry) => entry?.slug)
+      .filter((entry) => entry?.slug && !/^materials?$/i.test(String(entry.group || '').trim()))
       .map((entry) => withLiveValue(entry, rowsBySlug, localValueOverrides)),
     [itemRows, rowsBySlug, localValueOverrides]
   );
 
-  const allValueEntries = useMemo(
-    () => [
+  const allValueEntries = useMemo(() => {
+    const itemBySlug = new Map();
+    for (const entry of itemValues) {
+      if (!entry?.slug || /^materials?$/i.test(String(entry.group || '').trim())) continue;
+      itemBySlug.set(entry.slug, { ...entry, kind: 'item' });
+    }
+    for (const entry of itemValueEntries) {
+      const prev = itemBySlug.get(entry.slug);
+      if (prev && !entry.hasValue && prev.hasValue) {
+        itemBySlug.set(entry.slug, {
+          ...entry,
+          ...prev,
+          updatedByName: entry.updatedByName || prev.updatedByName || null,
+          kind: 'item',
+        });
+      } else {
+        itemBySlug.set(entry.slug, {
+          ...(prev || {}),
+          ...entry,
+          updatedByName: entry.updatedByName || prev?.updatedByName || null,
+          kind: 'item',
+        });
+      }
+    }
+    return [
       ...unitValues.map((entry) => ({ ...entry, kind: 'unit' })),
-      ...itemValues.map((entry) => ({ ...entry, kind: 'item' })),
-      ...itemValueEntries.map((entry) => ({ ...entry, kind: 'item' })),
-    ],
-    [unitValues, itemValues, itemValueEntries]
-  );
+      ...itemBySlug.values(),
+    ];
+  }, [unitValues, itemValues, itemValueEntries]);
 
   const getUnitValueBySlug = useCallback(
     (slug) => unitValues.find((entry) => entry.slug === slug),

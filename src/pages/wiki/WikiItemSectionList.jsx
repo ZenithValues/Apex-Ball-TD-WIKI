@@ -17,17 +17,14 @@ const SECTION_ACCENTS = {
   materials: '#7dd3fc',
   currencies: '#facc15',
   crates: '#59d1ff',
-  items: '#c084fc',
 };
 
 const SECTION_BLURBS = {
   artifacts: 'Artifacts and keys — everything that opens something else in the game.',
   gamepasses: 'Store gamepasses and what each one unlocks.',
-  consumables: 'One-use items: keys, potions, boosts and storage.',
   materials: 'Crafting materials dropped by maps, bosses and events.',
   currencies: 'Gems, coins and tokens.',
   crates: 'Every crate in the game, with its contents and pity.',
-  items: 'Editor-created items and skins.',
 };
 
 /**
@@ -77,7 +74,7 @@ export default function WikiItemSectionList({ sectionPath = null }) {
   if (!section) return <Navigate to="/wiki" replace />;
   const base = `/wiki/${section.path}`;
   const accent = SECTION_ACCENTS[section.path] || '#a7b0bd';
-  const hasValuePage = ['artifacts', 'gamepasses', 'crates', 'materials', 'items'].includes(section.path);
+  const hasValuePage = ['artifacts', 'gamepasses', 'crates'].includes(section.path);
 
   return (
     <PageShell sidebarTitle="WIKI" navTree={WIKI_NAV}>

@@ -104,14 +104,17 @@ export default function AppRoutes() {
       <Route path="/ball-knowledge" element={<Navigate to="/minigames/ball-knowledge" replace />} />
       <Route path="/invite" element={page(<InviteClaim />)} />
       <Route path="/values/afford" element={page(<Afford />)} />
-      {/* rev 8: every non-unit type gets its own Values page (same pillow). */}
-      {['artifacts', 'gamepasses', 'crates', 'materials', 'items'].map((section) => (
+      {/* rev 8: non-unit trade values (Artifacts, Gamepasses, Crates — Materials are WIKI-only). */}
+      {['artifacts', 'gamepasses', 'crates'].map((section) => (
         <Route
           key={section}
           path={`/values/${section}`}
           element={page(<ValueItemSectionList sectionPath={section} />)}
         />
       ))}
+      <Route path="/values/materials" element={<Navigate to="/values" replace />} />
+      <Route path="/values/items" element={<Navigate to="/values/artifacts" replace />} />
+      <Route path="/values/items/*" element={<Navigate to="/values/artifacts" replace />} />
       <Route path="/admin" element={page(<AdminHome />)} />
       <Route path="/admin/reset-password" element={page(<AdminHome />)} />
       <Route path="/theme-editor" element={page(<ThemeStudio />)} />
@@ -136,20 +139,20 @@ export default function AppRoutes() {
       <Route path="/wiki/units/:rarity" element={page(<UnitsList />)} />
       <Route path="/wiki/units/:rarity/:slug" element={page(<UnitDetail />, 'detail')} />
 
-      <Route path="/wiki/items" element={<Navigate to="/wiki/items/Artifacts" replace />} />
+      <Route path="/wiki/items" element={<Navigate to="/wiki/artifacts" replace />} />
       <Route path="/wiki/items/:group" element={page(<ItemsList />)} />
       <Route path="/wiki/items/:group/:slug" element={page(<ItemDetail />, 'detail')} />
 
 
       {/* Restored WIKI pages: artifacts, gamepasses, keys, skins, maps, traits, crates, etc. */}
-      {WIKI_ITEM_SECTIONS.filter((section) => section.path !== 'items').map((section) => (
+      {WIKI_ITEM_SECTIONS.map((section) => (
         <Route
           key={`section-${section.path}`}
           path={`/wiki/${section.path}`}
           element={page(<WikiItemSectionList sectionPath={section.path} />)}
         />
       ))}
-      {WIKI_ITEM_SECTIONS.filter((section) => section.path !== 'items').map((section) => (
+      {WIKI_ITEM_SECTIONS.map((section) => (
         <Route
           key={`section-detail-${section.path}`}
           path={`/wiki/${section.path}/:slug`}

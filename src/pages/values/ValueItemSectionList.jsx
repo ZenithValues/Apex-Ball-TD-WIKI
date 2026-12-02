@@ -10,6 +10,9 @@ import { ALL_ITEMS, CRATES } from '../../data/items';
 import { itemIconFor } from '../../config/itemIcons';
 import { useData } from '../../context/DataContext';
 import { collectImageCandidates } from '../../utils/localAssets';
+import { formatRelativeTime } from '../../utils/formatNumber';
+import { publicDisplayName, updatedByline } from '../../utils/publicName';
+import '../../components/UnitValueCard.css';
 import './ValueItemSectionList.css';
 
 function ValueItemArt({ item, fallbackLabel }) {
@@ -34,32 +37,27 @@ function ValueItemArt({ item, fallbackLabel }) {
 /**
  * Values → <item type>.
  *
- * Operator (rev 8): "add the other pages" — the Values side only had Units and
- * Currencies, so an editor could set a value on an Artifact / Gamepass / Crate
- * (the rev-7 category tabs) and there was nowhere public to read it. Each WIKI
- * item section now has a Values page with the SAME value pillow as a unit card.
+ * Non-unit trade values (Artifacts, Gamepasses, Crates). Materials stay WIKI-only
+ * and the standalone Items category has been removed.
  */
 
 const SECTION_ACCENTS = {
   artifacts: '#ffd24d',
   gamepasses: '#7cd4ff',
-  materials: '#7dd3fc',
-  currencies: '#facc15',
   crates: '#59d1ff',
-  items: '#c084fc',
 };
 
 const SECTION_BLURBS = {
   artifacts: 'Artifacts and keys — everything that opens something else in the game.',
   gamepasses: 'Store gamepasses and what each one unlocks.',
-  consumables: 'One-use items: keys, potions, boosts and storage.',
-  materials: 'Crafting materials dropped by maps, bosses and events.',
   crates: 'Every crate in the game, with its live trade value.',
-  items: 'Editor-created items and skins.',
 };
 
-/** Merge the three sources a section can live in (same rule as the WIKI page). */
-function collectSectionItems(section, { itemRows, crates, materialRowMap }) {
+const BYLINE_SECTIONS = new Set(['artifacts', 'gamepasses']);
+const HIDDEN_VALUE_SECTIONS = new Set(['currencies', 'materials', 'items']);
+
+/** Merge the sources a section can live in (same rule as the WIKI page). */
+function collectSectionItems(section, { itemRows, crates }) {
   const staticItems = (section.staticGroups || []).flatMap((group) =>
     ALL_ITEMS.filter((item) => item.group === group)
   );
@@ -68,13 +66,6 @@ function collectSectionItems(section, { itemRows, crates, materialRowMap }) {
   let lane = [];
   if (section.path === 'crates') {
     lane = (crates || []).length ? crates : CRATES;
-  } else if (section.path === 'materials') {
-    lane = Object.values(materialRowMap || {}).map((row) => ({
-      ...row,
-      group: 'Materials',
-      name: row.name || row.slug,
-      imageUrl: row.imageUrl || row.image_url || null,
-    }));
   }
 
   const bySlug = new Map();
@@ -89,20 +80,23 @@ function collectSectionItems(section, { itemRows, crates, materialRowMap }) {
 
 export default function ValueItemSectionList({ sectionPath = null, section: sectionProp = null }) {
   const section = sectionProp || wikiSectionByPath(sectionPath);
-  const { itemRows = [], crates = [], materialRowMap = {}, getValueEntryBySlug } = useData();
+  const { itemRows = [], crates = [], getValueEntryBySlug } = useData();
 
   const items = useMemo(() => {
-    if (!section) return [];
-    return collectSectionItems(section, { itemRows, crates, materialRowMap }).map((item) => {
+    if (!section || HIDDEN_VALUE_SECTIONS.has(section.path)) return [];
+    return collectSectionItems(section, { itemRows, crates }).map((item) => {
       const entry = getValueEntryBySlug?.(item.slug) || null;
       return { ...item, entry: entry && entry.hasValue ? entry : null };
     });
-  }, [section, itemRows, crates, materialRowMap, getValueEntryBySlug]);
+  }, [section, itemRows, crates, getValueEntryBySlug]);
 
-  if (!section) return <Navigate to="/values" replace />;
+  if (!section || HIDDEN_VALUE_SECTIONS.has(section.path)) {
+    return <Navigate to="/values/artifacts" replace />;
+  }
 
   const accent = SECTION_ACCENTS[section.path] || '#59d1ff';
   const priced = items.filter((item) => item.entry).length;
+  const showByline = BYLINE_SECTIONS.has(section.path);
 
   return (
     <PageShell sidebarTitle="VALUES" navTree={VALUES_NAV}>
@@ -127,7 +121,7 @@ export default function ValueItemSectionList({ sectionPath = null, section: sect
 
       <div className="value-item-subnav" style={{ '--section-accent': accent }}>
         <div className="value-item-tabs">
-          {WIKI_ITEM_SECTIONS.filter((entry) => entry.path !== 'currencies').map((entry) => (
+          {WIKI_ITEM_SECTIONS.filter((entry) => !HIDDEN_VALUE_SECTIONS.has(entry.path)).map((entry) => (
             <Link
               key={entry.path}
               to={`/values/${entry.path}`}
@@ -143,23 +137,46 @@ export default function ValueItemSectionList({ sectionPath = null, section: sect
         <div className="empty-state">Nothing in this section yet — create one in the admin panel.</div>
       ) : (
         <div className="value-item-grid">
-          {items.map((item) => (
-            <article key={item.slug} className="value-item-card card" data-item-slug={item.slug}>
-              <div className="value-item-card-head">
-                <ValueItemArt item={item} fallbackLabel={section.label} />
-                <div className="value-item-card-text">
-                  <strong>{item.name || item.slug}</strong>
-                  <small style={{ color: accent }}>{item.group || section.label}</small>
-                </div>
-              </div>
+          {items.map((item) => {
+            const updatedAt = showByline
+              ? (item.entry?.updatedAt || item.entry?.updated_at || item.updatedAt || item.updated_at || null)
+              : null;
+            const authorRow = showByline
+              ? (publicDisplayName(item.entry) ? item.entry : item)
+              : null;
+            const bylineText = showByline && updatedAt
+              ? updatedByline(authorRow, updatedAt, formatRelativeTime(updatedAt), { label: 'Last updated' })
+              : null;
 
-              {item.entry ? (
-                <ValuePillow unit={item.entry} />
-              ) : (
-                <div className="uv-no-data">No market data yet</div>
-              )}
-            </article>
-          ))}
+            return (
+              <article key={item.slug} className="value-item-card card" data-item-slug={item.slug}>
+                <div className="value-item-card-head">
+                  <ValueItemArt item={item} fallbackLabel={section.label} />
+                  <div className="value-item-card-text">
+                    <strong>{item.name || item.slug}</strong>
+                    <small style={{ color: accent }}>{item.group || section.label}</small>
+                  </div>
+                </div>
+
+                {item.entry ? (
+                  <ValuePillow unit={item.entry} />
+                ) : (
+                  <div className="uv-no-data">No market data yet</div>
+                )}
+
+                {bylineText && (
+                  <div className="uv-card-foot">
+                    <div className="uv-card-foot-rule" aria-hidden="true" />
+                    <div className="uv-card-foot-row">
+                      <span className="uv-updated" title={new Date(updatedAt).toLocaleString()}>
+                        {bylineText}
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </article>
+            );
+          })}
         </div>
       )}
     </PageShell>

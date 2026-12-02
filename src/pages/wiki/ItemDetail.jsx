@@ -73,7 +73,7 @@ export default function ItemDetail() {
   return (
     <PageShell sidebarTitle="WIKI" navTree={WIKI_NAV}>
       <WikiEntryDetail
-        crumb={<p className="crumb"><Link to="/wiki">WIKI</Link> / <Link to="/wiki/items/Artifacts">Items</Link> / <Link to={`/wiki/items/${group}`}>{group}</Link> / {item.name}</p>}
+        crumb={<p className="crumb"><Link to="/wiki">WIKI</Link> / <Link to="/wiki/artifacts">Items &amp; Gear</Link> / <Link to={`/wiki/items/${group}`}>{group}</Link> / {item.name}</p>}
         kicker={group}
         title={item.name}
         image={item.imageUrl || item.image_url || item.image || null}
