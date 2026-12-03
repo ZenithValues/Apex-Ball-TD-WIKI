@@ -3,34 +3,22 @@ import { useLocation } from 'react-router-dom';
 import { useFloatingDrag } from '../hooks/useFloatingDrag';
 import './BackToTop.css';
 
-const ENABLED_PATHS = [
-  /^\/wiki\/units\//,
-  /^\/values\/units\//,
-  /^\/wiki\/compare/,
-];
-
 export default function BackToTop() {
   const location = useLocation();
   const [visible, setVisible] = useState(false);
   const { ref, style, dragging, isCustomPosition, dragHandlers } = useFloatingDrag('back-to-top');
-  const enabled = ENABLED_PATHS.some((pattern) => pattern.test(location.pathname));
 
   useEffect(() => {
-    if (!enabled) {
-      setVisible(false);
-      return undefined;
-    }
-
     function onScroll() {
-      setVisible(window.scrollY > 700);
+      setVisible(window.scrollY > 450);
     }
 
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [enabled, location.pathname]);
+  }, [location.pathname]);
 
-  if (!enabled || !visible) return null;
+  if (!visible) return null;
 
   function scrollTop() {
     if (window.__apexLenis?.scrollTo) {

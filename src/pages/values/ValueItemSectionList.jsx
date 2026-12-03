@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import PageShell from '../../components/PageShell';
+import SectionSubnav from '../../components/SectionSubnav';
 import WikiSectionHeader from '../../components/wiki/WikiSectionHeader';
 import ValuePillow from '../../components/ValuePillow';
 import { VALUES_NAV } from '../../config/navigation';
@@ -103,8 +104,6 @@ export default function ValueItemSectionList({ sectionPath = null, section: sect
       <WikiSectionHeader
         eyebrow="Values"
         eyebrowTo="/values"
-        crumbParent="Items & Gear"
-        crumbTo="/values/artifacts"
         title={section.label}
         count={items.length}
         countLabel={`entries · ${priced} with live trade value`}
@@ -118,6 +117,7 @@ export default function ValueItemSectionList({ sectionPath = null, section: sect
           </Link>
         }
       />
+      <SectionSubnav mode="values" activeSection={section.path} />
 
       {items.length === 0 ? (
         <div className="empty-state">Nothing in this section yet — create one in the admin panel.</div>

@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { decodeRouteParam } from '../../utils/routeParams';
 import PageShell from '../../components/PageShell';
 import EntityGrid from '../../components/EntityGrid';
+import SectionSubnav from '../../components/SectionSubnav';
 import WikiSectionHeader from '../../components/wiki/WikiSectionHeader';
 import { WIKI_NAV } from '../../config/navigation';
 import { ITEM_GROUPS } from '../../data/items';
@@ -80,8 +81,8 @@ export default function WikiItemSectionList({ sectionPath = null }) {
     <PageShell sidebarTitle="WIKI" navTree={WIKI_NAV}>
       <WikiSectionHeader
         title={section.label}
-        crumbParent="Items & Gear"
-        crumbTo="/wiki/artifacts"
+        crumbParent="WIKI"
+        crumbTo="/wiki"
         subtitle={SECTION_BLURBS[section.path] || null}
         count={items.length}
         countLabel={section.label.toLowerCase()}
@@ -98,6 +99,7 @@ export default function WikiItemSectionList({ sectionPath = null }) {
           </>
         }
       />
+      <SectionSubnav mode="wiki" activeSection={section.path} />
       <div className={`sec-cards sec-${section.path}`}>
         <EntityGrid
           entities={items}

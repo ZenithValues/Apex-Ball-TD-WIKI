@@ -42,6 +42,20 @@ const NAV_ICONS = {
 };
 
 const SUBNAV_ICONS = {
+  hub: (
+    <>
+      <rect x="4" y="4" width="7" height="7" rx="1.5" />
+      <rect x="13" y="4" width="7" height="7" rx="1.5" />
+      <rect x="4" y="13" width="7" height="7" rx="1.5" />
+      <rect x="13" y="13" width="7" height="7" rx="1.5" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m20 20-4.2-4.2" />
+    </>
+  ),
   units: (
     <>
       <circle cx="12" cy="12" r="8.2" />
@@ -204,17 +218,25 @@ export default function Header() {
   const themePopRef = useRef(null);
   const navRef = useRef(null);
   const closeTimerRef = useRef(null);
+  const switchTimerRef = useRef(null);
+  const openDropdownRef = useRef(null);
+  const pinnedDropdownRef = useRef(null);
+  const hoverOpenedRef = useRef({ key: null, at: 0 });
 
   useEffect(() => {
     setMobileOpen(false);
     setOpenMobileGroup(null);
+    openDropdownRef.current = null;
+    pinnedDropdownRef.current = null;
+    if (switchTimerRef.current) clearTimeout(switchTimerRef.current);
     setOpenDropdown(null);
     setThemePopOpen(false);
-  }, [location.pathname, location.search]);
+  }, [location.pathname]);
 
   useEffect(() => {
     return () => {
       if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+      if (switchTimerRef.current) clearTimeout(switchTimerRef.current);
     };
   }, []);
 
@@ -241,13 +263,17 @@ export default function Header() {
       if (themePopOpen && themePopRef.current && !themePopRef.current.contains(event.target)) {
         setThemePopOpen(false);
       }
-      if (openDropdown && navRef.current && !navRef.current.contains(event.target)) {
+      if (openDropdownRef.current && navRef.current && !navRef.current.contains(event.target)) {
+        openDropdownRef.current = null;
+        pinnedDropdownRef.current = null;
         setOpenDropdown(null);
       }
     }
     function onKeyDown(event) {
       if (event.key === 'Escape') {
         setThemePopOpen(false);
+        openDropdownRef.current = null;
+        pinnedDropdownRef.current = null;
         setOpenDropdown(null);
       }
     }
@@ -261,15 +287,47 @@ export default function Header() {
 
   function openMenu(key) {
     if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    if (switchTimerRef.current) clearTimeout(switchTimerRef.current);
+    // If another menu is currently open (especially pinned by click, or user is moving
+    // diagonally down to the wide 2-col dropdown), require brief hover intent before switching.
+    if (openDropdownRef.current && openDropdownRef.current !== key) {
+      const intentDelay = pinnedDropdownRef.current === openDropdownRef.current ? 160 : 105;
+      switchTimerRef.current = setTimeout(() => {
+        pinnedDropdownRef.current = null;
+        hoverOpenedRef.current = { key, at: Date.now() };
+        openDropdownRef.current = key;
+        setOpenDropdown(key);
+        setThemePopOpen(false);
+      }, intentDelay);
+      return;
+    }
+    if (openDropdownRef.current !== key) {
+      hoverOpenedRef.current = { key, at: Date.now() };
+      openDropdownRef.current = key;
+    }
     setOpenDropdown(key);
     setThemePopOpen(false);
   }
 
   function scheduleCloseMenu(key) {
+    if (switchTimerRef.current) clearTimeout(switchTimerRef.current);
+    if (pinnedDropdownRef.current === key) return;
     if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
     closeTimerRef.current = setTimeout(() => {
-      setOpenDropdown((prev) => (prev === key ? null : prev));
-    }, 120);
+      if (pinnedDropdownRef.current === key) return;
+      if (openDropdownRef.current === key) {
+        openDropdownRef.current = null;
+        setOpenDropdown(null);
+      }
+    }, 220);
+  }
+
+  function closeMenus() {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    if (switchTimerRef.current) clearTimeout(switchTimerRef.current);
+    openDropdownRef.current = null;
+    pinnedDropdownRef.current = null;
+    setOpenDropdown(null);
   }
 
   function updateQuickUX(key, value) {
@@ -329,7 +387,7 @@ export default function Header() {
                       className={matches ? 'nav-item active' : 'nav-item'}
                       data-tutorial-target={link.to === '/wiki' ? 'nav-wiki' : link.to === '/values' ? 'nav-values' : undefined}
                       onFocus={() => prefetchRoute(link.to)}
-                      onClick={() => setOpenDropdown(null)}
+                      onClick={() => closeMenus()}
                     >
                       {matches && (
                         <motion.span
@@ -344,13 +402,40 @@ export default function Header() {
                           {NAV_ICONS[link.to]}
                         </svg>
                         <span className="nav-item-label">{link.label}</span>
-                        {hasMenu && (
-                          <svg className="nav-item-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="m6 9 6 6 6-6" />
-                          </svg>
-                        )}
                       </span>
                     </Link>
+                    {hasMenu && (
+                      <button
+                        type="button"
+                        className={`nav-item-toggle${matches ? ' active' : ''}`}
+                        aria-expanded={isOpen}
+                        aria-haspopup="menu"
+                        aria-label={`${isOpen ? 'Close' : 'Open'} ${link.label} menu`}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+                          setThemePopOpen(false);
+                          if (
+                            openDropdownRef.current === link.to
+                            && hoverOpenedRef.current.key === link.to
+                            && Date.now() - hoverOpenedRef.current.at < 500
+                          ) {
+                            pinnedDropdownRef.current = link.to;
+                            return;
+                          }
+                          hoverOpenedRef.current = { key: null, at: 0 };
+                          const next = openDropdownRef.current === link.to ? null : link.to;
+                          openDropdownRef.current = next;
+                          pinnedDropdownRef.current = next;
+                          setOpenDropdown(next);
+                        }}
+                      >
+                        <svg className="nav-item-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="m6 9 6 6 6-6" />
+                        </svg>
+                      </button>
+                    )}
                   </div>
 
                   {hasMenu && (
@@ -362,12 +447,12 @@ export default function Header() {
                             className="nav-dropdown-motion"
                             role="menu"
                             aria-label={`${link.label} subsections`}
-                            initial={{ opacity: 0, y: -6, scale: 0.98 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: -4, scale: 0.98 }}
-                            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                            initial={{ opacity: 0, y: -3 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -2 }}
+                            transition={{ duration: 0.12, ease: [0.16, 1, 0.3, 1] }}
                           >
-                            <div className="nav-dropdown-panel">
+                            <div className={`nav-dropdown-panel${link.children.length > 6 ? ' is-grid' : ''}`}>
                               {link.children.map((sub) => {
                                 const subActive = (location.pathname + location.search) === sub.to
                                   || (sub.to.indexOf('?') === -1 && location.pathname === sub.to && !location.search);
@@ -379,7 +464,7 @@ export default function Header() {
                                     role="menuitem"
                                     className={subActive ? 'nav-dropdown-link active' : 'nav-dropdown-link'}
                                     onMouseEnter={() => prefetchRoute(sub.to.split('?')[0])}
-                                    onClick={() => setOpenDropdown(null)}
+                                    onClick={() => closeMenus()}
                                   >
                                     <span className="nav-dropdown-icon" aria-hidden="true">
                                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
@@ -412,7 +497,7 @@ export default function Header() {
               className={`header-action-btn header-theme-btn${themePopOpen ? ' is-open' : ''}`}
               data-tutorial-target="theme-switcher"
               onClick={() => {
-                setOpenDropdown(null);
+                closeMenus();
                 setThemePopOpen((v) => !v);
               }}
               aria-expanded={themePopOpen}

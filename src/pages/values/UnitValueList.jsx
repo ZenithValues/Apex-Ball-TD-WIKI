@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useParams, Navigate, Link } from 'react-router-dom';
 import PageShell from '../../components/PageShell';
 import UnitValueCard from '../../components/UnitValueCard';
+import SectionSubnav from '../../components/SectionSubnav';
 import ThemeCutout, { getCutoutForRarity } from '../../components/ThemeCutout';
 import { VALUES_NAV } from '../../config/navigation';
 import { UNIT_RARITIES, getRarityGlow, isShinyRarity } from '../../data/taxonomy';
@@ -50,7 +51,13 @@ export default function ValueUnitsList() {
           className="rarity-list-cutout"
         />
         <div className="rarity-list-title-group">
-          <p className="crumb">Values / Units / {rarity}</p>
+          <p className="crumb">
+            <Link to="/values">Values</Link>
+            <span aria-hidden="true">/</span>
+            <Link to="/values/units/search">Units</Link>
+            <span aria-hidden="true">/</span>
+            <span>{rarity}</span>
+          </p>
           <div className="rarity-list-title-row">
             <span className="rarity-list-dot" aria-hidden="true" />
             <KineticText as="h1" text={rarity} />
@@ -71,6 +78,13 @@ export default function ValueUnitsList() {
           </Link>
         </div>
       </div>
+
+      <SectionSubnav
+        mode="values"
+        activeSection="units"
+        activeRarity={rarity}
+        rarities={validRarities}
+      />
 
       {error && <p className="pending-flag">Live values could not load; showing bundled fallback values.</p>}
 

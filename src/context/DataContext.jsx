@@ -122,6 +122,23 @@ function hasCachedWikiRows() {
   return Array.isArray(rows) && rows.length > 0;
 }
 
+// A localStorage copy may have had heavy base64 images stripped (both in this
+// build via `_strippedImage` and in earlier builds without the marker). Check
+// both the marker and image density so returning tabs never confuse a stripped
+// localStorage cache with a complete, image-hydrated bundle.
+function wikiRowsLookComplete(rows) {
+  if (!Array.isArray(rows) || rows.length === 0) return false;
+  if (rows.some((row) => row && row._strippedImage)) return false;
+  if (rows.length >= 20) {
+    const withImage = rows.reduce((count, row) => {
+      const img = row?.image_url ?? row?.imageUrl;
+      return count + (typeof img === 'string' && img.trim().length > 0 ? 1 : 0);
+    }, 0);
+    if (withImage < Math.floor(rows.length * 0.4)) return false;
+  }
+  return true;
+}
+
 // Strip oversized inline data: URLs before writing to localStorage so a 12 MB
 // wiki bundle never blocks the main thread with synchronous JSON quota errors.
 // Full inline artwork persists asynchronously in IndexedDB via idbPutBundle.
@@ -131,7 +148,7 @@ function stripHeavyInlineImages(rows) {
     if (!row || typeof row !== 'object') return row;
     const img = row.image_url ?? row.imageUrl;
     if (typeof img === 'string' && img.startsWith('data:') && img.length > 2048) {
-      return { ...row, image_url: undefined, imageUrl: undefined };
+      return { ...row, image_url: undefined, imageUrl: undefined, _strippedImage: true };
     }
     return row;
   });
@@ -431,10 +448,40 @@ export function DataProvider({ children }) {
   }, []);
 
   // Seeded from the cache's own version: a warm visitor with an up-to-date
-  // snapshot skips the 7.5 MB download, but the /status check below still runs.
+  // snapshot skips the 7.5 MB download, but ONLY if full wiki images are
+  // actually in memory (not stripped by localStorage quota protection).
   const lastVersionRef = useRef(readCachedVersion());
-
   const idbStoredVersionRef = useRef(null);
+  const hasHydratedFullImagesRef = useRef(wikiRowsLookComplete(wikiRows));
+  const hasCompleteWikiData = useCallback(
+    () => hasCachedWikiRows() && hasHydratedFullImagesRef.current,
+    [],
+  );
+
+  const hydrateMissingWikiImagesFromBundle = useCallback((bundle) => {
+    if (!bundle || typeof bundle !== 'object') return false;
+    const bakedWiki = bundle.wikiOverrides || {};
+    let hydratedAny = false;
+    setWikiRows((prev) => {
+      if (!Array.isArray(prev) || prev.length === 0) return prev;
+      const next = prev.map((row) => {
+        if (!row?.slug) return row;
+        const currentImg = row.image_url ?? row.imageUrl;
+        if (currentImg && !row._strippedImage) return row;
+        const fallback = bakedWiki[row.slug];
+        const fallbackImg = resolveImageUrl(fallback?.image_url ?? fallback?.imageUrl);
+        if (!fallbackImg) return row;
+        hydratedAny = true;
+        const copy = { ...row, image_url: fallbackImg };
+        delete copy._strippedImage;
+        return copy;
+      });
+      return hydratedAny ? next : prev;
+    });
+    setItemRows((prev) => (Array.isArray(prev) && prev.length > 0 ? prev : bundleToItemRows(bundle)));
+    setMaterialRows((prev) => (Array.isArray(prev) && prev.length > 0 ? prev : bundleToMaterialRows(bundle)));
+    return hydratedAny;
+  }, []);
 
   const applyBundle = useCallback((data, metaVersion = null, { fromIdb = false } = {}) => {
     if (!data) return;
@@ -443,7 +490,7 @@ export function DataProvider({ children }) {
     // edge cache hit, a bfcache snapshot, a slow in-flight response — it must
     // not replace a newer snapshot the visitor is already looking at.
     const cached = readCachedVersion();
-    if (typeof version === 'number' && cached !== null && version < cached) {
+    if (typeof version === 'number' && cached !== null && version < cached && hasHydratedFullImagesRef.current) {
       console.info(`[APEX] Ignored an older bundle (v${version}); this device already has v${cached}.`);
       return;
     }
@@ -460,6 +507,7 @@ export function DataProvider({ children }) {
     // The KV/static bundle ALWAYS wins over any stale localStorage cache so
     // every visitor converges on the newest published snapshot.
     if (Array.isArray(data.deletedUnits)) setKvDeletedUnits(data.deletedUnits);
+    hasHydratedFullImagesRef.current = wikiRowsLookComplete(nextWiki);
     setDiagnostics({
       version: typeof version === 'number' ? version : null,
       wikiRows: nextWiki.length,
@@ -523,11 +571,9 @@ export function DataProvider({ children }) {
           ? { version: status.v, updatedAt: status.at }
           : await fetchBundleMeta();
       }
-      if (meta && lastVersionRef.current !== null && meta.version === lastVersionRef.current && hasCachedWikiRows()) {
+      if (meta && lastVersionRef.current !== null && meta.version === lastVersionRef.current && hasCompleteWikiData()) {
         // Nothing new to fetch — the rows on screen already carry this exact
-        // version (seeded cache or an earlier apply), so the session IS live.
-        // Not marking this left dataSource stuck at its initial value, which
-        // made status UI claim "database did not answer" on every warm load.
+        // version AND full unstripped artwork is hydrated.
         setBundleSource('live');
         setError(null);
         setWikiError(null);
@@ -553,11 +599,10 @@ export function DataProvider({ children }) {
       }
       let source = data && !data.__unchanged ? 'live' : bundleSource;
       if (data?.__unchanged) {
-        if (!hasCachedWikiRows()) {
-          // This device never persisted the wiki table (the inline artwork makes
-          // it exceed the localStorage quota), so a 304 here would leave the
-          // page with ZERO rows — "the images disappeared". Re-ask for the
-          // full payload instead of trusting an empty local snapshot.
+        if (!hasCompleteWikiData()) {
+          // Either localStorage never held the wiki rows or its heavy base64
+          // images were stripped and IDB missed — fetch the full payload so
+          // unit artwork never vanishes on returning visits.
           const full = await fetchKvBundle({ cacheBust: true });
           if (full && !full.__unchanged) {
             data = full;
@@ -581,10 +626,12 @@ export function DataProvider({ children }) {
       if (data) {
         // NEVER GO BACKWARDS. If the live database is unreachable and the
         // baked snapshot is older than what this tab already has, keep the
-        // newer data instead of silently regressing published values.
+        // newer values — but still backfill any stripped unit images so cards
+        // never render missing avatars.
         const incomingV = typeof data.__v === 'number' ? data.__v : null;
         const knownV = typeof lastVersionRef.current === 'number' ? lastVersionRef.current : null;
         if (source === 'baked' && incomingV !== null && knownV !== null && incomingV < knownV) {
+          if (!hasHydratedFullImagesRef.current) hydrateMissingWikiImagesFromBundle(data);
           console.info(`[APEX] Live database unavailable — keeping newer snapshot v${knownV} (baked file is v${incomingV}).`);
           setError(null);
           setWikiError(null);
@@ -593,11 +640,7 @@ export function DataProvider({ children }) {
         setBundleSource(source);
         const v = typeof data.__v === 'number' ? data.__v : (meta?.version ?? null);
         const unchanged = v !== null && v === lastVersionRef.current;
-        // "Unchanged" may only skip the apply when this device actually has
-        // the rows on screen: with an empty wiki cache (inline artwork blows
-        // the localStorage quota) the fetched bundle is the ONLY copy — apply
-        // it even when the version already matches.
-        if (!unchanged || applyAnyway || !hasCachedWikiRows()) {
+        if (!unchanged || applyAnyway || !hasCompleteWikiData()) {
           applyBundle(data, meta?.version ?? null);
         }
         setError(null);
@@ -615,7 +658,7 @@ export function DataProvider({ children }) {
     } finally {
       inFlightRef.current = false;
     }
-  }, [applyBundle, canSync, offlineMode, browserOnline, bundleSource]);
+  }, [applyBundle, canSync, offlineMode, browserOnline, bundleSource, hasCompleteWikiData, hydrateMissingWikiImagesFromBundle]);
 
   // Keep the deferral timer pointed at the newest syncFromKV.
   syncRef.current = syncFromKV;
@@ -626,22 +669,41 @@ export function DataProvider({ children }) {
   const refreshContent = refresh;
 
   // Initial hydration from IndexedDB L2 cache (handles 14MB+ bundles when
-  // localStorage quota omits wikiOverrides), followed by live KV sync.
+  // localStorage stripped inline images), falling back to the baked snapshot
+  // before live KV sync runs so images never vanish on Visit #2 or offline.
   useEffect(() => {
     let cancelled = false;
     (async () => {
       const idb = await idbGetBundle();
       if (!cancelled && idb?.bundle) {
         const knownV = lastVersionRef.current;
-        if (knownV === null || (typeof idb.version === 'number' && idb.version > knownV) || !hasCachedWikiRows()) {
+        const idbComplete = wikiRowsLookComplete(bundleToWikiRows(idb.bundle));
+        const shouldUseIdb = knownV === null
+          || (typeof idb.version === 'number' && idb.version > knownV)
+          || !hasCompleteWikiData()
+          || (idbComplete && !hasHydratedFullImagesRef.current);
+        if (shouldUseIdb) {
           applyBundle(idb.bundle, idb.version, { fromIdb: true });
           setBundleSource('cached');
+        }
+      }
+      if (!cancelled && !hasHydratedFullImagesRef.current) {
+        const baked = await fetchBakedBundle();
+        if (!cancelled && baked) {
+          const knownV = lastVersionRef.current;
+          const bakedV = typeof baked.__v === 'number' ? baked.__v : null;
+          if (knownV === null || bakedV === null || bakedV >= knownV) {
+            applyBundle(baked, bakedV);
+            setBundleSource('baked');
+          } else {
+            hydrateMissingWikiImagesFromBundle(baked);
+          }
         }
       }
       if (!cancelled) syncFromKV({ force: true });
     })();
     return () => { cancelled = true; };
-  }, [applyBundle, syncFromKV]);
+  }, [applyBundle, syncFromKV, hasCompleteWikiData, hydrateMissingWikiImagesFromBundle]);
 
   // Revalidate when the visitor returns to the tab or comes back online,
   // throttled to one request per minute.

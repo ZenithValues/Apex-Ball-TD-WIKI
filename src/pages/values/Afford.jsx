@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PageShell from '../../components/PageShell';
 import PageIntro from '../../components/PageIntro';
+import SectionSubnav from '../../components/SectionSubnav';
 import UnitIcon from '../../components/UnitIcon';
 import Dropdown from '../../components/Dropdown';
 import { TermTip } from '../../components/StatMeta';
@@ -192,6 +193,10 @@ export default function Afford() {
         title="What can I afford?"
         description="Set a budget and see every unit within reach, ranked by how much of your budget it uses. The opposite of the trade calculator — research first, trade second."
       />
+
+      <div style={{ marginTop: 18 }}>
+        <SectionSubnav mode="values" activeSection="afford" />
+      </div>
 
       <section className="afford-controls">
         <div className="afford-budget-row">

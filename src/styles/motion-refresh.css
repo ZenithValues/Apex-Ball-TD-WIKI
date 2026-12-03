@@ -134,12 +134,17 @@
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .spot-ink {
     color: transparent;
+    -webkit-text-fill-color: transparent;
     -webkit-background-clip: text;
     background-clip: text;
     background-image: radial-gradient(ellipse 120px 120px at var(--sx, 50%) var(--sy, 50%),
         var(--bg, #060609) 0%,
         color-mix(in srgb, var(--bg, #060609) 80%, transparent) 45%,
         transparent 100%);
+  }
+  .spot-ink .kt-unit,
+  .spot-ink .kt-letter {
+    display: inline;
   }
 }
 

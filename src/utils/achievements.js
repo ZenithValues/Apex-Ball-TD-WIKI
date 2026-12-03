@@ -81,7 +81,8 @@ ACHIEVEMENTS.find((a) => a.id === 'gen-completionist').goal = ACHIEVEMENTS.lengt
 function loadProgress() {
   try {
     const raw = localStorage.getItem(PROGRESS_KEY);
-    return raw ? JSON.parse(raw) : {};
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
   } catch { return {}; }
 }
 
@@ -94,7 +95,8 @@ function saveProgress(progress) {
 function loadUnlocked() {
   try {
     const raw = localStorage.getItem(ACHIEVEMENTS_KEY);
-    return raw ? JSON.parse(raw) : [];
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((a) => a && typeof a === 'object' && a.id) : [];
   } catch { return []; }
 }
 

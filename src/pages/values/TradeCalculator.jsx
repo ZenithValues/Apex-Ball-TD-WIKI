@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import PageShell from '../../components/PageShell';
+import SectionSubnav from '../../components/SectionSubnav';
 import { VALUES_NAV } from '../../config/navigation';
 import { getCardGlow, unitIsShiny } from '../../data/taxonomy';
 import { useLiveValues } from '../../hooks/useLiveValues';
@@ -338,7 +339,7 @@ export default function TradeCalculator() {
         />
         <div className="calc-head-title-block">
           <div className="calc-head-kicker-row">
-            <p className="crumb" style={{ margin: 0 }}>Values / Trade Calculator</p>
+            <p className="crumb" style={{ margin: 0 }}><Link to="/values">Values</Link> / Trade Calculator</p>
             <span className="calc-live-badge">{allValueEntries.length} live values</span>
           </div>
           <h1>
@@ -370,6 +371,8 @@ export default function TradeCalculator() {
           </button>
         </div>
       </div>
+
+      <SectionSubnav mode="values" activeSection="calculator" />
 
       <div className="calc-arena">
         <TradeSide

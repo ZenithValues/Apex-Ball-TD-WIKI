@@ -6,6 +6,7 @@ import { getRarityGlow, isShinyRarity, getCardGlow, getRarityPalette } from '../
 import UnitIcon from '../../components/UnitIcon';
 import PageShell from '../../components/PageShell';
 import PageIntro from '../../components/PageIntro';
+import SectionSubnav from '../../components/SectionSubnav';
 import StatPillow from '../../components/StatPillow';
 import { getBaseStats, getUnitDps } from '../../utils/unitStats';
 import { WIKI_NAV } from '../../config/navigation';
@@ -375,6 +376,10 @@ export default function UnitCompareV2() {
           then both upgrade ladders level by level.
         </p>
       </PageIntro>
+
+      <div style={{ marginTop: 18 }}>
+        <SectionSubnav mode="wiki" activeSection="compare" />
+      </div>
 
       <div className="cmp-v2">
         <div className="cmp-arena" aria-label="Unit arena">

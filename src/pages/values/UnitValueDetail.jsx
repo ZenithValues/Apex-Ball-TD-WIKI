@@ -6,8 +6,10 @@ import { getUnitValueBySlug } from '../../data/values';
 import { updatedByline } from '../../utils/publicName';
 import { getUnitBySlug } from '../../data/units';
 import { useData } from '../../context/DataContext';
-import { getCardGlow, isShinyRarity } from '../../data/taxonomy';
+import { getCardGlow, isShinyRarity, UNIT_RARITIES } from '../../data/taxonomy';
+import { liveRarities } from '../../utils/rarityBrowse';
 import PageShell from '../../components/PageShell';
+import SectionSubnav from '../../components/SectionSubnav';
 import { VALUES_NAV } from '../../config/navigation';
 import PageIntro from '../../components/PageIntro';
 import UnitIcon from '../../components/UnitIcon';
@@ -29,6 +31,7 @@ export default function UnitValueDetail() {
   const rarity = decodeRouteParam(params.rarity);
   const slug = decodeRouteParam(params.slug);
   const { getUnitValueBySlug: getLiveUnit, error, unitValues } = useData();
+  const validRarities = useMemo(() => liveRarities(unitValues, UNIT_RARITIES), [unitValues]);
 
   const staticUnit = useMemo(() => getUnitValueBySlug(slug), [slug]);
   const liveUnit = useMemo(() => (slug ? getLiveUnit(slug) : null), [getLiveUnit, slug]);
@@ -71,8 +74,14 @@ export default function UnitValueDetail() {
   return (
     <PageShell sidebarTitle="VALUES" navTree={VALUES_NAV}>
       <div className="vud-page">
+      <SectionSubnav
+        mode="values"
+        activeSection="units"
+        activeRarity={unit.rarity}
+        rarities={validRarities}
+      />
       <p className="crumb">
-        <Link to="/values/units">Units</Link> / <Link to={`/values/units/${encodeURIComponent(unit.rarity)}`}>{unit.rarity}</Link> / {unit.name}
+        <Link to="/values">Values</Link> / <Link to="/values/units/search">Units</Link> / <Link to={`/values/units/${encodeURIComponent(unit.rarity)}`}>{unit.rarity}</Link> / {unit.name}
       </p>
 
       <motion.div

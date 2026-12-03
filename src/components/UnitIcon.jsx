@@ -8,7 +8,10 @@ import { collectImageCandidates } from '../utils/localAssets';
 const FAILED_IMAGE_URLS = new Set();
 
 function rememberFailedImageUrl(url) {
-  if (!url) return;
+  if (!url || typeof url !== 'string') return;
+  // Only suppress remote HTTP(S) URLs for the session; never poison inline
+  // data URIs or local asset paths across route switches.
+  if (!/^https?:\/\//i.test(url)) return;
   if (FAILED_IMAGE_URLS.size > 500) FAILED_IMAGE_URLS.clear();
   FAILED_IMAGE_URLS.add(url);
 }

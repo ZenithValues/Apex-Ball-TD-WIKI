@@ -117,13 +117,17 @@ html[data-reward='completionist'] .unit-card-stripe {
   background: linear-gradient(90deg, #a87210, #f7d060, #fff4c7, #d49b27, #a87210) !important;
 }
 
-html[data-reward='completionist'] h1,
-html[data-reward='completionist'] .ts-hero-title {
+html[data-reward='completionist'] h1:not(:has(.kt-unit)):not(:has(.kt-letter)),
+html[data-reward='completionist'] .ts-hero-title:not(:has(.kt-unit)),
+html[data-reward='completionist'] h1 .kt-unit,
+html[data-reward='completionist'] h1 .kt-letter,
+html[data-reward='completionist'] .ts-hero-title .kt-unit {
   background: linear-gradient(135deg, #fff6cf 0%, #f7d060 48%, #d49b27 100%);
   -webkit-background-clip: text;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
   color: transparent;
-  filter: drop-shadow(0 0 18px rgba(247, 208, 96, 0.42));
+  filter: drop-shadow(0 0 16px rgba(247, 208, 96, 0.4));
 }
 
 /* --- Gilded cards for premium/admin ---------------------------------------- */

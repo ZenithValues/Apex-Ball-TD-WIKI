@@ -28,7 +28,7 @@ export default function KineticText({ text = '', as: Tag = 'span', className = '
           io.disconnect();
         }
       }
-    }, { threshold: 0.08, rootMargin: '0px 0px -3% 0px' });
+    }, { threshold: 0, rootMargin: '120px 0px 120px 0px' });
     io.observe(el);
     return () => io.disconnect();
   }, [text]);

@@ -274,6 +274,9 @@ html[data-apex-theme="paper-editorial"] .apex-hero::before {
   html:not([data-motion="on"]) .apex-hero-art-layer.is-initial > * { animation: none !important; }
   html:not([data-motion="on"]) .apex-hero-display .kt-letter { animation: none; opacity: 1; transform: none; }
 }
+html[data-motion="off"] .apex-hero-display .kt-letter,
+html[data-reduced-motion="true"] .apex-hero-display .kt-letter,
+html[data-anim-speed="none"] .apex-hero-display .kt-letter { animation: none; opacity: 1; transform: none; }
 html[data-reduced-motion="true"] .apex-hero-art-layer,
 html[data-anim-speed="none"] .apex-hero-art-layer { transition: none !important; }
 html[data-reduced-motion="true"] .apex-hero-art-layer.is-initial > *,

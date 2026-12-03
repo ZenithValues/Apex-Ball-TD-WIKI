@@ -9,6 +9,9 @@ import UnitCompareV2 from './pages/wiki/UnitCompareV2';
 import ThemeStudio from './pages/ThemeStudio';
 import WikiItemSectionList from './pages/wiki/WikiItemSectionList';
 import WikiSectionHeader from './components/wiki/WikiSectionHeader';
+import SectionSubnav from './components/SectionSubnav';
+import { getAchievements } from './utils/achievements';
+import { UNIT_RARITIES } from './data/taxonomy';
 import { TOP_NAV_LINKS, ADMIN_TOP_NAV } from './config/navigation';
 
 describe('redesign regression suite', () => {
@@ -97,5 +100,49 @@ describe('redesign regression suite', () => {
     );
     expect(html).toContain('Surfaces');
     expect(html).toContain('ts-live-chip');
+  });
+
+  it('renders SectionSubnav rarity & section links and touch-accessible Header toggles', () => {
+    const wikiNavHtml = renderToStaticMarkup(
+      <MemoryRouter initialEntries={['/wiki/units/Omegas']}>
+        <SectionSubnav mode="wiki" activeSection="units" activeRarity="Omegas" rarities={UNIT_RARITIES} />
+      </MemoryRouter>,
+    );
+    expect(wikiNavHtml).toContain('/wiki/units/Normie');
+    expect(wikiNavHtml).toContain('/wiki/units/Mythics');
+    expect(wikiNavHtml).toContain('/wiki/units/Secret');
+    expect(wikiNavHtml).toContain('/wiki/units/Shiny%20Omegas');
+
+    const valuesNavHtml = renderToStaticMarkup(
+      <MemoryRouter initialEntries={['/values/units/Omegas']}>
+        <SectionSubnav mode="values" activeSection="units" activeRarity="Omegas" rarities={UNIT_RARITIES} />
+      </MemoryRouter>,
+    );
+    expect(valuesNavHtml).toContain('/values/calculator');
+    expect(valuesNavHtml).toContain('/values/afford');
+    expect(valuesNavHtml).toContain('/values/units/Transcendents');
+
+    const headerHtml = renderToStaticMarkup(
+      <MemoryRouter initialEntries={['/values/units/Omegas']}>
+        <DataProvider>
+          <Header />
+        </DataProvider>
+      </MemoryRouter>,
+    );
+    expect(headerHtml).toContain('nav-item-toggle');
+  });
+
+  it('survives malformed non-array achievements storage cleanly', () => {
+    const prevStorage = globalThis.localStorage;
+    try {
+      globalThis.localStorage = {
+        getItem: (k) => (k === 'apex-achievements-v1' ? '{"corrupt":true}' : null),
+        setItem: () => {},
+      };
+      const items = getAchievements();
+      expect(Array.isArray(items) && items.length > 0).toBe(true);
+    } finally {
+      globalThis.localStorage = prevStorage;
+    }
   });
 });

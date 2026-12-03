@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { decodeRouteParam } from '../../utils/routeParams';
 import PageShell from '../../components/PageShell';
+import SectionSubnav from '../../components/SectionSubnav';
 import WikiEntryDetail from '../../components/wiki/WikiEntryDetail';
 import { WIKI_NAV } from '../../config/navigation';
 import { ITEM_GROUPS } from '../../data/items';
@@ -114,6 +115,7 @@ export default function WikiItemSectionDetail({ sectionPath = null }) {
 
   return (
     <PageShell sidebarTitle="WIKI" navTree={WIKI_NAV}>
+      <SectionSubnav mode="wiki" activeSection={section.path} />
       <WikiEntryDetail
         crumb={<p className="crumb"><Link to="/wiki">WIKI</Link> / <Link to={base}>{section.label}</Link> / {item.name}</p>}
         kicker={section.label}

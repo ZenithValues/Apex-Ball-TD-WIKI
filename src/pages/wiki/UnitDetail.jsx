@@ -5,10 +5,12 @@ import { formatExistCount } from '../../utils/existCountStore';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import PageShell from '../../components/PageShell';
+import SectionSubnav from '../../components/SectionSubnav';
 import { WIKI_NAV } from '../../config/navigation';
 import { getUnitBySlug } from '../../data/units';
 import { useData } from '../../context/DataContext';
-import { getCardGlow, isShinyRarity } from '../../data/taxonomy';
+import { UNIT_RARITIES, getCardGlow, isShinyRarity } from '../../data/taxonomy';
+import { liveRarities } from '../../utils/rarityBrowse';
 import ShinyToggle from '../../components/ShinyToggle';
 import UnitIcon from '../../components/UnitIcon';
 import ThemeCutout, { getCutoutForRarity } from '../../components/ThemeCutout';
@@ -114,7 +116,8 @@ export default function UnitDetail() {
   const params = useParams();
   const rarity = decodeRouteParam(params.rarity);
   const slug = decodeRouteParam(params.slug);
-  const { createdUnits, wikiLoading, isUnitDeleted } = useData();
+  const { createdUnits, wikiLoading, isUnitDeleted, unitValues } = useData();
+  const validRarities = useMemo(() => liveRarities(unitValues, UNIT_RARITIES), [unitValues]);
   const createdUnit = useMemo(() => createdUnits?.find((entry) => entry.slug === slug), [createdUnits, slug]);
   const baseUnit = !isUnitDeleted(slug) ? (getUnitBySlug(slug) || createdUnit) : null;
   const { override, error: wikiOverrideError } = useWikiUnitOverride(baseUnit?.slug);
@@ -156,8 +159,14 @@ export default function UnitDetail() {
 
   return (
     <PageShell sidebarTitle="WIKI" navTree={WIKI_NAV}>
+      <SectionSubnav
+        mode="wiki"
+        activeSection="units"
+        activeRarity={unit.rarity}
+        rarities={validRarities}
+      />
       <p className="crumb">
-        <Link to="/wiki/units">Units</Link> / <Link to={`/wiki/units/${encodeURIComponent(rarity)}`}>{rarity}</Link> / {unit.name}
+        <Link to="/wiki">WIKI</Link> / <Link to="/wiki/units/search">Units</Link> / <Link to={`/wiki/units/${encodeURIComponent(rarity)}`}>{rarity}</Link> / {unit.name}
       </p>
       <motion.div
         className="unit-header"

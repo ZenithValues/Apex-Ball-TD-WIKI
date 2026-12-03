@@ -40,6 +40,10 @@
 
 .rarity-list-title-group .crumb {
   margin: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--text-faint);
