@@ -39,8 +39,15 @@ export function rowToWikiOverride(row, slug) {
 
 export function mergeWikiOverride(unit, override) {
   if (!unit || !override) return unit;
+  const isShiny = Boolean(unit.shiny || String(unit.slug || '').startsWith('shiny-'));
   const cleanOverride = Object.fromEntries(
-    Object.entries(override).filter(([, value]) => value !== undefined)
+    Object.entries(override).filter(([key, value]) => {
+      if (value === undefined) return false;
+      if (isShiny && (key === 'imageUrl' || key === 'image_url' || key === 'fallbackImageUrl' || key === 'image') && override.__fromBaseSlug) {
+        return false;
+      }
+      return true;
+    })
   );
   // Keep `categories` in sync with an overridden `category` so every consumer
   // (tag badges, unobtainable checks, filters) sees the admin's edit.

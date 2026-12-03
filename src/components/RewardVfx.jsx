@@ -48,10 +48,12 @@ export default function RewardVfx() {
       setState(currentRewardState(detail && detail.rewards ? detail : null));
     };
     window.addEventListener('apex-theme-updated', refresh);
+    window.addEventListener('apex-ux-updated', refresh);
     window.addEventListener('apex-achievement-unlocked', refresh);
     window.addEventListener('storage', refresh);
     return () => {
       window.removeEventListener('apex-theme-updated', refresh);
+      window.removeEventListener('apex-ux-updated', refresh);
       window.removeEventListener('apex-achievement-unlocked', refresh);
       window.removeEventListener('storage', refresh);
     };
@@ -60,11 +62,11 @@ export default function RewardVfx() {
   const { theme, mode } = state;
   const rewards = theme.rewards;
 
-  // Drive the CSS hooks (retro UI blockiness, premium gilding) from the root.
+  // Drive the CSS hooks (retro UI blockiness, premium gilding, retro font) from the root.
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.reward = mode;
-    root.dataset.retroFont = 'off'; // All text remains Montserrat, including retro effects.
+    root.dataset.retroFont = mode === 'retro' && rewards.pixelFont !== false ? 'on' : 'off';
     root.style.setProperty('--reward-color', rewards.color);
     // Precompute the glow rgba — color-mix() is rejected inside text-shadow.
     const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(rewards.color || '');
@@ -175,7 +177,6 @@ function KnowledgeFloat({ color, glyph, density, intensity }) {
       if (!alive) return;
       const dt = Math.min(64, now - ((frame.last) || now) || 16) / 1000;
       frame.last = now;
-      const t = (now - start) / 1000;
       const fade = Math.min(1, (now - start) / 900); // gentle fade-in
       const { width, height } = canvas;
       ctx.clearRect(0, 0, width, height);

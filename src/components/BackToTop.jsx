@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useFloatingDrag } from '../hooks/useFloatingDrag';
 import './BackToTop.css';
 
 const ENABLED_PATHS = [
@@ -11,6 +12,7 @@ const ENABLED_PATHS = [
 export default function BackToTop() {
   const location = useLocation();
   const [visible, setVisible] = useState(false);
+  const { ref, style, dragging, isCustomPosition, dragHandlers } = useFloatingDrag('back-to-top');
   const enabled = ENABLED_PATHS.some((pattern) => pattern.test(location.pathname));
 
   useEffect(() => {
@@ -39,7 +41,16 @@ export default function BackToTop() {
   }
 
   return (
-    <button type="button" className="back-to-top filled" onClick={scrollTop} aria-label="Back to top">
+    <button
+      ref={ref}
+      type="button"
+      style={style}
+      className={`back-to-top filled${dragging ? ' is-dragging' : ''}`}
+      onClick={scrollTop}
+      aria-label="Back to top (drag to move, double-click to reset position)"
+      title={isCustomPosition ? 'Back to top (drag to move · double-click to reset)' : 'Back to top (drag to move)'}
+      {...dragHandlers}
+    >
       ↑
     </button>
   );

@@ -56,6 +56,7 @@ export default function App() {
   const navigate = useNavigate();
   const [shortcutOpen, setShortcutOpen] = useState(false);
   const [maintenance, setMaintenance] = useState({ on: false, message: '', loading: true });
+  const [animSpeed, setAnimSpeed] = useState(() => Number(loadUXSettings().animSpeed ?? 1));
   const motionAllowed = useMotionPreference();
 
   // Automatic exist counts ride on that SAME consolidated /status poll. One
@@ -102,8 +103,16 @@ export default function App() {
     trackDailyVisit();
     const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     const onOsMotionChange = () => applyUXSettings(loadUXSettings());
+    const onUxUpdated = (event) => {
+      const nextSpeed = Number(event?.detail?.animSpeed ?? loadUXSettings().animSpeed ?? 1);
+      setAnimSpeed(Number.isFinite(nextSpeed) ? nextSpeed : 1);
+    };
     media?.addEventListener?.('change', onOsMotionChange);
-    return () => media?.removeEventListener?.('change', onOsMotionChange);
+    window.addEventListener('apex-ux-updated', onUxUpdated);
+    return () => {
+      media?.removeEventListener?.('change', onOsMotionChange);
+      window.removeEventListener('apex-ux-updated', onUxUpdated);
+    };
   }, []);
 
   // Optional on-device visit statistics are gated by the visitor's choice.
@@ -122,15 +131,26 @@ export default function App() {
   }, [location.pathname]);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      const h1 = document.querySelector('h1');
-      if (h1 && h1.innerText) {
-        document.title = `${h1.innerText.trim()} | Apex WIKI & Values`;
-      } else {
-        document.title = 'Apex WIKI & Values — Ball Tower Defense';
+    const syncTitle = () => {
+      if (location.pathname === '/') {
+        document.title = 'Apex WIKI & Values | Ball Tower Defense';
+        return;
       }
-    }, 50);
-    return () => clearTimeout(timer);
+      const h1 = document.querySelector('h1');
+      const heading = h1?.innerText?.trim();
+      document.title = heading ? `${heading} | Apex WIKI & Values` : 'Apex WIKI & Values | Ball Tower Defense';
+    };
+    const timer = setTimeout(syncTitle, 90);
+    const obs = typeof MutationObserver !== 'undefined'
+      ? new MutationObserver(() => syncTitle())
+      : null;
+    if (obs && document.body) {
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+    return () => {
+      clearTimeout(timer);
+      obs?.disconnect();
+    };
   }, [location.pathname]);
 
   // One-time cleanup of the legacy chunk-reload guard (kept from the old
@@ -186,7 +206,11 @@ export default function App() {
   }
 
   return (
-    <MotionConfig reducedMotion={motionAllowed ? 'user' : 'always'} skipAnimations={!motionAllowed}>
+    <MotionConfig
+      reducedMotion={motionAllowed ? 'user' : 'always'}
+      skipAnimations={!motionAllowed}
+      transition={{ duration: animSpeed <= 0 ? 0 : 0.28 / Math.max(0.25, animSpeed), ease: [0.23, 1, 0.32, 1] }}
+    >
     <SmoothScroll>
       <RouteEffects />
       <ScrollReveal />
@@ -215,7 +239,7 @@ export default function App() {
       </ErrorBoundary>
       <footer className="site-footer">
         <span>
-          Apex WIKI &amp; Values — unofficial fan-made companion for Ball Tower Defense. Not affiliated with or endorsed by Roblox Corporation or Cash Grab Studios.
+          Apex WIKI &amp; Values | Unofficial companion for Ball Tower Defense. Not affiliated with Roblox Corporation or Cash Grab Studios.
         </span>
         <span className="site-footer-links">
           <Link to="/changelog">What's new</Link>
@@ -224,11 +248,9 @@ export default function App() {
           <span aria-hidden="true">·</span>
           <Link to="/contact">Contact</Link>
           <span aria-hidden="true">·</span>
-          <Link to="/privacy">Privacy &amp; cookies</Link>
+          <Link to="/privacy">Privacy</Link>
           <span aria-hidden="true">·</span>
           <Link to="/terms">Terms</Link>
-          <span aria-hidden="true">·</span>
-          <Link to="/cookies">Cookies</Link>
           <span aria-hidden="true">·</span>
           <Link to="/disclaimer">Disclaimer</Link>
           <span aria-hidden="true">·</span>
@@ -236,7 +258,7 @@ export default function App() {
           <span aria-hidden="true">·</span>
           <Link to="/credits">Credits</Link>
           <span aria-hidden="true">·</span>
-          <button type="button" className="footer-privacy-button" onClick={openApexGuide}>Quick start guide</button>
+          <button type="button" className="footer-privacy-button" onClick={openApexGuide}>Quick start</button>
         </span>
       </footer>
       <PrivacyChoices />

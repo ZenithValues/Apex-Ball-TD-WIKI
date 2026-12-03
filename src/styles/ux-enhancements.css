@@ -136,13 +136,47 @@ html[data-accent-links="true"] .page-content a:not(.btn):not(.button-link):not(.
 }
 
 /* ============================================================
-   ANIMATION SPEED CONTROL
+   DYNAMIC CARD GLOW & ANIMATION SPEED CONSUMERS
+   Uses --theme-glow-alpha, --theme-vfx, --glow-soft, --anim-speed, --theme-speed.
    ============================================================ */
-[data-anim-speed="fast"] { --anim-speed: 0.5; }
-[data-anim-speed="normal"] { --anim-speed: 1; }
-[data-anim-speed="slow"] { --anim-speed: 1.8; }
-[data-anim-speed="none"] { --anim-speed: 0; }
+html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .card,
+html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .theme-section-card,
+html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .home-card,
+html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .mg-card,
+html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .ach-card,
+html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .entity-card,
+html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .unit-card,
+html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .uv-card {
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.55),
+    0 0 calc(30px * var(--theme-glow-alpha, 0.18) * var(--theme-vfx, 1)) color-mix(in srgb, var(--rarity-glow, var(--accent, #ffffff)) calc(var(--theme-glow-alpha, 0.18) * var(--theme-vfx, 1) * 44%), transparent),
+    var(--surface-refraction);
+  transition-duration: calc(220ms * var(--anim-speed, 1));
+}
 
+html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .card:hover,
+html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .home-card:hover,
+html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .mg-card:hover,
+html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .entity-card:hover,
+html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .unit-card:hover,
+html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .uv-card:hover {
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.72),
+    0 0 calc(46px * var(--theme-glow-alpha, 0.18) * var(--theme-vfx, 1)) color-mix(in srgb, var(--rarity-glow, var(--accent, #ffffff)) calc(var(--theme-glow-alpha, 0.18) * var(--theme-vfx, 1) * 65%), transparent),
+    var(--surface-refraction-strong);
+}
+
+button,
+.button-link,
+.hero-btn,
+.preset-chip,
+.nav-item {
+  transition-duration: calc(200ms * var(--anim-speed, 1));
+}
+
+/* ============================================================
+   ANIMATION SPEED CONTROL (--anim-speed & --theme-speed owned by uxSettings.js)
+   ============================================================ */
 [data-anim-speed="none"] *,
 [data-anim-speed="none"] *::before,
 [data-anim-speed="none"] *::after {

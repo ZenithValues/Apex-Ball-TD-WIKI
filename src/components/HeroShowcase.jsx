@@ -8,6 +8,7 @@ import {
 import HeroAtmosphere from './HeroAtmosphere';
 import './HeroShowcase.css';
 import { resolveImageUrl } from '../utils/localAssets';
+import { loadUXSettings } from '../utils/uxSettings';
 
 const HERO_PAUSED_STORAGE_KEY = 'apex-hero-paused-v1';
 const HERO_SLIDE_STORAGE_KEY = 'apex-hero-slide-v1';
@@ -138,10 +139,20 @@ export default function HeroShowcase() {
   const [userPaused, setUserPaused] = useState(() => readSavedPaused());
   const [controlsEngaged, setControlsEngaged] = useState(false);
   const [controlsHovered, setControlsHovered] = useState(false);
+  const [animSpeed, setAnimSpeed] = useState(() => Number(loadUXSettings().animSpeed ?? 1));
   const userInteractedRef = useRef(false);
   const motionAllowed = useMotionPreference();
   const artwork = slides.current.artwork;
-  const playing = motionAllowed && !userPaused;
+  const playing = motionAllowed && !userPaused && animSpeed > 0;
+
+  useEffect(() => {
+    const onUx = (event) => {
+      const next = Number(event?.detail?.animSpeed ?? loadUXSettings().animSpeed ?? 1);
+      setAnimSpeed(Number.isFinite(next) ? next : 1);
+    };
+    window.addEventListener('apex-ux-updated', onUx);
+    return () => window.removeEventListener('apex-ux-updated', onUx);
+  }, []);
 
   useEffect(() => {
     const updateVisibility = () => setTabVisible(!document.hidden);
@@ -256,9 +267,10 @@ export default function HeroShowcase() {
 
   useEffect(() => {
     if (!playing || !inView || !tabVisible || slides.pending || HERO_ARTWORK.length < 2) return undefined;
-    const timer = window.setTimeout(() => changeUnit(1, false), HERO_ROTATION_MS);
+    const delay = Math.round(HERO_ROTATION_MS / Math.max(0.4, animSpeed));
+    const timer = window.setTimeout(() => changeUnit(1, false), delay);
     return () => window.clearTimeout(timer);
-  }, [slides.current.id, slides.pending, playing, inView, tabVisible, changeUnit]);
+  }, [slides.current.id, slides.pending, playing, inView, tabVisible, changeUnit, animSpeed]);
 
   const layer = (slide, phase) => <ArtworkLayer
     key={slide.id}

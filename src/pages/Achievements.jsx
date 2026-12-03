@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import PageShell from '../components/PageShell';
 import PageIntro from '../components/PageIntro';
@@ -8,7 +8,20 @@ import achievementDecoration from '../assets/units/provided/autumnball.png';
 import './Achievements.css';
 
 export default function Achievements() {
-  const achievements = useMemo(() => getAchievements(), []);
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    const refresh = () => setTick((t) => t + 1);
+    window.addEventListener('apex-achievement-unlocked', refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener('apex-achievement-unlocked', refresh);
+      window.removeEventListener('storage', refresh);
+    };
+  }, []);
+
+  void tick;
+  const achievements = getAchievements();
   const unlocked = getUnlockedCount();
   const total = getTotalCount();
 

@@ -21,13 +21,17 @@ import { getPublicUnitIcon, getUnitIcon } from '../../data/unitIcons';
 const TRENDS = [
   { value: 'stable', label: 'Stable' },
   { value: 'rising', label: 'Rising' },
+  { value: 'slowly_rising', label: 'Slowly Rising' },
+  { value: 'slowly_dropping', label: 'Slowly Dropping' },
   { value: 'falling', label: 'Dropping' },
   { value: 'fluctuating', label: 'Fluctuating' },
 ];
 
 const TREND_COLORS = {
   rising: '#34d399',
+  slowly_rising: '#86efac',
   stable: '#e5e7eb',
+  slowly_dropping: '#fca5a5',
   falling: '#f87171',
   fluctuating: '#fbbf24',
 };

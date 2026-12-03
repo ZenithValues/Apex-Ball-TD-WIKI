@@ -23,11 +23,6 @@ const WIKI_PORTALS = [
 
 const WIKI_SECTION_LINKS = [
   ...WIKI_ITEM_SECTIONS.map((section) => ({ to: `/wiki/${section.path}`, label: section.label, sub: 'Browse WIKI entries', art: sectionArtFor(section.path) })),
-  { to: '/wiki/skins/Normie', label: 'Skins', sub: 'Unit skin catalogue', art: sectionArtFor('skins') },
-  { to: '/wiki/maps', label: 'Maps', sub: 'Game maps and unlocks', art: sectionArtFor('maps') },
-  { to: '/wiki/traits', label: 'Reforges', sub: 'Unit reforges and effects', art: sectionArtFor('traits') },
-  // Merged WIKI tools (operator 2026-11-19): compare/search/omega/shiny live
-  // inside "<KineticText text="Browse WIKI sections" />" now, as slightly bigger tiles.
   ...WIKI_PORTALS.map((p) => ({ to: p.to, label: p.label, sub: p.sub, art: p.icon })),
 ];
 

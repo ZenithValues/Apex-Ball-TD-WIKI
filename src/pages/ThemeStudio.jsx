@@ -490,27 +490,30 @@ export default function ThemeStudio() {
     const isNeon = style === 'neon';
     const isMono = style === 'mono';
 
-    const accentHex = hsvToHex(isMono ? baseHue : accentHue, isMono ? 0.45 : isNeon ? 0.95 : 0.85, 1.0);
-    const built = isMono || isLight
-      ? generateThemeFromAccent(accentHex, isLight ? 'light' : 'dark', theme)
-      : {
-          ...theme,
-          id: 'custom-harmony',
-          name: isNeon ? 'Cyber Harmony' : 'Harmonic Random',
-          colors: {
-            ...DEFAULT_THEME.colors,
-            bg: hsvToHex(baseHue, 0.8, 0.03),
-            bgCard: hsvToHex(baseHue, 0.75, 0.06),
-            bgCardHover: hsvToHex(baseHue, 0.7, 0.1),
-            bgElevated: hsvToHex(baseHue, 0.7, 0.09),
-            border: hsvToHex(baseHue, 0.6, 0.28),
-            borderStrong: hsvToHex(accentHue, 0.65, 0.96),
-            accent: accentHex,
-            accentInverse: autoContrastColor(accentHex),
-            youColor: hsvToHex(youHue, 0.85, 1.0),
-            themColor: hsvToHex(themHue, 0.85, 0.95),
-          },
-        };
+    const accentHex = hsvToHex(
+      isMono ? baseHue : accentHue,
+      isMono ? 0.32 : isLight ? 0.78 : isNeon ? 0.94 : 0.84,
+      isLight ? 0.72 : 1.0,
+    );
+    const built = generateThemeFromAccent(
+      accentHex,
+      isLight ? 'light' : isNeon ? 'neon' : 'dark',
+      theme,
+    );
+
+    if (!isLight && !isMono) {
+      built.colors.bg = hsvToHex(baseHue, isNeon ? 0.72 : 0.55, 0.035);
+      built.colors.bgCard = hsvToHex(baseHue, isNeon ? 0.68 : 0.48, 0.065);
+      built.colors.bgCardHover = hsvToHex(baseHue, isNeon ? 0.64 : 0.44, 0.11);
+      built.colors.bgElevated = hsvToHex(baseHue, isNeon ? 0.66 : 0.46, 0.09);
+      built.colors.border = hsvToHex(baseHue, isNeon ? 0.55 : 0.4, 0.24);
+      built.colors.borderStrong = accentHex;
+      built.colors.text = '#f8fafc';
+      built.colors.textDim = '#cbd5e1';
+      built.colors.textFaint = '#94a3b8';
+      built.colors.youColor = hsvToHex(youHue, 0.84, 0.96);
+      built.colors.themColor = hsvToHex(themHue, 0.84, 0.94);
+    }
 
     commitTheme({
       ...built,
@@ -1103,6 +1106,7 @@ export default function ThemeStudio() {
                     <strong>{Number(uxSettings.animSpeed) <= 0 ? 'Off' : `${Number(uxSettings.animSpeed).toFixed(2)}×`}</strong>
                   </div>
                   <input
+                    aria-label="Animation speed"
                     type="range"
                     min={0}
                     max={1.5}
@@ -1282,6 +1286,21 @@ export default function ThemeStudio() {
                       </div>
                       <input type="range" min={0} max={1} step={0.05} value={theme.rewards.intensity} onChange={(e) => handleRewardChange('intensity', Number(e.target.value))} />
                     </div>
+                    {mode.id === 'retro' && (
+                      <div className="theme-slider-item">
+                        <div className="theme-slider-head">
+                          <span>Pixel Arcade Font</span>
+                          <strong>{theme.rewards.pixelFont !== false ? '8-Bit ON' : 'Montserrat'}</strong>
+                        </div>
+                        <button
+                          type="button"
+                          className={theme.rewards.pixelFont !== false ? 'preset-chip active' : 'preset-chip'}
+                          onClick={() => handleRewardChange('pixelFont', theme.rewards.pixelFont === false)}
+                        >
+                          {theme.rewards.pixelFont !== false ? 'Press Start 2P Active' : 'Switch to 8-bit Pixel Font'}
+                        </button>
+                      </div>
+                    )}
                     {mode.particles && (
                       <div className="theme-slider-item">
                         <div className="theme-slider-head"><span>Particle Glyph</span></div>

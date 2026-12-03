@@ -18,8 +18,15 @@ import { getPublicUnitIcon, getUnitIcon } from '../../data/unitIcons';
 //   * Mobile keeps the vertical card list.
 //   * Same canonical save path as the single-unit editor.
 
-const TREND_OPTIONS = ['stable', 'rising', 'falling', 'fluctuating'];
-const TREND_COLORS = { rising: '#42d392', stable: '#cfd6e4', falling: '#ff5c5c', fluctuating: '#ffd24d' };
+const TREND_OPTIONS = ['stable', 'rising', 'slowly_rising', 'slowly_dropping', 'falling', 'fluctuating'];
+const TREND_COLORS = {
+  rising: '#42d392',
+  slowly_rising: '#86efac',
+  stable: '#cfd6e4',
+  slowly_dropping: '#fca5a5',
+  falling: '#ff5c5c',
+  fluctuating: '#ffd24d',
+};
 
 // One entry per VISIBLE column. Number stats are `pair` columns.
 const COLUMNS = [

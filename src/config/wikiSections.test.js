@@ -3,9 +3,10 @@ import { WIKI_ITEM_SECTIONS, wikiSectionForAdminGroup, wikiSectionByPath } from 
 
 describe('WIKI item sections', () => {
   it('resolves every supported admin item group to a restored WIKI section', () => {
-    for (const group of ['Gamepass', 'Artifact', 'Key', 'Crate', 'Currency', 'Material']) {
+    for (const group of ['Gamepass', 'Artifact', 'Key', 'Crate', 'Material']) {
       expect(wikiSectionForAdminGroup(group)).toBeTruthy();
     }
+    expect(wikiSectionForAdminGroup('Currency')).toBeNull();
     expect(wikiSectionForAdminGroup('Item')).toBeNull();
     expect(wikiSectionByPath('items')).toBeNull();
   });

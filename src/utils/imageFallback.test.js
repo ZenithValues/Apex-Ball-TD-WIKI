@@ -31,8 +31,8 @@ describe('unit image fallback resolution', () => {
     expect(over.fallbackImageUrl).toBe('/images/units/unit-images-poisonball-1784062254778-poisonball.png');
   });
 
-  it('provides a bundled or local public fallback for all 10 Normie units', () => {
-    const normies = [
+  it('provides a bundled or local public fallback for all mapped Normie units without leaking normal art onto shiny units', () => {
+    const mapped = [
       ['ball', false],
       ['eletricball', false],
       ['fireball', false],
@@ -42,11 +42,11 @@ describe('unit image fallback resolution', () => {
       ['shiny-eletricball', true],
       ['shiny-fireball', true],
       ['shiny-iceball', true],
-      ['shiny-poisonball', true],
     ];
-    for (const [slug, shiny] of normies) {
+    for (const [slug, shiny] of mapped) {
       const fallback = getUnitIcon(slug, shiny) || getPublicUnitIcon(slug, shiny);
       expect(fallback, `missing fallback for ${slug}`).toBeTruthy();
     }
+    expect(getPublicUnitIcon('shiny-poisonball', true)).toBeNull();
   });
 });

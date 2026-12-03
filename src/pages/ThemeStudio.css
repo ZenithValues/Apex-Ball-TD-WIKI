@@ -293,15 +293,27 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
 
 .theme-presets-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 204px), 1fr));
   gap: 10px;
+}
+.theme-presets-grid .preset-chip {
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  line-height: 1.25;
+  overflow: hidden;
+}
+.theme-presets-grid .preset-chip > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .preset-chip {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 9px;
-  min-height: 38px;
-  padding: 9px 14px;
+  min-height: 40px;
+  padding: 9px 13px;
   background: #0b0d12;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--radius, 12px) !important;
@@ -331,17 +343,18 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
 .preset-swatches {
   display: inline-flex;
   align-items: center;
+  gap: 3px;
   flex-shrink: 0;
 }
 .preset-dot {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   flex-shrink: 0;
   border: 1px solid rgba(255, 255, 255, 0.35);
 }
 .preset-swatches .preset-dot + .preset-dot {
-  margin-left: -4px;
+  margin-left: 0;
 }
 .preset-chip .reward-lock {
   font-size: 0.62rem;

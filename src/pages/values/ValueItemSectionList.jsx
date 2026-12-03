@@ -4,7 +4,7 @@ import PageShell from '../../components/PageShell';
 import WikiSectionHeader from '../../components/wiki/WikiSectionHeader';
 import ValuePillow from '../../components/ValuePillow';
 import { VALUES_NAV } from '../../config/navigation';
-import { WIKI_ITEM_SECTIONS, wikiSectionByPath } from '../../config/wikiSections';
+import { wikiSectionByPath } from '../../config/wikiSections';
 import { sectionArtFor } from '../../config/sectionArt';
 import { ALL_ITEMS, CRATES } from '../../data/items';
 import { itemIconFor } from '../../config/itemIcons';
@@ -118,20 +118,6 @@ export default function ValueItemSectionList({ sectionPath = null, section: sect
           </Link>
         }
       />
-
-      <div className="value-item-subnav" style={{ '--section-accent': accent }}>
-        <div className="value-item-tabs">
-          {WIKI_ITEM_SECTIONS.filter((entry) => !HIDDEN_VALUE_SECTIONS.has(entry.path)).map((entry) => (
-            <Link
-              key={entry.path}
-              to={`/values/${entry.path}`}
-              className={entry.path === section.path ? 'value-item-tab active' : 'value-item-tab'}
-            >
-              <span aria-hidden="true">{itemIconFor(entry.label)}</span> {entry.label}
-            </Link>
-          ))}
-        </div>
-      </div>
 
       {items.length === 0 ? (
         <div className="empty-state">Nothing in this section yet — create one in the admin panel.</div>

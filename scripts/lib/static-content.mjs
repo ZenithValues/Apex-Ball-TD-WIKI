@@ -29,10 +29,6 @@ const NAV = [
   ['/wiki/gamepasses', 'Gamepasses'],
   ['/wiki/crates', 'Crates'],
   ['/wiki/materials', 'Materials'],
-  ['/wiki/skins/Normie', 'Skins'],
-  ['/wiki/maps', 'Maps'],
-  ['/wiki/traits', 'Traits'],
-  ['/wiki/reforges', 'Reforges'],
 ];
 
 function esc(value) {

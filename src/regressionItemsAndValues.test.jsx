@@ -62,11 +62,14 @@ describe('items removal, pending badges, materials hiding, and bylines', () => {
         </DataProvider>
       </MemoryRouter>
     );
+    expect(artifactsValuesHtml).not.toContain('value-item-subnav');
     expect(artifactsValuesHtml).not.toContain('href="/values/materials"');
     expect(artifactsValuesHtml).not.toContain('href="/values/items"');
     expect(artifactsValuesHtml).toContain('href="/values/artifacts"');
-    expect(artifactsValuesHtml).toContain('href="/values/gamepasses"');
-    expect(artifactsValuesHtml).toContain('href="/values/crates"');
+    const navPaths = VALUES_NAV.flatMap((s) => s.children || []).map((c) => c.path);
+    expect(navPaths).toContain('/values/artifacts');
+    expect(navPaths).toContain('/values/gamepasses');
+    expect(navPaths).toContain('/values/crates');
   });
 
   it('omits Pending badge on completed items while retaining Pending on genuine undocumented stubs', () => {
@@ -131,7 +134,7 @@ describe('items removal, pending badges, materials hiding, and bylines', () => {
 
   it('recognizes baked Graveyard Key & More Storage in public/overrides/staticOverrides.json as documented with public author bylines on Values cards only', async () => {
     const baked = JSON.parse(readFileSync(join(process.cwd(), 'public/overrides/staticOverrides.json'), 'utf8'));
-    const graveyard = baked.itemOverrides['graveyard-key'];
+    const graveyard = baked.itemOverrides['graveyardkey'] || baked.itemOverrides['graveyard-key'];
     const storage = baked.itemOverrides['more-storage'];
     expect(isEntryDocumented(graveyard)).toBe(true);
     expect(isEntryDocumented(storage)).toBe(true);

@@ -63,6 +63,7 @@ export default function SmoothScroll({ children }) {
   const wantsSmooth = desktop && canAnimate && ux.smoothScroll !== false;
   const scrollState = wantsSmooth ? 'lenis' : (desktop && canAnimate ? 'native' : 'off');
   const scrollEase = clamp(ux.scrollEase, 0.6, 1.5, 1);
+  const effectiveSpeed = speed > 0 ? clamp(speed, 0.4, 1.5, 1) : 1;
 
   // Diagnostics + CSS hooks. Written before the controller is created so a
   // browser probe can tell exactly which path this PC is using.
@@ -75,9 +76,8 @@ export default function SmoothScroll({ children }) {
   useEffect(() => {
     if (!wantsSmooth) return undefined;
     const lenis = new Lenis({
-      // Higher ease = a longer, softer glide with slightly smaller wheel
-      // steps. Both values are bounded so no setting can feel broken.
-      duration: clamp(1.15 / scrollEase, 0.7, 1.9, 1.15),
+      // Higher ease = a longer, softer glide; animation speed scales glide duration smoothly.
+      duration: clamp(1.15 / (scrollEase * effectiveSpeed), 0.55, 2.2, 1.15),
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       syncTouch: false,
@@ -98,7 +98,7 @@ export default function SmoothScroll({ children }) {
       lenisRef.current = null;
       if (window.__apexLenis === lenis) delete window.__apexLenis;
     };
-  }, [wantsSmooth, scrollEase]);
+  }, [wantsSmooth, scrollEase, effectiveSpeed]);
 
   useEffect(() => {
     const lenis = lenisRef.current;

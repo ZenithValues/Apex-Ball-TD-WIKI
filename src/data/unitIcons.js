@@ -1,7 +1,7 @@
 // UNIT ICONS
-// Maps a unit slug (and its shiny variant) to its in-game render image. Only a
-// handful of units have real art so far — everything else falls back to a
-// simple placeholder rendered in CSS (see UnitIcon.jsx).
+// Maps a unit slug (and its shiny variant) to its in-game render image.
+// Image-state isolation rule: Shiny units NEVER silently fall back to the
+// normal variant's image lookup unless explicitly mapped in SHINY_UNIT_ICONS.
 import ball from '../assets/units/ball.png';
 import shinyBall from '../assets/units/shiny-ball.png';
 import eletricball from '../assets/units/eletricball.png';
@@ -29,8 +29,9 @@ export const SHINY_UNIT_ICONS = {
 };
 
 export function getUnitIcon(slug, shiny = false) {
-  const baseSlug = shiny && slug?.startsWith('shiny-') ? slug.slice('shiny-'.length) : slug;
-  const table = shiny ? SHINY_UNIT_ICONS : UNIT_ICONS;
+  const isShiny = Boolean(shiny || slug?.startsWith('shiny-'));
+  const baseSlug = slug?.startsWith('shiny-') ? slug.slice('shiny-'.length) : slug;
+  const table = isShiny ? SHINY_UNIT_ICONS : UNIT_ICONS;
   return table[baseSlug] || null;
 }
 
@@ -54,7 +55,10 @@ export const PUBLIC_UNIT_ICON_PATHS = {
 
 export function getPublicUnitIcon(slug, shiny = false) {
   if (!slug) return null;
-  if (PUBLIC_UNIT_ICON_PATHS[slug]) return PUBLIC_UNIT_ICON_PATHS[slug];
-  const baseSlug = (shiny || slug.startsWith('shiny-')) ? slug.replace(/^shiny-/, '') : null;
-  return baseSlug ? (PUBLIC_UNIT_ICON_PATHS[baseSlug] || null) : null;
+  const isShiny = Boolean(shiny || slug.startsWith('shiny-'));
+  if (isShiny) {
+    const shinyKey = slug.startsWith('shiny-') ? slug : `shiny-${slug}`;
+    return PUBLIC_UNIT_ICON_PATHS[shinyKey] || null;
+  }
+  return PUBLIC_UNIT_ICON_PATHS[slug] || null;
 }

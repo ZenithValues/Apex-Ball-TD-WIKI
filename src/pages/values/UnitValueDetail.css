@@ -251,7 +251,13 @@
   .vud-stat .stat-value { font-size: 1.25rem; }
 }
 
-/* ---- one pillow on the unit page (2026-11-13) --------------------------- */
+/* ---- centered page rail + one pillow on the unit page ----------------- */
+.vud-page {
+  width: 100%;
+  max-width: 820px;
+  margin-inline: auto;
+}
+
 .vud-pillow-panel {
   display: block;
   padding: 0;

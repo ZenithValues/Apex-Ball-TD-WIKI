@@ -1,16 +1,14 @@
 /**
- * Restored WIKI item sections — ONE source of truth shared by:
- *   • AppRoutes (registers /wiki/<path> and /wiki/<path>/:slug)
- *   • WIKI_NAV  (renders the sidebar links in the same order)
- *   • WikiHome  (renders the quick-browse cards)
- *   • GlobalUnitSearch (resolves admin-created items to their section URL)
+ * Active WIKI item sections — ONE source of truth shared by:
+ *   - AppRoutes (registers /wiki/<path> and /wiki/<path>/:slug)
+ *   - TOP_NAV_LINKS / WikiHome (renders quick-browse cards)
+ *   - Search (resolves admin-created items to their section URL)
  */
 
 export const WIKI_ITEM_SECTIONS = [
   { path: 'artifacts', label: 'Artifacts', adminGroups: ['Artifact', 'Key'], staticGroups: ['Artifacts'] },
   { path: 'gamepasses', label: 'Gamepasses', adminGroups: ['Gamepass'], staticGroups: [] },
   { path: 'materials', label: 'Materials', adminGroups: ['Material', 'Materials'], staticGroups: ['Materials'] },
-  { path: 'currencies', label: 'Currencies', adminGroups: ['Currency', 'Currencies'], staticGroups: ['Currencies'] },
   { path: 'crates', label: 'Crates', adminGroups: ['Crate', 'Crates'], staticGroups: ['Crates'] },
 ];
 

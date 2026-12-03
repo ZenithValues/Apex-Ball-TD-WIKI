@@ -52,12 +52,6 @@ const UnitDetail = lazyWithRetry(() => import('./pages/wiki/UnitDetail'));
 const WikiUnitSearch = lazyWithRetry(() => import('./pages/wiki/UnitSearch'));
 const ItemsList = lazyWithRetry(() => import('./pages/wiki/ItemList'));
 const ItemDetail = lazyWithRetry(() => import('./pages/wiki/ItemDetail'));
-const SkinsList = lazyWithRetry(() => import('./pages/wiki/SkinList'));
-const SkinDetail = lazyWithRetry(() => import('./pages/wiki/SkinDetail'));
-const MapsList = lazyWithRetry(() => import('./pages/wiki/MapList'));
-const MapDetail = lazyWithRetry(() => import('./pages/wiki/MapDetail'));
-const TraitsList = lazyWithRetry(() => import('./pages/wiki/TraitList'));
-const TraitDetail = lazyWithRetry(() => import('./pages/wiki/TraitDetail'));
 const WikiItemSectionList = lazyWithRetry(() => import('./pages/wiki/WikiItemSectionList'));
 const WikiItemSectionDetail = lazyWithRetry(() => import('./pages/wiki/WikiItemSectionDetail'));
 const FanArt = lazyWithRetry(() => import('./pages/fanart/FanArt'));
@@ -74,7 +68,7 @@ function LoadingFallback() {
   return (
     <main className="page-shell" aria-live="polite" aria-busy="true">
       <div className="card" style={{ padding: '1.25rem', textAlign: 'center' }}>
-        Loading Testing…
+        Loading...
       </div>
     </main>
   );
@@ -160,22 +154,21 @@ export default function AppRoutes() {
         />
       ))}
 
-      <Route path="/wiki/maps" element={page(<MapsList />)} />
-      <Route path="/wiki/maps/:slug" element={page(<MapDetail />, 'detail')} />
-      {/* Reforges were removed — they duplicated Traits. Old links redirect. */}
-      <Route path="/wiki/reforges" element={<Navigate to="/wiki/traits" replace />} />
-      <Route path="/wiki/reforges/:slug" element={<Navigate to="/wiki/traits" replace />} />
-      <Route path="/wiki/traits" element={page(<TraitsList />)} />
-      <Route path="/wiki/traits/:slug" element={page(<TraitDetail />, 'detail')} />
-      <Route path="/wiki/skins" element={<Navigate to="/wiki/skins/Normie" replace />} />
-      <Route path="/wiki/skins/:category" element={page(<SkinsList />)} />
-      <Route path="/wiki/skins/:category/:slug" element={page(<SkinDetail />, 'detail')} />
-      {/* Keys ARE artifacts — keep old links working with a redirect. */}
+      {/* Retired WIKI categories redirect cleanly so shared links never 404. */}
+      <Route path="/wiki/currencies" element={<Navigate to="/wiki" replace />} />
+      <Route path="/wiki/currencies/*" element={<Navigate to="/wiki" replace />} />
+      <Route path="/wiki/maps" element={<Navigate to="/wiki" replace />} />
+      <Route path="/wiki/maps/*" element={<Navigate to="/wiki" replace />} />
+      <Route path="/wiki/reforges" element={<Navigate to="/wiki" replace />} />
+      <Route path="/wiki/reforges/*" element={<Navigate to="/wiki" replace />} />
+      <Route path="/wiki/traits" element={<Navigate to="/wiki" replace />} />
+      <Route path="/wiki/traits/*" element={<Navigate to="/wiki" replace />} />
+      <Route path="/wiki/skins" element={<Navigate to="/wiki" replace />} />
+      <Route path="/wiki/skins/*" element={<Navigate to="/wiki" replace />} />
       <Route path="/wiki/keys" element={<Navigate to="/wiki/artifacts" replace />} />
       <Route path="/wiki/keys/:slug" element={<Navigate to="/wiki/artifacts" replace />} />
-      {/* Shiny skins were removed; old links land on the skin catalogue. */}
-      <Route path="/wiki/shiny-skins" element={<Navigate to="/wiki/skins" replace />} />
-      <Route path="/wiki/shiny-skins/*" element={<Navigate to="/wiki/skins" replace />} />
+      <Route path="/wiki/shiny-skins" element={<Navigate to="/wiki" replace />} />
+      <Route path="/wiki/shiny-skins/*" element={<Navigate to="/wiki" replace />} />
 
       <Route path="/wiki/fanart" element={page(<FanArt />)} />
       <Route path="/wiki/bug-report" element={<Navigate to="/bug-report" replace />} />

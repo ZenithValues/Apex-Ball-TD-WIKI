@@ -5,8 +5,7 @@ import { isEntryDocumented } from '../../utils/documented';
 import './CreateItemForm.css';
 
 export const ITEM_GROUPS = [
-  'Gamepass', 'Artifact', 'Key', 'Crate',
-  'Currency', 'Skin', 'Material',
+  'Gamepass', 'Artifact', 'Key', 'Crate', 'Material',
 ];
 const RARITIES = ['', 'Normie', 'Odd', 'Rare', 'Awesome', 'Legendary', 'Mythical', 'Transcendent', 'Ultra'];
 const blank = { name: '', group: 'Gamepass', rarity: '', description: '', effect: '', obtain: '', imageUrl: '', baseValue: '' };

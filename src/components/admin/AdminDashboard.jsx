@@ -16,7 +16,7 @@ const EDIT_ICONS = { values: '💰', wiki: '📖', map: '🗺️', crate: '📦'
 export default function AdminDashboard({
   stats, wikiCount, shinyCount, edits24h, role,
   wikiAllowed, valueAllowed, maintenance, onToggleMaintenance,
-  deletedCount, recentEdits, onNavigate,
+  recentEdits, onNavigate,
 }) {
   const canManage = role === 'owner' || role === 'admin';
   // Cloudflare free plan: 1,000 KV writes/day. Every publish costs ~4 of them
@@ -155,11 +155,6 @@ export default function AdminDashboard({
           <div className="admin-stat-icon">📢</div>
           <div className="admin-stat-value">{announcementCount === null ? '—' : `${announcementCount}/5`}</div>
           <div className="admin-stat-label">Announcements Live</div>
-        </div>
-        <div className="admin-stat-card">
-          <div className="admin-stat-icon">🗑️</div>
-          <div className="admin-stat-value">{deletedCount}</div>
-          <div className="admin-stat-label">Recycle Bin</div>
         </div>
       </motion.div>
 

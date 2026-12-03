@@ -15,11 +15,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ALL_UNITS } from '../../src/data/units.js';
-import { UNIT_RARITIES, SKIN_CATEGORIES } from '../../src/data/taxonomy.js';
+import { UNIT_RARITIES } from '../../src/data/taxonomy.js';
 import { ITEM_GROUPS } from '../../src/data/items.js';
-import { ALL_SKINS } from '../../src/data/skins.js';
-import { ALL_TRAITS } from '../../src/data/traits.js';
-import { ALL_MAPS } from '../../src/data/maps.js';
 import { WIKI_ITEM_SECTIONS, wikiSectionForAdminGroup } from '../../src/config/wikiSections.js';
 
 export const SITE_NAME = 'Apex WIKI & Values';
@@ -173,74 +170,41 @@ export function buildRouteManifest() {
     }
   }
 
-  // ---- Restored WIKI sections (2026-11-12) -------------------------------
+  // ---- Active WIKI item sections -----------------------------------------
   for (const section of WIKI_ITEM_SECTIONS) {
     addRoute(`/wiki/${section.path}`, {
-      title: `${section.label} — WIKI`,
-      description: `${section.label} in Ball Tower Defense — browse entries on ${SITE_NAME}.`,
+      title: `${section.label} - WIKI`,
+      description: `${section.label} in Ball Tower Defense. Browse entries on ${SITE_NAME}.`,
       priority: '0.6',
-    });
-  }
-  addRoute('/wiki/skins', { title: 'Skins — WIKI', description: 'Unit skins by rarity.', priority: '0.6' });
-  addRoute('/wiki/maps', { title: 'Maps — WIKI', description: 'Ball Tower Defense maps.', priority: '0.6' });
-  addRoute('/wiki/traits', { title: 'Traits — WIKI', description: 'Unit traits and effects.', priority: '0.6' });
-
-  for (const category of SKIN_CATEGORIES) {
-    addRoute(`/wiki/skins/${enc(category)}`, { title: `${category} Skins — WIKI`, priority: '0.5' });
-  }
-  for (const skin of ALL_SKINS) {
-    addRoute(`/wiki/skins/${enc(skin.category)}/${enc(skin.slug)}`, {
-      title: `${skin.name} Skin — WIKI`, description: `${skin.name} skin in Ball Tower Defense.`, type: 'article', priority: '0.5',
-    });
-  }
-  for (const map of ALL_MAPS) {
-    addRoute(`/wiki/maps/${enc(map.slug)}`, {
-      title: `${map.name} — Map`, description: `${map.name} map in Ball Tower Defense.`, type: 'article', priority: '0.5',
-    });
-  }
-  for (const trait of ALL_TRAITS) {
-    addRoute(`/wiki/traits/${enc(trait.slug)}`, {
-      title: `${trait.name} — Trait`, description: `${trait.name} trait in Ball Tower Defense.`, type: 'article', priority: '0.5',
     });
   }
   for (const section of WIKI_ITEM_SECTIONS) {
     const staticItems = section.staticGroups.flatMap((group) => ITEM_GROUPS[group] || []);
     for (const item of staticItems) {
       addRoute(`/wiki/${section.path}/${enc(item.slug)}`, {
-        title: `${item.name} — ${section.label}`,
+        title: `${item.name} - ${section.label}`,
         description: `${item.name} (${section.label}) in Ball Tower Defense.`,
         type: 'article', priority: '0.5',
       });
     }
   }
-  // List pages for admin-created groups that have no built-in static group.
   for (const section of WIKI_ITEM_SECTIONS) {
     for (const group of section.adminGroups) {
       addRoute(`/wiki/items/${enc(group)}`, {
-        title: `${group} — Items`,
+        title: `${group} - Items`,
         description: `${group} entries created in the APEX admin panel.`,
         priority: '0.5',
       });
     }
   }
   for (const item of BAKED_ITEMS) {
-    // Editor-created traits / skins have their own routes. Reforges were
-    // removed (they duplicated Traits), and standalone generic Items were deleted.
-    if (item.group === 'Trait') {
-      addRoute(`/wiki/traits/${enc(item.slug)}`, { title: `${item.name} — Trait`, description: item.description || `${item.name} trait in Ball Tower Defense.`, type: 'article', priority: '0.5' });
-      continue;
-    }
-    if (item.group === 'Reforge' || /^items?$/i.test(String(item.group || '').trim())) continue;
-    if (item.group === 'Skin') {
-      addRoute(`/wiki/skins/${enc(item.category || 'Normie')}/${enc(item.slug)}`, { title: `${item.name} Skin — WIKI`, description: item.description || `${item.name} skin in Ball Tower Defense.`, type: 'article', priority: '0.5' });
-      continue;
-    }
+    if (/^(trait|reforge|skin|currenc|items?)/i.test(String(item.group || '').trim())) continue;
     const section = wikiSectionForAdminGroup(item.group);
     if (!section) continue;
     const path = `/wiki/${section.path}/${enc(item.slug)}`;
     const label = section.label;
     addRoute(path, {
-      title: `${item.name} — ${label}`,
+      title: `${item.name} - ${label}`,
       description: `${item.name} (${label}) in Ball Tower Defense.`,
       type: 'article', priority: '0.5',
     });

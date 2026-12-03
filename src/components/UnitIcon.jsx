@@ -20,16 +20,22 @@ function firstUnfailedIndex(candidates) {
 
 function UnitIcon({ slug, name, glowColor, shiny = false, size = 64, imageUrl = null }) {
   const { getWikiOverride } = useData();
-  const [cachedImageUrl, setCachedImageUrl] = useState(() => getCachedWikiImage(slug));
+  const isShinyVariant = Boolean(shiny || String(slug || '').startsWith('shiny-'));
+  const resolvedSlug = isShinyVariant && slug && !String(slug).startsWith('shiny-')
+    ? `shiny-${slug}`
+    : slug;
+  const [cachedImageUrl, setCachedImageUrl] = useState(() => getCachedWikiImage(resolvedSlug));
 
   useEffect(() => {
-    setCachedImageUrl(getCachedWikiImage(slug));
+    setCachedImageUrl(getCachedWikiImage(resolvedSlug));
     return onWikiImageCacheChange((event) => {
-      if (event.detail?.slug === slug) setCachedImageUrl(event.detail.imageUrl || null);
+      if (event.detail?.slug === resolvedSlug) setCachedImageUrl(event.detail.imageUrl || null);
     });
-  }, [slug]);
+  }, [resolvedSlug]);
 
-  const liveOverride = useMemo(() => getWikiOverride?.(slug) || null, [getWikiOverride, slug]);
+  // Image-state isolation: strictly query only this variant's slug so
+  // editing a Normal unit's stats/image can never leak onto its Shiny asset.
+  const liveOverride = useMemo(() => getWikiOverride?.(resolvedSlug) || null, [getWikiOverride, resolvedSlug]);
 
   const candidates = useMemo(
     () => collectImageCandidates(
@@ -37,10 +43,10 @@ function UnitIcon({ slug, name, glowColor, shiny = false, size = 64, imageUrl = 
       liveOverride?.imageUrl,
       liveOverride?.fallbackImageUrl,
       cachedImageUrl,
-      getUnitIcon(slug, shiny),
-      getPublicUnitIcon(slug, shiny),
+      getUnitIcon(resolvedSlug, isShinyVariant),
+      getPublicUnitIcon(resolvedSlug, isShinyVariant),
     ),
-    [imageUrl, liveOverride?.imageUrl, liveOverride?.fallbackImageUrl, cachedImageUrl, slug, shiny]
+    [imageUrl, liveOverride?.imageUrl, liveOverride?.fallbackImageUrl, cachedImageUrl, resolvedSlug, isShinyVariant]
   );
 
   const [failedIndex, setFailedIndex] = useState(() => firstUnfailedIndex(candidates));

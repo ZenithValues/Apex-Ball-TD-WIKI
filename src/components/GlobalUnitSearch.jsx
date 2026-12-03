@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { getRarityGlow, isShinyRarity, MAPS } from '../data/taxonomy';
+import { getRarityGlow, isShinyRarity } from '../data/taxonomy';
 import { ALL_ITEMS } from '../data/items';
-import { ALL_SKINS } from '../data/skins';
-import { ALL_TRAITS } from '../data/traits';
 import { wikiSectionForAdminGroup } from '../config/wikiSections';
 import { sortUnitsByRarityThenName } from '../utils/sortUnits';
 import { formatCompactNumber } from '../utils/formatNumber';
@@ -51,7 +49,7 @@ function opMatches(ops, item) {
 }
 
 export default function GlobalUnitSearch({ open, onClose, basePath }) {
-  const { unitValues, crates, itemRows, itemValues, maps, createdSkins, createdMaps, createdMaterials } = useData();
+  const { unitValues, crates, itemRows, createdMaterials } = useData();
   const [query, setQuery] = useState('');
   const [selectedIdx, setSelectedIdx] = useState(0);
   const inputRef = useRef(null);
@@ -74,7 +72,7 @@ export default function GlobalUnitSearch({ open, onClose, basePath }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, onClose, selectedIdx, results]);
 
-  // ONE pool (#111): units, every item group, skins, crates and maps.
+  // Unified pool: units, artifacts, gamepasses, materials, and crates.
   const pool = useMemo(() => {
     const byKey = new Map();
     const push = (row, kind, group, to, meta) => {
@@ -95,41 +93,19 @@ export default function GlobalUnitSearch({ open, onClose, basePath }) {
     for (const u of unitValues || []) push(u, 'unit', 'Units', `${basePath}/${encodeURIComponent(u.rarity)}/${u.slug}`, u.rarity);
     for (const row of ALL_ITEMS || []) {
       const section = wikiSectionForAdminGroup(row.group);
-      const to = section
-        ? `/wiki/${section.path}/${encodeURIComponent(row.slug)}`
-        : `/wiki/items/${encodeURIComponent(row.group || 'Artifacts')}/${encodeURIComponent(row.slug)}`;
-      push(row, 'item', row.group || 'Artifacts', to, row.group);
+      if (!section) continue;
+      push(row, 'item', row.group || 'Artifacts', `/wiki/${section.path}/${encodeURIComponent(row.slug)}`, row.group);
     }
     for (const row of crates || []) push(row, 'item', 'Crates', `/wiki/crates/${encodeURIComponent(row.slug)}`, 'Crates');
     for (const row of itemRows || []) {
-      if (/^items?$/i.test(String(row.group || '').trim())) continue;
-      if (row.group === 'Skin') {
-        push(row, 'item', 'Skins', `/wiki/skins/${encodeURIComponent(row.category || 'Normie')}/${encodeURIComponent(row.slug)}`, 'Skins');
-        continue;
-      }
-      if (row.group === 'Trait') {
-        push(row, 'item', 'Reforges', `/wiki/traits/${encodeURIComponent(row.slug)}`, 'Reforges');
-        continue;
-      }
+      if (/^(items?|skin|trait|reforge|currenc)/i.test(String(row.group || '').trim())) continue;
       const section = wikiSectionForAdminGroup(row.group);
-      const to = section
-        ? `/wiki/${section.path}/${encodeURIComponent(row.slug)}`
-        : `/wiki/artifacts/${encodeURIComponent(row.slug)}`;
-      push(row, 'item', row.group || 'Artifacts', to, row.group);
+      if (!section) continue;
+      push(row, 'item', row.group || 'Artifacts', `/wiki/${section.path}/${encodeURIComponent(row.slug)}`, row.group);
     }
-    for (const row of [...(ALL_SKINS || []), ...(createdSkins || [])]) {
-      const category = row.category || 'Normie';
-      const base = '/wiki/skins';
-      push(row, 'item', 'Skins', `${base}/${encodeURIComponent(category)}/${encodeURIComponent(row.slug)}`, 'Skins');
-    }
-    for (const row of [...(MAPS || []), ...(maps || []), ...(createdMaps || [])]) {
-      const slug = row.slug || (typeof row === 'string' ? row.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : null);
-      push({ ...(typeof row === 'string' ? { name: row, slug } : row), slug }, 'item', 'Maps', `/wiki/maps/${encodeURIComponent(slug)}`, 'Maps');
-    }
-    for (const row of (ALL_TRAITS || [])) push(row, 'item', 'Reforges', `/wiki/traits/${encodeURIComponent(row.slug)}`, 'Reforges');
     for (const row of (createdMaterials || [])) push(row, 'item', 'Materials', `/wiki/materials/${encodeURIComponent(row.slug)}`, 'Materials');
     return [...byKey.values()];
-  }, [unitValues, crates, itemRows, itemValues, maps, createdSkins, createdMaps, createdMaterials, basePath]);
+  }, [unitValues, crates, itemRows, createdMaterials, basePath]);
 
   const { text, ops } = parseQuery(query);
   const hasOperators = Object.keys(ops).length > 0;
@@ -164,7 +140,7 @@ export default function GlobalUnitSearch({ open, onClose, basePath }) {
             <div className="gus-input-wrap">
               <span className="gus-icon">🔍</span>
               <input ref={inputRef} type="text" className="gus-input"
-                placeholder="Search units, items, skins, crates, maps… try rarity:Omega or value:>1M"
+                placeholder="Search units, artifacts, gamepasses, materials, crates..."
                 value={query} onChange={(e) => { setQuery(e.target.value); setSelectedIdx(0); }} />
               {query && <button className="gus-clear" onClick={() => { setQuery(''); setSelectedIdx(0); }}>✕</button>}
             </div>

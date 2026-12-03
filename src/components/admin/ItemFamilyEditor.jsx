@@ -93,8 +93,8 @@ export const ITEM_FAMILIES = {
   },
 };
 
-/** Families that live inside the WIKI / Values editors, in sidebar order. */
-export const MERGED_FAMILIES = ['Artifact', 'Gamepass', 'Currency'];
+/** Families that live inside the WIKI / Values editors. */
+export const MERGED_FAMILIES = ['Artifact', 'Gamepass'];
 
 /** "an Artifact" / "a Gamepass" — the picker placeholders read as English. */
 function article(word) {

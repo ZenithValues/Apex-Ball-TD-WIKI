@@ -57,7 +57,7 @@ function SignalRow({ term, label, tier, percent, accent }) {
         <span className="uv-signal-bar" aria-hidden="true">
           <span className="uv-signal-fill" style={{ background: accent, transform: `scaleX(${fill / 100})` }} />
         </span>
-        <strong style={{ color: accent }}>{tier || '—'}</strong>
+        <strong style={{ color: accent }}>{tier || 'N/A'}</strong>
       </span>
     </div>
   );
@@ -98,7 +98,7 @@ export default function ValuePillow({ unit, className = '', compact = false }) {
       : formatCompactNumber(unit.coins ?? 0));
 
   const exact = (min, max) => {
-    if (max) return `${formatFullNumber(min)} - ${formatFullNumber(max)} exact`;
+    if (max) return `${formatFullNumber(min)} to ${formatFullNumber(max)} exact`;
     return `${formatFullNumber(min)} exact`;
   };
 
@@ -108,7 +108,7 @@ export default function ValuePillow({ unit, className = '', compact = false }) {
         term="value"
         label="Value"
         value={valueText}
-        exact={unit.specialValue ? 'Set by the APEX team — no numeric value applies' : exact(unit.tradeValue, unit.tradeValueMax)}
+        exact={unit.specialValue ? 'Set by the APEX team: no numeric value applies' : exact(unit.tradeValue, unit.tradeValueMax)}
       />
       <div className="uv-row-divider" aria-hidden="true" />
       <Figure

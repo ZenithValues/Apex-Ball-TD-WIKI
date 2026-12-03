@@ -83,6 +83,12 @@ export function createShinyUnit(baseUnit) {
   unit.name = `Shiny ${baseUnit.name}`;
   unit.rarity = `Shiny ${baseUnit.rarity}`;
   unit.shiny = true;
+  // Image-state isolation: Shiny units must never inherit the normal unit's
+  // custom/live image fields — only explicit shiny-* assets/overrides apply.
+  delete unit.imageUrl;
+  delete unit.image_url;
+  delete unit.fallbackImageUrl;
+  delete unit.image;
 
   if (isPartyMan) {
     unit.minMaxStats = scaleObjectEntries(unit.minMaxStats, (key) => /cooldown/i.test(key), SHINY_PARTYMAN_COOLDOWN_MULTIPLIER);

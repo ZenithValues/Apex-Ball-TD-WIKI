@@ -112,6 +112,26 @@ export default function AdminCommandHeader({
         >
           🕒 History
         </button>
+        {(role === 'owner' || role === 'admin') && (
+          <>
+            <button
+              type="button"
+              className={`admin-cmd-pill ${activeView === 'bugs' ? 'active' : ''}`}
+              onClick={() => setActiveView('bugs')}
+              title="Review submitted bug reports"
+            >
+              🐛 Bug Reports
+            </button>
+            <button
+              type="button"
+              className={`admin-cmd-pill ${activeView === 'announcements' ? 'active' : ''}`}
+              onClick={() => setActiveView('announcements')}
+              title="Manage global site announcement banners"
+            >
+              📢 Announcements
+            </button>
+          </>
+        )}
       </div>
 
       <div className="admin-topbar-actions">

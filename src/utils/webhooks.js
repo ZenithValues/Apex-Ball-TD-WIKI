@@ -1,5 +1,6 @@
 /**
- * Webhook System — verified & sanitized external change notifications.
+ * Webhook System: verified & sanitized external change notifications with rich
+ * Discord changelog embeds.
  * Security guards:
  *  - Rejects non-HTTPS, localhost, private/link-local IPs, and invalid URLs.
  *  - Restricts Discord hooks to official discord.com/discordapp.com webhook paths.
@@ -63,6 +64,82 @@ export function sanitizeWebhookPayload(value, depth = 0) {
   return String(value);
 }
 
+function eventAppearance(event, data = {}) {
+  const e = String(event || '').toLowerCase();
+  const trend = String(data.trend || data.status || '').toLowerCase();
+  if (e === 'value_change') {
+    if (trend === 'falling' || trend === 'slowly_dropping' || Number(data.delta) < 0) {
+      return { color: 0xf87171, label: 'Value Update', badge: 'Market Drop' };
+    }
+    if (trend === 'rising' || trend === 'slowly_rising' || Number(data.delta) > 0) {
+      return { color: 0x34d399, label: 'Value Update', badge: 'Market Rise' };
+    }
+    return { color: 0x38bdf8, label: 'Value Update', badge: 'Market Adjustment' };
+  }
+  if (e === 'wiki_change') return { color: 0x59d1ff, label: 'WIKI Update', badge: 'Database Edit' };
+  if (e === 'announcement') return { color: 0xffd76a, label: 'Site Announcement', badge: 'Broadcast' };
+  if (e === 'delete' || e === 'unit_deleted') return { color: 0xef4444, label: 'Entry Removed', badge: 'Deletion' };
+  return { color: 0x94a3b8, label: scrubText(event || 'Changelog Update'), badge: 'Changelog' };
+}
+
+export function buildDiscordChangelogEmbed(event, safeData = {}, timestamp = new Date().toISOString()) {
+  const data = safeData && typeof safeData === 'object' ? safeData : {};
+  const meta = eventAppearance(event, data);
+  const targetName = scrubText(data.name || data.title || data.slug || 'Site Entry');
+  const section = scrubText(data.section || (event === 'value_change' ? 'Values' : event === 'wiki_change' ? 'WIKI' : 'Changelog'));
+  const fields = [
+    { name: 'Entry', value: targetName, inline: true },
+    { name: 'Section', value: section, inline: true },
+  ];
+
+  if (data.rarity) fields.push({ name: 'Rarity', value: scrubText(data.rarity), inline: true });
+
+  if (data.before !== undefined || data.after !== undefined) {
+    const beforeTxt = scrubText(data.before ?? 'N/A');
+    const afterTxt = scrubText(data.after ?? 'N/A');
+    fields.push({ name: 'Change', value: `${beforeTxt} -> ${afterTxt}`.slice(0, 1024), inline: false });
+  } else if (data.summary || data.detail || data.message) {
+    fields.push({ name: 'Details', value: scrubText(data.summary || data.detail || data.message).slice(0, 1024), inline: false });
+  }
+
+  const metrics = [
+    data.value != null ? `Value: ${scrubText(data.value)}` : null,
+    data.gems != null ? `Gems: ${scrubText(data.gems)}` : null,
+    data.coins != null ? `Coins: ${scrubText(data.coins)}` : null,
+    data.demand ? `Demand: ${scrubText(data.demand)}` : null,
+    data.scarcity ? `Scarcity: ${scrubText(data.scarcity)}` : null,
+    data.trend || data.status ? `Status: ${scrubText(data.trend || data.status)}` : null,
+  ].filter(Boolean);
+
+  if (metrics.length > 0) {
+    fields.push({ name: 'Snapshot', value: metrics.join(' | ').slice(0, 1024), inline: false });
+  }
+
+  const editorName = data.editorName || data.updatedByName || data.byName || null;
+  if (editorName) {
+    fields.push({ name: 'Updated by', value: scrubText(editorName), inline: true });
+  }
+
+  const embed = {
+    author: { name: `Apex WIKI & Values | ${meta.badge}` },
+    title: `${meta.label}: ${targetName}`.slice(0, 256),
+    description: scrubText(data.note || data.notes || `${section} update published live on Apex WIKI & Values.`).slice(0, 2048),
+    color: meta.color,
+    fields: fields.slice(0, 12),
+    footer: { text: 'Apex WIKI & Values Changelog' },
+    timestamp,
+  };
+
+  if (typeof data.imageUrl === 'string' && /^https:\/\//i.test(data.imageUrl)) {
+    embed.thumbnail = { url: data.imageUrl };
+  }
+  if (typeof data.url === 'string' && /^https:\/\//i.test(data.url)) {
+    embed.url = data.url;
+  }
+
+  return embed;
+}
+
 export function loadWebhooks() {
   try {
     const raw = localStorage.getItem(WEBHOOK_KEY);
@@ -78,7 +155,7 @@ export function saveWebhooks(hooks) {
   } catch { /* ignore */ }
 }
 
-export function addWebhook(url, events = ['value_change', 'wiki_change']) {
+export function addWebhook(url, events = ['value_change', 'wiki_change', 'announcement']) {
   const check = validateWebhookUrl(url);
   if (!check.ok) throw new Error(check.reason);
   const hooks = loadWebhooks();
@@ -104,8 +181,7 @@ export async function triggerWebhooks(event, data) {
         ? {
             username: 'Apex WIKI & Values',
             allowed_mentions: { parse: [] },
-            content: scrubText(`Apex update: ${event}`),
-            embeds: [{ title: scrubText(String(event)), description: scrubText(JSON.stringify(safeData).slice(0, 1800)), timestamp }],
+            embeds: [buildDiscordChangelogEmbed(event, safeData, timestamp)],
           }
         : { event: scrubText(event), data: safeData, timestamp };
 

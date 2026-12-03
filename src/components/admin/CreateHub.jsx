@@ -1,33 +1,22 @@
 import { useState } from 'react';
 import Dropdown from '../Dropdown';
-import CollapsiblePanel from './CollapsiblePanel';
 import CreateUnitPage from './CreateUnitPage';
-import CreateMapForm from './CreateMapForm';
-import CreateSkinForm from './CreateSkinForm';
 import CreateMaterialForm from './CreateMaterialForm';
 import CreateItemForm from './CreateItemForm';
-import CollectionEditor from './CollectionEditor';
 
-// CREATE HUB — the main creation page for WIKI editors. Four creators in one
-// place: Units, Maps, Skins, Materials. Everything created here is a REAL
-// entity (no "custom" concept) and behaves exactly like the built-ins.
+// CREATE HUB — the main creation page for WIKI editors. Everything created
+// here is a REAL entity (no "custom" concept) and behaves like the built-ins.
 
 const TABS = [
   { id: 'unit', icon: '⚔️', label: 'Create Unit' },
-  { id: 'map', icon: '🗺️', label: 'Create Map' },
-  { id: 'skin', icon: '🎨', label: 'Create Skin' },
   { id: 'material', icon: '🧪', label: 'Create Material' },
-  { id: 'trait', icon: '🧬', label: 'Create Trait' },
-  { id: 'item', icon: '📦', label: 'Gamepass / Artifact / Currency' },
+  { id: 'item', icon: '📦', label: 'Gamepass / Artifact / Crate' },
 ];
 
 const SUBTITLES = {
   unit: 'Adds a real unit — WIKI page, shiny variant, Values entry and search, exactly like the built-ins.',
-  map: 'Adds a real map to /wiki/maps and the Maps editor.',
-  skin: 'Adds a real skin to the skins pages (Normal or Shiny variant).',
   material: 'Adds a real material — its own separate system, never a unit and never a shiny variant.',
-  trait: 'Adds a trait to /wiki/traits with its own page, description and effect.',
-  item: 'Create or edit a Gamepass, Artifact (keys included), Crate, Currency, Skin or Material.',
+  item: 'Create or edit a Gamepass, Artifact (keys included), Crate, or Material.',
 };
 
 export default function CreateHub(props) {
@@ -50,10 +39,7 @@ export default function CreateHub(props) {
       </div>
       <p className="admin-muted">{SUBTITLES[tab]}</p>
       {tab === 'unit' && <CreateUnitPage {...props} embedded />}
-      {tab === 'map' && <CreateMapForm session={props.session} onCreate={props.onCreateMap} saving={props.saving} existingSlugs={props.mapSlugs} />}
-      {tab === 'skin' && <CreateSkinForm session={props.session} onCreate={props.onCreateSkin} saving={props.saving} existingSlugs={props.skinSlugs} />}
       {tab === 'material' && <CreateMaterialForm session={props.session} onCreate={props.onCreateMaterial} saving={props.saving} existingSlugs={props.materialSlugs} />}
-      {tab === 'trait' && <CollectionEditor group="Trait" title="Trait" icon="🧬" />}
       {tab === 'item' && <CreateItemForm />}
     </section>
   );

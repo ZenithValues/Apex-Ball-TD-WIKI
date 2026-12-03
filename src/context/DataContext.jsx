@@ -18,6 +18,7 @@ function apexLiveChannel() {
   return liveChannel;
 }
 import { rowToWikiOverride, mergeWikiOverride } from '../utils/wikiOverrides';
+import { idbGetBundle, idbPutBundle } from '../utils/idbCache';
 import { loadLocalValueOverrides, loadLocalWikiOverrides, loadLocalMapOverrides, loadLocalCrateOverrides, loadLocalMaterialOverrides, loadLocalDeletedOverrides, loadLocalDeletedUnits, markLocalUnitDeleted, unmarkLocalUnitDeleted } from '../utils/localOverrides';
 import { PUBLIC_LIVE_SYNC_ENABLED } from '../config/egressControl';
 import { defaultValuesFor } from '../utils/valueRules';
@@ -459,6 +460,7 @@ export function DataProvider({ children }) {
     saveCachedTable(WIKI_CACHE_KEY, nextWiki);
     saveCachedTable(MAP_CACHE_KEY, nextMaps);
     saveCachedTable(CRATE_CACHE_KEY, nextCrates);
+    idbPutBundle(data, typeof version === 'number' ? version : null);
     setLoading(false);
     setWikiLoading(false);
     // AUTOSYNC: this bundle is newer than the one on screen, so values changed
@@ -600,10 +602,23 @@ export function DataProvider({ children }) {
   const refreshWiki = refresh;
   const refreshContent = refresh;
 
-  // Initial sync on mount: pull the live KV bundle (or baked fallback).
+  // Initial hydration from IndexedDB L2 cache (handles 14MB+ bundles when
+  // localStorage quota omits wikiOverrides), followed by live KV sync.
   useEffect(() => {
-    syncFromKV({ force: true });
-  }, [syncFromKV]);
+    let cancelled = false;
+    (async () => {
+      const idb = await idbGetBundle();
+      if (!cancelled && idb?.bundle) {
+        const knownV = lastVersionRef.current;
+        if (knownV === null || (typeof idb.version === 'number' && idb.version > knownV) || !hasCachedWikiRows()) {
+          applyBundle(idb.bundle, idb.version);
+          setBundleSource('cached');
+        }
+      }
+      if (!cancelled) syncFromKV({ force: true });
+    })();
+    return () => { cancelled = true; };
+  }, [applyBundle, syncFromKV]);
 
   // Revalidate when the visitor returns to the tab or comes back online,
   // throttled to one request per minute.
@@ -804,10 +819,15 @@ export function DataProvider({ children }) {
     (slug) => {
       const dbRow = wikiRowsBySlug.get(slug);
       const dbOver = rowToWikiOverride(dbRow, slug);
-      const localOver = localWikiOverrides?.[slug];
+      const localRow = localWikiOverrides?.[slug];
+      if (!localRow) return dbOver;
+      const localOver = rowToWikiOverride(localRow, slug);
       if (!localOver) return dbOver;
 
-      return { ...dbOver, ...localOver };
+      const cleanLocal = Object.fromEntries(
+        Object.entries(localOver).filter(([, value]) => value !== undefined)
+      );
+      return { ...(dbOver || {}), ...cleanLocal };
     },
     [wikiRowsBySlug, localWikiOverrides]
   );

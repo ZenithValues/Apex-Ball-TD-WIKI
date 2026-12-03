@@ -285,10 +285,10 @@ html[data-theme-polarity="light"] .admin-page {
   font-weight: 900;
 }
 
-/* ---- 4. Shell Layout & Sidebar / Mobile Pill Rail ---------------------- */
+/* ---- 4. Shell Layout & Top Command Rail ------------------------------- */
 .admin-layout-main {
   display: grid !important;
-  grid-template-columns: 248px minmax(0, 1fr) !important;
+  grid-template-columns: minmax(0, 1fr) !important;
   gap: 20px !important;
   align-items: start;
   background: transparent !important;
@@ -1427,9 +1427,16 @@ html[data-theme-polarity="light"] .admin-page {
     gap: 14px !important;
   }
 
-  /* Hide duplicate mode pills in topbar; the horizontal rail below shows EVERY section cleanly */
   .admin-command-pills {
-    display: none !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+
+  .admin-command-pills::-webkit-scrollbar {
+    display: none;
   }
 
   /* Transform sidebar into ONE clean horizontal scrollable pill bar (NEVER a squished 64px vertical strip!) */

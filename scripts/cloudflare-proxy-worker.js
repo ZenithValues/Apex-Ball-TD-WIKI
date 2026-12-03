@@ -8,7 +8,19 @@ const WORKER_VERSION = '2026-11-16.1';
 // Features this worker build actually implements. The admin panel reads this so
 // a stale deploy cannot silently fall back to one-publish-per-row and burn the
 // free daily KV write allowance without anyone noticing.
-const WORKER_CAPABILITIES = ['batch-commit', 'kv-write-budget', 'backup-throttle', 'exact-put-counting', 'image-store', 'instant-announcements', 'lean-writes', 'd1-storage'];
+const WORKER_CAPABILITIES = [
+  'batch-commit',
+  'kv-write-budget',
+  'backup-throttle',
+  'exact-put-counting',
+  'image-store',
+  'instant-announcements',
+  'lean-writes',
+  'd1-storage',
+  'edge-cache',
+  'tiered-cache',
+  'kv-throttled-mirror',
+];
 
 // Browser origins permitted to call state-changing endpoints. Public GETs are
 // open, but no credentials are ever accepted from an unlisted origin and no
@@ -225,7 +237,31 @@ function kvWriteFailure(error) {
 // KV-only exactly as before, and KV has been kept in sync by the dual write.
 const D1_CHUNK_CHARS = 1_200_000;   // one D1 row holds < 2 MB; keep clear headroom
 const D1_MAX_STATEMENTS = 18;       // free plan allows 50 queries per invocation
-const D1_STORE = { reads: 0, writes: 0, backfills: 0, errors: 0 };
+const D1_STORE = { reads: 0, writes: 0, backfills: 0, errors: 0, kvMirrorsSkipped: 0 };
+const KV_MIRROR_COOLDOWN_MS = 15 * 60 * 1000;
+const KV_MIRROR_LAST_AT = new Map();
+const IMMEDIATE_MIRROR_KEYS = new Set([
+  'adminPasswords',
+  'adminInvites',
+  'teamRoster',
+  'maintenance',
+  'announcements',
+  'ocRanks',
+  'bugReports',
+]);
+
+function shouldMirrorToKv(key, options) {
+  if (options?.mirror === false) return false;
+  if (options?.mirror === 'force' || IMMEDIATE_MIRROR_KEYS.has(key)) return true;
+  const now = Date.now();
+  const prev = KV_MIRROR_LAST_AT.get(key) || 0;
+  if (now - prev < KV_MIRROR_COOLDOWN_MS) {
+    D1_STORE.kvMirrorsSkipped += 1;
+    return false;
+  }
+  KV_MIRROR_LAST_AT.set(key, now);
+  return true;
+}
 
 function makeD1Kv(d1, kvMirror) {
   const selectRow = () => d1.prepare('SELECT value, chunks FROM kv WHERE key = ?1');
@@ -239,7 +275,6 @@ function makeD1Kv(d1, kvMirror) {
 
   async function put(key, value, options) {
     const text = typeof value === 'string' ? value : String(value);
-    const mirror = !options || options.mirror !== false;
     const parts = chunkText(text);
     const statements = [d1.prepare('DELETE FROM kv_chunk WHERE key = ?1').bind(key)];
     if (parts.length === 1) {
@@ -258,9 +293,9 @@ function makeD1Kv(d1, kvMirror) {
       await d1.batch(statements.slice(i, i + D1_MAX_STATEMENTS));
     }
     D1_STORE.writes += 1;
-    // Keep KV warm for a rollback. A failure here must never fail the edit that
-    // D1 already committed, so it is logged and swallowed.
-    if (mirror && kvMirror) {
+    // Keep KV warm as a periodic snapshot without burning free KV puts on
+    // high-frequency edits; auth/roster/maintenance/announcement keys sync immediately.
+    if (kvMirror && shouldMirrorToKv(key, options)) {
       try { await kvMirror.put(key, text); } catch (e) { console.error('KV mirror write failed (D1 committed):', key, e?.message || e); }
     }
   }
@@ -1068,13 +1103,25 @@ function overridesCacheKey(request) {
   return new Request(new URL('/overrides', request.url).toString(), { method: 'GET' });
 }
 
+function statusCacheKey(request) {
+  return new Request(new URL('/status', request.url).toString(), { method: 'GET' });
+}
+
+function versionCacheKey(request) {
+  return new Request(new URL('/overrides/version', request.url).toString(), { method: 'GET' });
+}
+
 async function purgeOverridesCache(request, ctx) {
   try {
     const cache = globalThis.caches?.default;
     if (!cache) return;
-    const job = cache.delete(overridesCacheKey(request)).catch(() => {});
-    if (ctx?.waitUntil) ctx.waitUntil(job);
-    await job;
+    const jobs = Promise.allSettled([
+      cache.delete(overridesCacheKey(request)),
+      cache.delete(statusCacheKey(request)),
+      cache.delete(versionCacheKey(request)),
+    ]).catch(() => {});
+    if (ctx?.waitUntil) ctx.waitUntil(jobs);
+    await jobs;
   } catch { /* cache API unavailable in some runtimes */ }
 }
 
@@ -1227,15 +1274,19 @@ async function handleRequest(request, env, ctx) {
   // Lightweight bundle version (~80 bytes). ETag lets a polling browser pay
   // only the 304 cost when nothing changed.
   if (path === '/overrides/version' && request.method === 'GET') {
+    const cache = globalThis.caches?.default;
+    const vKey = versionCacheKey(request);
     const meta = await readBundleMeta(env);
     const etag = `W/"v${meta.v}"`;
     if (request.headers.get('If-None-Match') === etag) {
-      return new Response(null, { status: 304, headers: { 'ETag': etag, 'Cache-Control': 'public, max-age=15', 'Vary': 'Origin' } });
+      return new Response(null, { status: 304, headers: { 'ETag': etag, 'Cache-Control': 'public, max-age=15, s-maxage=60, stale-while-revalidate=30', 'Vary': 'Origin' } });
     }
-    return new Response(JSON.stringify({ version: meta.v, updatedAt: meta.at }), {
+    const vRes = new Response(JSON.stringify({ version: meta.v, updatedAt: meta.at }), {
       status: 200,
-      headers: { 'Content-Type': 'application/json', 'ETag': etag, 'Cache-Control': 'public, max-age=15', 'Vary': 'Origin' },
+      headers: { 'Content-Type': 'application/json', 'ETag': etag, 'Cache-Control': 'public, max-age=15, s-maxage=60, stale-while-revalidate=30', 'Vary': 'Origin' },
     });
+    if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(vKey, vRes.clone()).catch(() => {}));
+    return vRes;
   }
 
   // LIVE EXIST COUNTS — public read (small JSON, ETag/304). The site only
@@ -1277,6 +1328,19 @@ async function handleRequest(request, env, ctx) {
   // (bundle version, maintenance, announcements). A single tab is elected
   // leader via BroadcastChannel and shares the result with the others.
   if (path === '/status' && request.method === 'GET') {
+    const cache = globalThis.caches?.default;
+    const sKey = statusCacheKey(request);
+    try {
+      const edgeHit = await cache?.match(sKey);
+      if (edgeHit) {
+        const hitEtag = edgeHit.headers.get('ETag');
+        if (hitEtag && request.headers.get('If-None-Match') === hitEtag) {
+          return new Response(null, { status: 304, headers: { 'ETag': hitEtag, 'Cache-Control': 'public, max-age=10, s-maxage=20, stale-while-revalidate=20', 'Vary': 'Origin' } });
+        }
+        return edgeHit;
+      }
+    } catch { /* edge cache unavailable */ }
+
     const meta = await readBundleMeta(env);
     let maintenance = { on: false, message: '', confirmed: true };
     try {
@@ -1294,9 +1358,9 @@ async function handleRequest(request, env, ctx) {
     const announceV = Number(meta.announceV) || 0;
     const etag = `W/"s${meta.v}:${maintenance.on ? 1 : 0}:${announceV}:${announcements.length}:${existMeta.v}"`;
     if (request.headers.get('If-None-Match') === etag) {
-      return new Response(null, { status: 304, headers: { 'ETag': etag, 'Cache-Control': 'no-store', 'Vary': 'Origin' } });
+      return new Response(null, { status: 304, headers: { 'ETag': etag, 'Cache-Control': 'public, max-age=10, s-maxage=20, stale-while-revalidate=20', 'Vary': 'Origin' } });
     }
-    return new Response(JSON.stringify({
+    const statusRes = new Response(JSON.stringify({
       v: meta.v,
       at: meta.at,
       time: Date.now(),
@@ -1308,7 +1372,9 @@ async function handleRequest(request, env, ctx) {
       existAt: existMeta.at,
       existSource: existMeta.source,
       existUnits: existMeta.units,
-    }), { status: 200, headers: { 'Content-Type': 'application/json', 'ETag': etag, 'Cache-Control': 'no-store', 'Vary': 'Origin' } });
+    }), { status: 200, headers: { 'Content-Type': 'application/json', 'ETag': etag, 'Cache-Control': 'public, max-age=10, s-maxage=20, stale-while-revalidate=20', 'Vary': 'Origin' } });
+    if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(sKey, statusRes.clone()).catch(() => {}));
+    return statusRes;
   }
 
   // Short-lived, HMAC-signed session token. Editors keep the token in
@@ -1825,12 +1891,40 @@ async function handleRequest(request, env, ctx) {
     // The public form accepts fixed, non-identifying choices only. Never
     // persist free text, URLs, browser strings, or contact information.
     const categories = ['Wrong Data', 'Broken Link', 'UI/Display Issue', 'Missing Information', 'Performance', 'Crash/Error', 'Other'];
-    const areas = ['Home', 'Wiki', 'Values', 'Trade Calculator', 'Minigames', 'Other'];
+    const areas = ['Home', 'Wiki', 'Values', 'Trade Calculator', 'Compare', 'Theme Studio', 'Minigames', 'Other'];
+    const severities = ['Low', 'Normal', 'High', 'Blocking'];
+    const frequencies = ['Once', 'Sometimes', 'Every time'];
+    const devices = ['Desktop', 'Tablet', 'Mobile'];
     if (newReport?.type !== 'structured-v1' || !categories.includes(newReport.category) || !areas.includes(newReport.area)) {
       return new Response(JSON.stringify({ error: 'Please update the site and choose an issue type and site area.' }), { status: 400, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
     }
     const { category, area } = newReport;
-    newReport = { title: `${category} — ${area}`, category, description: `Issue: ${category}; area: ${area}.`, page_url: '', contact: null, browser: null };
+    const severity = severities.includes(newReport.severity) ? newReport.severity : 'Normal';
+    const frequency = frequencies.includes(newReport.frequency) ? newReport.frequency : 'Sometimes';
+    const device = devices.includes(newReport.device) ? newReport.device : null;
+    const rawDetail = String(newReport.detail || '').trim();
+    const detailPreset = /^[A-Za-z0-9 _/|-]{1,48}$/.test(rawDetail) ? rawDetail : null;
+    const summaryParts = [
+      `Issue: ${category}`,
+      `area: ${area}`,
+      `severity: ${severity}`,
+      `frequency: ${frequency}`,
+      device ? `device: ${device}` : null,
+      detailPreset ? `scope: ${detailPreset}` : null,
+    ].filter(Boolean);
+    newReport = {
+      title: `${category} | ${area}${detailPreset ? ` (${detailPreset})` : ''}`,
+      category,
+      area,
+      severity,
+      frequency,
+      device,
+      detail: detailPreset,
+      description: `${summaryParts.join('; ')}.`,
+      page_url: '',
+      contact: null,
+      browser: null,
+    };
 
     let reports = [];
     try {
@@ -1875,6 +1969,11 @@ async function handleRequest(request, env, ctx) {
       id: reportId,
       title: newReport.title || 'Untitled Report',
       category: newReport.category || 'Other',
+      area: newReport.area || 'Other',
+      severity: newReport.severity || 'Normal',
+      frequency: newReport.frequency || 'Sometimes',
+      device: newReport.device || null,
+      detail: newReport.detail || null,
       description: newReport.description || '',
       page_url: newReport.page_url || '',
       contact: newReport.contact || null,

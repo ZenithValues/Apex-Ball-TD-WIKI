@@ -52,7 +52,7 @@
 .reward-aurora.admin {
   background:
     radial-gradient(60% 45% at 12% 6%, color-mix(in srgb, var(--reward-color, #ffd76a) 20%, transparent), transparent 70%),
-    radial-gradient(50% 40% at 88% 18%, color-mix(in srgb, #ff4d5e 10%, transparent), transparent 70%),
+    radial-gradient(50% 40% at 88% 18%, color-mix(in srgb, var(--accent, #4d9dff) 12%, transparent), transparent 70%),
     radial-gradient(75% 60% at 50% 105%, color-mix(in srgb, var(--reward-color, #ffd76a) 14%, transparent), transparent 78%);
 }
 
@@ -120,7 +120,7 @@ html[data-reward='retro'][data-retro-font='on'] .home-card,
 html[data-reward='retro'][data-retro-font='on'] .unit-card,
 html[data-reward='retro'][data-retro-font='on'] .theme-section-card,
 html[data-reward='retro'][data-retro-font='on'] .ach-card {
-  font-family: var(--font);
+  font-family: 'Press Start 2P', 'Courier New', monospace;
   font-weight: 400;
   letter-spacing: 0.02em;
 }
@@ -128,8 +128,8 @@ html[data-reward='retro'][data-retro-font='on'] .ach-card {
 /* Reserved legacy retro sizing — soften sizes a touch so
    opt-in retro text stays on the card instead of overflowing it. */
 html[data-reward='retro'][data-retro-font='on'] body {
-  font-size: 0.88em;
-  line-height: 1.65;
+  font-size: 0.78em;
+  line-height: 1.7;
 }
 html[data-reward='retro'][data-retro-font='on'] .unit-card-stat-label,
 html[data-reward='retro'][data-retro-font='on'] .uv-stat-label,

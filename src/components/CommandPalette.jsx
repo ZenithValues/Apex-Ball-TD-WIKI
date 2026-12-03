@@ -16,7 +16,7 @@ const PAGE_COMMANDS = [
   { group: 'Values', label: 'Market Analytics', hint: 'Demand & trends', to: '/values/analytics', icon: '📈' },
   { group: 'WIKI', label: 'Browse Units', hint: 'Stats, upgrades, DPS', to: '/wiki/units/search', icon: '📚' },
   { group: 'WIKI', label: 'Unit Comparison', hint: 'Side-by-side combat stats', to: '/wiki/compare', icon: '⚖️' },
-  { group: 'WIKI', label: 'Maps', hint: 'All maps', to: '/wiki/maps', icon: '🗺️' },
+  { group: 'WIKI', label: 'Artifacts', hint: 'Keys & rare items', to: '/wiki/artifacts', icon: '🗝️' },
   { group: 'WIKI', label: 'Crates', hint: 'Crate odds', to: '/wiki/crates', icon: '📦' },
   { group: 'Other', label: 'Home', hint: 'Landing page', to: '/', icon: '🏠' },
   { group: 'Other', label: 'Theme Studio', hint: 'Customise the look', to: '/theme-editor', icon: '🎨' },

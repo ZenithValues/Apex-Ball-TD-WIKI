@@ -5,16 +5,10 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ALL_UNITS } from '../../data/units';
 import CreateHub from '../../components/admin/CreateHub';
-import AdminNav, { ADMIN_NAV_GROUPS } from '../../components/admin/AdminNav';
-import AdminSkinsSection from '../../components/admin/AdminSkinsSection';
-import CollectionEditor from '../../components/admin/CollectionEditor';
 import ItemFamilyEditor from '../../components/admin/ItemFamilyEditor';
 import Dropdown from '../../components/Dropdown';
 import staticOverridesJson from '../../data/overrides/staticOverrides.json';
 import { ALL_ITEMS, CRATES, MATERIALS } from '../../data/items';
-import { ALL_TRAITS } from '../../data/traits';
-import { ALL_MAPS } from '../../data/maps';
-import { ALL_SKINS } from '../../data/skins';
 import { useData } from '../../context/DataContext';
 import { SHINY_UNITS } from '../../data/units';
 import { useWikiImageOverrides } from '../../hooks/useWikiImageOverrides';
@@ -120,39 +114,24 @@ const ROLE_EMOJI = {
   fanart_editor: '🎨',
 };
 
-// Kept for deep-link validation (?view=…); the sidebar itself renders the
-// grouped dropdown menu in components/admin/AdminNav.jsx.
-const SIDEBAR_ITEMS = ADMIN_NAV_GROUPS.flatMap((group) => group.items);
+const ADMIN_VIEW_IDS = ['dashboard', 'values', 'wiki', 'logs', 'bugs', 'announcements'];
 
-// VALUE EDITOR CATEGORIES (operator rev 7)
-// Artifacts, Gamepasses, Crates and Currencies are NOT units. They get their
-// own picker tabs and their own meta line in the editor — never "Normie · Unit".
+// VALUE EDITOR CATEGORIES
+// Artifacts, Gamepasses, and Crates are non-unit families priced here.
 const VALUE_CATEGORIES = [
   { id: 'units', label: 'Units', icon: '🗿' },
-  // rev 8: "merge every other item/gear into the WIKI editor and Value Editor" —
-  // every tradable non-unit family is priced here (Materials stay WIKI-only).
   { id: 'artifacts', label: 'Artifacts', icon: '🗝️', groups: ['artifact', 'key'] },
   { id: 'gamepasses', label: 'Gamepasses', icon: '🎟️', groups: ['gamepass'] },
   { id: 'crates', label: 'Crates', icon: '📦', groups: ['crate', 'crates'] },
-  { id: 'currencies', label: 'Currencies', icon: '💎', groups: ['currency', 'currencies'] },
-  { id: 'traits', label: 'Reforges', icon: '🧬', groups: ['trait'] },
 ];
 
-// The WIKI editor covers units AND every other item/gear family (operator, rev 8:
-// "merge every other item/gear into the WIKI editor and Value Editor"). Picking a
-// family swaps the unit form for that family's editor — same screen, same lane.
-// rev 9: ONE WIKI editor with a family switch. Units keep their own panel; every
-// other family renders the editor it always had, just without a sidebar entry.
+// The WIKI editor covers units AND active non-unit families.
 const WIKI_TOOLS = [
   { id: 'units', label: 'Units', icon: '🗿', accent: '#ffffff' },
   { id: 'artifacts', label: 'Artifacts', icon: '🗝️', accent: '#ffd24d' },
   { id: 'gamepasses', label: 'Gamepasses', icon: '🎟️', accent: '#7cd4ff' },
-  { id: 'currencies', label: 'Currencies', icon: '💎', accent: '#facc15' },
   { id: 'crates', label: 'Crates', icon: '📦', accent: '#59d1ff' },
   { id: 'materials', label: 'Materials', icon: '🧪', accent: '#7dd3fc' },
-  { id: 'maps', label: 'Maps', icon: '🗺️', accent: '#4ade80' },
-  { id: 'skins', label: 'Skins', icon: '🎨', accent: '#f472b6' },
-  { id: 'traits', label: 'Reforges', icon: '🧬', accent: '#a3e635' },
   { id: 'new', label: 'Create', icon: '✨', accent: '#ffffff' },
 ];
 const WIKI_TOOL_IDS = WIKI_TOOLS.map((tool) => tool.id);
@@ -161,7 +140,7 @@ export default function AdminHome() {
   const location = useLocation();
   const navigate = useNavigate();
   const resetMode = location.pathname.endsWith('/reset-password');
-  const { refresh, refreshWiki, refreshContent, createdUnits, createdMaps, createdSkins, createdMaterials, materialRowMap, deletedUnitSlugs, isUnitDeleted, wikiRows: liveWikiRows = [], itemRows = [] } = useData();
+  const { refresh, refreshWiki, createdUnits, createdMaterials, materialRowMap, deletedUnitSlugs, isUnitDeleted, wikiRows: liveWikiRows = [], itemRows = [] } = useData();
   const generatedUnits = useMemo(() => {
     return ALL_UNITS.filter((unit) => {
       const isUnob = unit.category === 'Unobtainable' || unit.categories?.includes('Unobtainable');
@@ -278,15 +257,6 @@ export default function AdminHome() {
         isItem: true,
       });
     });
-    (ALL_TRAITS || []).forEach((trait) => {
-      if (!trait?.slug || bySlug.has(trait.slug)) return;
-      bySlug.set(trait.slug, {
-        slug: trait.slug,
-        name: trait.name || trait.slug,
-        group: 'Trait',
-        isItem: true,
-      });
-    });
     return [...bySlug.values()];
   }, [itemRows]);
 
@@ -304,13 +274,13 @@ export default function AdminHome() {
   const [activeTool, setActiveTool] = useState('values');
   const [newUnitName, setNewUnitName] = useState('');
   const [newUnitRarity, setNewUnitRarity] = useState('Normie');
-  const [contentSlug, setContentSlug] = useState(ALL_MAPS[0]?.slug || CRATES[0]?.slug || '');
+  const [contentSlug, setContentSlug] = useState(CRATES[0]?.slug || '');
   const [contentForm, setContentForm] = useState({});
   const [contentImageFile, setContentImageFile] = useState(null);
   const [activeView, setActiveView] = useState('dashboard');
   const [searchParams, setSearchParams] = useSearchParams();
   // rev 9: the URL is read once on mount; until that happened the write-back
-  // effect below must not run, or it would rewrite ?view=maps to nothing.
+  // effect below must not run, or it would rewrite ?view=crates to nothing.
   const [routeReady, setRouteReady] = useState(false);
   // Subpages live in the URL (?view=…&tool=…) so a refresh keeps you where
   // you were and deep links (e.g. /admin?view=wiki&tool=units) work both on
@@ -322,10 +292,12 @@ export default function AdminHome() {
       const v = params.get('view');
       const t = params.get('tool');
       const f = params.get('family');
-      const LEGACY_TOOLS = ['maps', 'crates', 'materials', 'skins', 'traits', 'artifacts', 'gamepasses', 'currencies', 'items', 'consumables'];
-      const known = SIDEBAR_ITEMS.some((i) => i.id === v);
+      const LEGACY_TOOLS = ['crates', 'materials', 'artifacts', 'gamepasses'];
+      const RETIRED_TOOLS = ['maps', 'skins', 'traits', 'currencies', 'items', 'consumables'];
+      const known = ADMIN_VIEW_IDS.includes(v);
       if (v === 'create') { setActiveView('wiki'); setActiveTool('new'); }
-      else if (LEGACY_TOOLS.includes(v)) { setActiveView('wiki'); setActiveTool((v === 'consumables' || v === 'items') ? 'artifacts' : v); }
+      else if (LEGACY_TOOLS.includes(v)) { setActiveView('wiki'); setActiveTool(v); }
+      else if (RETIRED_TOOLS.includes(v)) { setActiveView('wiki'); setActiveTool(v === 'items' || v === 'consumables' ? 'artifacts' : 'units'); }
       else if (known) setActiveView(v);
       else if (!v && !t && !f && routeReady) { setActiveView('dashboard'); setActiveTool('values'); }
 
@@ -333,6 +305,7 @@ export default function AdminHome() {
         if (t === 'values') { setActiveView('values'); setActiveTool('values'); }
         else if (t === 'items') { setActiveView('wiki'); setActiveTool('artifacts'); }
         else if (WIKI_TOOL_IDS.includes(t)) { setActiveView('wiki'); setActiveTool(t); }
+        else if (RETIRED_TOOLS.includes(t)) { setActiveView('wiki'); setActiveTool('units'); }
       }
       if (WIKI_TOOL_IDS.includes(f)) { setActiveView('wiki'); setActiveTool(f); }
     } catch { /* ignore */ }
@@ -412,7 +385,7 @@ export default function AdminHome() {
     return localOver ? { ...(dbRow || {}), ...localOver, slug: selectedUnit.slug } : (dbRow || null);
   }, [wikiRows, selectedUnit, previewMode, dataVersion]);
 
-  const contentItems = activeTool === 'maps' ? ALL_MAPS : CRATES;
+  const contentItems = CRATES;
   const selectedContentItem = contentItems.find((item) => item.slug === contentSlug) || contentItems[0];
   const selectedContentRow = (activeTool === 'maps' ? mapRows : crateRows).find((row) => row.slug === selectedContentItem?.slug);
 
@@ -1274,8 +1247,6 @@ export default function AdminHome() {
   // outside the static roster — the site picks it up as a genuine unit with
   // its own page, shiny variant and Values entry.
   const existingSlugs = useMemo(() => new Set([...ALL_UNITS.map((u) => u.slug), ...(createdUnits || []).map((u) => u.slug)]), [createdUnits]);
-  const mapSlugs = useMemo(() => new Set([...ALL_MAPS.map((m) => m.slug), ...(createdMaps || []).map((m) => m.slug)]), [createdMaps]);
-  const skinSlugs = useMemo(() => new Set([...ALL_SKINS.map((m) => m.slug), ...(createdSkins || []).map((m) => m.slug)]), [createdSkins]);
   const materialSlugs = useMemo(() => new Set([...MATERIALS.map((m) => m.slug), ...(createdMaterials || []).map((m) => m.slug)]), [createdMaterials]);
 
   async function handleCreateUnit(payload) {
@@ -1485,33 +1456,6 @@ export default function AdminHome() {
   }
 
   // Create hub handlers (real entities, no "custom" concept)
-  async function handleCreateMap(payload) {
-    if (!wikiAllowed) return;
-    if (!(await verifySession())) return;
-    setLocalMapOverride(payload.slug, payload);
-    setMapRows((prev) => [payload, ...prev.filter((r) => r.slug !== payload.slug)]);
-    logChange(payload.slug, 'map', `Created map ${payload.name}`);
-    setMessage(`✓ Created map "${payload.name}"! Now fill in its details in the Maps editor.`);
-    setMessageAction(null);
-    setActiveView('wiki');
-    setActiveTool('maps');
-    setContentSlug(payload.slug);
-    try { await Promise.all([refreshAdminData(), refreshContent()]); } catch { /* ignore */ }
-    queueCloudPublish('map', payload.slug);
-  }
-
-  async function handleCreateSkin(payload) {
-    if (!wikiAllowed) return;
-    if (!(await verifySession())) return;
-    setLocalWikiOverride(payload.slug, payload);
-    setWikiRows((prev) => [payload, ...prev.filter((r) => r.slug !== payload.slug)]);
-    logChange(payload.slug, 'skin', `Created skin ${payload.name}${payload.shiny ? ' (Shiny)' : ''}`);
-    setMessage(`✓ Created skin "${payload.name}"! It is live on the skins pages.`);
-    setMessageAction(null);
-    try { await Promise.all([refreshAdminData(), refreshWiki()]); } catch { /* ignore */ }
-    queueCloudPublish('wiki', payload.slug);
-  }
-
   async function handleCreateMaterial(payload) {
     if (!wikiAllowed) return;
     if (!(await verifySession())) return;
@@ -2202,15 +2146,6 @@ export default function AdminHome() {
       />
 
       <div className="admin-layout-main">
-        {/* Sidebar */}
-        <AdminNav
-          activeView={activeView}
-          setActiveView={setActiveView}
-          setActiveTool={setActiveTool}
-          role={role}
-          wikiAllowed={wikiAllowed}
-        />
-
         {/* Content */}
         <motion.div
           key={activeView}
@@ -2231,7 +2166,6 @@ export default function AdminHome() {
               valueAllowed={valueAllowed}
               maintenance={maintenance}
               onToggleMaintenance={handleToggleMaintenance}
-              deletedCount={deletedUnitSlugs.length}
               recentEdits={recentEdits}
               onNavigate={(view) => {
                 if (view === 'create') {
@@ -2447,42 +2381,25 @@ export default function AdminHome() {
             </div>
           )}
 
-          {/* Artifacts / Gamepasses / Currencies — the merged item families. */}
-          {activeView === 'wiki' && ['artifacts', 'gamepasses', 'currencies'].includes(activeTool) && wikiAllowed && (
+          {/* Artifacts / Gamepasses — the merged item families. */}
+          {activeView === 'wiki' && ['artifacts', 'gamepasses'].includes(activeTool) && wikiAllowed && (
             <ItemFamilyEditor
               session={session}
               family={{
                 artifacts: 'Artifact',
                 gamepasses: 'Gamepass',
-                currencies: 'Currency',
               }[activeTool]}
             />
           )}
 
-          {activeView === 'wiki' && activeTool === 'skins' && wikiAllowed && (
-            <AdminSkinsSection session={session} onSave={handleCreateSkin} saving={saving} />
-          )}
-
-          {activeView === 'wiki' && activeTool === 'traits' && wikiAllowed && (
-            <section className="admin-editor card">
-              <p className="admin-kicker">Reforges</p>
-              <h2>🧬 Traits editor</h2>
-              <CollectionEditor group="Trait" title="Trait" icon="🧬" />
-            </section>
-          )}
-
-          {/* Create hub (WIKI editors): Units · Maps · Skins · Materials */}
+          {/* Create hub (WIKI editors): Units · Materials · Items */}
           {activeView === 'wiki' && activeTool === 'new' && wikiAllowed && (
             <CreateHub
               session={session}
               saving={saving}
               existingSlugs={existingSlugs}
-              mapSlugs={mapSlugs}
-              skinSlugs={skinSlugs}
               materialSlugs={materialSlugs}
               onCreate={handleCreateUnit}
-              onCreateMap={handleCreateMap}
-              onCreateSkin={handleCreateSkin}
               onCreateMaterial={handleCreateMaterial}
             />
           )}

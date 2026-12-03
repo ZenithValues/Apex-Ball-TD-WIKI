@@ -6,23 +6,24 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 
 const baked = JSON.parse(readFileSync(join(process.cwd(), 'public/overrides/staticOverrides.json'), 'utf8'));
-const graveyard = baked.itemOverrides['graveyard-key'];
-const graveyardVal = baked.valueOverrides['graveyard-key'];
+const graveyard = baked.itemOverrides['graveyardkey'] || baked.itemOverrides['graveyard-key'];
+const graveyardSlug = graveyard?.slug || 'graveyardkey';
+const graveyardVal = baked.valueOverrides[graveyardSlug] || baked.valueOverrides['graveyard-key'];
 const storage = baked.itemOverrides['more-storage'];
 
 vi.mock('../../context/DataContext', () => ({
   useData: () => ({
     itemRows: [
-      { ...graveyard, slug: 'graveyard-key', updatedAt: graveyard.updated_at, updatedByName: graveyard.updated_by_name },
+      { ...graveyard, slug: graveyardSlug, updatedAt: graveyard.updated_at, updatedByName: graveyard.updated_by_name },
       { ...storage, slug: 'more-storage', updatedAt: storage.updated_at, updatedByName: storage.updated_by_name },
     ],
     crates: [],
     getValueEntryBySlug: (slug) => {
-      if (slug === 'graveyard-key') {
+      if (slug === graveyardSlug) {
         return {
           ...graveyard,
           ...graveyardVal,
-          slug: 'graveyard-key',
+          slug: graveyardSlug,
           tradeValue: graveyardVal.baseValue,
           tradeValueMax: graveyardVal.baseValueMax,
           updatedAt: graveyardVal.updated_at,

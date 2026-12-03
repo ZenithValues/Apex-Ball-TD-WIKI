@@ -70,6 +70,7 @@ export default function UnitValueDetail() {
   const hasOrigin = origin.label !== 'Normal';
   return (
     <PageShell sidebarTitle="VALUES" navTree={VALUES_NAV}>
+      <div className="vud-page">
       <p className="crumb">
         <Link to="/values/units">Units</Link> / <Link to={`/values/units/${encodeURIComponent(unit.rarity)}`}>{unit.rarity}</Link> / {unit.name}
       </p>
@@ -154,6 +155,7 @@ export default function UnitValueDetail() {
           </footer>
         </div>
       )}
+      </div>
     </PageShell>
   );
 }

@@ -1,4 +1,4 @@
-import { UNIT_RARITIES, SKIN_CATEGORIES } from '../data/taxonomy';
+import { UNIT_RARITIES } from '../data/taxonomy';
 import { WIKI_ITEM_SECTIONS } from './wikiSections';
 import { encodeRouteParam } from '../utils/routeParams';
 
@@ -8,10 +8,10 @@ export const TOP_NAV_LINKS = [
     label: 'WIKI',
     children: [
       { to: '/wiki/units/Normie', label: 'Units', desc: 'Stats, upgrades & rarity tiers', icon: 'units' },
-      { to: '/wiki/artifacts', label: 'Items & Gear', desc: 'Artifacts, gamepasses, materials & crates', icon: 'items' },
-      { to: '/wiki/skins/Normie', label: 'Skins', desc: 'Cosmetic skins & unlock crates', icon: 'skins' },
-      { to: '/wiki/maps', label: 'Maps', desc: 'Stages, difficulty tiers & drops', icon: 'maps' },
-      { to: '/wiki/traits', label: 'Reforges', desc: 'Unit reforges & bonus effects', icon: 'traits' },
+      { to: '/wiki/artifacts', label: 'Artifacts', desc: 'Keys & rare collectibles', icon: 'items' },
+      { to: '/wiki/gamepasses', label: 'Gamepasses', desc: 'Store passes & perks', icon: 'items' },
+      { to: '/wiki/materials', label: 'Materials', desc: 'Crafting & upgrade mats', icon: 'items' },
+      { to: '/wiki/crates', label: 'Crates', desc: 'Crate drops & odds', icon: 'items' },
       { to: '/wiki/compare', label: 'Unit Comparison', desc: 'Side-by-side stat cards & ladders', icon: 'compare' },
     ],
   },
@@ -23,7 +23,9 @@ export const TOP_NAV_LINKS = [
       { to: '/values/units/Normie', label: 'Units', desc: 'Market estimates, demand & scarcity', icon: 'units' },
       { to: '/values/calculator', label: 'Trade Calculator', desc: 'Compare values on both sides', icon: 'calculator' },
       { to: '/values/afford', label: 'What Can I Afford?', desc: 'Reverse budget unit finder', icon: 'afford' },
-      { to: '/values/artifacts', label: 'Items & Gear', desc: 'Values for artifacts, passes & crates', icon: 'items' },
+      { to: '/values/artifacts', label: 'Artifacts', desc: 'Values for keys & artifacts', icon: 'items' },
+      { to: '/values/gamepasses', label: 'Gamepasses', desc: 'Values for store gamepasses', icon: 'items' },
+      { to: '/values/crates', label: 'Crates', desc: 'Values for collectible crates', icon: 'items' },
     ],
   },
   {
@@ -59,7 +61,7 @@ export const ADMIN_TOP_NAV = {
   children: [
     { to: '/admin', label: 'Dashboard', desc: 'Overview, publish queue & status', icon: 'dashboard' },
     { to: '/admin?view=values&tool=values', label: 'Values Editor', desc: 'Manage unit & item trade values', icon: 'edit-values' },
-    { to: '/admin?view=wiki&tool=units', label: 'WIKI Editor', desc: 'Units, maps, skins, items & reforges', icon: 'edit-wiki' },
+    { to: '/admin?view=wiki&tool=units', label: 'WIKI Editor', desc: 'Manage units, crates & items', icon: 'edit-wiki' },
     { to: '/admin?view=logs', label: 'Logs & Info', desc: 'Audit history & contributions', icon: 'logs' },
     { to: '/admin?view=bugs', label: 'Bug Reports', desc: 'Review community bug reports', icon: 'bugs' },
     { to: '/admin?view=announcements', label: 'Announcements', desc: 'Site-wide banners & notices', icon: 'announcements' },
@@ -83,7 +85,7 @@ export const SHORTCUT_ROUTES = {
   t: '/theme-editor',
 };
 
-// SITE NAVIGATION TREE (Left sidebar inside section pages)
+// Kept as metadata exports only; sidebars were retired in favor of Top Bar navigation.
 export const WIKI_NAV = [
   {
     label: 'Units',
@@ -95,17 +97,8 @@ export const WIKI_NAV = [
   {
     label: 'Items & Gear',
     base: '/wiki/items',
-    children: [
-      ...WIKI_ITEM_SECTIONS.map((section) => ({ label: section.label, path: `/wiki/${section.path}` })),
-    ],
+    children: WIKI_ITEM_SECTIONS.map((section) => ({ label: section.label, path: `/wiki/${section.path}` })),
   },
-  {
-    label: 'Skins',
-    base: '/wiki/skins',
-    children: SKIN_CATEGORIES.map((c) => ({ label: c, path: `/wiki/skins/${encodeRouteParam(c)}` })),
-  },
-  { label: 'Maps', base: '/wiki/maps', path: '/wiki/maps' },
-  { label: 'Reforges', base: '/wiki/traits', path: '/wiki/traits' },
 ];
 
 export const VALUES_NAV = [

@@ -1,20 +1,18 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter } from 'react-router-dom';
 import { DataProvider } from './context/DataContext';
 import Header from './components/Header';
 import Home from './pages/Home';
 import UnitCompareV2 from './pages/wiki/UnitCompareV2';
 import ThemeStudio from './pages/ThemeStudio';
-import MapsList from './pages/wiki/MapList';
-import TraitsList from './pages/wiki/TraitList';
-import SkinsList from './pages/wiki/SkinList';
+import WikiItemSectionList from './pages/wiki/WikiItemSectionList';
 import WikiSectionHeader from './components/wiki/WikiSectionHeader';
 import { TOP_NAV_LINKS, ADMIN_TOP_NAV } from './config/navigation';
 
 describe('redesign regression suite', () => {
-  it('renders clean borderless logo, centered dropdown nav, and no search bar in Header', () => {
+  it('renders clean borderless logo, centered dropdown nav, and no Quick Presets in Header', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter initialEntries={['/']}>
         <DataProvider>
@@ -26,6 +24,7 @@ describe('redesign regression suite', () => {
     expect(html).not.toContain('brand-mark');
     expect(html).not.toContain('header-search-btn');
     expect(html).not.toContain('Search Ctrl K');
+    expect(html).not.toContain('Quick Presets');
     for (const link of TOP_NAV_LINKS) {
       expect(html).toContain(link.label.replace(/&/g, '&amp;'));
       expect(Array.isArray(link.children) && link.children.length).toBeGreaterThan(0);
@@ -56,7 +55,7 @@ describe('redesign regression suite', () => {
     expect(html).toContain('Unit comparison');
   });
 
-  it('uses Unit Comparison naming and WIKI section headers matching unit tier panels', () => {
+  it('uses Unit Comparison naming and renders active WIKI sections without sidebars', () => {
     const compareHtml = renderToStaticMarkup(
       <MemoryRouter initialEntries={['/wiki/compare']}>
         <DataProvider>
@@ -66,37 +65,26 @@ describe('redesign regression suite', () => {
     );
     expect(compareHtml).toContain('Unit Comparison');
     expect(compareHtml).not.toContain('Unit Compare');
+    expect(compareHtml).toContain('page-shell-no-sidebar');
 
     const headerHtml = renderToStaticMarkup(
       <MemoryRouter>
-        <WikiSectionHeader title="Reforges" count={17} countLabel="reforges" accent="#c084fc" />
+        <WikiSectionHeader title="Artifacts" count={12} countLabel="artifacts" accent="#ffd24d" />
       </MemoryRouter>,
     );
     expect(headerHtml).toContain('class="wsh"');
     expect(headerHtml).toContain('class="wsh-sub"');
     expect(headerHtml).not.toContain('wsh-count');
 
-    for (const Component of [MapsList, TraitsList]) {
-      const html = renderToStaticMarkup(
-        <MemoryRouter>
-          <DataProvider>
-            <Component />
-          </DataProvider>
-        </MemoryRouter>,
-      );
-      expect(html).toContain('class="wsh"');
-    }
-
-    const skinsHtml = renderToStaticMarkup(
-      <MemoryRouter initialEntries={['/wiki/skins/Normie']}>
+    const artifactsHtml = renderToStaticMarkup(
+      <MemoryRouter initialEntries={['/wiki/artifacts']}>
         <DataProvider>
-          <Routes>
-            <Route path="/wiki/skins/:category" element={<SkinsList />} />
-          </Routes>
+          <WikiItemSectionList sectionPath="artifacts" />
         </DataProvider>
       </MemoryRouter>,
     );
-    expect(skinsHtml).toContain('class="wsh"');
+    expect(artifactsHtml).toContain('class="wsh"');
+    expect(artifactsHtml).toContain('page-shell-no-sidebar');
   });
 
   it('reads Theme Studio section deep links from query params without crashing', () => {

@@ -2,9 +2,11 @@ import { OVERPAY_COLORS, UNDERPAY_COLORS } from '../utils/overpayOptions';
 import { TermTip } from './StatMeta';
 import './OverpayPills.css';
 
-const STATUS_META = {
+export const STATUS_META = {
   rising: { label: 'Rising', color: '#34d399' },
+  slowly_rising: { label: 'Slowly Rising', color: '#86efac' },
   stable: { label: 'Stable', color: '#ffffff' },
+  slowly_dropping: { label: 'Slowly Dropping', color: '#fca5a5' },
   falling: { label: 'Dropping', color: '#f87171' },
   fluctuating: { label: 'Fluctuating', color: '#fbbf24' },
 };
@@ -23,7 +25,7 @@ export function TrendGlyph({ color, size = 14 }) {
   );
 }
 
-/** Same visual language for Status, Overpays and Underpays — one strip each. */
+/** Same visual language for Status, Overpays and Underpays. */
 function Strip({ label, value, color, glyph = null, term = null }) {
   if (!value) return null;
   return (
@@ -36,9 +38,7 @@ function Strip({ label, value, color, glyph = null, term = null }) {
 }
 
 /**
- * The Status / Gets Overpays / Gets Underpays strips. They share ONE container
- * with one gap, so all three sit exactly the same distance apart on the card
- * and on the unit detail page.
+ * The Status / Gets Overpays / Gets Underpays strips.
  */
 export default function OverpayPills({ unit, showStatus = true }) {
   const over = unit?.getsOverpays;

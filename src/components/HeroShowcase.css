@@ -112,7 +112,9 @@ html[data-apex-theme="paper-editorial"] .apex-hero::before {
   isolation: isolate;
   opacity: 1;
   transform: translate3d(0, 0, 0);
-  transition: opacity 1300ms cubic-bezier(.45, 0, .2, 1), transform 1300ms cubic-bezier(.45, 0, .2, 1);
+  transition:
+    opacity calc(1200ms / var(--theme-speed, 1)) cubic-bezier(.45, 0, .2, 1),
+    transform calc(1200ms / var(--theme-speed, 1)) cubic-bezier(.45, 0, .2, 1);
   will-change: opacity, transform;
 }
 .apex-hero-art-layer.is-initial .apex-hero-portrait,

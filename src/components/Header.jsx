@@ -5,18 +5,9 @@ import apexLogo from '../assets/apex-values-wiki-logo.png';
 import { ADMIN_TOP_NAV, TOP_NAV_LINKS } from '../config/navigation';
 import { useAdminStatus } from '../hooks/useAdminStatus';
 import { prefetchRoute } from '../AppRoutes';
-import { applyTheme, DEFAULT_THEME, loadTheme, saveTheme, THEME_PRESETS } from '../config/theme';
+import { DEFAULT_THEME, loadTheme } from '../config/theme';
 import { applyUXSettings, HEADER_STYLES, loadUXSettings, saveUXSettings, SURFACE_STYLES } from '../utils/uxSettings';
 import './Header.css';
-
-const QUICK_PRESET_IDS = [
-  'apex-classic',
-  'cyber-cyan',
-  'omega-violet',
-  'crimson-eclipse',
-  'venom-matrix',
-  'daylight',
-];
 
 const NAV_ICONS = {
   '/wiki': (
@@ -281,18 +272,6 @@ export default function Header() {
     }, 120);
   }
 
-  function applyQuickPreset(preset) {
-    const current = loadTheme();
-    const next = {
-      ...preset,
-      effects: { ...current.effects },
-      rewards: { ...current.rewards },
-      custom: { ...current.custom },
-    };
-    saveTheme(next);
-    applyTheme(next);
-  }
-
   function updateQuickUX(key, value) {
     const current = loadUXSettings();
     const next = { ...current, [key]: value };
@@ -306,7 +285,6 @@ export default function Header() {
   }
 
   const isHome = location.pathname === '/';
-  const quickPresets = QUICK_PRESET_IDS.map((id) => THEME_PRESETS.find((p) => p.id === id)).filter(Boolean);
 
   return (
     <header className={`site-header${isHome ? ' site-header-home' : ''}`}>
@@ -464,23 +442,6 @@ export default function Header() {
                       <strong className="htp-title">{activeTheme?.name || 'Custom Theme'}</strong>
                     </div>
                     <span className="htp-hex">{activeTheme?.colors?.accent || '#ffffff'}</span>
-                  </div>
-
-                  <div className="htp-group">
-                    <span className="htp-label">Quick Presets</span>
-                    <div className="htp-presets">
-                      {quickPresets.map((preset) => (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          className={activeTheme?.id === preset.id ? 'htp-chip active' : 'htp-chip'}
-                          onClick={() => applyQuickPreset(preset)}
-                        >
-                          <span className="htp-dot" style={{ background: preset.colors.accent }} />
-                          <span>{preset.name}</span>
-                        </button>
-                      ))}
-                    </div>
                   </div>
 
                   <div className="htp-group">
