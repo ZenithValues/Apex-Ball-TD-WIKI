@@ -132,6 +132,8 @@
 
 .usp-group {
   margin-bottom: 18px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
 }
 
 .usp-group-head {

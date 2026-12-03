@@ -197,10 +197,8 @@ html[data-apex-theme="paper-editorial"] .apex-hero::before {
   gap: 2px;
   padding: 3px;
   border-radius: 999px;
-  background: rgba(8, 10, 16, 0.72);
+  background: rgba(8, 10, 16, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   opacity: 0.05;
   transition: opacity 5s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -266,15 +264,15 @@ html[data-apex-theme="paper-editorial"] .apex-hero::before {
   animation-delay: calc(var(--kt-i) * 55ms + 40ms);
 }
 @keyframes kt-letter-rise {
-  0% { opacity: 0; transform: translateY(0.35em); filter: blur(6px); }
+  0% { opacity: 0; transform: translate3d(0, 0.35em, 0); }
   60% { opacity: 1; }
-  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html:not([data-motion="on"]) .apex-hero-art-layer { transition: none !important; }
   html:not([data-motion="on"]) .apex-hero-art-layer.is-initial > * { animation: none !important; }
-  html:not([data-motion="on"]) .apex-hero-display .kt-letter { animation: none; opacity: 1; transform: none; filter: none; }
+  html:not([data-motion="on"]) .apex-hero-display .kt-letter { animation: none; opacity: 1; transform: none; }
 }
 html[data-reduced-motion="true"] .apex-hero-art-layer,
 html[data-anim-speed="none"] .apex-hero-art-layer { transition: none !important; }

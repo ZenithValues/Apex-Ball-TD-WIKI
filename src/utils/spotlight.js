@@ -47,9 +47,12 @@ function ensureLayer(el) {
 export function initHeaderSpotlight() {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   let current = null;
+  let cachedRect = null;
   let history = [];
   let trailPos = {};
   let raf = 0;
+
+  const invalidateRect = () => { cachedRect = null; };
 
   const stopWave = () => {
     if (raf) cancelAnimationFrame(raf);
@@ -97,6 +100,7 @@ export function initHeaderSpotlight() {
       if (current) {
         current.classList.remove('is-spot');
         current = null;
+        cachedRect = null;
         stopWave();
       }
       return;
@@ -106,14 +110,15 @@ export function initHeaderSpotlight() {
     if (el !== current) {
       if (current) current.classList.remove('is-spot');
       current = el && el.isConnected ? el : null;
+      cachedRect = null;
       history = [];
       trailPos = {};
       if (current) ensureLayer(current);
     }
     if (current) {
-      const rect = current.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
+      if (!cachedRect) cachedRect = current.getBoundingClientRect();
+      const x = event.clientX - cachedRect.left;
+      const y = event.clientY - cachedRect.top;
       current.style.setProperty('--sx', `${x}px`);
       current.style.setProperty('--sy', `${y}px`);
       current.classList.add('is-spot');
@@ -127,6 +132,8 @@ export function initHeaderSpotlight() {
 
   window.addEventListener('pointermove', track, { passive: true });
   window.addEventListener('pointerdown', track, { passive: true });
+  window.addEventListener('scroll', invalidateRect, { passive: true });
+  window.addEventListener('resize', invalidateRect, { passive: true });
 }
 
 export default initHeaderSpotlight;

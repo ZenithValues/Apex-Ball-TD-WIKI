@@ -10,11 +10,9 @@
   padding: 8px 14px 8px 10px;
   border: 1px solid rgba(248, 113, 113, 0.36);
   border-radius: var(--radius-pill, 999px);
-  background: rgba(8, 8, 12, 0.9);
+  background: rgba(8, 8, 12, 0.95);
   color: #fca5a5;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.06em;

@@ -5,6 +5,7 @@
   overflow: hidden;
   background: var(--bg);
   pointer-events: none;
+  contain: strict;
 }
 
 .holo-grid {
@@ -71,23 +72,14 @@ html[data-bg-gradient="horizon"] .holo-vignette {
 .holo-scanline {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.018) 50%, transparent 100%);
-  height: 240px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.014) 0%, transparent 24%, transparent 78%, rgba(255, 255, 255, 0.01) 100%);
   opacity: calc(var(--theme-scanline-opacity, 0.06) * var(--theme-vfx, 0.9));
-  animation: holo-scan calc(22s / var(--theme-speed, 1)) linear infinite;
+  pointer-events: none;
 }
 
-@keyframes holo-scan {
-  0% { transform: translateY(-240px); }
-  100% { transform: translateY(100vh); }
-}
-
-/* Lightweight CRT texture. No mix-blend-mode (the old full-screen screen
-   blend caused a ~90% FPS drop on Firefox Mobile). Desktop only, GPU-cheap
-   transform, and fully suppressed when motion is disabled.
-   It MUST stay inside `.holo-bg` (pointer-events:none, z-index:-1): as a bare
-   root sibling this absolutely-positioned sheet covered the whole document
-   and silently swallowed every click on links and buttons. */
+/* Lightweight static CRT texture. Keeping the scanline texture static (no
+   60Hz full-viewport translate loop) prevents continuous compositor/backdrop-filter
+   invalidation across scrolling pages while preserving crisp texture. */
 .holo-bg .holo-crt-scanlines {
   position: absolute;
   inset: 0;
@@ -101,11 +93,6 @@ html[data-bg-gradient="horizon"] .holo-vignette {
     transparent 1px,
     transparent 4px
   );
-  animation: holo-crt-drift calc(8s / var(--theme-speed, 1)) linear infinite;
-}
-@keyframes holo-crt-drift {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(0, 4px, 0); }
 }
 
 @media (max-width: 900px) {

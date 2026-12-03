@@ -99,15 +99,14 @@
   top: 0;
   width: 260px;
   height: 240px;
-  background: rgba(255, 255, 255, 0.82);
-  filter: blur(26px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.34) 44%, transparent 72%);
   translate: calc(var(--bx, var(--sx, 50%)) + 70px) calc(var(--by, var(--sy, 50%)) + 80px);
   animation: spot-wobble 5.6s ease-in-out infinite alternate;
 }
 .spot-blob-trail {
   width: 180px;
   height: 160px;
-  filter: blur(22px);
 }
 .spot-blob-t1 {
   opacity: 0.55;
@@ -122,9 +121,9 @@
   animation-delay: -3.4s;
 }
 @keyframes spot-wobble {
-  0% { border-radius: 47% 53% 55% 45% / 52% 48% 52% 48%; rotate: -4deg; scale: 1; }
-  50% { border-radius: 55% 45% 48% 52% / 46% 54% 46% 54%; rotate: 3deg; scale: 1.07; }
-  100% { border-radius: 44% 56% 52% 48% / 55% 45% 55% 45%; rotate: 7deg; scale: 0.97; }
+  0% { transform: rotate(-4deg) scale(1, 0.96); }
+  50% { transform: rotate(3deg) scale(1.07, 1.02); }
+  100% { transform: rotate(7deg) scale(0.97, 1.04); }
 }
 .spot-ink {
   position: absolute;

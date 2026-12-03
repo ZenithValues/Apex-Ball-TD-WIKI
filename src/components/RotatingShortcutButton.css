@@ -16,8 +16,6 @@
   overflow: hidden;
   box-sizing: border-box;
   font-family: var(--font, 'Montserrat', system-ui, sans-serif);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
 }
 
 .holo-explorer-stripe {

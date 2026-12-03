@@ -547,8 +547,12 @@ html[data-anim-speed="none"] .skeleton::after { animation: none; }
     var(--shiny-tint)
   );
   background-size: 260% 100%;
-  animation: shiny-stripe-flow 6s linear infinite;
   opacity: 1;
+}
+
+.unit-card-shiny:hover .unit-card-stripe,
+.uv-card-shiny:hover .unit-card-stripe {
+  animation: shiny-stripe-flow 6s linear infinite;
 }
 
 @keyframes shiny-stripe-flow {
@@ -564,7 +568,6 @@ html[data-anim-speed="none"] .skeleton::after { animation: none; }
   z-index: 1;
   border-radius: inherit;
   overflow: hidden;
-  mix-blend-mode: screen;
 }
 
 .card-shiny-fx::before {
@@ -574,20 +577,20 @@ html[data-anim-speed="none"] .skeleton::after { animation: none; }
   background: linear-gradient(
     115deg,
     transparent 42%,
-    color-mix(in srgb, var(--shiny-tint, #e879f9) 16%, transparent) 48%,
-    color-mix(in srgb, var(--shiny-tint, #e879f9) 30%, transparent) 50%,
-    color-mix(in srgb, var(--shiny-tint, #e879f9) 16%, transparent) 52%,
+    color-mix(in srgb, var(--shiny-tint, #e879f9) 14%, transparent) 48%,
+    color-mix(in srgb, var(--shiny-tint, #e879f9) 24%, transparent) 50%,
+    color-mix(in srgb, var(--shiny-tint, #e879f9) 14%, transparent) 52%,
     transparent 58%
   );
-  transform: translate3d(-38%, 0, 0);
-  animation: shiny-sheen 7.5s ease-in-out infinite;
-  opacity: 0.85;
+  transform: translate3d(-12%, 0, 0);
+  opacity: 0.42;
+  transition: transform 650ms var(--ease-out), opacity 420ms var(--ease-out);
 }
 
-@keyframes shiny-sheen {
-  0%, 62% { transform: translate3d(-42%, 0, 0); opacity: 0; }
-  70% { opacity: 0.9; }
-  100% { transform: translate3d(42%, 0, 0); opacity: 0; }
+.unit-card-shiny:hover .card-shiny-fx::before,
+.uv-card-shiny:hover .card-shiny-fx::before {
+  transform: translate3d(38%, 0, 0);
+  opacity: 0.9;
 }
 
 /* Sparkles hug the outer corners so they never sit on top of a label. */
@@ -596,15 +599,9 @@ html[data-anim-speed="none"] .skeleton::after { animation: none; }
   position: absolute;
   inset: 0;
   background-image:
-    radial-gradient(circle at calc(100% - 9px) 9px, color-mix(in srgb, var(--shiny-tint, #e879f9) 88%, #ffffff) 0 1.3px, transparent 2px),
-    radial-gradient(circle at 9px calc(100% - 9px), color-mix(in srgb, var(--shiny-tint, #e879f9) 74%, #ffffff) 0 1px, transparent 1.7px);
-  animation: shiny-twinkle 4.2s ease-in-out infinite;
-  opacity: 0.7;
-}
-
-@keyframes shiny-twinkle {
-  0%, 100% { opacity: 0.22; }
-  50% { opacity: 0.85; }
+    radial-gradient(circle at calc(100% - 9px) 9px, color-mix(in srgb, var(--shiny-tint, #e879f9) 88%, #ffffff) 0 1.4px, transparent 2.2px),
+    radial-gradient(circle at 9px calc(100% - 9px), color-mix(in srgb, var(--shiny-tint, #e879f9) 74%, #ffffff) 0 1.1px, transparent 1.9px);
+  opacity: 0.72;
 }
 
 .unit-card-shiny:hover,
@@ -1091,6 +1088,7 @@ html[data-anim-speed="none"] .term-tip-pop-fixed { animation: none; }
   pointer-events: none;
   z-index: var(--z-glow, 35);
   opacity: var(--cursor-glow-opacity, 0.24);
+  contain: strict;
   background: radial-gradient(
     circle,
     color-mix(in srgb, var(--cursor-glow-color, var(--accent, #ffffff)) 6.5%, transparent) 0%,
@@ -1265,6 +1263,8 @@ html[data-surface-style="wireframe"] .theme-section-card {
    dozens of simultaneous framebuffer blur passes. */
 html[data-surface-style="glass"] .header-inner,
 html[data-surface-style="glass"] .header-theme-pop,
+html[data-surface-style="glass"] .nav-dropdown-panel,
+html[data-surface-style="glass"] .sidebar,
 html[data-surface-style="glass"] .command-palette,
 html[data-surface-style="glass"] .dd-menu,
 html[data-surface-style="glass"] .ts-hero,
@@ -1280,8 +1280,8 @@ html[data-surface-style="glass"] .rarity-list-header {
     0 18px 42px -20px rgba(0, 0, 0, 0.8),
     inset 0 1px 0 rgba(255, 255, 255, 0.24),
     inset 0 -1px 0 rgba(255, 255, 255, 0.06);
-  -webkit-backdrop-filter: blur(min(var(--glass-blur, 12px), 14px)) saturate(155%);
-  backdrop-filter: blur(min(var(--glass-blur, 12px), 14px)) saturate(155%);
+  -webkit-backdrop-filter: blur(min(var(--glass-blur, 10px), 10px));
+  backdrop-filter: blur(min(var(--glass-blur, 10px), 10px));
 }
 
 html[data-surface-style="glass"] .card,
@@ -1332,6 +1332,8 @@ html[data-surface-style="glass"] .footer-card {
 
 html[data-surface-style="glass"][data-glass-zero="true"] .header-inner,
 html[data-surface-style="glass"][data-glass-zero="true"] .header-theme-pop,
+html[data-surface-style="glass"][data-glass-zero="true"] .nav-dropdown-panel,
+html[data-surface-style="glass"][data-glass-zero="true"] .sidebar,
 html[data-surface-style="glass"][data-glass-zero="true"] .command-palette,
 html[data-surface-style="glass"][data-glass-zero="true"] .dd-menu,
 html[data-surface-style="glass"][data-glass-zero="true"] .ts-hero,

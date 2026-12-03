@@ -4,12 +4,12 @@
   overflow: hidden;
   pointer-events: none;
   perspective: 900px;
+  contain: layout paint style;
   z-index: 0;
 }
 .depth-obj {
   position: absolute;
   display: block;
-  will-change: transform;
 }
 .depth-ring-a {
   width: 260px;
@@ -17,11 +17,9 @@
   right: 6%;
   top: 8%;
   border-radius: 50%;
-  border: 1.5px solid color-mix(in srgb, var(--accent, #fff) 55%, transparent);
-  box-shadow: 0 0 34px color-mix(in srgb, var(--accent, #fff) 26%, transparent),
-              inset 0 0 24px color-mix(in srgb, var(--accent, #fff) 14%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--accent, #fff) 50%, transparent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--accent, #fff) 18%, transparent);
   transform: rotateX(64deg) rotateZ(12deg);
-  animation: depth-turn 18s linear infinite, depth-bob 9.5s ease-in-out infinite alternate;
 }
 .depth-ring-b {
   width: 150px;
@@ -29,9 +27,8 @@
   right: 22%;
   top: 42%;
   border-radius: 50%;
-  border: 2px dashed color-mix(in srgb, var(--accent, #fff) 40%, transparent);
+  border: 2px dashed color-mix(in srgb, var(--accent, #fff) 36%, transparent);
   transform: rotateX(58deg) rotateZ(-16deg);
-  animation: depth-turn-rev 22s linear infinite, depth-bob 11s ease-in-out 1s infinite alternate;
 }
 .depth-slab {
   width: 120px;
@@ -41,9 +38,8 @@
   border-radius: var(--radius, 14px);
   background: linear-gradient(135deg, color-mix(in srgb, var(--accent, #fff) 22%, rgba(10, 10, 16, 0.7)), rgba(10, 10, 16, 0.45));
   border: 1px solid color-mix(in srgb, var(--accent, #fff) 45%, transparent);
-  box-shadow: 0 18px 40px -20px color-mix(in srgb, var(--accent, #fff) 55%, transparent);
+  box-shadow: 0 12px 28px -16px color-mix(in srgb, var(--accent, #fff) 42%, transparent);
   transform: rotateY(-20deg) rotateX(10deg);
-  animation: depth-bob 10s 0.6s ease-in-out infinite alternate;
 }
 .depth-orb {
   width: 46px;
@@ -52,8 +48,7 @@
   bottom: 24%;
   border-radius: 50%;
   background: radial-gradient(circle at 32% 30%, color-mix(in srgb, var(--accent, #fff) 85%, #fff), color-mix(in srgb, var(--accent, #fff) 30%, #06060a));
-  box-shadow: 0 0 30px color-mix(in srgb, var(--accent, #fff) 45%, transparent);
-  animation: depth-bob 9s 1.4s ease-in-out infinite alternate;
+  box-shadow: 0 0 20px color-mix(in srgb, var(--accent, #fff) 32%, transparent);
 }
 @keyframes depth-turn { to { transform: rotateX(64deg) rotateZ(372deg); } }
 @keyframes depth-turn-rev { to { transform: rotateX(58deg) rotateZ(-376deg); } }
