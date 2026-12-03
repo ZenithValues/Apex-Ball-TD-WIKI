@@ -396,7 +396,7 @@ function sanitizeHexColor(value, fallback) {
   return /^#[0-9a-fA-F]{6}$/.test(cleaned) ? cleaned : fallback;
 }
 
-const REWARD_MODE_IDS = ['none', 'knowledge', 'ballonomics', 'retro', 'premium', 'admin'];
+const REWARD_MODE_IDS = ['none', 'knowledge', 'ballonomics', 'retro', 'premium', 'completionist', 'admin'];
 const SHADOW_IDS = ['flat', 'subtle', 'deep', 'neon'];
 const GRADIENT_IDS = ['none', 'aurora', 'spotlight', 'cyber', 'horizon'];
 

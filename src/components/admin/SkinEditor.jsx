@@ -1,15 +1,13 @@
 import { useState } from 'react';
-import { AdminInput, AdminSelect, EditorTitle } from './AdminParts';
+import { AdminImageDrop, AdminInput, AdminMessage, AdminSelect, EditorTitle } from './AdminParts';
 import { SKIN_CATEGORIES } from '../../data/taxonomy';
 
 /**
- * SkinEditor — full skin editing with image upload, rarity, crate assignment
+ * SkinEditor — unified single-card skin editor matching ContentEditor and Materials.
  */
-export default function SkinEditor({ skin, onSave, onReset, saving }) {
+export default function SkinEditor({ skin, note = '', onSave, onReset, saving }) {
   const [form, setForm] = useState({
     name: skin?.name || '',
-    // Rarity and Category were the same list twice (operator, 2026-11-12), so
-    // there is ONE field now. `category` is kept in sync for the URL segment.
     rarity: skin?.rarity || skin?.category || 'Normie',
     crate: skin?.crate || '',
     shiny: false,
@@ -17,36 +15,38 @@ export default function SkinEditor({ skin, onSave, onReset, saving }) {
     imageUrl: skin?.imageUrl || skin?.image_url || '',
   });
   const [imageFile, setImageFile] = useState(null);
-  const [dragging, setDragging] = useState(false);
-
-  function acceptImage(file) {
-    if (file?.type?.startsWith('image/')) setImageFile(file);
-  }
 
   return (
     <section className="admin-editor card">
-      <EditorTitle unit={{ name: form.name || 'New Skin', rarity: form.rarity }} label="Editing Skin" dirty={!!imageFile} />
+      <EditorTitle
+        unit={{ slug: skin?.slug || 'new-skin', name: form.name || 'New Skin', rarity: form.rarity, imageUrl: form.imageUrl }}
+        label={skin?.slug ? 'Editing Skin' : 'New Skin'}
+        meta={`${form.rarity || 'Normie'} · Skin`}
+        dirty={!!imageFile}
+      />
 
-      <div className={`admin-upload-zone ${dragging ? 'dragging' : ''}`}
-        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(e) => { e.preventDefault(); setDragging(false); acceptImage(e.dataTransfer.files?.[0]); }}>
-        {(imageFile ? URL.createObjectURL(imageFile) : form.imageUrl) ? (
-          <img src={imageFile ? URL.createObjectURL(imageFile) : form.imageUrl} alt="Skin preview" className="admin-image-preview" />
-        ) : (
-          <strong>Drop skin artwork here</strong>
-        )}
-        <label className="admin-upload-button">📸 Upload Skin<input type="file" accept="image/*" onChange={(e) => acceptImage(e.target.files?.[0])} /></label>
-      </div>
+      {note && <AdminMessage message={note} />}
+
+      <AdminImageDrop
+        file={imageFile}
+        imageUrl={form.imageUrl}
+        onChange={setImageFile}
+        onClear={() => {
+          setImageFile(null);
+          setForm((p) => ({ ...p, imageUrl: '' }));
+        }}
+        label="Drop skin artwork here"
+        buttonLabel="📸 Upload Skin"
+        alt="Skin preview"
+      />
 
       <div className="admin-form-grid">
-        <AdminInput label="Skin Name" value={form.name} onChange={(v) => setForm(p => ({ ...p, name: v }))} />
-        <AdminSelect label="Rarity" value={form.rarity} onChange={(v) => setForm(p => ({ ...p, rarity: v }))}
-          options={SKIN_CATEGORIES} />
-        <AdminInput label="Crate Assignment" value={form.crate} onChange={(v) => setForm(p => ({ ...p, crate: v }))} />
+        <AdminInput label="Skin Name" value={form.name} onChange={(v) => setForm((p) => ({ ...p, name: v }))} />
+        <AdminSelect label="Rarity" value={form.rarity} onChange={(v) => setForm((p) => ({ ...p, rarity: v }))} options={SKIN_CATEGORIES} />
+        <AdminInput label="Crate Assignment" value={form.crate} onChange={(v) => setForm((p) => ({ ...p, crate: v }))} />
         <label className="admin-field full">
           <span>Description</span>
-          <textarea className="admin-textarea" value={form.description} onChange={(e) => setForm(p => ({ ...p, description: e.target.value }))} />
+          <textarea className="admin-textarea" rows={3} value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} />
         </label>
       </div>
 

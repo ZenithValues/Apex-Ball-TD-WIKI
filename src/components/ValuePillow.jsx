@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { DEMAND_COLORS, DEMAND_PERCENT, SCARCITY_COLORS, SCARCITY_PERCENT } from '../data/taxonomy';
 import { OVERPAY_COLORS, UNDERPAY_COLORS } from '../utils/overpayOptions';
 import { TermTip, TERM_ACCENTS } from './StatMeta';
@@ -77,7 +78,7 @@ function TradeRow({ term, label, value, color }) {
   );
 }
 
-export default function ValuePillow({ unit, className = '', compact = false }) {
+function ValuePillow({ unit, className = '', compact = false }) {
   if (!unit) return null;
   // Status is ALWAYS a row: the site treats a missing trend as "stable"
   // everywhere else, so hiding the row here would make two cards disagree.
@@ -179,3 +180,5 @@ export default function ValuePillow({ unit, className = '', compact = false }) {
     </div>
   );
 }
+
+export default memo(ValuePillow);

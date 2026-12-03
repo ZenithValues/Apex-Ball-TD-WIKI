@@ -1,6 +1,6 @@
 .privacy-choice {
   position: fixed;
-  z-index: 10000;
+  z-index: var(--z-privacy, 950);
   left: max(16px, env(safe-area-inset-left));
   right: max(16px, env(safe-area-inset-right));
   bottom: max(16px, env(safe-area-inset-bottom));

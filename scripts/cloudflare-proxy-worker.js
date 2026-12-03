@@ -4,7 +4,7 @@
 
 // Build marker for this worker — bump on every deploy so the admin panel
 // can tell the team when a deploy is still pending.
-const WORKER_VERSION = '2026-11-16.1';
+const WORKER_VERSION = '2026-11-16.2';
 // Features this worker build actually implements. The admin panel reads this so
 // a stale deploy cannot silently fall back to one-publish-per-row and burn the
 // free daily KV write allowance without anyone noticing.
@@ -235,9 +235,9 @@ function kvWriteFailure(error) {
 //
 // Rollback: remove the APEX_D1 binding in the dashboard. The worker then runs
 // KV-only exactly as before, and KV has been kept in sync by the dual write.
-const D1_CHUNK_CHARS = 1_200_000;   // one D1 row holds < 2 MB; keep clear headroom
+const D1_CHUNK_CHARS = 750_000;     // stay safely below Cloudflare D1's 1 MB SQLite parameter/row cap
 const D1_MAX_STATEMENTS = 18;       // free plan allows 50 queries per invocation
-const D1_STORE = { reads: 0, writes: 0, backfills: 0, errors: 0, kvMirrorsSkipped: 0 };
+const D1_STORE = { reads: 0, writes: 0, backfills: 0, errors: 0, kvMirrorsSkipped: 0, schemaBootstraps: 0, chunkLimitChars: D1_CHUNK_CHARS };
 const KV_MIRROR_COOLDOWN_MS = 15 * 60 * 1000;
 const KV_MIRROR_LAST_AT = new Map();
 const IMMEDIATE_MIRROR_KEYS = new Set([
@@ -263,6 +263,18 @@ function shouldMirrorToKv(key, options) {
   return true;
 }
 
+async function ensureD1Tables(d1) {
+  await d1.batch([
+    d1.prepare('CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL DEFAULT \'\', chunks INTEGER NOT NULL DEFAULT 1)'),
+    d1.prepare('CREATE TABLE IF NOT EXISTS kv_chunk (key TEXT NOT NULL, idx INTEGER NOT NULL, value TEXT NOT NULL, PRIMARY KEY (key, idx))'),
+  ]);
+  D1_STORE.schemaBootstraps += 1;
+}
+
+function isMissingD1Table(error) {
+  return /no such table/i.test(String(error?.message || error || ''));
+}
+
 function makeD1Kv(d1, kvMirror) {
   const selectRow = () => d1.prepare('SELECT value, chunks FROM kv WHERE key = ?1');
   const selectChunks = () => d1.prepare('SELECT value FROM kv_chunk WHERE key = ?1 ORDER BY idx ASC');
@@ -273,9 +285,7 @@ function makeD1Kv(d1, kvMirror) {
     return parts.length ? parts : [''];
   }
 
-  async function put(key, value, options) {
-    const text = typeof value === 'string' ? value : String(value);
-    const parts = chunkText(text);
+  function buildPutStatements(key, text, parts) {
     const statements = [d1.prepare('DELETE FROM kv_chunk WHERE key = ?1').bind(key)];
     if (parts.length === 1) {
       statements.push(d1.prepare('INSERT INTO kv (key, value, chunks) VALUES (?1, ?2, 1) '
@@ -289,8 +299,25 @@ function makeD1Kv(d1, kvMirror) {
       statements.push(d1.prepare('INSERT INTO kv (key, value, chunks) VALUES (?1, ?2, ?3) '
         + 'ON CONFLICT(key) DO UPDATE SET value = excluded.value, chunks = excluded.chunks').bind(key, '', parts.length));
     }
+    return statements;
+  }
+
+  async function execPutBatches(key, text, parts) {
+    const statements = buildPutStatements(key, text, parts);
     for (let i = 0; i < statements.length; i += D1_MAX_STATEMENTS) {
       await d1.batch(statements.slice(i, i + D1_MAX_STATEMENTS));
+    }
+  }
+
+  async function put(key, value, options) {
+    const text = typeof value === 'string' ? value : String(value);
+    const parts = chunkText(text);
+    try {
+      await execPutBatches(key, text, parts);
+    } catch (e) {
+      if (!isMissingD1Table(e)) throw e;
+      await ensureD1Tables(d1);
+      await execPutBatches(key, text, parts);
     }
     D1_STORE.writes += 1;
     // Keep KV warm as a periodic snapshot without burning free KV puts on
@@ -306,9 +333,21 @@ function makeD1Kv(d1, kvMirror) {
       row = await selectRow().bind(key).first();
       D1_STORE.reads += 1;
     } catch (e) {
-      D1_STORE.errors += 1;
-      console.error('D1 read failed, falling back to KV:', key, e?.message || e);
-      row = null;
+      if (isMissingD1Table(e)) {
+        try {
+          await ensureD1Tables(d1);
+          row = await selectRow().bind(key).first();
+          D1_STORE.reads += 1;
+        } catch (retryErr) {
+          D1_STORE.errors += 1;
+          console.error('D1 read failed after table init, falling back to KV:', key, retryErr?.message || retryErr);
+          row = null;
+        }
+      } else {
+        D1_STORE.errors += 1;
+        console.error('D1 read failed, falling back to KV:', key, e?.message || e);
+        row = null;
+      }
     }
     if (row && typeof row === 'object') {
       const chunks = Number(row.chunks) || 1;
@@ -1870,14 +1909,29 @@ async function handleRequest(request, env, ctx) {
     });
   }
 
-  // 2. POST /bug-reports - Submit a bug report into KV
+function sanitizeBugExplanation(raw) {
+  if (typeof raw !== 'string') return '';
+  let text = raw
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F<>]/g, ' ')
+    .replace(/https?:\/\/\S+|www\.\S+/gi, '[link removed]')
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[email removed]')
+    .replace(/@[A-Za-z0-9_.-]{2,32}/g, '[handle removed]')
+    .replace(/\b[A-Za-z0-9_.-]{2,24}#\d{4}\b/g, '[tag removed]')
+    .replace(/\+?\d[\d\s().-]{6,}\d/g, '[number removed]')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (text.length > 420) text = text.slice(0, 420).trim();
+  return text;
+}
+
+  // 2. POST /bug-reports - Submit a bug report into D1/KV
   if (path === '/bug-reports' && request.method === 'POST') {
     // Rate limit: 5 reports per IP per hour — stops spam floods cold.
     const rl = rateLimited(`bug-report:${clientIp(request)}`, 5, 60 * 60 * 1000);
     if (rl) return tooManyResponse(rl);
 
     const payloadText = await request.text();
-    if (payloadText.length > 2048) return new Response(JSON.stringify({ error: 'Report payload too large.' }), { status: 413, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+    if (payloadText.length > 4096) return new Response(JSON.stringify({ error: 'Report payload too large.' }), { status: 413, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
     let newReport = null;
     try {
       newReport = JSON.parse(payloadText);
@@ -1888,8 +1942,9 @@ async function handleRequest(request, env, ctx) {
       });
     }
 
-    // The public form accepts fixed, non-identifying choices only. Never
-    // persist free text, URLs, browser strings, or contact information.
+    // The public form accepts structured selections + an auto-redacted bug
+    // explanation. Never persist raw legacy description, URLs, browser
+    // strings, or contact information.
     const categories = ['Wrong Data', 'Broken Link', 'UI/Display Issue', 'Missing Information', 'Performance', 'Crash/Error', 'Other'];
     const areas = ['Home', 'Wiki', 'Values', 'Trade Calculator', 'Compare', 'Theme Studio', 'Minigames', 'Other'];
     const severities = ['Low', 'Normal', 'High', 'Blocking'];
@@ -1903,7 +1958,8 @@ async function handleRequest(request, env, ctx) {
     const frequency = frequencies.includes(newReport.frequency) ? newReport.frequency : 'Sometimes';
     const device = devices.includes(newReport.device) ? newReport.device : null;
     const rawDetail = String(newReport.detail || '').trim();
-    const detailPreset = /^[A-Za-z0-9 _/|-]{1,48}$/.test(rawDetail) ? rawDetail : null;
+    const detailPreset = /^[A-Za-z0-9 _/|.:()-]{1,64}$/.test(rawDetail) ? rawDetail : null;
+    const explanation = sanitizeBugExplanation(newReport.explanation || '');
     const summaryParts = [
       `Issue: ${category}`,
       `area: ${area}`,
@@ -1912,6 +1968,9 @@ async function handleRequest(request, env, ctx) {
       device ? `device: ${device}` : null,
       detailPreset ? `scope: ${detailPreset}` : null,
     ].filter(Boolean);
+    const combinedDescription = explanation
+      ? `${summaryParts.join('; ')}. Details: ${explanation}`
+      : `${summaryParts.join('; ')}.`;
     newReport = {
       title: `${category} | ${area}${detailPreset ? ` (${detailPreset})` : ''}`,
       category,
@@ -1920,7 +1979,8 @@ async function handleRequest(request, env, ctx) {
       frequency,
       device,
       detail: detailPreset,
-      description: `${summaryParts.join('; ')}.`,
+      explanation: explanation || null,
+      description: combinedDescription,
       page_url: '',
       contact: null,
       browser: null,
@@ -1937,11 +1997,11 @@ async function handleRequest(request, env, ctx) {
       if (raw) reports = JSON.parse(raw);
     } catch {}
 
-    // DEDUPE: an identical OPEN report (same normalized title + page) folds
-    // into the existing row and bumps its count instead of spamming the list.
+    // DEDUPE: an identical OPEN report (same normalized title + explanation prefix)
+    // folds into the existing row and bumps its count instead of spamming.
     const norm = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    const dupKey = `${norm(newReport.title)}|${norm(newReport.page_url)}`;
-    const dup = reports.find((r) => !r.resolved && (r.dup_key || `${norm(r.title)}|${norm(r.page_url)}`) === dupKey);
+    const dupKey = `${norm(newReport.title)}|${norm((newReport.explanation || '').slice(0, 64))}`;
+    const dup = reports.find((r) => !r.resolved && (r.dup_key || `${norm(r.title)}|${norm((r.explanation || '').slice(0, 64))}`) === dupKey);
     if (dup) {
       dup.count = (dup.count || 1) + 1;
       dup.last_duplicate_at = new Date().toISOString();
@@ -1974,6 +2034,7 @@ async function handleRequest(request, env, ctx) {
       frequency: newReport.frequency || 'Sometimes',
       device: newReport.device || null,
       detail: newReport.detail || null,
+      explanation: newReport.explanation || null,
       description: newReport.description || '',
       page_url: newReport.page_url || '',
       contact: newReport.contact || null,

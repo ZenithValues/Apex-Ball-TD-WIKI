@@ -82,9 +82,12 @@ function UnitIcon({ slug, name, glowColor, shiny = false, size = 64, imageUrl = 
             key={activeSrc}
             src={activeSrc}
             alt={name}
+            width={size}
+            height={size}
             className="unit-icon-img"
             loading="lazy"
             decoding="async"
+            draggable={false}
             onError={handleImageError}
           />
         ) : (

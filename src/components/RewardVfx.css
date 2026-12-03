@@ -1,20 +1,20 @@
 /* ============================================================================
-   REWARD VFX — layers for the achievement-unlocked reward themes.
-   All layers sit behind page content (z-index -1, above HoloBackground's
-   own -1 stacking order by DOM order) and never intercept input.
+   REWARD VFX — layers for achievement-unlocked reward themes.
+   All layers sit behind page content (z-index: var(--z-bg, -1)) and never
+   intercept input.
    ========================================================================== */
 
 .reward-float-canvas,
 .reward-rain-canvas,
-.reward-money-canvas,
-.reward-aurora {
+.reward-money-grid,
+.reward-aurora,
+.reward-completionist-aura {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: var(--z-bg, -1);
   pointer-events: none;
 }
 
-/* --- Knowledge: rising glyphs + sparkles ---------------------------------- */
 .reward-float-canvas,
 .reward-rain-canvas {
   width: 100vw;
@@ -22,22 +22,46 @@
 }
 
 /* --- Money Grid (Ballonomics) -----------------------------------------------
-   A canvas lattice locked to the site grid: same 140px cell, same drift
-   (translate 0 -> 140,140 over 30s / theme-speed) as HoloBackground's
-   .holo-grid, so the coins + gems feel baked into the grid itself.
-   The canvas is oversized by one cell and inset -140px so the drift never
-   reveals an empty edge. No images — everything is drawn + tinted. */
-.reward-money-canvas {
+   Tiled 420x420 pattern canvas (< 700 KB vs full-screen 68 MB canvas).
+   Matches HoloBackground's 140px lattice while GPU-compositing cleanly. */
+.reward-money-grid {
   inset: -140px;
-  width: calc(100vw + 140px);
-  height: calc(100vh + 140px);
-  opacity: calc(0.28 + var(--reward-intensity, 0.5) * 0.55);
+  width: calc(100vw + 280px);
+  height: calc(100vh + 280px);
+  background-repeat: repeat;
+  background-size: 420px 420px;
+  opacity: calc(0.32 + var(--reward-intensity, 0.5) * 0.56);
   animation: reward-money-drift calc(30s / var(--theme-speed, 1)) linear infinite;
 }
 
 @keyframes reward-money-drift {
-  0% { transform: translate(0, 0); }
-  100% { transform: translate(140px, 140px); }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(140px, 140px, 0); }
+}
+
+.reward-money-bursts {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-bg, -1);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.reward-money-ripple {
+  position: fixed;
+  width: 58px;
+  height: 58px;
+  margin-left: -29px;
+  margin-top: -29px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--reward-color, #ffd94d) 80%, #ffffff);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--reward-color, #ffd94d) 42%, transparent);
+  animation: reward-money-pop calc(620ms / var(--theme-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes reward-money-pop {
+  from { transform: scale(0.35); opacity: 0.9; }
+  to { transform: scale(1.65); opacity: 0; }
 }
 
 /* --- Premium Aura / APEX Team ---------------------------------------------- */
@@ -61,7 +85,48 @@
   to { opacity: 1; transform: translate3d(0, -12px, 0); }
 }
 
-/* --- Gilded cards for premium/admin (the wiki's real card surfaces) -------- */
+/* --- Golden Completionist (Exclusive Unreproducible Gold Foil & Aura) ------ */
+.reward-completionist-aura {
+  background:
+    radial-gradient(72% 48% at 18% 0%, rgba(255, 232, 148, 0.16), transparent 68%),
+    radial-gradient(65% 48% at 84% 10%, rgba(212, 155, 39, 0.15), transparent 68%),
+    radial-gradient(85% 58% at 50% 100%, rgba(247, 208, 96, 0.13), transparent 72%);
+}
+
+html[data-reward='completionist'] .card,
+html[data-reward='completionist'] .home-card,
+html[data-reward='completionist'] .unit-card,
+html[data-reward='completionist'] .uv-card,
+html[data-reward='completionist'] .entity-card,
+html[data-reward='completionist'] .theme-section-card,
+html[data-reward='completionist'] .ach-card,
+html[data-reward='completionist'] .ach-track-card,
+html[data-reward='completionist'] .page-intro,
+html[data-reward='completionist'] .ts-hero {
+  border-color: rgba(247, 208, 96, 0.56) !important;
+  background-image:
+    linear-gradient(135deg, rgba(255, 243, 196, 0.085) 0%, rgba(212, 155, 39, 0.03) 45%, transparent 78%) !important;
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.65),
+    0 0 calc(26px * (0.4 + var(--reward-intensity, 0.5))) rgba(247, 208, 96, 0.2),
+    inset 0 1px 0 rgba(255, 244, 199, 0.42),
+    inset 0 -1px 0 rgba(168, 114, 16, 0.35) !important;
+}
+
+html[data-reward='completionist'] .unit-card-stripe {
+  background: linear-gradient(90deg, #a87210, #f7d060, #fff4c7, #d49b27, #a87210) !important;
+}
+
+html[data-reward='completionist'] h1,
+html[data-reward='completionist'] .ts-hero-title {
+  background: linear-gradient(135deg, #fff6cf 0%, #f7d060 48%, #d49b27 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(247, 208, 96, 0.42));
+}
+
+/* --- Gilded cards for premium/admin ---------------------------------------- */
 html[data-reward='premium'] .card,
 html[data-reward='premium'] .home-card,
 html[data-reward='premium'] .unit-card,
@@ -79,14 +144,10 @@ html[data-reward='admin'] .ach-card {
 
 html[data-reward='premium'] h1,
 html[data-reward='admin'] h1 {
-  /* NB: the hero h1 runs a glitch-flicker animation that pins text-shadow
-     to none (animations beat inline styles), so glow via filter instead. */
   filter: drop-shadow(0 0 22px var(--reward-glow, rgba(255, 215, 106, 0.45)));
 }
 
-/* --- Retro Ball (Balling) ---------------------------------------------------
-   Blocky UI: zero radii, chunky borders with hard offset shadows, and the
-   arcade-inspired styling that keeps the site font consistent. */
+/* --- Retro Ball (Balling) -------------------------------------------------- */
 html[data-reward='retro'] *,
 html[data-reward='retro'] *::before,
 html[data-reward='retro'] *::after {
@@ -125,8 +186,6 @@ html[data-reward='retro'][data-retro-font='on'] .ach-card {
   letter-spacing: 0.02em;
 }
 
-/* Reserved legacy retro sizing — soften sizes a touch so
-   opt-in retro text stays on the card instead of overflowing it. */
 html[data-reward='retro'][data-retro-font='on'] body {
   font-size: 0.78em;
   line-height: 1.7;
@@ -140,8 +199,15 @@ html[data-reward='retro'][data-retro-font='on'] .ach-desc {
 }
 
 /* --- Motion safety --------------------------------------------------------- */
-@media (prefers-reduced-motion: reduce) {html:not([data-motion="on"]) .reward-money-canvas, html:not([data-motion="on"]) .reward-aurora {
+html[data-anim-speed="none"] .reward-money-grid,
+html[data-anim-speed="none"] .reward-aurora,
+html[data-motion="off"] .reward-money-grid,
+html[data-motion="off"] .reward-aurora {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="on"]) .reward-money-grid,
+  html:not([data-motion="on"]) .reward-aurora {
     animation: none;
   }
 }
-

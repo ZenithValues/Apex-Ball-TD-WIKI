@@ -51,7 +51,7 @@ export default function KineticText({ text = '', as: Tag = 'span', className = '
                   key={i}
                   className="kt-unit"
                   aria-hidden="true"
-                  style={{ '--kt-i': n, animationDelay: `${(n * step).toFixed(2)}s` }}
+                  style={{ '--kt-i': n, '--kt-delay': `${(n * step).toFixed(3)}s` }}
                 >
                   {part}
                 </span>

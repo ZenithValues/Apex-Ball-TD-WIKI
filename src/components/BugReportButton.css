@@ -2,7 +2,7 @@
   position: fixed;
   right: 18px;
   bottom: calc(env(safe-area-inset-bottom) + 18px);
-  z-index: 94;
+  z-index: var(--z-drawer, 95);
   min-height: 38px;
   display: inline-flex;
   align-items: center;

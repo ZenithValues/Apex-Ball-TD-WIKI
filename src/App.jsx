@@ -131,24 +131,42 @@ export default function App() {
   }, [location.pathname]);
 
   useEffect(() => {
+    if (location.pathname === '/') {
+      document.title = 'Apex WIKI & Values | Ball Tower Defense';
+      return undefined;
+    }
+    let settled = false;
     const syncTitle = () => {
-      if (location.pathname === '/') {
-        document.title = 'Apex WIKI & Values | Ball Tower Defense';
-        return;
-      }
       const h1 = document.querySelector('h1');
-      const heading = h1?.innerText?.trim();
-      document.title = heading ? `${heading} | Apex WIKI & Values` : 'Apex WIKI & Values | Ball Tower Defense';
+      const heading = h1?.textContent?.trim();
+      if (heading) {
+        document.title = `${heading} | Apex WIKI & Values`;
+        settled = true;
+        return true;
+      }
+      document.title = 'Apex WIKI & Values | Ball Tower Defense';
+      return false;
     };
-    const timer = setTimeout(syncTitle, 90);
-    const obs = typeof MutationObserver !== 'undefined'
-      ? new MutationObserver(() => syncTitle())
+    const raf = window.requestAnimationFrame(() => { syncTitle(); });
+    const timer = window.setTimeout(() => {
+      if (!settled) syncTitle();
+    }, 180);
+    const stopTimer = window.setTimeout(() => {
+      obs?.disconnect();
+    }, 1800);
+    const rootEl = document.getElementById('root');
+    const obs = !syncTitle() && typeof MutationObserver !== 'undefined' && rootEl
+      ? new MutationObserver(() => {
+          if (syncTitle()) obs.disconnect();
+        })
       : null;
-    if (obs && document.body) {
-      obs.observe(document.body, { childList: true, subtree: true });
+    if (obs && rootEl) {
+      obs.observe(rootEl, { childList: true, subtree: true });
     }
     return () => {
-      clearTimeout(timer);
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+      window.clearTimeout(stopTimer);
       obs?.disconnect();
     };
   }, [location.pathname]);

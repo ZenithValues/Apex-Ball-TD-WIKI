@@ -58,6 +58,34 @@ describe('worker privacy and authorization', () => {
     expect(stored).not.toContain('private.test');
   });
 
+  it('stores sanitized bug explanations while automatically redacting emails and links inside them', async () => {
+    const response = await call('/bug-reports', {
+      method: 'POST',
+      body: JSON.stringify({
+        type: 'structured-v1',
+        category: 'UI/Display Issue',
+        area: 'Theme Studio',
+        severity: 'High',
+        frequency: 'Every time',
+        device: 'Desktop',
+        detail: 'Liquid Glass header overlap',
+        explanation: 'Clicking Glass preset makes the dropdown clip. Contact me@example.com or see https://evil.test/foo @someone',
+      }),
+    });
+    expect(response.status).toBe(200);
+    const reports = JSON.parse(database.get('bugReports'));
+    const saved = reports[reports.length - 1];
+    expect(saved.severity).toBe('High');
+    expect(saved.frequency).toBe('Every time');
+    expect(saved.detail).toBe('Liquid Glass header overlap');
+    expect(saved.explanation).toContain('Clicking Glass preset makes the dropdown clip.');
+    expect(saved.explanation).toContain('[email removed]');
+    expect(saved.explanation).toContain('[link removed]');
+    expect(saved.explanation).toContain('[handle removed]');
+    expect(saved.explanation).not.toContain('me@example.com');
+    expect(saved.explanation).not.toContain('evil.test');
+  });
+
   it('redacts staff metadata recursively for visitors, but preserves it for editors', async () => {
     const publicBundle = await (await call('/overrides')).json();
     expect(publicBundle.wikiOverrides.unit.name).toBe('Unit');

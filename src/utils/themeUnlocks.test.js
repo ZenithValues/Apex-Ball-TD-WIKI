@@ -8,10 +8,13 @@ const BONO = idsOf('Ballonomics');
 const BALL = idsOf('Balling');
 const GEN = idsOf('General');
 
+const TH = idsOf('Theme');
+const SOC = idsOf('Social');
+
 describe('reward theme unlocks', () => {
   it('no achievements -> nothing unlocked', () => {
     const u = computeUnlocks({ unlockedIds: [], adminEmail: null });
-    expect(u).toMatchObject({ knowledge: false, ballonomics: false, retro: false, premium: false, admin: false, all: false });
+    expect(u).toMatchObject({ knowledge: false, ballonomics: false, retro: false, premium: false, completionist: false, admin: false, all: false });
   });
 
   it('a full category unlocks exactly that reward', () => {
@@ -20,6 +23,7 @@ describe('reward theme unlocks', () => {
     expect(u.knowledge).toBe(false);
     expect(u.retro).toBe(false);
     expect(u.premium).toBe(false);
+    expect(u.completionist).toBe(false);
     expect(u.all).toBe(false);
   });
 
@@ -32,12 +36,25 @@ describe('reward theme unlocks', () => {
   it('a partially completed category stays locked', () => {
     const partial = BK.slice(0, BK.length - 1);
     expect(computeUnlocks({ unlockedIds: partial }).knowledge).toBe(false);
+    expect(computeUnlocks({ unlockedIds: partial }).completionist).toBe(false);
   });
 
   it('every set complete unlocks all', () => {
-    const u = computeUnlocks({ unlockedIds: [...BK, ...BONO, ...BALL, ...GEN], adminEmail: null });
-    expect(u.knowledge && u.ballonomics && u.retro && u.premium).toBe(true);
+    const u = computeUnlocks({ unlockedIds: [...BK, ...BONO, ...BALL, ...GEN, ...TH, ...SOC], adminEmail: null });
+    expect(u.knowledge && u.ballonomics && u.retro && u.premium && u.completionist).toBe(true);
     expect(u.all).toBe(true);
+  });
+
+  it('completionist stays locked until all achievements (or gen-completionist) are unlocked', () => {
+    const missingSocial = [...BK, ...BONO, ...BALL, ...GEN.filter((id) => id !== 'gen-completionist')];
+    const uPartial = computeUnlocks({ unlockedIds: missingSocial, adminEmail: null });
+    expect(uPartial.completionist).toBe(false);
+    expect(isRewardAllowed('completionist', uPartial)).toBe(false);
+
+    const complete = [...missingSocial, ...TH, ...SOC];
+    const uFull = computeUnlocks({ unlockedIds: complete, adminEmail: null });
+    expect(uFull.completionist).toBe(true);
+    expect(isRewardAllowed('completionist', uFull)).toBe(true);
   });
 
   it('admins (owner/admin roster role) unlock everything, editors do not', () => {

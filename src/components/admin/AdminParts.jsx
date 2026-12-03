@@ -904,25 +904,89 @@ const CONTENT_META = {
   maps: { label: 'Editing Map', meta: 'Map · playable stage', accent: '#4ade80' },
 };
 
-export function ContentEditor({ kind, item, form = {}, setForm, imageFile, setImageFile, onSave, onReset, saving, dirty }) {
+export function AdminImageDrop({
+  file = null,
+  imageUrl = '',
+  onChange,
+  onClear = null,
+  label = 'Drop artwork image here',
+  buttonLabel = '📸 Upload Image',
+  hint = 'Automatic cloud compression & optimization',
+  alt = 'Preview',
+}) {
   const [dragging, setDragging] = useState(false);
+  const [objectUrl, setObjectUrl] = useState('');
+
+  useEffect(() => {
+    if (!file) {
+      setObjectUrl('');
+      return undefined;
+    }
+    const url = URL.createObjectURL(file);
+    setObjectUrl(url);
+    return () => {
+      try { URL.revokeObjectURL(url); } catch { /* ignore */ }
+    };
+  }, [file]);
+
+  const previewSrc = objectUrl || imageUrl || '';
+
+  const accept = async (nextFile) => {
+    if (!nextFile?.type?.startsWith('image/')) return;
+    const compressed = await compressImage(nextFile);
+    onChange?.(compressed);
+  };
+
+  return (
+    <div
+      className={`admin-upload-zone ${dragging ? 'dragging' : ''}`}
+      onDragOver={(event) => { event.preventDefault(); setDragging(true); }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={(event) => {
+        event.preventDefault();
+        setDragging(false);
+        accept(event.dataTransfer.files?.[0]);
+      }}
+    >
+      {previewSrc ? (
+        <img src={previewSrc} alt={alt} className="admin-image-preview" />
+      ) : (
+        <strong>{label}</strong>
+      )}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center' }}>
+        <label className="admin-upload-button">
+          {buttonLabel}
+          <input type="file" accept="image/*" onChange={(event) => accept(event.target.files?.[0])} />
+        </label>
+        {(file || imageUrl) && onClear && (
+          <button type="button" className="ghost" onClick={onClear}>Clear image</button>
+        )}
+      </div>
+      {hint && <span className="admin-upload-meta">{hint}</span>}
+    </div>
+  );
+}
+
+export function ContentEditor({ kind, item, form = {}, setForm, imageFile, setImageFile, onSave, onReset, saving, dirty }) {
   const mapMode = kind === 'maps';
   const meta = CONTENT_META[kind] || { label: 'Editing Content', meta: 'Content', accent: 'var(--accent)' };
-  const previewSrc = imageFile ? URL.createObjectURL(imageFile) : form.imageUrl;
-  const accept = async (file) => {
-    if (!file?.type?.startsWith('image/')) return;
-    setImageFile(await compressImage(file)); // in-browser downscale before publish
-  };
   const chances = form.chancesText !== undefined ? form.chancesText : Object.entries(form.chances || {}).map(([key, value]) => `${key}: ${value}`).join('\n');
 
   return (
     <section className="admin-editor card">
       <EditorTitle unit={item} label={meta.label} meta={meta.meta} accent={meta.accent} dirty={dirty} />
-      <div className={`admin-upload-zone ${dragging ? 'dragging' : ''}`} onDragOver={(event) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(event) => { event.preventDefault(); setDragging(false); accept(event.dataTransfer.files?.[0]); }}>
-        {previewSrc ? <img src={previewSrc} alt="Content preview" className="admin-image-preview" /> : <strong>Drop artwork image here</strong>}
-        <label className="admin-upload-button">📸 UPLOAD IMAGE<input type="file" accept="image/*" onChange={(event) => accept(event.target.files?.[0])} /></label>
-        <span className="admin-upload-meta">Automatic cloud compression &amp; optimization</span>
-      </div>
+      <AdminImageDrop
+        file={imageFile}
+        imageUrl={form.imageUrl || ''}
+        onChange={setImageFile}
+        onClear={() => {
+          setImageFile(null);
+          setForm((p) => ({ ...p, imageUrl: '' }));
+        }}
+        label="Drop artwork image here"
+        buttonLabel="📸 UPLOAD IMAGE"
+        alt="Content preview"
+      />
       <div className="admin-form-grid">
         <AdminInput label="Display Name" value={form.name || ''} onChange={(value) => setForm((p) => ({ ...p, name: value }))} />
         {mapMode ? (

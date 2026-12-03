@@ -48,7 +48,12 @@
 
 .uv-card .unit-card-name {
   text-align: center;
-  line-height: 1.2;
+  line-height: 1.24;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: break-word;
 }
 
 .uv-card-rarity {

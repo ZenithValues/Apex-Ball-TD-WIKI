@@ -1,5 +1,5 @@
 .usp-panel {
-  width: min(860px, 100%);
+  width: min(1020px, 100%);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -168,8 +168,8 @@
 
 .usp-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(134px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 10px;
 }
 
 .usp-card {
@@ -178,6 +178,9 @@
   align-items: center;
   gap: 6px;
   padding: 12px 10px;
+  content-visibility: auto;
+  contain-intrinsic-size: 156px 156px;
+  contain: layout style;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-sm, 12px);
   background: #08080c;

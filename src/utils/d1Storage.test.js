@@ -82,7 +82,57 @@ describe('D1 storage layer', () => {
     expect(body.storage).toBe('d1');
     expect(body.d1Bound).toBe(true);
     expect(body.kvBound).toBe(true);
-    expect(body.version).toBe('2026-11-16.1');
+    expect(body.version).toBe('2026-11-16.2');
+    expect(body.d1Stats.chunkLimitChars).toBeLessThanOrEqual(800_000);
+  });
+
+  it('auto-creates missing kv and kv_chunk tables lazily on first D1 no-such-table error', async () => {
+    let tablesReady = false;
+    const rawPrepare = d1.prepare.bind(d1);
+    const lazyD1 = {
+      prepare(sql) {
+        const s = sql.replace(/\s+/g, ' ').trim();
+        if (s.startsWith('CREATE TABLE IF NOT EXISTS kv')) {
+          return { __isDdl: true };
+        }
+        return {
+          bind: (...args) => {
+            const inner = rawPrepare(sql).bind(...args);
+            return {
+              async first() {
+                if (!tablesReady) throw new Error('D1_ERROR: no such table: kv');
+                return inner.first();
+              },
+              async all() {
+                if (!tablesReady) throw new Error('D1_ERROR: no such table: kv_chunk');
+                return inner.all();
+              },
+              __exec() {
+                if (!tablesReady) throw new Error('D1_ERROR: no such table: kv');
+                return inner.__exec();
+              },
+            };
+          },
+        };
+      },
+      async batch(statements) {
+        if (statements.some((st) => st.__isDdl)) {
+          tablesReady = true;
+          return [];
+        }
+        return d1.batch(statements);
+      },
+    };
+    const seedKv = fakeKv({
+      staticOverrides: JSON.stringify({ ...BUNDLE, __v: 777 }),
+      bundleMeta: JSON.stringify({ v: 777, at: BUNDLE.timestamp }),
+    });
+    const res = await worker.fetch(new Request('https://w.dev/overrides'), { APEX_D1: lazyD1, APEX_OVERRIDES: seedKv });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.__v).toBe(777);
+    expect(tablesReady).toBe(true);
+    expect(d1.kv.has('staticOverrides')).toBe(true);
   });
 
   it('stays on KV when APEX_D1 is absent (rollback path)', async () => {

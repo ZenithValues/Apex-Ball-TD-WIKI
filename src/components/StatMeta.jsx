@@ -195,7 +195,9 @@ export function TermTip({ term, children, className = '', icon = true }) {
   const tip = TERM_TIPS[term];
   const triggerRef = useRef(null);
   const popRef = useRef(null);
+  const openScrollYRef = useRef(0);
   const [open, setOpen] = useState(false);
+  const [pinned, setPinned] = useState(false);
   const [coords, setCoords] = useState(null);
 
   const place = useCallback(() => {
@@ -223,33 +225,46 @@ export function TermTip({ term, children, className = '', icon = true }) {
   }, []);
 
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!open) return undefined;
     place();
-    // Second pass once the real box size is known (text length varies).
     const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(place) : null;
     return () => { if (raf) cancelAnimationFrame(raf); };
   }, [open, place]);
 
   useEffect(() => {
     if (!open) return undefined;
+    openScrollYRef.current = window.scrollY || 0;
     const close = (event) => {
       if (triggerRef.current?.contains(event.target)) return;
       if (popRef.current?.contains(event.target)) return;
+      setPinned(false);
       setOpen(false);
     };
-    const onKey = (event) => { if (event.key === 'Escape') setOpen(false); };
-    const onScroll = () => setOpen(false);
+    const onKey = (event) => {
+      if (event.key === 'Escape') {
+        setPinned(false);
+        setOpen(false);
+      }
+    };
+    const onScroll = () => {
+      if (Math.abs((window.scrollY || 0) - openScrollYRef.current) > 28) {
+        setPinned(false);
+        setOpen(false);
+      } else {
+        place();
+      }
+    };
     document.addEventListener('pointerdown', close, true);
     document.addEventListener('keydown', onKey);
-    window.addEventListener('scroll', onScroll, true);
-    window.addEventListener('resize', onScroll);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     return () => {
       document.removeEventListener('pointerdown', close, true);
       document.removeEventListener('keydown', onKey);
-      window.removeEventListener('scroll', onScroll, true);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, [open]);
+  }, [open, place]);
 
   if (!tip) return <span className={className}>{children}</span>;
   const title = TERM_TITLES[term] || children;
@@ -279,18 +294,35 @@ export function TermTip({ term, children, className = '', icon = true }) {
     )
     : null;
 
+  const toggleTap = (event) => {
+    event.stopPropagation();
+    event.preventDefault();
+    setPinned((wasPinned) => {
+      const next = !wasPinned;
+      setOpen(next);
+      return next;
+    });
+  };
+
   return (
     <>
       <span
         ref={triggerRef}
         className={`term-tip ${className}`.trim()}
+        role="button"
         tabIndex={0}
+        aria-expanded={open}
         aria-label={`${children} — ${tip}`}
-        aria-describedby={undefined}
-        onMouseEnter={() => setOpen(true)}
-        onMouseLeave={() => setOpen(false)}
+        onMouseEnter={() => { if (!pinned) setOpen(true); }}
+        onMouseLeave={() => { if (!pinned) setOpen(false); }}
         onFocus={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
+        onBlur={() => { if (!pinned) setOpen(false); }}
+        onClick={toggleTap}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            toggleTap(event);
+          }
+        }}
         style={TERM_ACCENTS[term] ? { '--tip-accent': TERM_ACCENTS[term] } : undefined}
       >
         {icon && <StatIcon name={term} />}

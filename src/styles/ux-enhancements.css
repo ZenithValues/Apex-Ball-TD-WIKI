@@ -137,7 +137,8 @@ html[data-accent-links="true"] .page-content a:not(.btn):not(.button-link):not(.
 
 /* ============================================================
    DYNAMIC CARD GLOW & ANIMATION SPEED CONSUMERS
-   Uses --theme-glow-alpha, --theme-vfx, --glow-soft, --anim-speed, --theme-speed.
+   Card Glow strictly uses the active Theme accent (--accent) so changing theme
+   color always updates card aura glow sitewide.
    ============================================================ */
 html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .card,
 html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .theme-section-card,
@@ -148,10 +149,11 @@ html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .entity-ca
 html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .unit-card,
 html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .uv-card {
   box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.55),
-    0 0 calc(30px * var(--theme-glow-alpha, 0.18) * var(--theme-vfx, 1)) color-mix(in srgb, var(--rarity-glow, var(--accent, #ffffff)) calc(var(--theme-glow-alpha, 0.18) * var(--theme-vfx, 1) * 44%), transparent),
+    0 12px 30px rgba(0, 0, 0, 0.52),
+    0 0 calc(28px * var(--theme-glow-alpha, 0.22) * var(--theme-vfx, 1)) color-mix(in srgb, var(--accent, #ffffff) calc(var(--theme-glow-alpha, 0.22) * var(--theme-vfx, 1) * 58%), transparent),
     var(--surface-refraction);
-  transition-duration: calc(220ms * var(--anim-speed, 1));
+  transition-property: transform, border-color, background-color, opacity;
+  transition-duration: calc(200ms * var(--anim-speed, 1));
 }
 
 html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .card:hover,
@@ -160,9 +162,10 @@ html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .mg-card:h
 html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .entity-card:hover,
 html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .unit-card:hover,
 html:not([data-shadow-depth="flat"]):not([data-high-contrast="true"]) .uv-card:hover {
+  border-color: color-mix(in srgb, var(--accent, #ffffff) calc(45% + var(--theme-glow-alpha, 0.22) * 85%), var(--border, #222));
   box-shadow:
-    0 18px 42px rgba(0, 0, 0, 0.72),
-    0 0 calc(46px * var(--theme-glow-alpha, 0.18) * var(--theme-vfx, 1)) color-mix(in srgb, var(--rarity-glow, var(--accent, #ffffff)) calc(var(--theme-glow-alpha, 0.18) * var(--theme-vfx, 1) * 65%), transparent),
+    0 16px 38px rgba(0, 0, 0, 0.68),
+    0 0 calc(38px * var(--theme-glow-alpha, 0.22) * var(--theme-vfx, 1)) color-mix(in srgb, var(--accent, #ffffff) calc(var(--theme-glow-alpha, 0.22) * var(--theme-vfx, 1) * 78%), transparent),
     var(--surface-refraction-strong);
 }
 
@@ -357,23 +360,23 @@ textarea,
 
 .admin-stat-card,
 .log-stat {
-  animation: apex-fade-up 0.4s var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)) both;
+  animation: apex-fade-up calc(0.4s / var(--theme-speed, 1)) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)) both;
 }
-.admin-stat-card:nth-child(2), .log-stat:nth-child(2) { animation-delay: 0.04s; }
-.admin-stat-card:nth-child(3), .log-stat:nth-child(3) { animation-delay: 0.08s; }
-.admin-stat-card:nth-child(4), .log-stat:nth-child(4) { animation-delay: 0.12s; }
-.admin-stat-card:nth-child(5), .log-stat:nth-child(5) { animation-delay: 0.16s; }
-.admin-stat-card:nth-child(6), .log-stat:nth-child(6) { animation-delay: 0.2s; }
-.admin-stat-card:nth-child(7), .log-stat:nth-child(7) { animation-delay: 0.24s; }
-.admin-stat-card:nth-child(8), .log-stat:nth-child(8) { animation-delay: 0.28s; }
+.admin-stat-card:nth-child(2), .log-stat:nth-child(2) { animation-delay: calc(0.04s / var(--theme-speed, 1)); }
+.admin-stat-card:nth-child(3), .log-stat:nth-child(3) { animation-delay: calc(0.08s / var(--theme-speed, 1)); }
+.admin-stat-card:nth-child(4), .log-stat:nth-child(4) { animation-delay: calc(0.12s / var(--theme-speed, 1)); }
+.admin-stat-card:nth-child(5), .log-stat:nth-child(5) { animation-delay: calc(0.16s / var(--theme-speed, 1)); }
+.admin-stat-card:nth-child(6), .log-stat:nth-child(6) { animation-delay: calc(0.2s / var(--theme-speed, 1)); }
+.admin-stat-card:nth-child(7), .log-stat:nth-child(7) { animation-delay: calc(0.24s / var(--theme-speed, 1)); }
+.admin-stat-card:nth-child(8), .log-stat:nth-child(8) { animation-delay: calc(0.28s / var(--theme-speed, 1)); }
 
 .admin-log-entry {
-  animation: apex-fade-up 0.32s var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)) both;
+  animation: apex-fade-up calc(0.32s / var(--theme-speed, 1)) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)) both;
 }
 
 .announcement-banner,
 .ann-preview {
-  animation: apex-slide-down 0.32s var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)) both;
+  animation: apex-slide-down calc(0.32s / var(--theme-speed, 1)) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)) both;
 }
 
 .admin-quick-btn,

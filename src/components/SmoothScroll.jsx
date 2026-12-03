@@ -89,11 +89,60 @@ export default function SmoothScroll({ children }) {
     });
     lenisRef.current = lenis;
     window.__apexLenis = lenis;
-    let rafId;
-    const raf = (time) => { lenis.raf(time); rafId = requestAnimationFrame(raf); };
-    rafId = requestAnimationFrame(raf);
+
+    // Demand-driven ticker: sleep completely at rest so idle pages execute zero RAF frames.
+    let rafId = 0;
+    let lastActiveAt = performance.now();
+    const stopRaf = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+    const wake = () => {
+      lastActiveAt = performance.now();
+      if (!rafId && !document.hidden) rafId = requestAnimationFrame(raf);
+    };
+    const raf = (time) => {
+      rafId = 0;
+      lenis.raf(time);
+      const stillMoving = Boolean(lenis.isScrolling) || Math.abs(lenis.velocity || 0) > 0.005;
+      if (!document.hidden && (stillMoving || (time - lastActiveAt) < 160)) {
+        rafId = requestAnimationFrame(raf);
+      }
+    };
+
+    const origScrollTo = lenis.scrollTo.bind(lenis);
+    lenis.scrollTo = (...args) => {
+      wake();
+      return origScrollTo(...args);
+    };
+
+    const onScrollKey = (event) => {
+      if (event.key === 'PageDown' || event.key === 'PageUp' || event.key === 'Home' || event.key === 'End' || event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === ' ') {
+        wake();
+      }
+    };
+    const onVisibility = () => {
+      if (document.hidden) stopRaf();
+    };
+
+    window.addEventListener('wheel', wake, { passive: true });
+    window.addEventListener('touchstart', wake, { passive: true });
+    window.addEventListener('pointerdown', wake, { passive: true });
+    window.addEventListener('scroll', wake, { passive: true });
+    window.addEventListener('keydown', onScrollKey, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
+    lenis.on('scroll', wake);
+
     return () => {
-      cancelAnimationFrame(rafId);
+      stopRaf();
+      window.removeEventListener('wheel', wake);
+      window.removeEventListener('touchstart', wake);
+      window.removeEventListener('pointerdown', wake);
+      window.removeEventListener('scroll', wake);
+      window.removeEventListener('keydown', onScrollKey);
+      document.removeEventListener('visibilitychange', onVisibility);
       lenis.destroy();
       lenisRef.current = null;
       if (window.__apexLenis === lenis) delete window.__apexLenis;
@@ -103,10 +152,12 @@ export default function SmoothScroll({ children }) {
   useEffect(() => {
     const lenis = lenisRef.current;
     if (!lenis) return undefined;
-    lenis.scrollTo(0, { immediate: true });
+    if (!location.hash) {
+      lenis.scrollTo(0, { immediate: true });
+    }
     const timer = setTimeout(() => lenis.resize(), 140);
     return () => clearTimeout(timer);
-  }, [location.pathname]);
+  }, [location.pathname, location.hash]);
 
   // Cursor glow is deliberately very faint, and inactive for touch/reduced motion.
   useEffect(() => {

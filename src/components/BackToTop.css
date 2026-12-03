@@ -2,7 +2,7 @@
   position: fixed;
   right: 18px;
   bottom: calc(env(safe-area-inset-bottom) + 66px);
-  z-index: 85;
+  z-index: var(--z-fab, 88);
   width: 42px;
   height: 42px;
   border-radius: 50%;

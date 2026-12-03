@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { pushKvEntry, deleteKvEntry } from '../../utils/apexClient';
 import { uploadUnitImage } from '../../utils/adminImage';
-import { compressImage } from '../../utils/adminSafety';
 import { useData } from '../../context/DataContext';
 import { slugify } from '../../utils/slug';
 import { ITEM_ARTIFACTS, ITEM_CURRENCIES } from '../../data/taxonomy';
 import { publicDisplayName } from '../../utils/publicName';
 import { isEntryDocumented } from '../../utils/documented';
 import Dropdown from '../Dropdown';
+import { AdminImageDrop } from './AdminParts';
 import './ItemFamilyEditor.css';
 
 /**
@@ -115,7 +115,6 @@ export default function ItemFamilyEditor({ family = 'Artifact', session = null }
   const [note, setNote] = useState('');
   const [imageFile, setImageFile] = useState(null);
   const [imageUrl, setImageUrl] = useState('');
-  const [dragging, setDragging] = useState(false);
 
   // KV rows for this family, merged with the built-in list (KV always wins).
   const rows = useMemo(() => {
@@ -163,12 +162,6 @@ export default function ItemFamilyEditor({ family = 'Artifact', session = null }
     setImageUrl('');
     setNote('');
   }, [family]);
-
-  async function acceptImage(file) {
-    if (!file?.type?.startsWith('image/')) return;
-    setImageFile(await compressImage(file)); // downscale before it ever hits the DB
-    setNote('');
-  }
 
   function set(key, value) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -289,36 +282,15 @@ export default function ItemFamilyEditor({ family = 'Artifact', session = null }
           {selected ? `EDITING · ${selected}` : `NEW ${config.title.toUpperCase()}`}
         </p>
 
-        <div className={`admin-upload-zone${dragging ? ' dragging' : ''}`}
-          onDragOver={(event) => { event.preventDefault(); setDragging(true); }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={(event) => { event.preventDefault(); setDragging(false); acceptImage(event.dataTransfer.files?.[0]); }}
-        >
-          {(imageFile ? URL.createObjectURL(imageFile) : imageUrl)
-            ? <img src={imageFile ? URL.createObjectURL(imageFile) : imageUrl} alt={`${config.title} artwork`} className="admin-image-preview" />
-            : <strong>Drop {config.title.toLowerCase()} artwork here</strong>}
-          <label className="admin-upload-button">
-            📸 UPLOAD IMAGE
-            <input
-              type="file"
-              accept="image/*"
-              aria-label={`Upload ${config.title.toLowerCase()} artwork`}
-              onChange={(event) => acceptImage(event.target.files?.[0])}
-            />
-          </label>
-          <span className="admin-upload-meta">
-            Automatic cloud compression &amp; optimization
-          </span>
-          {(imageFile || imageUrl) && (
-            <button
-              type="button"
-              className="itf-clear-image"
-              onClick={() => { setImageFile(null); setImageUrl(''); }}
-            >
-              Remove artwork
-            </button>
-          )}
-        </div>
+        <AdminImageDrop
+          file={imageFile}
+          imageUrl={imageUrl}
+          onChange={(file) => { setImageFile(file); setNote(''); }}
+          onClear={() => { setImageFile(null); setImageUrl(''); }}
+          label={`Drop ${config.title.toLowerCase()} artwork here`}
+          buttonLabel="📸 UPLOAD IMAGE"
+          alt={`${config.title} artwork`}
+        />
 
         <div className="admin-form-grid">
           {config.fields.map(([key, label, type]) => (

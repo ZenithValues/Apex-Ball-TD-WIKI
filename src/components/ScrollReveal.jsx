@@ -17,8 +17,10 @@ export const REVEAL_SELECTOR = [
   '.landing-hero-strip img',
 ].join(', ');
 
-// Content is never hidden while JS loads. Discover only newly mounted
-// subtrees, instead of rescanning the whole app on every unrelated mutation.
+const IGNORED_ANCESTORS = '.dd-menu, .term-tip-pop, .spot-layer, .cmd-overlay, .unit-lightbox-backdrop';
+
+// Lightweight IntersectionObserver reveal — avoids full-tree getBoundingClientRect()
+// scans on unrelated DOM updates so huge grids stay silky at 2K.
 export default function ScrollReveal() {
   const { pathname } = useLocation();
   const motionAllowed = useMotionPreference();
@@ -28,22 +30,25 @@ export default function ScrollReveal() {
     const added = new Set();
     const removed = new Set();
     let frame = 0;
-    // Container for walking + mutations. The IntersectionObserver itself
-    // watches the VIEWPORT (no `root`) so targets reveal as they cross
-    // into view, not the moment they mount.
     const root = document.getElementById('root') || document.body;
-    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('scroll-revealed');
-        observer.unobserve(entry.target);
-        watched.delete(entry.target);
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('scroll-revealed');
+          observer.unobserve(entry.target);
+          watched.delete(entry.target);
+        }
       }
-    }), { threshold: 0.2, rootMargin: '0px 0px -6% 0px' });
+    }, { threshold: 0.08, rootMargin: '80px 0px 80px 0px' });
 
     const walk = (node, visit) => {
-      if (node.nodeType !== 1) return;
+      if (!node || node.nodeType !== 1) return;
+      if (node.closest?.(IGNORED_ANCESTORS)) return;
       if (node.matches(REVEAL_SELECTOR)) visit(node);
-      node.querySelectorAll(REVEAL_SELECTOR).forEach(visit);
+      if (node.childElementCount > 0) {
+        node.querySelectorAll(REVEAL_SELECTOR).forEach(visit);
+      }
     };
     const observe = (node) => {
       if (!node.isConnected || node.classList.contains('scroll-revealed') || watched.has(node)) return;
@@ -51,7 +56,7 @@ export default function ScrollReveal() {
       observer.observe(node);
     };
     const unobserve = (node) => {
-      if (!node.isConnected || !watched.has(node)) return;
+      if (!watched.has(node)) return;
       observer.unobserve(node);
       watched.delete(node);
     };
@@ -62,36 +67,26 @@ export default function ScrollReveal() {
       removed.clear();
       added.clear();
     };
-    // IntersectionObserver alone never fired for above-the-fold nodes in
-    // some layouts (they were already intersecting before observation).
-    const revealInViewport = () => {
-      root.querySelectorAll(REVEAL_SELECTOR).forEach((node) => {
-        if (node.classList.contains('scroll-revealed')) return;
-        const rect = node.getBoundingClientRect();
-        if (rect.top < window.innerHeight * 0.95 && rect.bottom > 0) {
-          node.classList.add('scroll-revealed');
-          observer.unobserve(node);
-          watched.delete(node);
-        }
-      });
-    };
+
     walk(root, observe);
-    window.requestAnimationFrame(revealInViewport);
-    const revealTimer = window.setTimeout(revealInViewport, 350);
+
     const mutations = new MutationObserver((records) => {
-      records.forEach((record) => {
-        record.addedNodes.forEach((node) => { if (node.nodeType === 1) added.add(node); });
-        record.removedNodes.forEach((node) => { if (node.nodeType === 1) removed.add(node); });
-      });
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (node.nodeType === 1) added.add(node);
+        }
+        for (const node of record.removedNodes) {
+          if (node.nodeType === 1) removed.add(node);
+        }
+      }
       if ((added.size || removed.size) && !frame) {
-        frame = requestAnimationFrame(() => { flush(); revealInViewport(); });
+        frame = requestAnimationFrame(flush);
       }
     });
     mutations.observe(root, { childList: true, subtree: true });
     return () => {
       mutations.disconnect();
       observer.disconnect();
-      window.clearTimeout(revealTimer);
       if (frame) cancelAnimationFrame(frame);
     };
   }, [pathname, motionAllowed]);

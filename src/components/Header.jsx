@@ -327,6 +327,7 @@ export default function Header() {
                       to={link.to}
                       aria-current={matches ? 'page' : undefined}
                       className={matches ? 'nav-item active' : 'nav-item'}
+                      data-tutorial-target={link.to === '/wiki' ? 'nav-wiki' : link.to === '/values' ? 'nav-values' : undefined}
                       onFocus={() => prefetchRoute(link.to)}
                       onClick={() => setOpenDropdown(null)}
                     >
@@ -409,6 +410,7 @@ export default function Header() {
             <button
               type="button"
               className={`header-action-btn header-theme-btn${themePopOpen ? ' is-open' : ''}`}
+              data-tutorial-target="theme-switcher"
               onClick={() => {
                 setOpenDropdown(null);
                 setThemePopOpen((v) => !v);

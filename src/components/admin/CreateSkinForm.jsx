@@ -4,6 +4,7 @@ import { uploadUnitImage } from '../../utils/adminImage';
 import { compressImage } from '../../utils/adminSafety';
 import { SKIN_CATEGORIES } from '../../data/taxonomy';
 import Dropdown from '../Dropdown';
+import { AdminImageDrop } from './AdminParts';
 
 // Create a REAL skin — stored as a WIKI row with kind:'skin' so it shows on
 // the skins pages without polluting unit lists.
@@ -48,10 +49,16 @@ export default function CreateSkinForm({ session, onCreate, saving, existingSlug
         <span>Description</span>
         <textarea className="admin-textarea" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Short skin description…" />
       </label>
-      <label className="admin-field full admin-upload-button">
-        🖼️ Skin Image (optional)
-        <input type="file" accept="image/*" onChange={async (e) => { if (e.target.files?.[0]) setImageFile(await compressImage(e.target.files[0])); }} />
-      </label>
+      <div className="admin-field full">
+        <AdminImageDrop
+          file={imageFile}
+          onChange={setImageFile}
+          onClear={() => setImageFile(null)}
+          label="Skin artwork (optional)"
+          buttonLabel="🖼️ Skin Image"
+          alt="New skin preview"
+        />
+      </div>
       <div className="admin-field full">
         <button type="submit" className="filled" disabled={saving}>🎨 Create Skin</button>
       </div>

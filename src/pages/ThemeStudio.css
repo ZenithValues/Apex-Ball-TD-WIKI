@@ -6,11 +6,11 @@
 .ts-hero {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
   border-radius: var(--radius-xl, 24px);
   background:
     radial-gradient(120% 160% at 8% 0%, color-mix(in srgb, var(--accent, #fff) 22%, transparent), transparent 55%),
-    linear-gradient(135deg, #12141c 0%, #0b0c12 70%);
+    linear-gradient(135deg, var(--bg-card, #12141c) 0%, var(--bg, #0b0c12) 70%);
   padding: 40px 36px 34px;
   min-height: 232px;
   display: flex;
@@ -56,8 +56,8 @@
   gap: 6px;
   padding: 8px 13px;
   border-radius: var(--radius-pill, 999px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(10, 12, 18, 0.8);
+  border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.14));
+  background: color-mix(in srgb, var(--bg-elevated, #101218) 88%, transparent);
   color: var(--text);
   font-family: inherit;
   font-size: 0.75rem;
@@ -67,7 +67,7 @@
 }
 .ts-tool-btn:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--accent, #fff) 60%, transparent);
-  background: rgba(20, 24, 34, 0.92);
+  background: var(--bg-card-hover, rgba(20, 24, 34, 0.92));
 }
 .ts-tool-btn:disabled {
   opacity: 0.38;
@@ -139,8 +139,8 @@
   text-align: left;
   padding: 13px 16px;
   border-radius: var(--radius, 14px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: #0e1016;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+  background: var(--bg-card, #0e1016);
   color: var(--text-dim, #9aa3ae);
   font-family: inherit;
   font-size: 0.85rem;
@@ -160,12 +160,12 @@
 }
 .ts-tab-label { font-size: 0.86rem; color: inherit; }
 .theme-studio-tabs button:hover {
-  background: #14171f;
+  background: var(--bg-card-hover, #14171f);
   color: var(--text, #fff);
-  border-color: rgba(255, 255, 255, 0.22);
+  border-color: var(--border-strong, rgba(255, 255, 255, 0.22));
 }
 .theme-studio-tabs button.active {
-  background: color-mix(in srgb, var(--accent, #fff) 16%, #0e1016);
+  background: color-mix(in srgb, var(--accent, #fff) 16%, var(--bg-card, #0e1016));
   border-color: color-mix(in srgb, var(--accent, #fff) 65%, transparent);
   color: var(--text, #fff);
   box-shadow: inset 3px 0 0 var(--accent, #fff), 0 10px 26px -18px color-mix(in srgb, var(--accent, #fff) 80%, transparent);
@@ -203,8 +203,8 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
 .theme-studio-controls { counter-reset: ts-card; }
 .theme-section-card {
   position: relative;
-  background: #11141b;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: var(--bg-card, #11141b);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.09));
   border-radius: var(--radius-lg, 18px);
   padding: 26px 26px 24px;
   display: flex;
@@ -273,8 +273,8 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
   max-width: 240px;
   padding: 8px 12px;
   border-radius: var(--radius-sm, 10px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #0a0c11;
+  border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.14));
+  background: var(--bg-elevated, #0a0c11);
   color: var(--text);
   font-family: inherit;
   font-size: 0.8rem;
@@ -314,8 +314,8 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
   gap: 9px;
   min-height: 40px;
   padding: 9px 13px;
-  background: #0b0d12;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--bg-elevated, #0b0d12);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
   border-radius: var(--radius, 12px) !important;
   color: var(--text-dim, #9aa3ae);
   font-family: inherit;
@@ -331,12 +331,12 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
 }
 .preset-chip:hover {
   border-color: color-mix(in srgb, var(--accent, #fff) 55%, transparent);
-  background: #14171f;
+  background: var(--bg-card-hover, #14171f);
   color: var(--text, #fff);
 }
 .preset-chip.active {
   border-color: var(--accent, #fff);
-  background: color-mix(in srgb, var(--accent, #fff) 14%, #0b0d12);
+  background: color-mix(in srgb, var(--accent, #fff) 14%, var(--bg-elevated, #0b0d12));
   color: var(--text, #fff);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent, #fff) 40%, transparent);
 }
@@ -380,8 +380,8 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
   border-radius: var(--radius-pill, 999px);
   font-size: 0.72rem;
   font-weight: 700;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: #0a0c11;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+  background: var(--bg-elevated, #0a0c11);
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
 }
@@ -408,8 +408,8 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #0a0c11;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--bg-elevated, #0a0c11);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
   border-radius: var(--radius-sm, 12px);
   padding: 6px 10px;
 }
@@ -460,8 +460,8 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
   color: var(--text, #fff);
   font-variant-numeric: tabular-nums;
   font-size: 0.84rem;
-  background: #0a0c11;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--bg-elevated, #0a0c11);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
   border-radius: 999px;
   padding: 3px 10px;
 }
@@ -472,7 +472,7 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
   appearance: none;
   -webkit-appearance: none;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent, #4d9dff), color-mix(in srgb, var(--accent, #4d9dff) 30%, #0a0c11));
+  background: linear-gradient(90deg, var(--accent, #4d9dff), color-mix(in srgb, var(--accent, #4d9dff) 30%, var(--bg-elevated, #0a0c11)));
   outline: none;
   cursor: pointer;
   accent-color: var(--accent);
@@ -515,8 +515,8 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
   font-weight: 800;
   font-size: 0.78rem;
   cursor: pointer;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #0b0d12;
+  border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.14));
+  background: var(--bg-elevated, #0b0d12);
   color: var(--text);
   display: inline-flex;
   align-items: center;
@@ -528,7 +528,7 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
 }
 .theme-btn:hover {
   border-color: color-mix(in srgb, var(--accent, #fff) 60%, transparent);
-  background: #14171f;
+  background: var(--bg-card-hover, #14171f);
 }
 .theme-btn.primary {
   background: var(--accent);
@@ -548,8 +548,8 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
   flex: 1 1 200px;
   padding: 10px 13px;
   border-radius: var(--radius-sm, 11px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #0a0c11;
+  border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.14));
+  background: var(--bg-elevated, #0a0c11);
   color: var(--text);
   font-family: inherit;
   font-size: 0.82rem;
@@ -566,8 +566,8 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
   gap: 12px;
   padding: 10px 14px;
   border-radius: var(--radius-sm, 12px);
-  background: #0a0c11;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--bg-elevated, #0a0c11);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
 }
 .ts-vault-swatches {
   display: flex;
@@ -610,8 +610,8 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
 .theme-import-box textarea {
   width: 100%;
   height: 92px;
-  background: #0a0c11;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--bg-elevated, #0a0c11);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
   border-radius: var(--radius, 13px);
   padding: 12px;
   color: var(--text);
@@ -629,8 +629,8 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
   margin: 2px 0;
   padding: 12px 14px;
   border-radius: var(--radius, 13px);
-  border: 1px dashed rgba(255, 255, 255, 0.16);
-  background: #0c0e13;
+  border: 1px dashed var(--border-strong, rgba(255, 255, 255, 0.16));
+  background: var(--bg-elevated, #0c0e13);
 }
 .theme-quick-label {
   font-size: 0.7rem;
@@ -649,7 +649,7 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.15, 1), box-shadow 0.3s ease;
 }
 .accent-swatch:hover { transform: scale(1.12); box-shadow: 0 0 14px color-mix(in srgb, currentColor 65%, transparent); }
-.accent-swatch.active { box-shadow: 0 0 0 2px #05070b, 0 0 0 4px #ffffff; transform: scale(1.08); }
+.accent-swatch.active { box-shadow: 0 0 0 2px var(--bg, #05070b), 0 0 0 4px var(--text, #ffffff); transform: scale(1.08); }
 
 /* ---- Live Preview Sandbox ------------------------------------------------ */
 .ts-preview-head {
@@ -663,8 +663,8 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
   gap: 5px;
   padding: 4px;
   border-radius: var(--radius-sm, 11px);
-  background: #0a0c11;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--bg-elevated, #0a0c11);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
 }
 .ts-preview-tabs button {
   padding: 6px 4px;

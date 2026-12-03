@@ -69,12 +69,16 @@ export function initHeaderSpotlight() {
       }
       return p;
     };
+    let moving = false;
     const applyTrail = (key, lag) => {
       const p = trailAt(lag);
       if (!p) return;
       const prev = trailPos[key] || p;
-      const nx = prev.x + (p.x - prev.x) * 0.15;
-      const ny = prev.y + (p.y - prev.y) * 0.15;
+      const dx = p.x - prev.x;
+      const dy = p.y - prev.y;
+      if (Math.abs(dx) > 0.25 || Math.abs(dy) > 0.25) moving = true;
+      const nx = prev.x + dx * 0.15;
+      const ny = prev.y + dy * 0.15;
       trailPos[key] = { x: nx, y: ny };
       layer.style.setProperty(`--${key}x`, `${nx}px`);
       layer.style.setProperty(`--${key}y`, `${ny}px`);
@@ -82,7 +86,9 @@ export function initHeaderSpotlight() {
     applyTrail('t1', TRAIL_LAG_MS[0]);
     applyTrail('t2', TRAIL_LAG_MS[1]);
     while (history.length && now - history[0].t > 1400) history.shift();
-    raf = requestAnimationFrame(wave);
+    if (moving || (history.length && now - history[history.length - 1].t < 320)) {
+      raf = requestAnimationFrame(wave);
+    }
   };
 
   const track = (event) => {

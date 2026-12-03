@@ -135,7 +135,7 @@ export default function UnitValueDetail() {
               — just put everything like the Value Pillows, and remove the
               subtext on the right side." One pillow, no panel headings, no
               right-hand notes: exactly what the card shows. */}
-          <section className="vud-panel vud-pillow-panel" aria-label="Market value">
+          <section id="market-value" className="vud-panel vud-pillow-panel" aria-label="Market value">
             <ValuePillow unit={unit} className="uv-pillow-detail" />
           </section>
 

@@ -1,35 +1,70 @@
-/* Non-blocking first-run helper. The wrapper deliberately ignores pointer
-   events so the site underneath stays 100% usable; only the card is clickable. */
-.apex-guide-wrap {
+/* Interactive Page Spotlight Tutorial — blocks clicks outside the
+   highlighted target while keeping the active element clickable. */
+.apex-spotlight-root {
   position: fixed;
   inset: 0;
-  z-index: 50;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  padding: 20px;
+  z-index: var(--z-modal, 130);
   pointer-events: none;
 }
 
+.apex-spotlight-blocker {
+  position: fixed;
+  pointer-events: auto;
+  background: rgba(2, 4, 9, 0.72);
+  cursor: not-allowed;
+}
+
+.apex-spotlight-blocker.apex-spotlight-full {
+  inset: 0;
+}
+
+.apex-spotlight-ring {
+  position: fixed;
+  pointer-events: none;
+  border-radius: var(--radius-sm, 12px);
+  border: 2px solid var(--accent, #7cc4ff);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--accent, #7cc4ff) 25%, transparent),
+    0 0 28px color-mix(in srgb, var(--accent, #7cc4ff) 42%, transparent);
+  transition:
+    top calc(240ms / var(--theme-speed, 1)) var(--ease-out, ease-out),
+    left calc(240ms / var(--theme-speed, 1)) var(--ease-out, ease-out),
+    width calc(240ms / var(--theme-speed, 1)) var(--ease-out, ease-out),
+    height calc(240ms / var(--theme-speed, 1)) var(--ease-out, ease-out);
+}
+
 .apex-guide-card {
-  width: min(370px, calc(100vw - 32px));
-  max-height: min(78vh, 620px);
+  position: fixed;
+  width: min(370px, calc(100vw - 24px));
+  max-height: min(78vh, 560px);
   overflow: auto;
   pointer-events: auto;
-  background: linear-gradient(180deg, rgba(30, 30, 38, 0.96), rgba(8, 8, 12, 0.98));
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg-elevated, #181a24) 97%, transparent), color-mix(in srgb, var(--bg-card, #0a0b10) 99%, transparent));
+  border: 1px solid color-mix(in srgb, var(--accent, #7cc4ff) 45%, rgba(255, 255, 255, 0.16));
   border-radius: var(--radius-lg, 18px);
   padding: 20px 20px 16px;
   text-align: left;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.85);
   font-family: var(--font, 'Montserrat', system-ui, sans-serif);
-  color: #fff;
-  animation: apex-guide-in 420ms cubic-bezier(.2, .7, .2, 1) both;
+  color: var(--text, #fff);
+  animation: apex-guide-in calc(280ms / var(--theme-speed, 1)) cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.apex-guide-card.is-centered {
+  top: 50%;
+  left: 50%;
+  transform: translate3d(-50%, -50%, 0);
+  animation: apex-guide-center-in calc(280ms / var(--theme-speed, 1)) cubic-bezier(.2, .7, .2, 1) both;
 }
 
 @keyframes apex-guide-in {
-  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes apex-guide-center-in {
+  from { opacity: 0; transform: translate3d(-50%, calc(-50% + 12px), 0); }
+  to { opacity: 1; transform: translate3d(-50%, -50%, 0); }
 }
 
 .apex-guide-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
@@ -37,33 +72,57 @@
 .apex-guide-head h2 { margin: 4px 0 0; font-size: 17px; font-weight: 900; letter-spacing: -0.02em; }
 .apex-guide-close {
   flex: none; width: 28px; height: 28px; border-radius: var(--radius-xs, 8px); cursor: pointer;
-  border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.05);
-  color: #fff; font-size: 12px; line-height: 1;
+  border: 1px solid var(--border, rgba(255,255,255,0.16)); background: rgba(255,255,255,0.06);
+  color: var(--text, #fff); font-size: 12px; line-height: 1;
 }
 .apex-guide-close:hover { background: rgba(255,255,255,0.14); }
-.apex-guide-intro { margin: 10px 0 14px; font-size: 12px; line-height: 1.55; color: #a9a9b6; }
-
-.apex-guide-links { display: grid; gap: 8px; }
-.apex-guide-link {
-  display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 10px;
-  padding: 10px 12px; border-radius: var(--radius-sm, 11px); text-decoration: none; color: #fff;
-  border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.035);
-  transition: transform 220ms var(--ease-out), background-color 220ms var(--ease-out), border-color 220ms var(--ease-out);
+.apex-guide-intro { margin: 10px 0 8px; font-size: 12.5px; line-height: 1.55; color: var(--text-dim, #b8b8c6); }
+.apex-guide-hint {
+  margin: 0 0 10px;
+  padding: 7px 10px;
+  border-radius: var(--radius-xs, 8px);
+  background: color-mix(in srgb, var(--accent, #7cc4ff) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent, #7cc4ff) 28%, transparent);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text, #fff);
 }
-.apex-guide-link:hover { transform: translate3d(0, -2px, 0); background: rgba(255,255,255,0.09); border-color: var(--accent, #7cc4ff); }
-.apex-guide-link-icon { font-size: 18px; }
-.apex-guide-link strong { display: block; font-size: 12.5px; font-weight: 800; }
-.apex-guide-link small { display: block; font-size: 10.5px; color: #9494a2; line-height: 1.35; }
 
-.apex-guide-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; }
+.apex-guide-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 6px; }
+.apex-guide-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 11px; border-radius: var(--radius-sm, 11px); text-decoration: none; color: var(--text, #fff);
+  border: 1px solid var(--border, rgba(255,255,255,0.12)); background: rgba(255,255,255,0.04);
+  font-size: 12px; font-weight: 800;
+  transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out);
+}
+.apex-guide-link:hover { transform: translate3d(0, -1px, 0); border-color: var(--accent, #7cc4ff); }
+.apex-guide-link-icon { font-size: 15px; }
+
+.apex-guide-dots { display: flex; gap: 6px; margin-top: 12px; }
+.apex-guide-dot { width: 16px; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); transition: background-color 180ms ease, width 180ms ease; }
+.apex-guide-dot.active { width: 26px; background: var(--accent, #7cc4ff); }
+
+.apex-guide-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.apex-guide-foot-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .apex-guide-dismiss {
-  border: 0; background: none; color: #a9a9b6; cursor: pointer;
+  border: 0; background: none; color: var(--text-dim, #a9a9b6); cursor: pointer;
   font-size: 11px; font-weight: 700; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px;
 }
-.apex-guide-foot a { font-size: 11px; font-weight: 700; color: var(--accent, #7cc4ff); text-decoration: none; }
-
-@media (max-width: 600px) {
-  .apex-guide-wrap { padding: 12px; align-items: flex-end; justify-content: center; }
-  .apex-guide-card { width: 100%; }
+.apex-guide-extra { font-size: 11px; font-weight: 700; color: var(--accent, #7cc4ff); text-decoration: none; }
+.apex-guide-nav { display: flex; align-items: center; gap: 6px; }
+.apex-guide-btn {
+  min-height: 32px;
+  padding: 6px 13px;
+  border-radius: var(--radius-xs, 8px);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1px solid var(--border, rgba(255,255,255,0.16));
 }
-html[data-motion="off"] .apex-guide-card { animation: none; }
+.apex-guide-btn.secondary { background: rgba(255,255,255,0.06); color: var(--text, #fff); }
+.apex-guide-btn.primary { background: var(--accent, #7cc4ff); border-color: var(--accent, #7cc4ff); color: var(--accent-inverse, #07090e); }
+
+html[data-motion="off"] .apex-guide-card,
+html[data-motion="off"] .apex-spotlight-ring { animation: none; transition: none; }

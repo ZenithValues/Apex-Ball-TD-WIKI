@@ -9,24 +9,24 @@
 
 /* Headline reveals are kinetic now (KineticText) — no second parent fade. */
 .page-intro .page-intro-copy > p, .page-intro-body, .wsh-sub {
-  animation: text-fade .45s .05s var(--motion-ease) both;
+  animation: text-fade calc(0.45s / var(--theme-speed, 1)) calc(0.05s / var(--theme-speed, 1)) var(--motion-ease) both;
 }
 @keyframes text-fade { from { opacity: .45; } to { opacity: 1; } }
 
 /* Interactive states: colour only, deliberately slow, never layout-shifting. */
 .btn, .preset-chip, .admin-cat-tab, .theme-preset-chip, .nav-item {
-  transition: background-color .7s var(--motion-ease), border-color .7s var(--motion-ease),
-              color .7s var(--motion-ease), box-shadow .9s var(--motion-ease);
+  transition: background-color calc(0.7s * var(--anim-speed, 1)) var(--motion-ease), border-color calc(0.7s * var(--anim-speed, 1)) var(--motion-ease),
+              color calc(0.7s * var(--anim-speed, 1)) var(--motion-ease), box-shadow calc(0.9s * var(--anim-speed, 1)) var(--motion-ease);
 }
 /* Cards: glow changes only — no translate/scale on hover (unit art stayed put). */
 .entity-card, .wiki-portal-tile, .credit-card {
-  transition: box-shadow 1s var(--motion-ease), border-color .8s var(--motion-ease), opacity .8s var(--motion-ease);
+  transition: box-shadow calc(0.9s * var(--anim-speed, 1)) var(--motion-ease), border-color calc(0.65s * var(--anim-speed, 1)) var(--motion-ease), opacity calc(0.65s * var(--anim-speed, 1)) var(--motion-ease);
 }
 .entity-card:hover, .wiki-portal-tile:hover {
-  box-shadow: 0 18px 44px -24px rgba(127, 90, 240, .45);
+  box-shadow: 0 18px 44px -24px color-mix(in srgb, var(--accent, #ffffff) 42%, transparent);
 }
 /* Toasts slide softly. */
-.toast { animation: toast-soft 1.2s var(--motion-ease) both; }
+.toast { animation: toast-soft calc(1.2s / var(--theme-speed, 1)) var(--motion-ease) both; }
 @keyframes toast-soft { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 
 /* NOTE: no unscoped prefers-reduced-motion block here — an unscoped

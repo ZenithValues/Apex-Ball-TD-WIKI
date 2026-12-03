@@ -122,6 +122,21 @@ function hasCachedWikiRows() {
   return Array.isArray(rows) && rows.length > 0;
 }
 
+// Strip oversized inline data: URLs before writing to localStorage so a 12 MB
+// wiki bundle never blocks the main thread with synchronous JSON quota errors.
+// Full inline artwork persists asynchronously in IndexedDB via idbPutBundle.
+function stripHeavyInlineImages(rows) {
+  if (!Array.isArray(rows)) return [];
+  return rows.map((row) => {
+    if (!row || typeof row !== 'object') return row;
+    const img = row.image_url ?? row.imageUrl;
+    if (typeof img === 'string' && img.startsWith('data:') && img.length > 2048) {
+      return { ...row, image_url: undefined, imageUrl: undefined };
+    }
+    return row;
+  });
+}
+
 // The version of the snapshot currently cached in localStorage.
 //
 // rev 8: this is what stops a visitor seeing yesterday's values. Without it the
@@ -149,9 +164,10 @@ function writeCachedVersion(version) {
 function saveCachedTable(key, rows) {
   if (typeof localStorage === 'undefined' || !Array.isArray(rows)) return;
   try {
-    localStorage.setItem(key, JSON.stringify(rows));
+    const payload = key === WIKI_CACHE_KEY ? stripHeavyInlineImages(rows) : rows;
+    localStorage.setItem(key, JSON.stringify(payload));
   } catch {
-    // ignore
+    // ignore quota errors
   }
 }
 
@@ -418,7 +434,9 @@ export function DataProvider({ children }) {
   // snapshot skips the 7.5 MB download, but the /status check below still runs.
   const lastVersionRef = useRef(readCachedVersion());
 
-  const applyBundle = useCallback((data, metaVersion = null) => {
+  const idbStoredVersionRef = useRef(null);
+
+  const applyBundle = useCallback((data, metaVersion = null, { fromIdb = false } = {}) => {
     if (!data) return;
     const version = typeof data.__v === 'number' ? data.__v : metaVersion;
     // NEVER GO BACKWARDS (rev 8). If a stale copy of the bundle arrives — an
@@ -460,7 +478,12 @@ export function DataProvider({ children }) {
     saveCachedTable(WIKI_CACHE_KEY, nextWiki);
     saveCachedTable(MAP_CACHE_KEY, nextMaps);
     saveCachedTable(CRATE_CACHE_KEY, nextCrates);
-    idbPutBundle(data, typeof version === 'number' ? version : null);
+    if (!fromIdb && (version == null || idbStoredVersionRef.current !== version)) {
+      idbStoredVersionRef.current = version;
+      idbPutBundle(data, typeof version === 'number' ? version : null);
+    } else if (fromIdb && typeof version === 'number') {
+      idbStoredVersionRef.current = version;
+    }
     setLoading(false);
     setWikiLoading(false);
     // AUTOSYNC: this bundle is newer than the one on screen, so values changed
@@ -611,7 +634,7 @@ export function DataProvider({ children }) {
       if (!cancelled && idb?.bundle) {
         const knownV = lastVersionRef.current;
         if (knownV === null || (typeof idb.version === 'number' && idb.version > knownV) || !hasCachedWikiRows()) {
-          applyBundle(idb.bundle, idb.version);
+          applyBundle(idb.bundle, idb.version, { fromIdb: true });
           setBundleSource('cached');
         }
       }
@@ -1009,7 +1032,11 @@ export function DataProvider({ children }) {
       setOfflineMode,
       browserOnline,
       bundleSource,
+      itemRows,
+      diagnostics,
       refresh,
+      refreshWiki,
+      refreshContent,
     ]
   );
 

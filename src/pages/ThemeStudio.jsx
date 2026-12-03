@@ -1267,7 +1267,7 @@ export default function ThemeStudio() {
                       <div className="theme-slider-head"><span>Reward Color</span></div>
                       <input
                         type="color"
-                        value={/^#[0-9a-fA-F]{6}$/.test(theme.rewards.color) ? theme.rewards.color : '#7cff45'}
+                        value={/^#[0-9a-fA-F]{6}$/.test(theme.rewards.color) ? theme.rewards.color : (mode.color || '#ffd166')}
                         onChange={(e) => handleRewardChange('color', e.target.value)}
                         style={{ width: 52, height: 32, padding: 0, border: '1px solid var(--border)', borderRadius: 8, background: 'none', cursor: 'pointer' }}
                       />

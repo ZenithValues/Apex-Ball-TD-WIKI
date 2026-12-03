@@ -1,5 +1,5 @@
 .apex-img-lightbox {
-  position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
+  position: fixed; inset: 0; z-index: var(--z-lightbox, 800); display: grid; place-items: center;
   padding: 24px; background: rgba(3, 4, 8, .88); backdrop-filter: blur(8px);
   animation: apex-lightbox-in 160ms ease-out;
 }

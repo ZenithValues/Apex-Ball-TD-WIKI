@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { getCardGlow, getRarityPalette, unitIsShiny } from '../data/taxonomy';
 import UnitIcon from './UnitIcon';
@@ -19,7 +20,7 @@ import './UnitValueCard.css';
  * already separated by the origin dividers in every list, so the badge was
  * saying the same thing twice.
  */
-export default function UnitValueCard({ unit, linkBase, highlighted }) {
+function UnitValueCard({ unit, linkBase, highlighted }) {
   const shiny = unitIsShiny(unit);
   const glow = getCardGlow(unit);
   const palette = `linear-gradient(90deg, ${getRarityPalette(unit.rarity).join(', ')})`;
@@ -50,7 +51,7 @@ export default function UnitValueCard({ unit, linkBase, highlighted }) {
           <UnitIcon slug={unit.slug} name={unit.name} glowColor={glow} shiny={shiny} size={72} imageUrl={unit.imageUrl} />
         </div>
         <div className="uv-card-head-text">
-          <div className="unit-card-name">{unit.name}</div>
+          <div className="unit-card-name" title={unit.name}>{unit.name}</div>
           <div className="uv-card-rarity" style={{ color: glow }}>{unit.rarity}</div>
         </div>
       </div>
@@ -79,6 +80,8 @@ export default function UnitValueCard({ unit, linkBase, highlighted }) {
     </Link>
   );
 }
+
+export default memo(UnitValueCard);
 
 const warmedSlugs = new Set();
 function warmUnitHistory(slug) {

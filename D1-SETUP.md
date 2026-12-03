@@ -259,11 +259,14 @@ The second command must start with `{"valueOverrides"` / `{"__v":503`, never
 
 ---
 
-## Storage layer is live on D1 — 2026-11-16 (`2026-11-16.1`)
+## Storage layer is live on D1 — 2026-11-16 (`2026-11-16.2`)
 
 The worker now reads and writes the database through **D1**, with KV kept as a
 mirror and rollback path. Nothing else changed: same routes, same JSON shapes,
-same admin panel, same login.
+same admin panel, same login. `2026-11-16.2` reduces `kv_chunk` slices to
+750,000 characters (safely under D1's strict statement limits), initializes
+missing tables lazily when a database is freshly bound, and validates the
+structured bug report explanation + triage fields.
 
 **What the code does now**
 
@@ -275,7 +278,7 @@ same admin panel, same login.
 | daily platform allowance | 1,000 writes **and 100,000 reads** | 100,000 writes, 5,000,000 row reads |
 | `/health` | `kvBound` | adds `storage:"d1"`, `d1Bound:true`, `d1Stats` |
 
-Values under 1.2 MB live in one `kv` row. Bigger values (the bundle, uploaded
+Values under 750 KB live in one `kv` row. Bigger values (the bundle, uploaded
 pictures) are split across `kv_chunk` rows and reassembled on read; the `kv` row
 carries the chunk count and is written **last inside one atomic batch**, so a
 reader can never see half a bundle. If a chunk set is ever torn, the worker
@@ -302,7 +305,7 @@ curl -s https://apex-db.apexballtd-admin.workers.dev/status
 curl -s https://apex-db.apexballtd-admin.workers.dev/overrides | head -c 80
 ```
 
-Expected: `/health` → `"version":"2026-11-16.1"`, `"storage":"d1"`,
+Expected: `/health` → `"version":"2026-11-16.2"`, `"storage":"d1"`,
 `"d1Bound":true`, `"kvBound":true`; `/status` → `"v"` unchanged (534 unless you
 published since); `/overrides` starts with `{"__v"` (never `{"error"`). Then log
 into the admin panel and save one throwaway edit — the response should report

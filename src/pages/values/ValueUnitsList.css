@@ -122,11 +122,11 @@
   filter: brightness(1.08);
 }
 
-/* Expanded Unit Value Grid */
+/* Expanded Unit Value Grid — generous card width across 2K + max text scaling */
 .uv-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 305px), 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min-unit, 345px)), 1fr));
+  gap: var(--space-5, 20px);
 }
 
 @media (max-width: 680px) {

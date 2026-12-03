@@ -7,7 +7,7 @@
  */
 
 .admin-drafts-panel {
-  z-index: 9999;
+  z-index: var(--z-modal, 600);
   padding: 12px 14px;
   display: flex;
   flex-direction: column;

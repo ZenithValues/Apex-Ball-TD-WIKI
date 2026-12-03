@@ -48,7 +48,7 @@ function CollapsibleUpgrades({ upgrades }) {
     : `Show all ${upgrades.length} upgrades`;
 
   return (
-    <section className="unit-section">
+    <section id="upgrades" className="unit-section">
       <div className="upgrade-section-head">
         <h2>Upgrades &amp; Costs</h2>
         {hasMore && (
@@ -218,7 +218,7 @@ export default function UnitDetail() {
       <div className="unit-body">
         {unit.description && <p className="unit-desc">{unit.description}</p>}
 
-        <section className="unit-section">
+        <section id="overview" className="unit-section">
           <h2>Overview</h2>
           <div className="stat-grid">
             <Stat label="Placement Limit" value={unit.placementLimit} />
@@ -230,7 +230,7 @@ export default function UnitDetail() {
         </section>
 
         {unit.minMaxStats && Object.keys(unit.minMaxStats).length > 0 && (
-          <section className="unit-section">
+          <section id="stats" className="unit-section">
             <h2>Minimum → Maximum Stats</h2>
             <div className="kv-table-card">
               <table className="kv-table">
@@ -248,7 +248,7 @@ export default function UnitDetail() {
         )}
 
         {unit.obtain?.length > 0 && (
-          <section className="unit-section">
+          <section id="crates" className="unit-section">
             <h2>Crates</h2>
             <div className="obtain-pills">
               {unit.obtain.map((o, i) => {
@@ -303,19 +303,19 @@ export default function UnitDetail() {
         )}
 
         {unit.passive && (
-          <section className="unit-section">
+          <section id="passive" className="unit-section">
             <h2>Passive</h2>
             <div className="ability-block"><p>{unit.passive}</p></div>
           </section>
         )}
         {unit.ability && (
-          <section className="unit-section">
+          <section id="ability" className="unit-section">
             <h2>Ability</h2>
             <div className="ability-block"><p>{unit.ability}</p></div>
           </section>
         )}
         {unit.synergy && (
-          <section className="unit-section">
+          <section id="synergy" className="unit-section">
             <h2>Synergy</h2>
             <div className="ability-block"><p>{unit.synergy}</p></div>
           </section>

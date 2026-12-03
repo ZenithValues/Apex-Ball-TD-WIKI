@@ -157,7 +157,8 @@
 .unit-section {
   margin-top: 32px;
   padding-top: 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  scroll-margin-top: 100px;
 }
 
 .unit-section h2 {
