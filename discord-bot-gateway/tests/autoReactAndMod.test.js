@@ -25,6 +25,14 @@ test('moderates scam links and rapid spam while strictly exempting staff', async
   const sync = { stats: { modActions: 0 }, queueLog() {} };
   let deleted = false;
   let timedOut = false;
+  let modLogPayload = null;
+  const client = {
+    channels: {
+      async fetch() {
+        return { async send(payload) { modLogPayload = payload; } };
+      },
+    },
+  };
 
   const scamRes = await mod.handleMessage(
     {
@@ -48,7 +56,7 @@ test('moderates scam links and rapid spam while strictly exempting staff', async
     },
     cfg,
     sync,
-    null,
+    client,
     10_000
   );
 
@@ -57,6 +65,11 @@ test('moderates scam links and rapid spam while strictly exempting staff', async
   assert.equal(deleted, true);
   assert.equal(timedOut, true);
   assert.equal(sync.stats.modActions, 1);
+  const moderationEmbed = modLogPayload.embeds[0];
+  assert.equal(moderationEmbed.color, 0xef4444);
+  assert.ok(moderationEmbed.fields.every((field) => field.inline === false));
+  assert.match(moderationEmbed.fields[3].value, /🟢 Deleted/);
+  assert.match(moderationEmbed.fields[3].value, /🔴 Timed out/);
 
   // Staff member posting discord.gg invite is never moderated
   const staffRes = await mod.handleMessage(

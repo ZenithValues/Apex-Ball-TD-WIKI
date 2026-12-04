@@ -56,6 +56,8 @@ export function formatCompactNumber(raw) {
   return Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/\.?0+$/, '');
 }
 
+export const TEST_REALM_SITE_BASE_URL = 'https://zenithvalues.github.io/Apex-Ball-TD-WIKI';
+
 export function defaultBotConfig() {
   return {
     enabled: true,
@@ -101,6 +103,19 @@ export function defaultBotConfig() {
       enabled: true,
       rules: [],
     },
+  };
+}
+
+export function mergeBotConfig(incoming = {}) {
+  const defaults = defaultBotConfig();
+  const source = incoming && typeof incoming === 'object' ? incoming : {};
+  return {
+    ...defaults,
+    ...source,
+    honeypot: { ...defaults.honeypot, ...(source.honeypot || {}) },
+    moderation: { ...defaults.moderation, ...(source.moderation || {}) },
+    autoAnswer: { ...defaults.autoAnswer, ...(source.autoAnswer || {}) },
+    autoReact: { ...defaults.autoReact, ...(source.autoReact || {}) },
   };
 }
 
@@ -259,12 +274,13 @@ export function searchCatalogEntries(catalog, rawQuery, limit = 8) {
 }
 
 export class ApexBotSync {
-  constructor({ apexDbUrl, botSecret, siteBaseUrl = 'https://apexballvalueswiki.github.io', fetchImpl = globalThis.fetch } = {}) {
+  constructor({ apexDbUrl, botSecret, siteBaseUrl = TEST_REALM_SITE_BASE_URL, fetchImpl = globalThis.fetch } = {}) {
     this.apexDbUrl = String(apexDbUrl || '').replace(/\/+$/, '');
     this.botSecret = String(botSecret || '');
-    this.siteBaseUrl = String(siteBaseUrl || 'https://apexballvalueswiki.github.io').replace(/\/+$/, '');
+    this.siteBaseUrl = String(siteBaseUrl || TEST_REALM_SITE_BASE_URL).replace(/\/+$/, '');
     this.fetch = fetchImpl;
     this.config = defaultBotConfig();
+    this.configStatus = { synced: false, lastSyncAt: null, error: 'not_synced' };
     this.catalog = buildCatalogFromBundle({});
     this.pendingLogs = [];
     this.lastBundleVersion = -1;
@@ -325,19 +341,29 @@ export class ApexBotSync {
       console.warn('[apexSync] Live DB sync error:', err.message);
     }
 
-    if (this.botSecret) {
+    if (!this.botSecret) {
+      this.configStatus = { synced: false, lastSyncAt: new Date().toISOString(), error: 'missing_bot_secret' };
+    } else {
       try {
         const cfgRes = await this.fetch(`${this.apexDbUrl}/discord-bot/config`, {
           headers: { Accept: 'application/json', 'X-Bot-Secret': this.botSecret },
         });
-        if (cfgRes.ok) {
+        if (!cfgRes.ok) {
+          this.configStatus = { synced: false, lastSyncAt: new Date().toISOString(), error: `http_${cfgRes.status}` };
+          console.warn(`[apexSync] Config sync failed: HTTP ${cfgRes.status}`);
+        } else {
           const body = await cfgRes.json();
           if (body?.config && typeof body.config === 'object') {
-            this.config = { ...defaultBotConfig(), ...body.config };
+            this.config = mergeBotConfig(body.config);
+            this.configStatus = { synced: true, lastSyncAt: new Date().toISOString(), error: '' };
             results.configUpdated = true;
+          } else {
+            this.configStatus = { synced: false, lastSyncAt: new Date().toISOString(), error: 'missing_config' };
+            console.warn('[apexSync] Config sync returned no config object.');
           }
         }
       } catch (err) {
+        this.configStatus = { synced: false, lastSyncAt: new Date().toISOString(), error: 'request_failed' };
         console.warn('[apexSync] Config sync error:', err.message);
       }
     }

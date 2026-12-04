@@ -101,13 +101,13 @@ export class ModerationHandler {
           await modCh.send({
             embeds: [{
               title: '🛡️ Automod Action',
-              color: 0xf97316,
+              color: timedOut ? 0xef4444 : deleted ? 0xf97316 : 0xeab308,
               fields: [
-                { name: 'Member', value: `${userTag} (${userId})`, inline: true },
-                { name: 'Channel', value: `#${channelName}`, inline: true },
-                { name: 'Rule', value: violation.label, inline: true },
-                { name: 'Result', value: `${deleted ? 'Deleted' : 'Kept'}${timedOut ? ` · Timed out ${timeoutMinutes}m` : ''}`, inline: true },
-                { name: 'Excerpt (defanged)', value: excerpt || '[empty]' },
+                { name: 'Member', value: `${userTag} (${userId})`, inline: false },
+                { name: 'Channel', value: `#${channelName}`, inline: false },
+                { name: 'Rule', value: violation.label, inline: false },
+                { name: 'Result', value: `${deleted ? '🟢 Deleted' : '🟡 Kept'}${timedOut ? `\n🔴 Timed out ${timeoutMinutes}m` : ''}`, inline: false },
+                { name: 'Excerpt (defanged)', value: excerpt || '[empty]', inline: false },
               ],
               timestamp: new Date(now).toISOString(),
             }],

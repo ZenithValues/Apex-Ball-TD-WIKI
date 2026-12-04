@@ -394,10 +394,23 @@ export default function DiscordBotStudio({ onStatus }) {
                 <option value="kick_dm">Delete + Send Security DM → Kick Account (Recommended Default)</option>
                 <option value="timeout_dm">Delete + Send Security DM → 1-Hour Timeout</option>
                 <option value="ban_dm">Delete + Send Security DM → Soft/Hard Ban</option>
-                <option value="log_only">Delete + Log Only (Dry-Run Testing)</option>
+                <option value="log_only">Log Only (no kick/ban/timeout; deletion follows the checkbox)</option>
               </select>
             </div>
           </div>
+
+          <label className="bot-toggle-row">
+            <span className="bot-toggle-copy">
+              <strong>Delete the triggering message</strong>
+              <small>Turn this off during a safe log-only test if you want the test message to remain visible.</small>
+            </span>
+            <input
+              type="checkbox"
+              checked={form.honeypot.deleteMessages !== false}
+              onChange={(e) => updateSection('honeypot', { deleteMessages: e.target.checked })}
+              aria-label="Delete the triggering honeypot message"
+            />
+          </label>
 
           <SnowflakeChipsField
             label="Exempt Role IDs (never targeted by Honeypot)"
@@ -433,7 +446,7 @@ export default function DiscordBotStudio({ onStatus }) {
           <div className="bot-toggle-row">
             <div className="bot-toggle-copy">
               <strong>Enable Automod Guard</strong>
-              <small>Protects public channels against scam links, spam floods, and mass pings (staff and exempt roles/channels are bypassed).</small>
+              <small>Protects public channels against scam links, spam floods, mass pings, and a built-in profanity/explicit-content filter (staff and exempt roles/channels are bypassed).</small>
             </div>
             <input
               type="checkbox"
@@ -441,6 +454,10 @@ export default function DiscordBotStudio({ onStatus }) {
               onChange={(e) => updateSection('moderation', { enabled: e.target.checked })}
               aria-label="Enable Automod Guard"
             />
+          </div>
+
+          <div className="bot-safety-note">
+            <strong>Built-in word filter:</strong> A 167-term profanity/explicit-content baseline runs automatically, including common leetspeak, punctuation, repeated-letter, and spaced-letter bypasses such as <code>sh1t</code>, <code>f'uc-</code>, and <code>s3x</code>. Add extra custom terms below.
           </div>
 
           <div className="bot-grid-2">
@@ -571,7 +588,7 @@ export default function DiscordBotStudio({ onStatus }) {
       {tab === 'autoAnswer' && (
         <div className="card bot-panel">
           <div className="bot-safety-note">
-            <strong>Zero-Hallucination Mode:</strong> Auto-Answer reads ONLY your live <code>apex-db</code> database (values, stats, rarities, passives, abilities, upgrades, items, maps) and the verified FAQ rules you write below — no external AI APIs.
+            <strong>Live, deterministic replies:</strong> Unit/item lookups read your <code>apex-db</code> database first; built-in shortcuts link every public site page and rarity list, and custom verified FAQ rules are checked afterward. No external AI API is used.
           </div>
 
           <div className="bot-grid-2">

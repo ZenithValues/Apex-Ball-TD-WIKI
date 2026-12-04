@@ -1,7 +1,6 @@
-// Website decoration only. These are the 38 character images displayed in the
-// hero showcase; they never change a unit's Wiki/Values image or its shiny variant.
-// The PNGs are the portable/picture-fallback source, the WebP files are the
-// lossless-fidelity desktop presentation copies. Both sets are self-hosted.
+// The 38 self-hosted character artworks used by the hero showcase. The live
+// Wiki/Values image remains first priority; unitIcons.js also reuses these as a
+// normal-unit fallback when no live portrait is available. Shiny variants stay isolated.
 import wukong from '../assets/units/provided/wukongball.png';
 import shadowPrince from '../assets/units/provided/shadowprince.png';
 import jester from '../assets/units/provided/jester.png';

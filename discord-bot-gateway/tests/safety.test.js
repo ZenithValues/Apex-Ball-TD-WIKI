@@ -72,6 +72,16 @@ test('detects scam/phish links, discord invites, and blocked words without flagg
   assert.equal(findBlockedWord('nice trade!', ['badsite']), null);
 });
 
+test('built-in automod catches profanity/explicit-content leetspeak and separator evasions without substring false positives', () => {
+  assert.equal(findBlockedWord('sh1t'), 'shit');
+  assert.equal(findBlockedWord("f'uc-"), 'fuc');
+  assert.equal(findBlockedWord('s3x'), 'sex');
+  assert.equal(findBlockedWord('s h i t'), 'shit');
+  assert.equal(findBlockedWord('shiiiit'), 'shit');
+  assert.equal(findBlockedWord('classic assistant in Essex'), null);
+  assert.equal(findBlockedWord('clean chat and a unit value'), null);
+});
+
 test('SlidingWindowLimiter tracks counts within window cleanly', () => {
   const limiter = new SlidingWindowLimiter();
   assert.equal(limiter.record('u1', 5000, 1000), 1);

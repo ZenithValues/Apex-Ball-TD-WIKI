@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getUnitIcon } from './unitIcons';
+import { getPublicUnitIcon, getUnitIcon } from './unitIcons';
 
 describe('original unit image mapping', () => {
   it('does not substitute optional website icons for unit artwork', () => {
@@ -13,5 +13,12 @@ describe('original unit image mapping', () => {
     expect(getUnitIcon('ball', false)).toBeTruthy();
     expect(getUnitIcon('shiny-ball', true)).toBeTruthy();
     expect(getUnitIcon('shiny-ball', true)).not.toBe(getUnitIcon('ball', false));
+  });
+
+  it('uses supplied local artwork as a normal-unit fallback without leaking it to shiny units', () => {
+    for (const slug of ['baller', 'wukongball', 'nightmareball', 'jesterball', 'laserminigunner-lmg', 'overclockedoverlord-oco']) {
+      expect(getPublicUnitIcon(slug)).toBeTruthy();
+      expect(getPublicUnitIcon(`shiny-${slug}`, true)).toBeNull();
+    }
   });
 });

@@ -109,7 +109,7 @@ function makeFakeMessage({
   return { message, client, sync, modMessages };
 }
 
-test('deletes trap message, sends DM with security advice BEFORE kicking, and defangs mod logs', async () => {
+test('deletes trap message, sends DM before kicking, and writes a minimal User ID/action-time audit card', async () => {
   const handler = new HoneypotHandler();
   const callLog = [];
   const { message, client, sync, modMessages } = makeFakeMessage({ callLog });
@@ -130,7 +130,13 @@ test('deletes trap message, sends DM with security advice BEFORE kicking, and de
   assert.match(dmStep.payload.embeds[0].title, /Honeypot/i);
   assert.match(dmStep.payload.embeds[0].description, /2FA|password/i);
 
-  assert.match(modMessages[0].embeds[0].fields[3].value, /hxxps:\/\//);
+  const auditEmbed = modMessages[0].embeds[0];
+  assert.deepEqual(auditEmbed.fields.map((field) => field.name), ['User ID', 'Action Executed At']);
+  assert.ok(auditEmbed.fields.every((field) => field.inline === false));
+  assert.equal(auditEmbed.fields[0].value, '444444444444444444');
+  assert.match(auditEmbed.fields[1].value, /^<t:\d+:F>$/);
+  assert.equal(JSON.stringify(auditEmbed).includes('Excerpt'), false);
+  assert.equal(JSON.stringify(sync.queued[0]).includes('Free nitro'), false);
   assert.equal(sync.stats.honeypotTriggers, 1);
   assert.equal(sync.queued[0].dmSent, true);
 });

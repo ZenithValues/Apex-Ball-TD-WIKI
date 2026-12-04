@@ -75,7 +75,7 @@ export async function handleAutocomplete(interaction, sync) {
 }
 
 export async function handleSlashCommand(interaction, sync) {
-  const siteBase = sync?.siteBaseUrl || 'https://apexballvalueswiki.github.io';
+  const siteBase = sync?.siteBaseUrl || 'https://zenithvalues.github.io/Apex-Ball-TD-WIKI';
   const name = interaction.commandName;
 
   if (name === 'value') {

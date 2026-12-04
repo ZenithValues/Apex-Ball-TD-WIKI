@@ -135,14 +135,89 @@ export function escapeRegex(literal) {
   return String(literal).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+// Baseline profanity / explicit-content filter. Evasion spellings are handled
+// by canonicalization (leet digits, punctuation, repeated letters, and spaced
+// single-letter spellings), so moderators do not need to maintain every variant.
+export const DEFAULT_AUTOMOD_BLOCKLIST = Object.freeze([
+  'fuck', 'fucked', 'fucker', 'fuckers', 'fucking', 'fucks', 'fuckface', 'fuckhead', 'fuckwit',
+  'fuckup', 'fuckups', 'fuckoff', 'motherfucker', 'motherfuckers', 'motherfucking', 'mfer', 'fck',
+  'fcked', 'fcking', 'fcks', 'fuk', 'fuked', 'fuker', 'fuking', 'fuq', 'fucc', 'fucck', 'fuc',
+  'fack', 'phuck', 'phuk', 'fking', 'fkin', 'sht', 'shit', 'shits', 'shitty', 'shite', 'shiting',
+  'shitting', 'shithead', 'shitheads', 'shitface', 'shitshow', 'shitpost', 'shitposting', 'bullshit',
+  'horseshit', 'batshit', 'dipshit', 'dumbshit', 'jackshit', 'crap', 'crappy', 'bitch', 'bitches',
+  'bitchy', 'bitching', 'bitchslap', 'biatch', 'beeotch', 'btch', 'b1tch', 'ass', 'asshole', 'assholes',
+  'arse', 'arsehole', 'jackass', 'dumbass', 'smartass', 'asswipe', 'asshat', 'assclown', 'assface',
+  'cunt', 'cunts', 'cuntface', 'twat', 'prick', 'wanker', 'tosser', 'bollocks', 'bugger', 'bastard',
+  'bastards', 'son of a bitch', 'dick', 'dicks', 'dickhead', 'dickheads', 'dickwad', 'dickweed',
+  'cock', 'cocks', 'cockhead', 'cocksucker', 'cocksucking', 'pussy', 'pussies', 'piss', 'pissed',
+  'pissing', 'pisshead', 'piss off', 'damn', 'goddamn', 'goddammit', 'hell', 'whore', 'whores',
+  'slut', 'sluts', 'skank', 'hoe', 'hoes', 'sex', 'sexual', 'sexualized', 'sexting', 'sexchat',
+  'cybersex', 'porn', 'porno', 'pornography', 'pornographic', 'hentai', 'nsfw', 'nude', 'nudes',
+  'naked', 'horny', 'erotic', 'blowjob', 'blow job', 'handjob', 'hand job', 'rimjob', 'rim job',
+  'cum', 'cums', 'cumming', 'cumshot', 'jizz', 'semen', 'ejaculate', 'ejaculation', 'masturbate',
+  'masturbating', 'masturbation', 'orgasm', 'penis', 'vagina', 'vulva', 'clitoris', 'tits', 'titties',
+  'boobs', 'nipple', 'nipples', 'anal', 'deepthroat', 'incest', 'bestiality', 'rape', 'rapist', 'raping',
+]);
+
+const LEET_TRANSLATIONS = Object.freeze({
+  '0': 'o', '1': 'i', '2': 'z', '3': 'e', '4': 'a', '5': 's', '6': 'g', '7': 't', '8': 'b', '9': 'g',
+  '@': 'a', '$': 's', '!': 'i',
+});
+
+function normalizeModerationText(value, compact = false) {
+  const folded = String(value ?? '').normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '');
+  let translated = '';
+  for (const char of folded) translated += LEET_TRANSLATIONS[char] || char;
+  return compact
+    ? translated.replace(/[^a-z0-9]/g, '')
+    : translated.replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function getModerationCandidates(content) {
+  const spaced = normalizeModerationText(content);
+  const tokens = spaced.split(/\s+/).filter(Boolean);
+  const candidates = new Set(tokens);
+
+  // Join separators inside one whitespace-delimited chunk: f'uc-, f.u.c.k,
+  // and f*ck all become comparable to their normal spelling.
+  for (const chunk of String(content ?? '').split(/\s+/)) {
+    const compact = normalizeModerationText(chunk, true);
+    if (compact) candidates.add(compact);
+  }
+
+  // Also catch deliberately spaced lettering such as “s h i t” or “s 3 x”,
+  // while leaving ordinary multi-letter words and sentences intact.
+  for (let start = 0; start < tokens.length; start += 1) {
+    if (tokens[start].length !== 1) continue;
+    let joined = '';
+    for (let end = start; end < tokens.length && end < start + 12 && tokens[end].length === 1; end += 1) {
+      joined += tokens[end];
+      if (joined.length >= 3) candidates.add(joined);
+    }
+  }
+
+  return { spaced, candidates };
+}
+
 export function findBlockedWord(content, blockedWords = []) {
-  const lower = String(content ?? '').toLowerCase();
-  if (!lower || !Array.isArray(blockedWords) || !blockedWords.length) return null;
-  for (const rawWord of blockedWords.slice(0, 100)) {
-    const word = String(rawWord || '').trim().toLowerCase();
-    if (word.length < 2 || word.length > 60) continue;
-    const pat = new RegExp(`(^|[^a-z0-9])${escapeRegex(word)}([^a-z0-9]|$)`, 'i');
-    if (pat.test(lower)) return word;
+  if (!String(content ?? '').trim()) return null;
+  const { spaced, candidates } = getModerationCandidates(content);
+  const words = [
+    ...DEFAULT_AUTOMOD_BLOCKLIST,
+    ...(Array.isArray(blockedWords) ? blockedWords.slice(0, 100) : []),
+  ];
+
+  for (const rawWord of words) {
+    const word = normalizeModerationText(rawWord).slice(0, 60);
+    if (word.length < 2) continue;
+    if (word.includes(' ')) {
+      if (` ${spaced} `.includes(` ${word} `)) return word;
+    } else {
+      // Allow repeated letters (“shiiit”, “fuuuck”) without matching a word
+      // merely because it contains a short fragment like “ass” or “sex”.
+      const repeatedLetterPattern = new RegExp(`^${[...word].map((char) => `${char}+`).join('')}$`, 'i');
+      if ([...candidates].some((candidate) => repeatedLetterPattern.test(candidate))) return word;
+    }
   }
   return null;
 }

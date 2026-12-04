@@ -1,4 +1,4 @@
-import { defangUrl, isStaffOrExempt, isValidSnowflake, scrubReply } from './safety.js';
+import { isStaffOrExempt, isValidSnowflake, scrubReply } from './safety.js';
 
 const RECENT_TRIGGER_TTL_MS = 60_000;
 
@@ -131,9 +131,8 @@ export class HoneypotHandler {
       actionExecuted = `${mode}_failed`;
     }
 
-    const excerpt = defangUrl(message.content || '[attachment/embed only]', 220);
-    const userTag = scrubReply(user?.tag || user?.username || userId, 64);
-    const channelName = scrubReply(message.channel?.name || 'honeypot', 64);
+    const actionExecutedAt = Date.now();
+    const actionExecutedIso = new Date(actionExecutedAt).toISOString();
 
     if (sync?.stats) sync.stats.honeypotTriggers += 1;
 
@@ -147,12 +146,9 @@ export class HoneypotHandler {
               title: '🍯 Honeypot Triggered',
               color: 0xef4444,
               fields: [
-                { name: 'Account', value: `${userTag} (${userId})`, inline: true },
-                { name: 'Channel', value: `#${channelName}`, inline: true },
-                { name: 'Action', value: `${actionExecuted} · DM ${dmSent ? 'sent' : 'closed/skipped'}`, inline: true },
-                { name: 'Excerpt (defanged)', value: excerpt || '[empty]' },
+                { name: 'User ID', value: userId, inline: false },
+                { name: 'Action Executed At', value: `<t:${Math.floor(actionExecutedAt / 1000)}:F>`, inline: false },
               ],
-              timestamp: new Date(now).toISOString(),
             }],
           });
         }
@@ -161,14 +157,11 @@ export class HoneypotHandler {
 
     if (typeof sync?.queueLog === 'function') {
       sync.queueLog({
+        at: actionExecutedIso,
         level: 'honeypot',
         category: 'honeypot',
         userId,
-        userTag,
-        channelId: String(message.channelId),
-        channelName,
-        action: `${actionExecuted}${deleted ? ' (deleted)' : ''}`,
-        detail: excerpt,
+        action: actionExecuted,
         dmSent,
       });
       if (typeof sync.flushLogs === 'function') await sync.flushLogs().catch(() => {});

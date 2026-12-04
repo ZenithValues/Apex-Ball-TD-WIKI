@@ -8,8 +8,9 @@ import {
   REST,
   Routes,
 } from 'discord.js';
-import { ApexBotSync } from './apexSync.js';
+import { ApexBotSync, TEST_REALM_SITE_BASE_URL } from './apexSync.js';
 import { AutoAnswerHandler } from './autoAnswer.js';
+import { BUILT_IN_PAGE_FAQ_RULES } from './pageFaqs.js';
 import { handleAutoReactions } from './autoReact.js';
 import { HoneypotHandler } from './honeypot.js';
 import { ModerationHandler } from './moderation.js';
@@ -20,7 +21,7 @@ const DISCORD_CLIENT_ID = process.env.DISCORD_CLIENT_ID || '';
 const DISCORD_GUILD_ID = process.env.DISCORD_GUILD_ID || '';
 const APEX_DB_URL = process.env.APEX_DB_URL || 'https://apex-db.apexballtd-admin.workers.dev';
 const DISCORD_BOT_SECRET = process.env.DISCORD_BOT_SECRET || '';
-const SITE_BASE_URL = process.env.SITE_BASE_URL || 'https://apexballvalueswiki.github.io';
+const SITE_BASE_URL = process.env.SITE_BASE_URL || TEST_REALM_SITE_BASE_URL;
 const SYNC_INTERVAL_MS = Math.max(15_000, Number(process.env.SYNC_INTERVAL_MS) || 60_000);
 const BOT_HEALTH_PORT = Number(process.env.PORT || process.env.BOT_HEALTH_PORT || 8787);
 
@@ -114,7 +115,13 @@ function collectGuildMetadata() {
 let syncTimer = null;
 
 async function runSyncAndHeartbeat() {
-  await sync.syncOnce();
+  const syncResult = await sync.syncOnce();
+  if (syncResult.configUpdated) {
+    const customFaqCount = Array.isArray(sync.config.autoAnswer?.faqRules) ? sync.config.autoAnswer.faqRules.length : 0;
+    console.log(`[APEX Bot] Dashboard config synced; auto-answer ${sync.config.autoAnswer?.enabled === false ? 'off' : 'on'}, ${customFaqCount} custom FAQ rules + ${BUILT_IN_PAGE_FAQ_RULES.length} built-in page replies.`);
+  } else if (sync.configStatus.error && sync.configStatus.error !== 'not_synced') {
+    console.warn(`[APEX Bot] Dashboard config is not synced (${sync.configStatus.error}); check APEX_DB_URL and DISCORD_BOT_SECRET.`);
+  }
   if (client.isReady()) {
     await sync.sendHeartbeat(collectGuildMetadata());
   }
@@ -173,7 +180,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
   }
 });
 
-// Lightweight health server so 24/7 container hosts (Render, Railway, Koyeb, Fly) stay green
+// Optional lightweight health endpoint for monitoring; see the README for $0.00, no-card hosting constraints.
 const healthServer = http.createServer((req, res) => {
   if (req.url === '/health' || req.url === '/') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -183,6 +190,13 @@ const healthServer = http.createServer((req, res) => {
       uptimeSeconds: Math.floor(process.uptime()),
       dbEntries: sync.catalog.allEntries.length,
       dbVersion: sync.catalog.version,
+      configSynced: sync.configStatus.synced,
+      configSyncAt: sync.configStatus.lastSyncAt,
+      configSyncError: sync.configStatus.error || null,
+      autoAnswerEnabled: sync.config.enabled !== false && sync.config.autoAnswer?.enabled !== false,
+      customFaqRules: Array.isArray(sync.config.autoAnswer?.faqRules) ? sync.config.autoAnswer.faqRules.length : 0,
+      builtInPageReplies: BUILT_IN_PAGE_FAQ_RULES.length,
+      automodEnabled: sync.config.enabled !== false && sync.config.moderation?.enabled !== false,
     }));
     return;
   }
