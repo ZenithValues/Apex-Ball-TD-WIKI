@@ -38,6 +38,7 @@ export const ADMIN_NAV_GROUPS = [
     items: [
       { id: 'bugs', icon: '🐛', label: 'Bug Reports', roles: ['owner', 'admin'] },
       { id: 'announcements', icon: '📢', label: 'Announcements', roles: ['owner', 'admin'] },
+      { id: 'bot', icon: '🤖', label: 'Bot Dashboard', roles: ['owner', 'admin'] },
     ],
   },
 ];

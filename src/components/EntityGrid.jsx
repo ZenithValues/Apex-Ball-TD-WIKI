@@ -8,7 +8,6 @@ import { TermTip } from './StatMeta';
 import { groupByOrigin } from '../utils/originTag';
 import OriginDivider from './OriginDivider';
 import UnitIcon from './UnitIcon';
-import ExistCountBadge from './ExistCountBadge';
 import StatPillow from './StatPillow';
 import './EntityGrid.css';
 import './UnitValueCard.css';
@@ -105,13 +104,14 @@ export default function EntityGrid({ entities, linkBase, renderMeta, emptyLabel,
 
             {renderMeta && <div className="unit-card-meta" style={{ marginTop: 2 }}>{renderMeta(e)}</div>}
 
-            <div className="uv-card-foot">
-              <div className="uv-card-foot-rule" aria-hidden="true" />
-              <div className="uv-card-foot-row">
-                <ExistCountBadge slug={e.slug} compact />
-                {!isEntryDocumented(e, { isUnit: true }) && <span className="badge dim">Pending</span>}
+            {!isEntryDocumented(e, { isUnit: true }) && (
+              <div className="uv-card-foot">
+                <div className="uv-card-foot-rule" aria-hidden="true" />
+                <div className="uv-card-foot-row">
+                  <span className="badge dim">Pending</span>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </Link>
       );
@@ -143,8 +143,6 @@ export default function EntityGrid({ entities, linkBase, renderMeta, emptyLabel,
       {entities.map((e) => {
         const isMap = linkBase.includes('maps');
         const isCrate = linkBase.includes('crates') || linkBase.includes('Crates');
-        // Only UNIT grids get an exist count — never maps, crates or materials.
-        const showExist = !isMap && !isCrate && /unit/i.test(String(linkBase || ''));
         const imageUrl = e.image || e.imageUrl || e.image_url || null;
         const initials = String(e.name || '?').slice(0, 2).toUpperCase();
 
@@ -166,8 +164,6 @@ export default function EntityGrid({ entities, linkBase, renderMeta, emptyLabel,
                 <span className="entity-name">{e.name}</span>
                 {!isEntryDocumented(e) && <span className="badge dim entity-pending">Pending</span>}
               </div>
-
-              {showExist && <ExistCountBadge slug={e.slug} compact />}
 
               <div className="entity-card-meta">
                 {isMap && e.difficulty && (

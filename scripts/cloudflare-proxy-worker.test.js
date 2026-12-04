@@ -499,4 +499,114 @@ describe('truthful audit storage', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('secures and validates Discord Gateway bot config, heartbeats, and defanged logs', async () => {
+    env.DISCORD_BOT_SECRET = '0123456789abcdef0123456789abcdef';
+    const botAuth = { 'X-Bot-Secret': env.DISCORD_BOT_SECRET };
+
+    // Unauthenticated callers cannot read or change bot config, state, or heartbeats
+    expect((await call('/discord-bot/config')).status).toBe(403);
+    expect((await call('/discord-bot/state')).status).toBe(403);
+    expect((await call('/discord-bot/heartbeat', { method: 'POST', body: '{}' })).status).toBe(401);
+    expect((await call('/discord-bot/heartbeat', { method: 'POST', headers: { 'X-Bot-Secret': 'wrong-secret-000000' }, body: '{}' })).status).toBe(401);
+
+    // Enabling honeypot without a valid trap channel snowflake fails cleanly
+    const badHp = await call('/discord-bot/config', {
+      method: 'POST',
+      headers: auth,
+      body: JSON.stringify({ config: { honeypot: { enabled: true, channelId: '' } } }),
+    });
+    expect(badHp.status).toBe(400);
+
+    // Valid config sanitizes dangerous FAQ external URLs and saves safely
+    const saveCfg = await call('/discord-bot/config', {
+      method: 'POST',
+      headers: auth,
+      body: JSON.stringify({
+        config: {
+          modLogChannelId: '222222222222222222',
+          honeypot: {
+            enabled: true,
+            channelId: '111111111111111111',
+            mode: 'kick_dm',
+            exemptRoleIds: ['333333333333333333', 'not-a-snowflake'],
+          },
+          autoAnswer: {
+            enabled: true,
+            faqRules: [
+              {
+                title: 'Trading Guide',
+                triggerKeywords: ['how to trade'],
+                answer: 'Use the Trade Calculator @everyone',
+                linkPath: 'https://evil-phish.example/steal',
+              },
+              {
+                title: 'Bug Report',
+                triggerKeywords: ['report bug'],
+                answer: 'Visit our form.',
+                linkPath: '/bug-report',
+              },
+            ],
+          },
+        },
+      }),
+    });
+    expect(saveCfg.status).toBe(200);
+
+    // Bot can read config with X-Bot-Secret; external linkPath was stripped while /bug-report stayed intact
+    const botGetCfg = await call('/discord-bot/config', { headers: botAuth });
+    expect(botGetCfg.status).toBe(200);
+    const cfgJson = await botGetCfg.json();
+    expect(cfgJson.config.honeypot.exemptRoleIds).toEqual(['333333333333333333']);
+    expect(cfgJson.config.autoAnswer.faqRules[0].linkPath).toBe('');
+    expect(cfgJson.config.autoAnswer.faqRules[0].answer).not.toContain('@everyone');
+    expect(cfgJson.config.autoAnswer.faqRules[1].linkPath).toBe('/bug-report');
+
+    // Bot posts heartbeat + sanitized logs; admin sees online state & defanged log excerpt
+    const hbRes = await call('/discord-bot/heartbeat', {
+      method: 'POST',
+      headers: botAuth,
+      body: JSON.stringify({
+        botTag: 'ApexBot#0001',
+        guildId: '555555555555555555',
+        guildName: 'APEX Ball TD',
+        memberCount: 1200,
+        channels: [{ id: '111111111111111111', name: 'honeypot', type: 0 }],
+        roles: [{ id: '333333333333333333', name: 'Moderator', position: 10 }],
+        stats: { honeypotTriggers: 2, dbEntryCount: 362 },
+      }),
+    });
+    expect(hbRes.status).toBe(200);
+
+    const logRes = await call('/discord-bot/logs', {
+      method: 'POST',
+      headers: botAuth,
+      body: JSON.stringify({
+        entries: [{
+          level: 'honeypot',
+          category: 'honeypot',
+          userTag: 'hijacked#1234',
+          channelId: '111111111111111111',
+          channelName: 'honeypot',
+          action: 'kicked (deleted)',
+          detail: 'Free nitro https://dlscord.example/claim @everyone',
+          dmSent: true,
+        }],
+      }),
+    });
+    expect(logRes.status).toBe(200);
+
+    const stateRes = await call('/discord-bot/state', { headers: auth });
+    expect(stateRes.status).toBe(200);
+    const stateJson = await stateRes.json();
+    expect(stateJson.online).toBe(true);
+    expect(stateJson.state.guildName).toBe('APEX Ball TD');
+    expect(stateJson.logs[0].detail).toContain('hxxps://dlscord.example/claim');
+    expect(stateJson.logs[0].detail).not.toContain('@everyone');
+
+    const delLogs = await call('/discord-bot/logs', { method: 'DELETE', headers: auth });
+    expect(delLogs.status).toBe(200);
+    const afterDel = await (await call('/discord-bot/state', { headers: auth })).json();
+    expect(afterDel.logs).toHaveLength(0);
+  });
 });

@@ -21,7 +21,7 @@ Advertising is powered by **AdsTerra** with host-aware placements configured in 
 ## Safety & Gating Rules
 
 1. **Host gate:** Only `apexballvalueswiki.github.io` and `zenithvalues.github.io` (`isAdsAllowedHost()`) serve ads, using each realm's dedicated placement keys. Local previews and unknown hosts fail closed.
-2. **Consent gate:** Visitors opt in via the first-party **Privacy choices** banner (`adsConsentAllowed()`).
+2. **Always-on default:** Ads render automatically on allowed public content routes when maintenance is clear (`VITE_ADS_ENABLED` defaults to enabled unless explicitly set to `'false'`).
 3. **Excluded routes:** `/privacy`, `/terms`, `/cookies`, `/disclaimer`, `/about`, `/contact`, `/admin`, `/theme-editor`, and unknown 404 routes never render ads.
-4. **Kill switch:** Set `VITE_ADS_ENABLED=false` in GitHub Actions variables to turn all ads off without code changes.
+4. **Emergency kill switch:** Set `VITE_ADS_ENABLED=false` in GitHub Actions variables only if a higher-up directly requests ads be taken down.
 5. **Optional host overrides:** Set `VITE_ADSTERRA_NATIVE_URL` / `VITE_ADSTERRA_BANNER_BASE` (production) or `VITE_ADSTERRA_TEST_NATIVE_URL` / `VITE_ADSTERRA_TEST_BANNER_BASE` (test realm) if custom invoke hosts change.

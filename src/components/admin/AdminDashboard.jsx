@@ -105,6 +105,11 @@ export default function AdminDashboard({
               📢 Site banner
             </button>
           )}
+          {canManage && (
+            <button type="button" className="admin-quick-btn" onClick={() => onNavigate('bot')} title="Configure the 24/7 Discord Gateway bot, honeypot and FAQ rules">
+              🤖 Bot Dashboard
+            </button>
+          )}
         </div>
       </motion.section>
 

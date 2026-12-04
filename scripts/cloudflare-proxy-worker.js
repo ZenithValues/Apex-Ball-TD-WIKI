@@ -4,7 +4,7 @@
 
 // Build marker for this worker — bump on every deploy so the admin panel
 // can tell the team when a deploy is still pending.
-const WORKER_VERSION = '2026-11-16.3';
+const WORKER_VERSION = '2026-11-16.5';
 // Features this worker build actually implements. The admin panel reads this so
 // a stale deploy cannot silently fall back to one-publish-per-row and burn the
 // free daily KV write allowance without anyone noticing.
@@ -22,6 +22,7 @@ const WORKER_CAPABILITIES = [
   'kv-throttled-mirror',
   'discord-webhooks',
   'update-logs',
+  'discord-bot-dashboard',
 ];
 
 // Browser origins permitted to call state-changing endpoints. Public GETs are
@@ -41,7 +42,7 @@ const ALLOWED_ORIGINS = new Set([
   'http://127.0.0.1:5173',
   'http://127.0.0.1:4173',
 ]);
-const ADMIN_HEADERS = 'Content-Type, X-Admin-Email, X-Admin-Passcode, X-Admin-Session, If-None-Match, X-Exist-Timestamp, X-Exist-Signature, X-Exist-Key';
+const ADMIN_HEADERS = 'Content-Type, X-Admin-Email, X-Admin-Passcode, X-Admin-Session, If-None-Match';
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 
 function isWriteMethod(method) { return method === 'POST' || method === 'DELETE' || method === 'PUT'; }
@@ -252,6 +253,9 @@ const IMMEDIATE_MIRROR_KEYS = new Set([
   'bugReports',
   'discordWebhooks',
   'updateLogs',
+  'discordBotConfig',
+  'discordBotState',
+  'discordBotLogs',
 ]);
 
 function shouldMirrorToKv(key, options) {
@@ -401,272 +405,6 @@ function withD1Storage(env) {
 
 const META_TTL_MS = 3000;
 const CREDENTIAL_TTL_MS = 30000;
-
-// ---- LIVE EXIST COUNTS ------------------------------------------------------
-// Roblox does NOT publish in-game "X exist" numbers through any public API.
-// This worker accepts them from one of three AUTOMATIC publishers and
-// republishes them through the SINGLE existing 60s /status poll:
-//   1. push  — game-side HttpService / a bot POSTs /exist-counts/publish (HMAC)
-//   2. feed  — a public JSON/CSV URL polled by a free Cloudflare cron
-//   3. cloud — Roblox Open Cloud DataStore read with an owner-granted API key
-// With no source configured the worker publishes NO numbers. Nothing is
-// estimated, scraped from the in-game UI, or baked into the static site.
-const EXIST_KV_KEY = 'existCounts';
-const EXIST_META_KEY = 'existCountsMeta';
-const EXIST_MAX_ENTRIES = 1000;
-const EXIST_MAX_COUNT = 1_000_000_000_000;
-const EXIST_MAX_DROP = 0.5;               // refuse a >50% one-shot drop
-const EXIST_PUBLISH_SKEW_MS = 5 * 60 * 1000;
-const EXIST_META_CACHE = { at: 0, value: null };
-const EXIST_META_TTL_MS = 3000;
-let IN_MEMORY_EXIST_FALLBACK = null;
-
-export function normalizeExistSlug(raw) {
-  return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 80);
-}
-
-function existNumeric(value) {
-  if (typeof value === 'number') return value;
-  if (typeof value !== 'string') return NaN;
-  const cleaned = value.trim().replace(/[,_\s]/g, '');
-  return /^\d+$/.test(cleaned) ? Number(cleaned) : NaN;
-}
-
-function existNumberFromRow(row) {
-  for (const key of ['count', 'exist', 'exists', 'existCount', 'exist_count', 'total', 'quantity', 'supply']) {
-    const n = existNumeric(row?.[key]);
-    if (Number.isFinite(n)) return n;
-  }
-  return NaN;
-}
-
-function collectExistPlain(obj, out) {
-  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
-  for (const [key, value] of Object.entries(obj)) {
-    const slug = normalizeExistSlug(key);
-    if (!slug) continue;
-    const n = (value && typeof value === 'object') ? existNumberFromRow(value) : existNumeric(value);
-    if (Number.isFinite(n)) out[slug] = Math.trunc(n);
-  }
-}
-
-function collectExistArray(arr, out) {
-  for (const row of arr) {
-    if (!row || typeof row !== 'object') continue;
-    const slug = normalizeExistSlug(row.slug || row.key || row.id || row.unit || row.name || row.item);
-    const n = existNumberFromRow(row);
-    if (slug && Number.isFinite(n)) out[slug] = Math.trunc(n);
-  }
-}
-
-function splitCsvLine(line) {
-  const out = [];
-  let cur = '';
-  let quoted = false;
-  for (let i = 0; i < line.length; i += 1) {
-    const ch = line[i];
-    if (ch === '"') {
-      if (quoted && line[i + 1] === '"') { cur += '"'; i += 1; }
-      else quoted = !quoted;
-    } else if (ch === ',' && !quoted) {
-      out.push(cur.trim());
-      cur = '';
-    } else cur += ch;
-  }
-  out.push(cur.trim());
-  return out;
-}
-
-function collectExistCsv(text, out) {
-  const lines = String(text).split(/\r?\n/).filter((line) => line.trim());
-  if (!lines.length) return;
-  const cells = splitCsvLine;
-  const head = cells(lines[0]).map((h) => h.toLowerCase());
-  const slugIdx = head.findIndex((h) => ['slug', 'unit', 'name', 'item', 'id', 'key'].includes(h));
-  const countIdx = head.findIndex((h) => ['count', 'exists', 'exist', 'existcount', 'exist_count', 'total', 'supply', 'quantity'].includes(h));
-  const start = slugIdx >= 0 && countIdx >= 0 ? 1 : 0;
-  const si = slugIdx >= 0 ? slugIdx : 0;
-  const ci = countIdx >= 0 ? countIdx : 1;
-  for (let i = start; i < lines.length; i += 1) {
-    const row = cells(lines[i]);
-    const slug = normalizeExistSlug(row[si]);
-    const n = existNumeric(row[ci]);
-    if (slug && Number.isFinite(n)) out[slug] = Math.trunc(n);
-  }
-}
-
-/** Accept a plain map, {counts:{...}}, an array of rows, or CSV. */
-export function parseExistPayload(text) {
-  const result = { counts: {}, source: 'feed', at: null };
-  if (typeof text !== 'string' || !text.trim()) return { ...result, error: 'empty payload' };
-  const trimmed = text.trim();
-  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
-    let parsed;
-    try { parsed = JSON.parse(trimmed); } catch { return { ...result, error: 'invalid JSON' }; }
-    if (Array.isArray(parsed)) collectExistArray(parsed, result.counts);
-    else if (parsed && typeof parsed === 'object') {
-      if (parsed.counts && typeof parsed.counts === 'object') collectExistPlain(parsed.counts, result.counts);
-      else if (Array.isArray(parsed.data)) collectExistArray(parsed.data, result.counts);
-      else if (parsed.data && typeof parsed.data === 'object') collectExistPlain(parsed.data, result.counts);
-      else collectExistPlain(parsed, result.counts);
-      if (typeof parsed.source === 'string') result.source = parsed.source.slice(0, 40);
-      if (typeof parsed.at === 'string') result.at = parsed.at.slice(0, 40);
-    } else return { ...result, error: 'unsupported JSON shape' };
-  } else {
-    collectExistCsv(trimmed, result.counts);
-  }
-  return result;
-}
-
-/** Integer-only, bounded, and guarded against a corrupted feed wiping data. */
-export function validateExistCounts(next, previous = {}, { allowReset = false } = {}) {
-  if (!next || typeof next !== 'object' || Array.isArray(next)) return { ok: false, error: 'counts must be an object' };
-  const entries = Object.entries(next);
-  if (!entries.length) return { ok: false, error: 'no counts supplied' };
-  if (entries.length > EXIST_MAX_ENTRIES) return { ok: false, error: 'too many entries' };
-  const clean = {};
-  for (const [rawSlug, rawCount] of entries) {
-    // Names may arrive as "ShowMan Ball"; spaces/case/hyphens are normalised,
-    // but anything else (quotes, slashes, HTML) is a malformed feed.
-    if (!/^[A-Za-z0-9 _-]{1,80}$/.test(String(rawSlug))) return { ok: false, error: `bad slug: ${rawSlug}` };
-    const slug = normalizeExistSlug(rawSlug);
-    if (!slug || !/^[a-z0-9_-]{1,80}$/.test(slug)) return { ok: false, error: `bad slug: ${rawSlug}` };
-    const n = existNumeric(rawCount);
-    if (!Number.isInteger(n) || n < 0 || n > EXIST_MAX_COUNT) return { ok: false, error: `bad count for ${slug}` };
-    const prev = previous?.[slug];
-    if (!allowReset && Number.isInteger(prev) && prev > 100 && n < prev * (1 - EXIST_MAX_DROP)) {
-      return { ok: false, error: `${slug} dropped ${prev} to ${n}; refusing a broken feed` };
-    }
-    clean[slug] = n;
-  }
-  return { ok: true, counts: clean };
-}
-
-function sameExistCounts(a, b) {
-  const ka = Object.keys(a || {});
-  const kb = Object.keys(b || {});
-  return ka.length === kb.length && ka.every((k) => a[k] === b[k]);
-}
-
-async function readExistState(env) {
-  const empty = { v: 0, at: null, source: 'none', counts: {} };
-  try {
-    const raw = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get(EXIST_KV_KEY) : IN_MEMORY_EXIST_FALLBACK;
-    if (!raw) return empty;
-    const parsed = JSON.parse(raw);
-    if (!parsed || !parsed.counts || typeof parsed.counts !== 'object') return empty;
-    return {
-      v: Number(parsed.v) || 0,
-      at: parsed.at || null,
-      source: parsed.source || 'unknown',
-      counts: parsed.counts,
-    };
-  } catch { return empty; }
-}
-
-/** Tiny metadata so /status never has to read the full counts object. */
-async function readExistMeta(env) {
-  if (EXIST_META_CACHE.value && Date.now() - EXIST_META_CACHE.at < EXIST_META_TTL_MS) return EXIST_META_CACHE.value;
-  let meta = { v: 0, at: null, source: 'none', units: 0 };
-  try {
-    const raw = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get(EXIST_META_KEY) : null;
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      meta = { v: Number(parsed.v) || 0, at: parsed.at || null, source: parsed.source || 'none', units: Number(parsed.units) || 0 };
-    } else {
-      const state = await readExistState(env);
-      meta = { v: state.v, at: state.at, source: state.source, units: Object.keys(state.counts).length };
-    }
-  } catch { /* neutral: clients simply show no numbers */ }
-  EXIST_META_CACHE.value = meta;
-  EXIST_META_CACHE.at = Date.now();
-  return meta;
-}
-
-/** Bumps the version ONLY when a count actually changed. */
-async function writeExistState(env, counts, source) {
-  const previous = await readExistState(env);
-  if (sameExistCounts(previous.counts, counts)) return { ...previous, unchanged: true };
-  const next = {
-    v: previous.v + 1,
-    at: new Date().toISOString(),
-    source: String(source || 'unknown').slice(0, 40),
-    counts,
-  };
-  const meta = { v: next.v, at: next.at, source: next.source, units: Object.keys(counts).length };
-  const serialized = JSON.stringify(next);
-  if (env.APEX_OVERRIDES) {
-    await env.APEX_OVERRIDES.put(EXIST_KV_KEY, serialized);
-    await env.APEX_OVERRIDES.put(EXIST_META_KEY, JSON.stringify(meta));
-  } else {
-    IN_MEMORY_EXIST_FALLBACK = serialized;
-  }
-  EXIST_META_CACHE.value = meta;
-  EXIST_META_CACHE.at = Date.now();
-  return { ...next, unchanged: false };
-}
-
-function existSafeEqual(a, b) {
-  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
-
-// Two publisher forms, both timestamp-bounded against replay:
-//   * X-Exist-Key  — plain shared key, for Luau/Roblox HttpService which has
-//                    no built-in HMAC. Server-only Script: not replicated.
-//   * X-Exist-Signature — HMAC-SHA256(timestamp + '.' + raw body), for bots.
-async function verifyExistPublish(request, env, rawBody) {
-  const secret = env.EXIST_PUBLISH_SECRET;
-  if (!secret) return false;
-  const ts = Number(request.headers.get('X-Exist-Timestamp'));
-  if (!Number.isFinite(ts) || Math.abs(Date.now() - ts) > EXIST_PUBLISH_SKEW_MS) return false;
-  const key = request.headers.get('X-Exist-Key') || '';
-  if (existSafeEqual(key, secret)) return true;
-  const sig = request.headers.get('X-Exist-Signature') || '';
-  const expected = await hmacHex(secret, `${ts}.${rawBody}`);
-  return existSafeEqual(sig, expected);
-}
-
-/** Called by the free Cloudflare cron. One small fetch, one conditional write. */
-export async function ingestExistFeed(env, fetchImpl = fetch) {
-  let text = null;
-  let source = 'cron';
-  try {
-    if (env.EXIST_FEED_URL) {
-      const res = await fetchImpl(env.EXIST_FEED_URL, { headers: { 'User-Agent': 'apex-exist-counts/1.0' } });
-      if (!res.ok) return { ok: false, reason: `feed_http_${res.status}` };
-      text = await res.text();
-      source = 'feed';
-    } else if (env.ROBLOX_API_KEY && env.ROBLOX_UNIVERSE_ID && env.EXIST_DATASTORE_NAME) {
-      const base = `https://apis.roblox.com/datastores/v1/universes/${encodeURIComponent(env.ROBLOX_UNIVERSE_ID)}/standard-datastores/datastore/entries/entry`;
-      const query = new URLSearchParams({
-        datastoreName: env.EXIST_DATASTORE_NAME,
-        scope: env.EXIST_DATASTORE_SCOPE || 'global',
-        key: env.EXIST_DATASTORE_KEY || 'ExistCounts',
-      });
-      const res = await fetchImpl(`${base}?${query}`, { headers: { 'x-api-key': env.ROBLOX_API_KEY } });
-      if (!res.ok) return { ok: false, reason: `opencloud_http_${res.status}` };
-      text = await res.text();
-      source = 'opencloud';
-    } else {
-      // Push-only installations do not need a cron at all.
-      return { ok: false, reason: 'no_source_configured' };
-    }
-  } catch { return { ok: false, reason: 'fetch_failed' }; }
-  const parsed = parseExistPayload(text);
-  if (parsed.error) return { ok: false, reason: parsed.error };
-  const check = validateExistCounts(parsed.counts, (await readExistState(env)).counts);
-  if (!check.ok) return { ok: false, reason: check.error };
-  const state = await writeExistState(env, check.counts, parsed.source || source);
-  if (!state.unchanged) {
-    try {
-      await globalThis.caches?.default?.delete?.(new Request('https://apex-db.apexballtd-admin.workers.dev/status', { method: 'GET' }));
-    } catch { /* edge cache purge best-effort */ }
-  }
-  return { ok: true, v: state.v, units: Object.keys(check.counts).length, unchanged: !!state.unchanged };
-}
 
 // ---- DISCORD WEBHOOKS (4 Channels: Bug Reports, Update Logs, Values, WIKI) --
 const DISCORD_WEBHOOK_CHANNELS = ['bugReports', 'updates', 'values', 'wiki'];
@@ -1017,11 +755,302 @@ function diffBundleForWebhooks(previousBundle, nextBundle) {
   return { valueRecords, wikiRecords };
 }
 
+// ---- DISCORD GATEWAY BOT SYNC & CONFIG -------------------------------------
+let IN_MEMORY_BOT_CONFIG_FALLBACK = null;
+let IN_MEMORY_BOT_STATE_FALLBACK = null;
+let IN_MEMORY_BOT_LOGS_FALLBACK = null;
+
+const SNOWFLAKE_RE = /^\d{17,22}$/;
+const BOT_HONEYPOT_MODES = new Set(['kick_dm', 'ban_dm', 'timeout_dm', 'log_only']);
+const BOT_FAQ_MATCH_MODES = new Set(['any', 'all', 'exact']);
+const SITE_REL_PATH_RE = /^\/[A-Za-z0-9\-_/?=&#%]*$/;
+const CUSTOM_EMOJI_RE = /^<a?:[A-Za-z0-9_]{2,32}:\d{17,22}>$/;
+
+function defaultDiscordBotConfig() {
+  return {
+    enabled: true,
+    guildId: '',
+    modLogChannelId: '',
+    honeypot: {
+      enabled: false,
+      channelId: '',
+      mode: 'kick_dm',
+      deleteMessages: true,
+      purgeSeconds: 3600,
+      exemptRoleIds: [],
+      dmTitle: 'Security Notice: Automated Honeypot Triggered',
+      dmAdvice: [
+        'You posted in an automated anti-compromise honeypot channel and were removed from the server to protect members from hijacked-account spam.',
+        'If your account was compromised: 1) Change your Discord password immediately. 2) Enable or verify Two-Factor Authentication (2FA). 3) Remove suspicious Authorized Apps and sign out unknown Devices in Discord Settings. 4) Scan your device for malware before rejoining.',
+      ].join('\n\n'),
+    },
+    moderation: {
+      enabled: true,
+      exemptRoleIds: [],
+      exemptChannelIds: [],
+      blockScamLinks: true,
+      blockDiscordInvites: true,
+      blockedWords: [],
+      maxMentions: 5,
+      antiSpamEnabled: true,
+      spamMaxMessages: 6,
+      spamWindowSeconds: 8,
+      timeoutMinutes: 10,
+    },
+    autoAnswer: {
+      enabled: true,
+      allowedChannelIds: [],
+      ignoredChannelIds: [],
+      cooldownSeconds: 10,
+      replyOnQuestionOnly: true,
+      allowValueQueries: true,
+      allowWikiQueries: true,
+      faqRules: [],
+    },
+    autoReact: {
+      enabled: true,
+      rules: [],
+    },
+  };
+}
+
+function sanitizeSnowflake(value) {
+  const clean = String(value ?? '').trim();
+  return SNOWFLAKE_RE.test(clean) ? clean : '';
+}
+
+function sanitizeSnowflakeList(input, limit = 30) {
+  if (!Array.isArray(input)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const item of input) {
+    const id = sanitizeSnowflake(item);
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      out.push(id);
+      if (out.length >= limit) break;
+    }
+  }
+  return out;
+}
+
+function clampInt(value, min, max, fallback) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(num)));
+}
+
+function sanitizeBotText(value, maxLen = 400) {
+  return scrubDiscordText(String(value ?? '')).slice(0, maxLen);
+}
+
+function defangUrlsForLogs(value, maxLen = 280) {
+  return sanitizeBotText(value, maxLen).replace(/https?:\/\//gi, (m) => (m.toLowerCase().startsWith('https') ? 'hxxps://' : 'hxxp://'));
+}
+
+function sanitizeEmojiToken(raw) {
+  const clean = String(raw ?? '').trim().slice(0, 64);
+  if (!clean || /\s/.test(clean)) return '';
+  if (CUSTOM_EMOJI_RE.test(clean) || SNOWFLAKE_RE.test(clean)) return clean;
+  if (/^[A-Za-z0-9_<>@/\\]+$/.test(clean)) return '';
+  return clean.slice(0, 16);
+}
+
+function sanitizeDiscordBotConfig(input) {
+  const base = defaultDiscordBotConfig();
+  const src = input && typeof input === 'object' && !Array.isArray(input) ? input : {};
+  const hpSrc = src.honeypot && typeof src.honeypot === 'object' ? src.honeypot : {};
+  const modSrc = src.moderation && typeof src.moderation === 'object' ? src.moderation : {};
+  const qaSrc = src.autoAnswer && typeof src.autoAnswer === 'object' ? src.autoAnswer : {};
+  const reactSrc = src.autoReact && typeof src.autoReact === 'object' ? src.autoReact : {};
+
+  const hpChannel = sanitizeSnowflake(hpSrc.channelId);
+  if (hpSrc.enabled === true && !hpChannel) {
+    return { error: 'Select a valid Honeypot Trap Channel before enabling the automatic honeypot.' };
+  }
+
+  const faqRules = Array.isArray(qaSrc.faqRules)
+    ? qaSrc.faqRules.slice(0, 60).map((rule, idx) => {
+        const keywords = Array.isArray(rule?.triggerKeywords)
+          ? rule.triggerKeywords.map((kw) => sanitizeBotText(kw, 60).toLowerCase()).filter(Boolean).slice(0, 15)
+          : String(rule?.triggerKeywords || '')
+              .split(',')
+              .map((kw) => sanitizeBotText(kw, 60).toLowerCase())
+              .filter(Boolean)
+              .slice(0, 15);
+        const answer = sanitizeBotText(rule?.answer || '', 1500);
+        const linkPathRaw = String(rule?.linkPath || '').trim().slice(0, 140);
+        const linkPath = linkPathRaw && SITE_REL_PATH_RE.test(linkPathRaw) ? linkPathRaw : '';
+        return {
+          id: sanitizeBotText(rule?.id || `faq-${idx + 1}`, 48).replace(/[^A-Za-z0-9_-]/g, '') || `faq-${idx + 1}`,
+          title: sanitizeBotText(rule?.title || 'FAQ Rule', 80) || 'FAQ Rule',
+          triggerKeywords: keywords,
+          matchMode: BOT_FAQ_MATCH_MODES.has(rule?.matchMode) ? rule.matchMode : 'any',
+          answer,
+          linkPath,
+          enabled: rule?.enabled !== false,
+        };
+      }).filter((rule) => rule.triggerKeywords.length > 0 && rule.answer.length > 0)
+    : [];
+
+  const reactRules = Array.isArray(reactSrc.rules)
+    ? reactSrc.rules.slice(0, 40).map((rule, idx) => {
+        const channelId = sanitizeSnowflake(rule?.channelId);
+        const rawEmojis = Array.isArray(rule?.emojis)
+          ? rule.emojis
+          : String(rule?.emojis || '').split(/[,\s]+/);
+        const emojis = [...new Set(rawEmojis.map(sanitizeEmojiToken).filter(Boolean))].slice(0, 8);
+        return {
+          id: sanitizeBotText(rule?.id || `react-${idx + 1}`, 48).replace(/[^A-Za-z0-9_-]/g, '') || `react-${idx + 1}`,
+          channelId,
+          emojis,
+          keywordFilter: sanitizeBotText(rule?.keywordFilter || '', 80).toLowerCase(),
+          createThread: Boolean(rule?.createThread),
+          threadNamePrefix: sanitizeBotText(rule?.threadNamePrefix || '', 60),
+          enabled: rule?.enabled !== false,
+        };
+      }).filter((rule) => rule.channelId && rule.emojis.length > 0)
+    : [];
+
+  const blockedWords = Array.isArray(modSrc.blockedWords)
+    ? [...new Set(modSrc.blockedWords.map((w) => sanitizeBotText(w, 60).toLowerCase()).filter((w) => w.length >= 2))].slice(0, 100)
+    : [];
+
+  return {
+    config: {
+      enabled: src.enabled !== false,
+      guildId: sanitizeSnowflake(src.guildId),
+      modLogChannelId: sanitizeSnowflake(src.modLogChannelId),
+      honeypot: {
+        enabled: Boolean(hpSrc.enabled && hpChannel),
+        channelId: hpChannel,
+        mode: BOT_HONEYPOT_MODES.has(hpSrc.mode) ? hpSrc.mode : base.honeypot.mode,
+        deleteMessages: hpSrc.deleteMessages !== false,
+        purgeSeconds: clampInt(hpSrc.purgeSeconds, 0, 86400, base.honeypot.purgeSeconds),
+        exemptRoleIds: sanitizeSnowflakeList(hpSrc.exemptRoleIds, 30),
+        dmTitle: sanitizeBotText(hpSrc.dmTitle || base.honeypot.dmTitle, 120) || base.honeypot.dmTitle,
+        dmAdvice: sanitizeBotText(hpSrc.dmAdvice || base.honeypot.dmAdvice, 1400) || base.honeypot.dmAdvice,
+      },
+      moderation: {
+        enabled: modSrc.enabled !== false,
+        exemptRoleIds: sanitizeSnowflakeList(modSrc.exemptRoleIds, 30),
+        exemptChannelIds: sanitizeSnowflakeList(modSrc.exemptChannelIds, 40),
+        blockScamLinks: modSrc.blockScamLinks !== false,
+        blockDiscordInvites: modSrc.blockDiscordInvites !== false,
+        blockedWords,
+        maxMentions: clampInt(modSrc.maxMentions, 2, 30, base.moderation.maxMentions),
+        antiSpamEnabled: modSrc.antiSpamEnabled !== false,
+        spamMaxMessages: clampInt(modSrc.spamMaxMessages, 3, 20, base.moderation.spamMaxMessages),
+        spamWindowSeconds: clampInt(modSrc.spamWindowSeconds, 3, 60, base.moderation.spamWindowSeconds),
+        timeoutMinutes: clampInt(modSrc.timeoutMinutes, 1, 40320, base.moderation.timeoutMinutes),
+      },
+      autoAnswer: {
+        enabled: qaSrc.enabled !== false,
+        allowedChannelIds: sanitizeSnowflakeList(qaSrc.allowedChannelIds, 40),
+        ignoredChannelIds: sanitizeSnowflakeList(qaSrc.ignoredChannelIds, 40),
+        cooldownSeconds: clampInt(qaSrc.cooldownSeconds, 3, 300, base.autoAnswer.cooldownSeconds),
+        replyOnQuestionOnly: qaSrc.replyOnQuestionOnly !== false,
+        allowValueQueries: qaSrc.allowValueQueries !== false,
+        allowWikiQueries: qaSrc.allowWikiQueries !== false,
+        faqRules,
+      },
+      autoReact: {
+        enabled: reactSrc.enabled !== false,
+        rules: reactRules,
+      },
+    },
+  };
+}
+
+function botTimingSafeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length < 16 || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function isAuthorizedBot(request, env) {
+  const secret = String(env?.DISCORD_BOT_SECRET || '');
+  const supplied = String(request.headers.get('X-Bot-Secret') || '');
+  return Boolean(secret && supplied && botTimingSafeEqual(supplied, secret));
+}
+
+async function readDiscordBotRecord(env, key, fallbackVal) {
+  try {
+    const raw = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get(key) : fallbackVal;
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+
+async function writeDiscordBotRecord(env, key, value, setFallback) {
+  const serialized = JSON.stringify(value);
+  if (env.APEX_OVERRIDES) { await env.APEX_OVERRIDES.put(key, serialized); countWrite(); }
+  else setFallback(serialized);
+}
+
+function sanitizeBotStatePayload(raw) {
+  const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const channels = Array.isArray(src.channels)
+    ? src.channels.slice(0, 250).map((ch) => ({
+        id: sanitizeSnowflake(ch?.id),
+        name: sanitizeBotText(ch?.name || '', 80),
+        type: clampInt(ch?.type, 0, 30, 0),
+        parentName: sanitizeBotText(ch?.parentName || '', 60),
+      })).filter((ch) => ch.id && ch.name)
+    : [];
+  const roles = Array.isArray(src.roles)
+    ? src.roles.slice(0, 250).map((r) => ({
+        id: sanitizeSnowflake(r?.id),
+        name: sanitizeBotText(r?.name || '', 80),
+        position: clampInt(r?.position, 0, 500, 0),
+        managed: Boolean(r?.managed),
+      })).filter((r) => r.id && r.name)
+    : [];
+  const stats = src.stats && typeof src.stats === 'object' ? src.stats : {};
+  return {
+    botTag: sanitizeBotText(src.botTag || '', 80),
+    botUserId: sanitizeSnowflake(src.botUserId),
+    guildId: sanitizeSnowflake(src.guildId),
+    guildName: sanitizeBotText(src.guildName || '', 100),
+    memberCount: clampInt(src.memberCount, 0, 5_000_000, 0),
+    uptimeSeconds: clampInt(src.uptimeSeconds, 0, 100_000_000, 0),
+    version: sanitizeBotText(src.version || '', 32),
+    lastHeartbeatAt: new Date().toISOString(),
+    channels,
+    roles,
+    stats: {
+      answersSent: clampInt(stats.answersSent, 0, 10_000_000, 0),
+      honeypotTriggers: clampInt(stats.honeypotTriggers, 0, 10_000_000, 0),
+      modActions: clampInt(stats.modActions, 0, 10_000_000, 0),
+      reactionsAdded: clampInt(stats.reactionsAdded, 0, 10_000_000, 0),
+      dbSyncedAt: typeof stats.dbSyncedAt === 'string' ? stats.dbSyncedAt.slice(0, 40) : '',
+      dbEntryCount: clampInt(stats.dbEntryCount, 0, 100_000, 0),
+    },
+  };
+}
+
+function sanitizeBotLogEntry(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const allowedLevels = new Set(['info', 'warn', 'honeypot', 'mod', 'answer', 'error']);
+  return {
+    id: sanitizeBotText(src.id || crypto.randomUUID(), 64),
+    at: typeof src.at === 'string' && !Number.isNaN(Date.parse(src.at)) ? src.at : new Date().toISOString(),
+    level: allowedLevels.has(src.level) ? src.level : 'info',
+    category: sanitizeBotText(src.category || 'system', 32).toLowerCase(),
+    userId: sanitizeSnowflake(src.userId),
+    userTag: sanitizeBotText(src.userTag || '', 64),
+    channelId: sanitizeSnowflake(src.channelId),
+    channelName: sanitizeBotText(src.channelName || '', 64),
+    action: sanitizeBotText(src.action || '', 80),
+    detail: defangUrlsForLogs(src.detail || '', 280),
+    dmSent: typeof src.dmSent === 'boolean' ? src.dmSent : undefined,
+  };
+}
+
 
 function invalidateDataCaches() {
   PUBLIC_BODY_CACHE.clear();
   META_CACHE.at = 0; META_CACHE.value = null;
-  EXIST_META_CACHE.at = 0; EXIST_META_CACHE.value = null;
 }
 function invalidateCredentialCache() {
   CREDENTIAL_CACHE.at = 0; CREDENTIAL_CACHE.value = null;
@@ -1469,16 +1498,6 @@ const HIGH_VALUE_RARITIES = ['Shiny Transcendents', 'Shiny Omegas'];
 const AUTO_APPROVE_LIMIT = 5_000_000;
 
 export default {
-  // Free plan: 5 cron triggers / account, minute granularity, 10ms CPU.
-  // One small fetch + one conditional KV write fits comfortably.
-  async scheduled(event, env, ctx) {
-    env = withD1Storage(env);
-    try {
-      if (ctx?.waitUntil) ctx.waitUntil(ingestExistFeed(env));
-      else await ingestExistFeed(env);
-    } catch { /* a failed cron must never page anyone */ }
-  },
-
   async fetch(request, env, ctx) {
     env = withD1Storage(env);
     try {
@@ -1655,15 +1674,12 @@ async function handleRequest(request, env, ctx) {
       provisionedAccounts: provisioned,
       rosterSize: Object.keys(TEAM_ROLES).length,
       pendingInvites,
-      existCounts: {
-        // Which automatic publisher is wired up. Never returns secrets.
-        mode: env.EXIST_FEED_URL ? 'feed' : (env.ROBLOX_API_KEY ? 'opencloud' : (env.EXIST_PUBLISH_SECRET ? 'push' : 'none')),
-        v: (await readExistMeta(env)).v,
-        units: (await readExistMeta(env)).units,
-      },
       webhooks: Object.fromEntries(
         Object.entries(await summarizeDiscordWebhooks(env)).map(([k, info]) => [k, info.configured])
       ),
+      discordBot: {
+        secretConfigured: Boolean(env.DISCORD_BOT_SECRET && String(env.DISCORD_BOT_SECRET).length >= 16),
+      },
     });
   }
 
@@ -1706,42 +1722,6 @@ async function handleRequest(request, env, ctx) {
     return vRes;
   }
 
-  // LIVE EXIST COUNTS — public read (small JSON, ETag/304). The site only
-  // calls this when /status reports a new existV, so the whole app still
-  // costs ONE consolidated request per minute.
-  if (path === '/exist-counts' && request.method === 'GET') {
-    const state = await readExistState(env);
-    const etag = `W/"e${state.v}"`;
-    const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'ETag': etag, 'Vary': 'Origin' };
-    if (request.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers });
-    return new Response(JSON.stringify(state), { status: 200, headers });
-  }
-
-  // LIVE EXIST COUNTS — machine publisher. Used by the game's HttpService,
-  // a community bot, or a feed adapter. HMAC over timestamp + RAW body; no
-  // browser credential, no admin session, no way to replay a stale payload.
-  if (path === '/exist-counts/publish' && request.method === 'POST') {
-    let raw = '';
-    try { raw = await request.text(); } catch { return jsonResponse({ error: 'Unreadable body' }, 400); }
-    if (!await verifyExistPublish(request, env, raw)) return jsonResponse({ error: 'Invalid publisher signature' }, 401);
-    const parsed = parseExistPayload(raw);
-    if (parsed.error) return jsonResponse({ error: parsed.error }, 422);
-    const previous = await readExistState(env);
-    const check = validateExistCounts(parsed.counts, previous.counts, {
-      allowReset: url.searchParams.get('allowReset') === '1',
-    });
-    if (!check.ok) return jsonResponse({ error: check.error }, 422);
-    const state = await writeExistState(env, check.counts, parsed.source || 'push');
-    if (!state.unchanged) await purgeOverridesCache(request, ctx);
-    return jsonResponse({
-      ok: true,
-      v: state.v,
-      at: state.at,
-      units: Object.keys(check.counts).length,
-      unchanged: !!state.unchanged,
-    });
-  }
-
   // ONE consolidated status request replaces three independent 30-60s polls
   // (bundle version, maintenance, announcements). A single tab is elected
   // leader via BroadcastChannel and shares the result with the others.
@@ -1770,11 +1750,8 @@ async function handleRequest(request, env, ctx) {
     } catch { /* default: open and confirmed */ }
     let announcements = [];
     try { announcements = publicData(await readAnnouncements(env)); } catch { /* empty list */ }
-    // existV rides in the SAME response: no second timer, no second
-    // request per minute, no extra bandwidth for unchanged counts.
-    const existMeta = await readExistMeta(env);
     const announceV = Number(meta.announceV) || 0;
-    const etag = `W/"s${meta.v}:${maintenance.on ? 1 : 0}:${announceV}:${announcements.length}:${existMeta.v}"`;
+    const etag = `W/"s${meta.v}:${maintenance.on ? 1 : 0}:${announceV}:${announcements.length}"`;
     if (request.headers.get('If-None-Match') === etag) {
       return new Response(null, { status: 304, headers: { 'ETag': etag, 'Cache-Control': 'public, max-age=10, s-maxage=20, stale-while-revalidate=20', 'Vary': 'Origin' } });
     }
@@ -1786,10 +1763,6 @@ async function handleRequest(request, env, ctx) {
       maintenance,
       announcements,
       announceV,
-      existV: existMeta.v,
-      existAt: existMeta.at,
-      existSource: existMeta.source,
-      existUnits: existMeta.units,
     }), { status: 200, headers: { 'Content-Type': 'application/json', 'ETag': etag, 'Cache-Control': 'public, max-age=10, s-maxage=20, stale-while-revalidate=20', 'Vary': 'Origin' } });
     if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(sKey, statusRes.clone()).catch(() => {}));
     return statusRes;
@@ -2286,6 +2259,98 @@ async function handleRequest(request, env, ctx) {
     const next = entries.filter((item) => String(item?.id) !== String(logSeg[1]));
     await writeUpdateLogs(next);
     return jsonResponse({ ok: true, entries: publicData(next) });
+  }
+
+  // ---- Discord 24/7 Gateway Bot Config, State & Logs ----------------------
+  if (path === '/discord-bot/config' && request.method === 'GET') {
+    const botOk = isAuthorizedBot(request, env);
+    const admin = botOk ? null : await requireAdminRole(['owner', 'admin']);
+    if (!botOk && !admin) return denyAdmin('forbidden', 403);
+    const stored = await readDiscordBotRecord(env, 'discordBotConfig', IN_MEMORY_BOT_CONFIG_FALLBACK);
+    const parsed = sanitizeDiscordBotConfig(stored?.config || stored || {});
+    return jsonResponse({
+      config: parsed.config || defaultDiscordBotConfig(),
+      updatedAt: stored?.updatedAt || null,
+      updatedByName: stored?.updatedByName || null,
+      botSecretConfigured: Boolean(env.DISCORD_BOT_SECRET && String(env.DISCORD_BOT_SECRET).length >= 16),
+    });
+  }
+  if (path === '/discord-bot/config' && request.method === 'POST') {
+    const admin = await requireAdminRole(['owner', 'admin']);
+    if (!admin) return denyAdmin('forbidden', 403);
+    const rawText = await request.text();
+    if (rawText.length > 180_000) return jsonResponse({ error: 'Bot config payload too large.' }, 413);
+    let payload = null;
+    try { payload = JSON.parse(rawText); } catch { payload = null; }
+    if (!payload || typeof payload !== 'object') return jsonResponse({ error: 'Invalid JSON payload.' }, 400);
+    const result = sanitizeDiscordBotConfig(payload.config && typeof payload.config === 'object' ? payload.config : payload);
+    if (result.error) return jsonResponse({ error: result.error }, 400);
+    const record = {
+      config: result.config,
+      updatedAt: new Date().toISOString(),
+      updatedByName: publicName(admin.email),
+    };
+    await writeDiscordBotRecord(env, 'discordBotConfig', record, (s) => { IN_MEMORY_BOT_CONFIG_FALLBACK = s; });
+    await auditAuth('discordBot.config', admin.email, 'discordBotConfig');
+    return jsonResponse({ ok: true, ...record });
+  }
+  if (path === '/discord-bot/state' && request.method === 'GET') {
+    const admin = await requireAdminRole(['owner', 'admin']);
+    if (!admin) return denyAdmin('forbidden', 403);
+    const state = await readDiscordBotRecord(env, 'discordBotState', IN_MEMORY_BOT_STATE_FALLBACK);
+    const logs = await readDiscordBotRecord(env, 'discordBotLogs', IN_MEMORY_BOT_LOGS_FALLBACK);
+    const lastHeartbeatAt = state?.lastHeartbeatAt || null;
+    const online = Boolean(lastHeartbeatAt && (Date.now() - Date.parse(lastHeartbeatAt) < 180_000));
+    return jsonResponse({
+      online,
+      state: state || null,
+      logs: Array.isArray(logs) ? logs : [],
+      botSecretConfigured: Boolean(env.DISCORD_BOT_SECRET && String(env.DISCORD_BOT_SECRET).length >= 16),
+    });
+  }
+  if (path === '/discord-bot/heartbeat' && request.method === 'POST') {
+    if (!env.DISCORD_BOT_SECRET || String(env.DISCORD_BOT_SECRET).length < 16) {
+      return jsonResponse({ error: 'DISCORD_BOT_SECRET is not configured on this worker.' }, 503);
+    }
+    if (!isAuthorizedBot(request, env)) return authFailure('unauthorized', 401);
+    const rawText = await request.text();
+    if (rawText.length > 180_000) return jsonResponse({ error: 'Heartbeat payload too large.' }, 413);
+    let payload = null;
+    try { payload = JSON.parse(rawText); } catch { payload = null; }
+    if (!payload || typeof payload !== 'object') return jsonResponse({ error: 'Invalid JSON payload.' }, 400);
+    const state = sanitizeBotStatePayload(payload);
+    await writeDiscordBotRecord(env, 'discordBotState', state, (s) => { IN_MEMORY_BOT_STATE_FALLBACK = s; });
+    const storedConfig = await readDiscordBotRecord(env, 'discordBotConfig', IN_MEMORY_BOT_CONFIG_FALLBACK);
+    return jsonResponse({
+      ok: true,
+      lastHeartbeatAt: state.lastHeartbeatAt,
+      configUpdatedAt: storedConfig?.updatedAt || null,
+    });
+  }
+  if (path === '/discord-bot/logs' && request.method === 'POST') {
+    if (!env.DISCORD_BOT_SECRET || String(env.DISCORD_BOT_SECRET).length < 16) {
+      return jsonResponse({ error: 'DISCORD_BOT_SECRET is not configured on this worker.' }, 503);
+    }
+    if (!isAuthorizedBot(request, env)) return authFailure('unauthorized', 401);
+    const rawText = await request.text();
+    if (rawText.length > 180_000) return jsonResponse({ error: 'Log payload too large.' }, 413);
+    let payload = null;
+    try { payload = JSON.parse(rawText); } catch { payload = null; }
+    const incoming = Array.isArray(payload?.entries) ? payload.entries : (payload ? [payload] : []);
+    if (!incoming.length) return jsonResponse({ error: 'No log entries supplied.' }, 400);
+    const existing = await readDiscordBotRecord(env, 'discordBotLogs', IN_MEMORY_BOT_LOGS_FALLBACK);
+    const list = Array.isArray(existing) ? existing : [];
+    const sanitized = incoming.slice(0, 40).map(sanitizeBotLogEntry);
+    const next = [...sanitized, ...list].slice(0, 200);
+    await writeDiscordBotRecord(env, 'discordBotLogs', next, (s) => { IN_MEMORY_BOT_LOGS_FALLBACK = s; });
+    return jsonResponse({ ok: true, count: next.length });
+  }
+  if (path === '/discord-bot/logs' && request.method === 'DELETE') {
+    const admin = await requireAdminRole(['owner', 'admin']);
+    if (!admin) return denyAdmin('forbidden', 403);
+    await writeDiscordBotRecord(env, 'discordBotLogs', [], (s) => { IN_MEMORY_BOT_LOGS_FALLBACK = s; });
+    await auditAuth('discordBot.logsCleared', admin.email, 'discordBotLogs');
+    return jsonResponse({ ok: true });
   }
 
   if (path === '/admin/invite' && request.method === 'POST') {
@@ -3837,9 +3902,7 @@ function sanitizeBugExplanation(raw) {
         'POST /bug-reports/resolve': 'Mark reports resolved securely via KV',
         'POST /bug-reports/delete': 'Delete bug reports securely via KV',
         'GET /health': 'Deployment status: KV binding, session secret, version',
-        'GET /status': 'Consolidated version + maintenance + announcements + existV (one poll)',
-        'GET /exist-counts': 'Automatic per-unit exist counts (game feed / Open Cloud / publisher)',
-        'POST /exist-counts/publish': 'HMAC-signed machine publisher for automatic exist counts',
+        'GET /status': 'Consolidated version + maintenance + announcements (one poll)',
         'GET /time': 'Same-origin UTC clock (no third-party time services)',
         'POST /session': 'Exchange editor credentials for a short-lived signed session',
         'GET /overrides/version': 'Tiny bundle version for conditional sync',
@@ -3865,6 +3928,12 @@ function sanitizeBugExplanation(raw) {
         'GET /oc-ranks': 'Public Shiny O/C ranking (Owner + Hellfire can edit)',
         'POST /admin/roster': 'Create / remove / rename / re-role team accounts (owner only)',
         'POST /admin/oc-ranks': 'Update the Shiny O/C ranking (Owner + Hellfire only)',
+        'GET /discord-bot/config': 'Read Gateway bot config (Admin/Owner or X-Bot-Secret)',
+        'POST /discord-bot/config': 'Save Gateway bot config (Admin/Owner)',
+        'GET /discord-bot/state': 'Read Gateway bot live status, guild channels/roles & logs (Admin/Owner)',
+        'POST /discord-bot/heartbeat': 'Push Gateway bot heartbeat & guild metadata (X-Bot-Secret)',
+        'POST /discord-bot/logs': 'Append sanitized bot moderation/honeypot/FAQ logs (X-Bot-Secret)',
+        'DELETE /discord-bot/logs': 'Clear stored bot activity logs (Admin/Owner)',
         'GET /roles': 'Get team roles'
       },
     }, null, 2),

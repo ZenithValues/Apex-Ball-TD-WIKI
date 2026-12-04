@@ -1,9 +1,7 @@
 // Advertising via AdsTerra (Native Banner, 320x50 Mobile Banner, 728x90 Desktop Banner).
 // Production (apexballvalueswiki.github.io) and Test Realm (zenithvalues.github.io)
-// serve their respective AdsTerra placements only on allowed content routes when
-// maintenance is clear, VITE_ADS_ENABLED !== 'false', and the visitor has opted
-// into advertising via Privacy Choices.
-import { adsConsentAllowed } from './privacyChoices';
+// serve their respective AdsTerra placements automatically on allowed content
+// routes whenever maintenance is clear and VITE_ADS_ENABLED !== 'false'.
 
 export const ADS_LAUNCH_READY = import.meta.env.VITE_ADS_ENABLED !== 'false';
 
@@ -188,7 +186,6 @@ export function setAdsRoute(path) {
 export function areAdsAllowed() {
   return ADS_LAUNCH_READY
     && isAdsAllowedHost()
-    && adsConsentAllowed()
     && maintenanceClear
     && isAdsAllowedPath(currentPath);
 }

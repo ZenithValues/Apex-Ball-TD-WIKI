@@ -1,0 +1,187 @@
+const SNOWFLAKE_RE = /^\d{17,22}$/;
+
+// Discord PermissionFlagsBits integer values (avoid importing full discord.js here so unit tests remain fast & dependency-free)
+export const STAFF_PERMISSION_NAMES = [
+  'Administrator',
+  'ManageGuild',
+  'KickMembers',
+  'BanMembers',
+  'ModerateMembers',
+  'ManageMessages',
+];
+
+export const STAFF_PERMISSION_BITS = [
+  1n << 3n,  // Administrator
+  1n << 5n,  // ManageGuild
+  1n << 1n,  // KickMembers
+  1n << 2n,  // BanMembers
+  1n << 40n, // ModerateMembers
+  1n << 13n, // ManageMessages
+];
+
+export function isValidSnowflake(value) {
+  return SNOWFLAKE_RE.test(String(value ?? '').trim());
+}
+
+export function scrubReply(value, maxLen = 1900) {
+  let clean = '';
+  for (const ch of String(value ?? '')) {
+    const code = ch.charCodeAt(0);
+    if (code === 10 || code === 13 || (code >= 32 && code !== 127)) clean += ch;
+    else clean += ' ';
+  }
+  return clean
+    .replace(/@(everyone|here)/gi, '@\u200b$1')
+    .replace(/<@&\d+>/g, '[role]')
+    .trim()
+    .slice(0, maxLen);
+}
+
+export function defangUrl(value, maxLen = 280) {
+  return scrubReply(value, maxLen).replace(/https?:\/\//gi, (m) => (m.toLowerCase().startsWith('https') ? 'hxxps://' : 'hxxp://'));
+}
+
+export function extractUserRoleIds(member) {
+  const roles = member?.roles;
+  if (!roles) return [];
+  if (Array.isArray(roles)) return roles.map((r) => String(typeof r === 'string' ? r : r?.id || '')).filter(Boolean);
+  if (roles.cache && typeof roles.cache.keys === 'function') return [...roles.cache.keys()].map(String);
+  if (typeof roles.keys === 'function') return [...roles.keys()].map(String);
+  return [];
+}
+
+export function hasStaffPermission(member) {
+  const perms = member?.permissions;
+  if (!perms) return false;
+  if (typeof perms.has === 'function') {
+    for (let i = 0; i < STAFF_PERMISSION_NAMES.length; i += 1) {
+      try {
+        if (perms.has(STAFF_PERMISSION_NAMES[i], true)) return true;
+      } catch {
+        // Fallback to bitfield if custom mock expects bigint
+      }
+      try {
+        if (perms.has(STAFF_PERMISSION_BITS[i])) return true;
+      } catch {
+        // ignore
+      }
+    }
+  }
+  if (typeof perms === 'bigint' || typeof perms === 'number') {
+    const bitfield = BigInt(perms);
+    return STAFF_PERMISSION_BITS.some((bit) => (bitfield & bit) === bit);
+  }
+  return false;
+}
+
+export function isStaffOrExempt(member, extraExemptRoleIds = []) {
+  if (!member) return { exempt: true, reason: 'missing_member' };
+  if (member.user?.bot || member.user?.system || member.bot) {
+    return { exempt: true, reason: 'bot_or_system' };
+  }
+  const ownerId = member.guild?.ownerId;
+  const memberId = member.id || member.user?.id;
+  if (ownerId && memberId && String(ownerId) === String(memberId)) {
+    return { exempt: true, reason: 'guild_owner' };
+  }
+  if (hasStaffPermission(member)) {
+    return { exempt: true, reason: 'staff_permission' };
+  }
+  const exemptSet = new Set(Array.isArray(extraExemptRoleIds) ? extraExemptRoleIds.map(String) : []);
+  if (exemptSet.size > 0) {
+    const memberRoleIds = extractUserRoleIds(member);
+    if (memberRoleIds.some((roleId) => exemptSet.has(roleId))) {
+      return { exempt: true, reason: 'exempt_role' };
+    }
+  }
+  return { exempt: false, reason: null };
+}
+
+const INVITE_RE = /(?:https?:\/\/)?(?:www\.)?(?:discord\.gg|discord(?:app)?\.com\/invite)\/[A-Za-z0-9-]+/i;
+const URL_RE = /https?:\/\/[^\s<>()]+/gi;
+
+// Common lookalike / hijacked-account scam domains and lures
+const SCAM_DOMAIN_PATTERNS = [
+  /discor[cd]l/i,
+  /dlscord/i,
+  /disc0rd/i,
+  /discord-?(?:gift|nitro|airdrop|app-?gift)/i,
+  /steamcommunit[iy]|steancommunity|steamcornmunity/i,
+  /robl[o0]x-(?:gift|robux|trade|verify)/i,
+  /rbx\.?(?:gift|free|claim)/i,
+];
+
+const SCAM_TEXT_RE = /\b(free\s*nitro|steam\s*gift|claim\s*(?:your|free)\s*(?:nitro|robux|gift|airdrop)|crypto\s*airdrop|@everyone.*https?:\/\/)\b/i;
+
+export function containsDiscordInvite(content) {
+  return INVITE_RE.test(String(content ?? ''));
+}
+
+export function looksLikeScamOrPhish(content) {
+  const text = String(content ?? '');
+  if (!text) return false;
+  const urls = text.match(URL_RE) || [];
+  for (const url of urls) {
+    for (const pat of SCAM_DOMAIN_PATTERNS) {
+      if (pat.test(url)) return true;
+    }
+  }
+  if (urls.length > 0 && SCAM_TEXT_RE.test(text)) return true;
+  if (/@(?:everyone|here)/i.test(text) && urls.length >= 2) return true;
+  return false;
+}
+
+export function escapeRegex(literal) {
+  return String(literal).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+export function findBlockedWord(content, blockedWords = []) {
+  const lower = String(content ?? '').toLowerCase();
+  if (!lower || !Array.isArray(blockedWords) || !blockedWords.length) return null;
+  for (const rawWord of blockedWords.slice(0, 100)) {
+    const word = String(rawWord || '').trim().toLowerCase();
+    if (word.length < 2 || word.length > 60) continue;
+    const pat = new RegExp(`(^|[^a-z0-9])${escapeRegex(word)}([^a-z0-9]|$)`, 'i');
+    if (pat.test(lower)) return word;
+  }
+  return null;
+}
+
+export function countUniqueMentions(message) {
+  const users = message?.mentions?.users?.size ?? (Array.isArray(message?.mentions?.users) ? message.mentions.users.length : 0);
+  const roles = message?.mentions?.roles?.size ?? (Array.isArray(message?.mentions?.roles) ? message.mentions.roles.length : 0);
+  const everyone = message?.mentions?.everyone ? 1 : 0;
+  return Number(users) + Number(roles) + Number(everyone);
+}
+
+export class SlidingWindowLimiter {
+  constructor(maxCacheSize = 5000) {
+    this.buckets = new Map();
+    this.maxCacheSize = maxCacheSize;
+  }
+
+  record(key, windowMs, now = Date.now()) {
+    const prev = this.buckets.get(key) || [];
+    const fresh = prev.filter((ts) => now - ts <= windowMs);
+    fresh.push(now);
+    this.buckets.set(key, fresh);
+    if (this.buckets.size > this.maxCacheSize) {
+      const oldestKey = this.buckets.keys().next().value;
+      if (oldestKey !== undefined) this.buckets.delete(oldestKey);
+    }
+    return fresh.length;
+  }
+
+  isCoolingDown(key, cooldownMs, now = Date.now()) {
+    const until = this.buckets.get(key) || 0;
+    return typeof until === 'number' && until > now;
+  }
+
+  setCooldown(key, cooldownMs, now = Date.now()) {
+    this.buckets.set(key, now + cooldownMs);
+    if (this.buckets.size > this.maxCacheSize) {
+      const oldestKey = this.buckets.keys().next().value;
+      if (oldestKey !== undefined) this.buckets.delete(oldestKey);
+    }
+  }
+}

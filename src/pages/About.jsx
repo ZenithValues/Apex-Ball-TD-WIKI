@@ -47,7 +47,7 @@ export default function About() {
 
       <section id="free" className="legal-section">
         <h2>5. Cost and advertising</h2>
-        <p>The site is free to use and has no paid tier, subscriptions, purchases or premium features. Display advertising is provided through <strong>AdsTerra</strong> only for visitors who opt in via Privacy choices, and never on legal, contact, theme-editor, or admin pages.</p>
+        <p>The site is free to use and has no paid tier, subscriptions, purchases or premium features. Non-personalized display advertising is provided automatically on public content routes through <strong>AdsTerra</strong>, and never on legal, contact, theme-editor, or admin pages.</p>
       </section>
 
       <section id="families" className="legal-section">

@@ -21,7 +21,6 @@ import { formatCompactNumber, formatFullNumber, formatRelativeTime } from '../..
 import '../wiki/UnitDetail.css';
 import './UnitValueDetail.css';
 import { TermTip } from '../../components/StatMeta';
-import ExistCountBadge from '../../components/ExistCountBadge';
 import ValuePillow from '../../components/ValuePillow';
 import KineticText from '../../components/KineticText';
 
@@ -109,7 +108,6 @@ export default function UnitValueDetail() {
             <KineticText as="h1" text={unit.name} />
             <div className="unit-badges">
               <span className="badge filled">{unit.rarity}</span>
-              <ExistCountBadge slug={unit.slug} />
             </div>
           </div>
           <div className="unit-header-actions">

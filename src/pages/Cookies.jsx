@@ -27,18 +27,18 @@ export default function Cookies() {
 
       <section className="legal-section">
         <h2>3. Optional storage (consent required)</h2>
-        <p>Optional on-device visit and search statistics are <strong>off by default</strong> and are only written after you opt in. Advertising cookies are also off by default and are only used if advertising is enabled in a future release and you opt in. Nothing optional is written before a choice is made.</p>
+        <p>Optional on-device visit and search statistics are <strong>off by default</strong> and are only written after you opt in. Nothing optional is written to your device before a choice is made.</p>
         <div className="legal-actions"><button type="button" onClick={openPrivacyChoices}>Change privacy choices</button></div>
       </section>
 
       <section className="legal-section">
         <h2>4. Withdrawing consent and deleting data</h2>
-        <p>Use “Privacy choices” in the footer to withdraw or change consent at any time. Withdrawing removes optional usage and recent-search history but keeps your game progress. Your browser’s site-data controls can delete all cookies, storage and caches for this site. The <Link to="/privacy">Privacy policy</Link> includes a “Clear this app’s local data” action and explains what it does and does not remove.</p>
+        <p>Use “Privacy choices” in the footer to withdraw or change consent for optional local statistics at any time. Withdrawing removes optional usage and recent-search history but keeps your game progress. Your browser’s site-data controls can delete all cookies, storage and caches for this site. The <Link to="/privacy">Privacy policy</Link> includes a “Clear this app’s local data” action and explains what it does and does not remove.</p>
       </section>
 
       <section id="third" className="legal-section">
         <h2>5. Third parties</h2>
-        <p>Only GitHub Pages (hosting) and Cloudflare (the shared values database) receive ordinary network information required to deliver the site. When you opt into optional advertising on the public site or the Test Realm, display placements are served by <strong>AdsTerra</strong> (Native Banner, 728×90 desktop banner, and 320×50 mobile banner). Opt out or change your choice at any time through “Privacy choices” in the footer.</p>
+        <p>Only GitHub Pages (hosting) and Cloudflare (the shared values database) receive ordinary network information required to deliver the site. On public content routes, display placements are served automatically by <strong>AdsTerra</strong> (Native Banner, 728×90 desktop banner, and 320×50 mobile banner) inside sandboxed frames.</p>
       </section>
 
       <section className="legal-section">

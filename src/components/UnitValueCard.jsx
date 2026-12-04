@@ -2,7 +2,6 @@ import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { getCardGlow, getRarityPalette, unitIsShiny } from '../data/taxonomy';
 import UnitIcon from './UnitIcon';
-import ExistCountBadge from './ExistCountBadge';
 import { fetchUnitHistory } from '../utils/apexClient';
 import { formatRelativeTime } from '../utils/formatNumber';
 import { updatedByline } from '../utils/publicName';
@@ -65,17 +64,16 @@ function UnitValueCard({ unit, linkBase, highlighted }) {
           <div className="uv-no-data">No market data yet</div>
         )}
 
-        <div className="uv-card-foot">
-          <div className="uv-card-foot-rule" aria-hidden="true" />
-          <div className="uv-card-foot-row">
-            <ExistCountBadge slug={unit.slug} compact />
-            {unit.updatedAt && (
+        {unit.updatedAt && (
+          <div className="uv-card-foot">
+            <div className="uv-card-foot-rule" aria-hidden="true" />
+            <div className="uv-card-foot-row">
               <span className="uv-updated" title={new Date(unit.updatedAt).toLocaleString()}>
                 {updatedByline(unit, unit.updatedAt, formatRelativeTime(unit.updatedAt))}
               </span>
-            )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </Link>
   );

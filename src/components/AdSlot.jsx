@@ -4,7 +4,6 @@ import {
   buildAdsterraBannerSrcDoc,
   resolvePlacement,
 } from '../utils/ads';
-import { PRIVACY_CHANGE_EVENT } from '../utils/privacyChoices';
 import './AdSlot.css';
 
 const MOBILE_MEDIA = '(max-width: 767px)';
@@ -56,11 +55,9 @@ export default function AdSlot({ placement = 'banner', ready = true, className =
       setAllowed(Boolean(areAdsAllowed() && ready && spec));
     };
     window.addEventListener('apex-ads-state', update);
-    window.addEventListener(PRIVACY_CHANGE_EVENT, update);
     update();
     return () => {
       window.removeEventListener('apex-ads-state', update);
-      window.removeEventListener(PRIVACY_CHANGE_EVENT, update);
     };
   }, [ready, spec]);
 

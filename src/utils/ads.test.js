@@ -67,20 +67,18 @@ describe('AdsTerra launch & placement configuration', () => {
     expect(src320).toContain('data-cfasync="false" src="https://bauval.org/22/98bab32ea9c468d489bf3976e833f07f"');
   });
 
-  it('allows Test Realm ads with consent and keeps unknown/local hosts or unconsented sessions blocked', () => {
+  it('allows Test Realm ads automatically on allowed hosts while keeping unknown/local hosts blocked', () => {
     vi.stubGlobal('window', { location: { hostname: 'zenithvalues.github.io' }, dispatchEvent: vi.fn() });
     vi.stubGlobal('document', { querySelectorAll: () => [] });
     vi.stubGlobal('localStorage', {
-      getItem: () => JSON.stringify({ version: 2, localStats: true, ads: true }),
+      getItem: () => JSON.stringify({ version: 2, localStats: false, ads: false }),
     });
     setAdsEnabled(true);
     setAdsRoute('/');
     expect(ADS_LAUNCH_READY).toBe(true);
     expect(areAdsAllowed()).toBe(true);
 
-    vi.stubGlobal('localStorage', {
-      getItem: () => JSON.stringify({ version: 2, localStats: true, ads: false }),
-    });
+    setAdsEnabled(false);
     expect(areAdsAllowed()).toBe(false);
 
     expect(isAdsAllowedHost('localhost')).toBe(false);

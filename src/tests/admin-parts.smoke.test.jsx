@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { AuthPanel, AdminMessage, UnitPicker, AdminImageDrop } from '../components/admin/AdminParts';
 import AdminSkinsSection from '../components/admin/AdminSkinsSection';
 import AdminMaterialsSection from '../components/admin/AdminMaterialsSection';
+import DiscordBotStudio from '../components/admin/DiscordBotStudio';
 import ShortcutHelp from '../components/ShortcutHelp';
 import { DataProvider } from '../context/DataContext';
 
@@ -88,5 +89,8 @@ describe('admin parts smoke render', () => {
     );
     expect(materialsHtml).toContain('Frost Key');
     expect(materialsHtml).toContain('admin-upload-zone');
+    const botHtml = renderToString(<DiscordBotStudio />);
+    expect(botHtml).toContain('Discord Bot Dashboard');
+    expect(botHtml).toContain('Honeypot');
   });
 });

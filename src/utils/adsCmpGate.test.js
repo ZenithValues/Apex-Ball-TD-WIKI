@@ -22,18 +22,11 @@ async function setupBuild({ consented = false, disabled = false, host = 'apexbal
   return import('./ads');
 }
 
-describe('AdsTerra consent and kill-switch gates', () => {
-  it('fails closed when visitor has not opted into advertising consent', async () => {
-    const ads = await setupBuild({ consented: false });
-    ads.setAdsEnabled(true);
-    ads.setAdsRoute('/');
-    expect(ads.areAdsAllowed()).toBe(false);
-  });
-
-  it('allows AdsTerra placements on both production and Test Realm once visitor consents', async () => {
+describe('AdsTerra always-on and kill-switch gates', () => {
+  it('renders ads automatically on production and Test Realm even without Privacy Choices opt-in', async () => {
     for (const host of ['apexballvalueswiki.github.io', 'zenithvalues.github.io']) {
       vi.resetModules();
-      const ads = await setupBuild({ consented: true, host });
+      const ads = await setupBuild({ consented: false, host });
       ads.setAdsEnabled(true);
       ads.setAdsRoute('/');
       expect(ads.areAdsAllowed()).toBe(true);
@@ -50,8 +43,21 @@ describe('AdsTerra consent and kill-switch gates', () => {
     expect(ads.areAdsAllowed()).toBe(false);
   });
 
-  it('never allows ads on legal or admin routes even with consent', async () => {
-    const ads = await setupBuild({ consented: true });
+  it('stays off during maintenance mode and on unknown hosts', async () => {
+    const prod = await setupBuild({ consented: true, host: 'apexballvalueswiki.github.io' });
+    prod.setAdsEnabled(false);
+    prod.setAdsRoute('/');
+    expect(prod.areAdsAllowed()).toBe(false);
+
+    vi.resetModules();
+    const local = await setupBuild({ consented: true, host: 'localhost' });
+    local.setAdsEnabled(true);
+    local.setAdsRoute('/');
+    expect(local.areAdsAllowed()).toBe(false);
+  });
+
+  it('never allows ads on legal or admin routes', async () => {
+    const ads = await setupBuild({ consented: false });
     ads.setAdsEnabled(true);
     for (const p of ['/about', '/contact', '/privacy', '/cookies', '/admin']) {
       ads.setAdsRoute(p);

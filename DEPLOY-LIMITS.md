@@ -172,7 +172,7 @@ alone would NOT get you 100,000 writes/day:
 
 2. **Everything else the worker stores** — change log, per-unit history, admin
    password/invite lists, announcements, maintenance flag, bug inbox, team
-   roster, OC ranks, exist counts. Those are ~90 call sites, all of which use
+   roster, OC ranks. Those are ~90 call sites, all of which use
    only `get` / `put` / `delete` / `list`. The clean way is one small storage
    facade: with `APEX_D1` bound it maps those calls onto `kv` / `kv_chunk`, so
    every one of them stops charging the KV budget. Without that half, MVPs like

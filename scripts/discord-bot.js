@@ -1,6 +1,8 @@
-// APEX TESTING — DISCORD BOT (Cloudflare Worker)
-// Deploy this as a separate Cloudflare Worker.
-// It reads from your existing APEX_OVERRIDES KV namespace.
+// APEX TESTING — DISCORD BOT (Legacy HTTP-Interactions Slash Worker)
+// NOTE: For the full 24/7 Gateway bot (automatic honeypot with DM-before-kick,
+// automod, live apex-db + FAQ auto-answer, auto-reactions, and /admin Bot
+// Dashboard sync), use the `discord-bot-gateway/` Node.js package.
+// Deploy this file only if you want a stateless slash-command-only Cloudflare Worker.
 //
 // SETUP:
 // 1. Create a Discord Application at https://discord.com/developers/applications

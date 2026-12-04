@@ -1,0 +1,19 @@
+{
+  "name": "apex-discord-bot-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "24/7 Discord Gateway bot for APEX Ball TD Wiki & Values — Honeypot, Automod, Auto-Answer (apex-db + FAQ), Auto-Reactions, and /admin dashboard sync.",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.16.3",
+    "dotenv": "^16.4.7"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

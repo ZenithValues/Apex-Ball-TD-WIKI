@@ -90,12 +90,6 @@ function normaliseStatus(data) {
     workerVersion: data.workerVersion || null,
     announceV: typeof data.announceV === 'number' ? data.announceV : 0,
     time: data.time || Date.now(),
-    // Automatic exist counts ride in the SAME poll. An older worker simply
-    // has no existV and the exist-count store stays empty.
-    existV: typeof data.existV === 'number' ? data.existV : null,
-    existAt: data.existAt || null,
-    existSource: data.existSource || null,
-    existUnits: typeof data.existUnits === 'number' ? data.existUnits : 0,
   };
 }
 
@@ -130,10 +124,6 @@ export function refreshLiveStatus() {
         announcements,
         workerVersion: null,
         time: Date.now(),
-        existV: null,
-        existAt: null,
-        existSource: null,
-        existUnits: 0,
       };
     }
     failures = status ? 0 : failures + 1;
@@ -164,7 +154,7 @@ function onOnline() {
 // ---- INSTANT LIVE UPDATES ---------------------------------------------------
 // One long-poll connection replaces the "wait up to 60s" behaviour. When the
 // worker sees a new version it answers immediately, we refresh /status and
-// every subscriber (DataContext, announcements, exist counts) updates in place.
+// every subscriber (DataContext, announcements) updates in place.
 // Nothing reloads the page. BroadcastChannel already mirrors it to other tabs
 // of the same browser instantly.
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

@@ -17,7 +17,7 @@ const DEVICES = ['Desktop', 'Tablet', 'Mobile'];
 
 const DETAIL_SCOPES_BY_AREA = {
   Wiki: ['Unit stats', 'Upgrade table', 'Maps', 'Traits / Items', 'Skins / Materials', 'Other'],
-  Values: ['Gem value', 'Coin value', 'Demand / Trend', 'Exist count', 'Value list filter', 'Other'],
+  Values: ['Gem value', 'Coin value', 'Demand / Trend', 'Value list filter', 'Other'],
   'Trade Calculator': ['Add / remove units', 'Verdict math', 'Share trade link', 'Shiny toggle', 'Other'],
   Compare: ['Unit comparison chart', 'Level slider', 'Stat difference', 'Other'],
   'Theme Studio': ['Presets', 'Liquid glass / Surface', 'Light polarity contrast', 'Rewards / VFX', 'Other'],
