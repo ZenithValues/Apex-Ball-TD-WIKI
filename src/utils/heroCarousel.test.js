@@ -5,7 +5,7 @@ import {
 } from './heroCarousel';
 
 const expectedSlugs = [
-  'wukong', 'shadow-prince', 'nightmare-ball', 'jester', 'brainball', 'fancyball', 'hephaestus', 'autumn', 'baller',
+  'wukong', 'shadow-prince', 'jester', 'brainball', 'fancyball', 'hephaestus', 'autumn', 'baller',
   'showman', 'omega-knight', 'golem', 'dictator', 'plasma', 'mummy',
   'frutiger', 'king-ball', 'laser-minigunner', 'party-man', 'elf-commander',
   'overclocked-overlord', 'hacker-ball', 'forest-ball',
@@ -13,11 +13,11 @@ const expectedSlugs = [
 ];
 
 describe('supplied artwork rotation', () => {
-  it('contains only the thirty-nine supplied images, in their provided order', () => {
+  it('contains only the thirty-eight supplied hero images, in their provided order', () => {
     expect(HERO_ARTWORK.map((item) => item.slug)).toEqual(expectedSlugs);
-    expect(new Set(HERO_ARTWORK.map((item) => item.image)).size).toBe(39);
+    expect(new Set(HERO_ARTWORK.map((item) => item.image)).size).toBe(38);
     expect(HERO_ARTWORK.every((item) => item.image.includes('/provided/') && item.name)).toBe(true);
-    expect(new Set(HERO_ARTWORK.map((item) => item.desktopImage)).size).toBe(39);
+    expect(new Set(HERO_ARTWORK.map((item) => item.desktopImage)).size).toBe(38);
     expect(HERO_ARTWORK.every((item) => item.desktopImage.includes('/hero-desktop/')
       && item.desktopImage.split('/').at(-1).replace(/\.webp$/, '') === item.image.split('/').at(-1).replace(/\.png$/, ''))).toBe(true);
     expect(HERO_ROTATION_MS).toBe(5000);

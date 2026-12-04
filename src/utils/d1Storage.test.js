@@ -3,6 +3,7 @@
 // the backfill path and the /health reporting are exercised, not simulated.
 import { describe, it, expect, beforeEach } from 'vitest';
 import worker from '../../scripts/cloudflare-proxy-worker.js';
+import { EXPECTED_WORKER_VERSION } from '../config/workerVersion';
 
 function fakeD1() {
   const kv = new Map();        // key -> { value, chunks }
@@ -82,7 +83,7 @@ describe('D1 storage layer', () => {
     expect(body.storage).toBe('d1');
     expect(body.d1Bound).toBe(true);
     expect(body.kvBound).toBe(true);
-    expect(body.version).toBe('2026-11-16.2');
+    expect(body.version).toBe(EXPECTED_WORKER_VERSION);
     expect(body.d1Stats.chunkLimitChars).toBeLessThanOrEqual(800_000);
   });
 

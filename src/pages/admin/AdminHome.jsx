@@ -141,12 +141,7 @@ export default function AdminHome() {
   const navigate = useNavigate();
   const resetMode = location.pathname.endsWith('/reset-password');
   const { refresh, refreshWiki, createdUnits, createdMaterials, materialRowMap, deletedUnitSlugs, isUnitDeleted, wikiRows: liveWikiRows = [], itemRows = [] } = useData();
-  const generatedUnits = useMemo(() => {
-    return ALL_UNITS.filter((unit) => {
-      const isUnob = unit.category === 'Unobtainable' || unit.categories?.includes('Unobtainable');
-      return (unit.documented && !unit.unavailableData) || isUnob;
-    });
-  }, []);
+  const generatedUnits = useMemo(() => ALL_UNITS, []);
 
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -180,7 +175,29 @@ export default function AdminHome() {
   const [crateRows, setCrateRows] = useState([]);
   const [wikiLog] = useState([]);
   const [dataVersion, setDataVersion] = useState(0);
-  const units = useMemo(() => [...generatedUnits, ...(createdUnits || [])].filter((u) => !isUnitDeleted(u.slug)), [generatedUnits, createdUnits, isUnitDeleted]);
+  const units = useMemo(() => {
+    const baseList = [...generatedUnits, ...(createdUnits || [])];
+    const seen = new Set(baseList.map((u) => u.slug));
+    const extras = [];
+    for (const row of wikiRows || []) {
+      if (!row?.slug || row.kind || seen.has(row.slug)) continue;
+      seen.add(row.slug);
+      extras.push({
+        slug: row.slug,
+        name: row.name || row.slug,
+        rarity: row.rarity || (row.slug.startsWith('shiny-') ? 'Shiny Normie' : 'Normie'),
+        type: row.type || 'DPS',
+        rawType: row.raw_type ?? row.rawType ?? row.type ?? '',
+        category: row.category || 'Normal',
+        categories: [row.category || 'Normal'],
+        documented: true,
+        customUnit: true,
+        shiny: Boolean(row.slug.startsWith('shiny-') || String(row.rarity || '').startsWith('Shiny')),
+        imageUrl: row.image_url ?? row.imageUrl ?? null,
+      });
+    }
+    return [...baseList, ...extras].filter((u) => !isUnitDeleted(u.slug));
+  }, [generatedUnits, createdUnits, wikiRows, isUnitDeleted]);
   const allSlugs = useMemo(() => units.map((u) => u.slug), [units]);
   const { imageMap } = useWikiImageOverrides(allSlugs);
 
@@ -1088,7 +1105,7 @@ export default function AdminHome() {
       return String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true, sensitivity: 'base' });
     });
     const custom = sorted.filter((u) => u.customUnit);
-    const regular = sorted.filter((u) => !u.customUnit).slice(0, Math.max(20, 1000 - custom.length));
+    const regular = sorted.filter((u) => !u.customUnit);
     return [...custom, ...regular];
   }, [query, unitsWithImages, unitFilter, activeTool, valueRows, wikiRows]);
 
@@ -1254,14 +1271,23 @@ export default function AdminHome() {
     if (!(await verifySession())) return;
     setLocalWikiOverride(payload.slug, payload);
     setWikiRows((prev) => [payload, ...prev.filter((r) => r.slug !== payload.slug)]);
+    let shinyPayload = null;
+    if (!isShinyRarity(payload.rarity) && !String(payload.slug || '').startsWith('shiny-')) {
+      shinyPayload = buildShinyPayload(payload, payload, units);
+      if (shinyPayload) {
+        setLocalWikiOverride(shinyPayload.slug, shinyPayload);
+        setWikiRows((prev) => [shinyPayload, ...prev.filter((r) => r.slug !== shinyPayload.slug)]);
+      }
+    }
     logChange(payload.slug, 'wiki', `Created unit ${payload.name} (${payload.rarity})`);
     setMessage(`✓ Created ${payload.name}! Now fill in its stat sheet below — Ctrl+S saves as you go.`);
     setMessageAction(null);
     setActiveTool('units');
     setSelectedSlug(payload.slug);
     setActiveView('wiki');
+    queueCloudPublish('wiki', payload.slug, payload);
+    if (shinyPayload) queueCloudPublish('wiki', shinyPayload.slug, shinyPayload);
     try { await Promise.all([refreshAdminData(), refresh(), refreshWiki()]); } catch { /* ignore */ }
-    queueCloudPublish('wiki', payload.slug);
   }
 
   // Delete ANY unit (built-in or created) from the entire site: it vanishes
@@ -2404,9 +2430,9 @@ export default function AdminHome() {
             />
           )}
 
-          {/* Announcements Studio (owner only) */}
+          {/* Announcements Studio & Discord Webhooks / Update Logs */}
           {activeView === 'announcements' && (role === 'owner' || role === 'admin') && (
-            <AnnouncementStudio onStatus={setMessage} />
+            <AnnouncementStudio role={role} onStatus={setMessage} />
           )}
 
           {/* Logs & Info */}

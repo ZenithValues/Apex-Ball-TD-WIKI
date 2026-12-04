@@ -1264,13 +1264,22 @@ export default function ThemeStudio() {
                   <div className="theme-sliders-list" style={{ marginTop: 12 }}>
                     <p className="theme-card-hint" style={{ marginBottom: 8 }}>{mode.desc}</p>
                     <div className="theme-slider-item">
-                      <div className="theme-slider-head"><span>Reward Color</span></div>
-                      <input
-                        type="color"
-                        value={/^#[0-9a-fA-F]{6}$/.test(theme.rewards.color) ? theme.rewards.color : (mode.color || '#ffd166')}
-                        onChange={(e) => handleRewardChange('color', e.target.value)}
-                        style={{ width: 52, height: 32, padding: 0, border: '1px solid var(--border)', borderRadius: 8, background: 'none', cursor: 'pointer' }}
-                      />
+                      <div className="theme-slider-head"><span>Reward Color</span><strong>{theme.rewards.color || mode.color}</strong></div>
+                      <div className="ts-chip-row" style={{ alignItems: 'center' }}>
+                        <input
+                          type="color"
+                          value={/^#[0-9a-fA-F]{6}$/.test(theme.rewards.color) ? theme.rewards.color : (mode.color || '#ffd166')}
+                          onChange={(e) => handleRewardChange('color', e.target.value)}
+                          style={{ width: 52, height: 32, padding: 0, border: '1px solid var(--border)', borderRadius: 8, background: 'none', cursor: 'pointer' }}
+                        />
+                        <button
+                          type="button"
+                          className="preset-chip"
+                          onClick={() => handleRewardChange('color', theme.colors?.accent || mode.color || '#ffd166')}
+                        >
+                          Match Theme Accent
+                        </button>
+                      </div>
                     </div>
                     <div className="theme-slider-item">
                       <div className="theme-slider-head">
@@ -1306,7 +1315,7 @@ export default function ThemeStudio() {
                         <div className="theme-slider-head"><span>Particle Glyph</span></div>
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                           {PARTICLE_GLYPHS.map((g) => {
-                            const effective = theme.rewards.glyph || (mode.id === 'admin' ? '👑' : '?');
+                            const effective = theme.rewards.glyph || (mode.id === 'admin' ? '👑' : mode.id === 'completionist' ? '✦' : '?');
                             return (
                               <button
                                 type="button"

@@ -366,4 +366,137 @@ describe('truthful audit storage', () => {
     expect(updated.wikiOverrides.poisonball.image_url).toBe('/images/units/unit-images-poisonball-1784062254778-poisonball.png');
     expect(updated.wikiOverrides.poisonball.imageUrl).toBe('/images/units/unit-images-poisonball-1784062254778-poisonball.png');
   });
+
+  it('dispatches all 4 Discord webhook channels cleanly without exposing raw URLs or staff emails, and manages update logs', async () => {
+    const dispatches = [];
+    const origFetch = globalThis.fetch;
+    const sampleHook = (tag) => `https://discord.com/api/webhooks/123456789012345678/${tag.padEnd(44, 'A')}`;
+    vi.stubGlobal('fetch', vi.fn(async (url, init) => {
+      dispatches.push({ url: String(url), body: JSON.parse(init?.body || '{}') });
+      return new Response(null, { status: 204 });
+    }));
+
+    try {
+      // Non-owners cannot configure or read Discord webhooks
+      expect((await call('/admin/webhooks')).status).toBe(403);
+      expect((await call('/admin/webhooks', { method: 'POST', headers: auth, body: JSON.stringify({ values: 'https://evil.test/hook' }) })).status).toBe(400);
+
+      // Owner configures all 4 channels; GET returns masked metadata ONLY
+      const saveRes = await call('/admin/webhooks', {
+        method: 'POST',
+        headers: auth,
+        body: JSON.stringify({
+          channels: {
+            bugReports: sampleHook('bugs'),
+            updates: sampleHook('updates'),
+            values: sampleHook('values'),
+            wiki: sampleHook('wiki'),
+          },
+        }),
+      });
+      expect(saveRes.status).toBe(200);
+      const getRes = await (await call('/admin/webhooks', { headers: auth })).json();
+      expect(getRes.channels.bugReports.configured).toBe(true);
+      expect(getRes.channels.bugReports.masked).toMatch(/^…A{6}$/);
+      expect(JSON.stringify(getRes)).not.toContain('https://discord.com/api/webhooks/');
+
+      // 1. Bug Reports webhook fires with redacted explanation
+      const bugRes = await call('/bug-reports', {
+        method: 'POST',
+        body: JSON.stringify({
+          type: 'structured-v1',
+          category: 'Wrong Data',
+          area: 'Values',
+          severity: 'High',
+          frequency: 'Every time',
+          explanation: 'Skeleball shows 5 instead of O/C — ping @everyone me@test.com',
+        }),
+      });
+      expect(bugRes.status).toBe(200);
+
+      // 2. Update Logs publishes to /update-logs + Update Logs webhook
+      const logRes = await call('/update-logs', {
+        method: 'POST',
+        headers: auth,
+        body: JSON.stringify({
+          title: 'Better O/C Units & Onboarding Guide',
+          tag: 'qol',
+          itemsText: 'O/C and N/A units now stay intact\nAdded Brain Ball spotlight tutorial',
+        }),
+      });
+      expect(logRes.status).toBe(200);
+      const publicLogs = await (await call('/update-logs')).json();
+      expect(publicLogs.entries[0].title).toBe('Better O/C Units & Onboarding Guide');
+
+      // 3. Values update webhook formats O/C and pseudonym (never staff email)
+      const valRes = await call('/overrides/value/skeleball', {
+        method: 'POST',
+        headers: auth,
+        body: JSON.stringify({ name: 'Skeleball', rarity: 'Rares', baseValue: 'O/C', specialValue: 'O/C', demand: 'High' }),
+      });
+      expect(valRes.status).toBe(200);
+
+      // 4. WIKI batch update webhook groups wiki edits cleanly
+      const wikiRes = await call('/overrides/batch', {
+        method: 'POST',
+        headers: auth,
+        body: JSON.stringify({
+          entries: [{ section: 'wiki', slug: 'new-hero-ball', row: { name: 'New Hero Ball', rarity: 'Omegas' } }],
+        }),
+      });
+      expect(wikiRes.status).toBe(200);
+
+      expect(dispatches).toHaveLength(4);
+      expect(dispatches[0].body.allowed_mentions).toEqual({ parse: [] });
+      expect(JSON.stringify(dispatches[0].body)).toContain('[handle removed]');
+      expect(JSON.stringify(dispatches[0].body)).not.toContain('@everyone');
+      expect(JSON.stringify(dispatches[0].body)).not.toContain('me@test.com');
+      expect(JSON.stringify(dispatches[1].body)).toContain('Better O/C Units & Onboarding Guide');
+      expect(JSON.stringify(dispatches[2].body)).toContain('Skeleball');
+      expect(JSON.stringify(dispatches[2].body)).toContain('O/C');
+      expect(JSON.stringify(dispatches[2].body)).toContain('JustABacon');
+      expect(JSON.stringify(dispatches[2].body)).not.toContain(TEAM_EMAIL);
+      expect(JSON.stringify(dispatches[3].body)).toContain('New Hero Ball');
+    } finally {
+      vi.stubGlobal('fetch', origFetch);
+    }
+  });
+
+  it('purges edge caches on POST /overrides, preserves announceV on cold isolates, and bypasses cache on cacheBust', async () => {
+    const deletedKeys = [];
+    const mockCache = {
+      match: vi.fn(async () => new Response(JSON.stringify({ __v: 1, wikiOverrides: {} }), {
+        headers: { 'Content-Type': 'application/json', ETag: 'W/"1"', 'X-Apex-Sanitized': '1' },
+      })),
+      put: vi.fn(async () => {}),
+      delete: vi.fn(async (req) => { deletedKeys.push(new URL(req.url).pathname); return true; }),
+    };
+    vi.stubGlobal('caches', { default: mockCache });
+
+    try {
+      // announceV saved in bundleMeta must survive a writeOverridesBundle
+      database.set('bundleMeta', JSON.stringify({ v: 10, announceV: 7, at: new Date().toISOString() }));
+      const publishRes = await call('/overrides', {
+        method: 'POST',
+        headers: auth,
+        body: JSON.stringify({ __baseVersion: 10, wikiOverrides: { unit: { name: 'Fresh' } } }),
+      });
+      expect(publishRes.status).toBe(200);
+      expect(deletedKeys).toEqual(expect.arrayContaining(['/overrides', '/status', '/overrides/version']));
+      expect(JSON.parse(database.get('bundleMeta')).announceV).toBe(7);
+
+      // Cached 304 respects If-None-Match
+      const hit304 = await call('/overrides', { headers: { 'If-None-Match': 'W/"1"' } });
+      expect(hit304.status).toBe(304);
+
+      // cacheBust bypasses edge cache match and reads live KV (__v: 11)
+      const bypassed = await call('/overrides?_=123456');
+      expect(bypassed.status).toBe(200);
+      const body = await bypassed.json();
+      expect(body.__v).toBe(11);
+      expect(body.wikiOverrides.unit.name).toBe('Fresh');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

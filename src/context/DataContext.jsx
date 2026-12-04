@@ -793,12 +793,13 @@ export function DataProvider({ children }) {
 
   // Units created by editors (WIKI rows for slugs outside the static
   // roster). Each gets an auto-generated shiny variant, exactly like the
-  // built-in units. Local drafts are included so a just-created unit is
-  // visible instantly in this browser.
+  // built-in units. Standalone shiny-* entries whose base is outside the
+  // static roster are also kept. Local drafts are included so a just-created
+  // unit is visible instantly in this browser.
   const createdUnits = useMemo(() => {
     const clean = (v) => (v === null || v === undefined || v === '' ? null : v);
-    const mapRow = (slug, row) => {
-      const rarity = clean(row.rarity) || 'Normie';
+    const mapRow = (slug, row, isShinyEntry = false) => {
+      const rarity = clean(row.rarity) || (isShinyEntry ? 'Shiny Normie' : 'Normie');
       const category = clean(row.category) || 'Standard';
       return {
         slug,
@@ -809,6 +810,7 @@ export function DataProvider({ children }) {
         category,
         categories: [category],
         documented: true,
+        customUnit: true,
         placementLimit: clean(row.placement_limit),
         totalCost: clean(row.total_cost),
         obtain: Array.isArray(row.obtain) ? row.obtain : [],
@@ -820,21 +822,36 @@ export function DataProvider({ children }) {
         description: clean(row.description) || '',
         imageUrl: clean(row.image_url) || clean(row.imageUrl),
         updatedAt: clean(row.updated_at),
-        shiny: false,
+        shiny: Boolean(isShinyEntry || String(rarity).startsWith('Shiny')),
       };
     };
-    const fromSource = (source) => Object.entries(source || {})
-      .filter(([slug, row]) => row && !row.kind && !staticSlugs.has(slug) && !slug.startsWith('shiny-'))
-      .map(([slug, row]) => mapRow(slug, row));
+    const rowMap = Object.fromEntries(wikiRows.map((r) => [r.slug, r]));
+    const deleted = new Set(localDeleted?.wiki || []);
+    const mergedWikiSources = { ...rowMap, ...(localWikiOverrides || {}) };
     const seen = new Set();
     const bases = [];
-    const rowMap = Object.fromEntries(wikiRows.map((r) => [r.slug, r]));
-    for (const unit of [...fromSource(localWikiOverrides), ...fromSource(rowMap)]) {
-      if (!seen.has(unit.slug)) { seen.add(unit.slug); bases.push(unit); }
+    const standaloneShinies = [];
+
+    for (const [slug, row] of Object.entries(mergedWikiSources)) {
+      if (!row || row.kind || staticSlugs.has(slug)) continue;
+      if (deleted.has(slug) || isUnitDeleted(slug)) continue;
+      if (slug.startsWith('shiny-')) {
+        standaloneShinies.push(mapRow(slug, row, true));
+      } else if (!seen.has(slug)) {
+        seen.add(slug);
+        bases.push(mapRow(slug, row, String(row.rarity || '').startsWith('Shiny')));
+      }
     }
-    const deleted = new Set(localDeleted?.wiki || []);
-    const visible = bases.filter((unit) => !deleted.has(unit.slug) && !isUnitDeleted(unit.slug));
-    return [...visible, ...visible.map(createShinyUnit)].map(withUnitDisplayName);
+
+    const baseShinies = bases
+      .filter((unit) => !unit.shiny)
+      .map((unit) => ({ ...createShinyUnit(unit), customUnit: true }));
+    const shinySlugs = new Set(baseShinies.map((u) => u.slug));
+    const extraShinies = standaloneShinies.filter((unit) => !shinySlugs.has(unit.slug));
+    const combined = [...bases, ...baseShinies, ...extraShinies].filter(
+      (unit) => !deleted.has(unit.slug) && !isUnitDeleted(unit.slug)
+    );
+    return combined.map(withUnitDisplayName);
   }, [wikiRows, localWikiOverrides, staticSlugs, localDeleted, isUnitDeleted]);
 
   // Editor-created maps: map rows whose slug is outside the static map list.

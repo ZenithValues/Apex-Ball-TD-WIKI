@@ -69,7 +69,7 @@ function isSpecialEligible(unit) {
   return !isSecretRarity(unit?.rarity) && (isShinyOmega(unit) || isOC(unit));
 }
 
-function priceOf(unit, mode) {
+export function priceOf(unit, mode) {
   const { min, max, hasRange } = priceRange(unit, mode);
   if (min > 0) {
     return {
@@ -81,7 +81,7 @@ function priceOf(unit, mode) {
       hasRange,
       label: hasRange ? `${formatSiteNumber(min)}–${formatSiteNumber(max)}` : formatSiteNumber(min),
       special: false,
-      oc: false,
+      noPrice: false,
       note: '',
     };
   }
@@ -99,6 +99,44 @@ function priceOf(unit, mode) {
     };
   }
   return null;
+}
+
+export function compareAffordUnits(a, b, sort = 'rarity') {
+  if (sort === 'name') {
+    return String(a.name).localeCompare(String(b.name));
+  }
+  if (sort === 'rarity') {
+    const byRarity = rarityRank(a.rarity) - rarityRank(b.rarity);
+    if (byRarity !== 0) return byRarity;
+    // Priced units rank before O/C / N/A units within the same tier.
+    if (Boolean(a.noPrice) !== Boolean(b.noPrice)) return a.noPrice ? 1 : -1;
+    if (a.noPrice && b.noPrice) {
+      const byOc = (a.ocRank ?? Number.POSITIVE_INFINITY) - (b.ocRank ?? Number.POSITIVE_INFINITY);
+      if (byOc !== 0) return byOc;
+      return String(a.name).localeCompare(String(b.name));
+    }
+    if (b.price !== a.price) return b.price - a.price;
+    return String(a.name).localeCompare(String(b.name));
+  }
+  // High / Low price sorts always rank fixed numeric prices ahead of O/C / N/A
+  // units (which have no real fixed price and should never outrank real prices).
+  if (Boolean(a.noPrice) !== Boolean(b.noPrice)) return a.noPrice ? 1 : -1;
+  if (a.noPrice && b.noPrice) {
+    const byOc = (a.ocRank ?? Number.POSITIVE_INFINITY) - (b.ocRank ?? Number.POSITIVE_INFINITY);
+    if (byOc !== 0) return byOc;
+    const byRarity = rarityRank(b.rarity) - rarityRank(a.rarity);
+    if (byRarity !== 0) return byRarity;
+    return String(a.name).localeCompare(String(b.name));
+  }
+  if (sort === 'high') {
+    if (b.price !== a.price) return b.price - a.price;
+    return String(a.name).localeCompare(String(b.name));
+  }
+  if (sort === 'low') {
+    if (a.price !== b.price) return a.price - b.price;
+    return String(a.name).localeCompare(String(b.name));
+  }
+  return (b.share ?? 0) - (a.share ?? 0) || b.price - a.price;
 }
 
 /** Reverse research page: enter a budget, see which units you could afford. */
@@ -144,18 +182,7 @@ export default function Afford() {
         ocRank: unit.noPrice ? shinyOCRank(unit, ocRanks) : Number.POSITIVE_INFINITY,
         pin: relevancyRank(unit),
       }));
-    within.sort((a, b) => {
-      if (sort === 'rarity') {
-        const byRarity = rarityRank(a.rarity) - rarityRank(b.rarity);
-        if (byRarity !== 0) return byRarity;
-        // Inside one tier: the dearest unit you can still afford first.
-        return b.price - a.price;
-      }
-      if (sort === 'high') return b.price - a.price;
-      if (sort === 'low') return a.price - b.price;
-      if (sort === 'name') return String(a.name).localeCompare(String(b.name));
-      return (b.share ?? 0) - (a.share ?? 0) || b.price - a.price;
-    });
+    within.sort((a, b) => compareAffordUnits(a, b, sort));
     return within;
   }, [units, budget, valid, sort, ocRanks]);
 
@@ -184,7 +211,7 @@ export default function Afford() {
   }, null) || matches[0];
   const ocCount = matches.filter((unit) => unit.note === 'O/C').length;
   const naCount = matches.filter((unit) => unit.note === 'N/A').length;
-  const otherSpecialCount = matches.filter((unit) => unit.special && !unit.oc).length;
+  const otherSpecialCount = matches.filter((unit) => unit.special && !unit.noPrice).length;
 
   return (
     <PageShell sidebarTitle="VALUES" navTree={VALUES_NAV}>

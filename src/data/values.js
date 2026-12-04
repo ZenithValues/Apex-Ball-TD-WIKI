@@ -4,6 +4,7 @@ import { ALL_ITEMS } from './items';
 import { GENERATED_VALUE_OVERRIDES } from './generated/units.generated';
 import { loadLocalValueOverrides } from '../utils/localOverrides';
 import { defaultValuesFor } from '../utils/valueRules';
+import { isSpecialBaseValue } from '../utils/formatNumber';
 import staticOverridesJson from './overrides/staticOverrides.json';
 
 // VALUES DATABASE — market data for the Values pages and Trade Calculator.
@@ -24,7 +25,7 @@ function withComputedValue(entry) {
   const staticOver = staticOverridesJson?.valueOverrides?.[entry.slug];
   let data = LOCAL_VALUE_OVERRIDES[entry.slug] || staticOver || VALUE_OVERRIDES[entry.slug] || GENERATED_VALUE_OVERRIDES[entry.slug];
   // A zero-valued row gets its rarity floor (1/1/100, 5/5/500, ...). Rows
-  // with a real value, shiny variants and WormBall are never overwritten.
+  // with a real value, O/C, N/A, shiny variants and WormBall are never overwritten.
   const floor = defaultValuesFor(entry, data);
   if (floor) data = { ...(data || {}), ...floor, demand: data?.demand || null, scarcity: data?.scarcity || null, trend: data?.trend || 'stable' };
   if (!data) {
@@ -33,20 +34,38 @@ function withComputedValue(entry) {
       baseValue: null,
       gems: null,
       coins: null,
+      specialValue: false,
+      specialGems: false,
+      specialCoins: false,
       demand: null,
       scarcity: null,
       tradeValue: null,
       hasValue: false,
     };
   }
-  const tradeValue = computeTradeValue(data.baseValue, data.demand, data.scarcity);
+  const rawBase = data.baseValue ?? data.base_value;
+  const specialValue = isSpecialBaseValue(rawBase);
+  const specialGems = isSpecialBaseValue(data.gems);
+  const specialCoins = isSpecialBaseValue(data.coins);
+  const tradeValue = specialValue ? null : computeTradeValue(rawBase, data.demand, data.scarcity);
   // Gems/Coins aren't in the source stat sheet yet (all N/A) — default to the
-  // same placeholder of 1 unless a real value has been set via overrides.
+  // same placeholder of 1 unless a real value or special marker has been set.
   const rawGems = data.gems ?? 1;
   const rawCoins = data.coins ?? 1;
-  const gems = computeTradeValue(rawGems, data.demand, data.scarcity);
-  const coins = computeTradeValue(rawCoins, data.demand, data.scarcity);
-  return { ...entry, ...data, gems, coins, tradeValue, hasValue: true };
+  const gems = specialGems ? null : computeTradeValue(rawGems, data.demand, data.scarcity);
+  const coins = specialCoins ? null : computeTradeValue(rawCoins, data.demand, data.scarcity);
+  return {
+    ...entry,
+    ...data,
+    baseValue: specialValue ? null : Number(rawBase ?? 0),
+    specialValue,
+    specialGems,
+    specialCoins,
+    gems,
+    coins,
+    tradeValue,
+    hasValue: true,
+  };
 }
 
 export const UNIT_VALUES = ALL_UNITS.map(withComputedValue);

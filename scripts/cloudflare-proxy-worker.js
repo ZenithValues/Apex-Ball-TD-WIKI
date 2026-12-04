@@ -4,7 +4,7 @@
 
 // Build marker for this worker — bump on every deploy so the admin panel
 // can tell the team when a deploy is still pending.
-const WORKER_VERSION = '2026-11-16.2';
+const WORKER_VERSION = '2026-11-16.3';
 // Features this worker build actually implements. The admin panel reads this so
 // a stale deploy cannot silently fall back to one-publish-per-row and burn the
 // free daily KV write allowance without anyone noticing.
@@ -20,6 +20,8 @@ const WORKER_CAPABILITIES = [
   'edge-cache',
   'tiered-cache',
   'kv-throttled-mirror',
+  'discord-webhooks',
+  'update-logs',
 ];
 
 // Browser origins permitted to call state-changing endpoints. Public GETs are
@@ -248,6 +250,8 @@ const IMMEDIATE_MIRROR_KEYS = new Set([
   'announcements',
   'ocRanks',
   'bugReports',
+  'discordWebhooks',
+  'updateLogs',
 ]);
 
 function shouldMirrorToKv(key, options) {
@@ -599,7 +603,7 @@ async function writeExistState(env, counts, source) {
   }
   EXIST_META_CACHE.value = meta;
   EXIST_META_CACHE.at = Date.now();
-  return next;
+  return { ...next, unchanged: false };
 }
 
 function existSafeEqual(a, b) {
@@ -656,7 +660,361 @@ export async function ingestExistFeed(env, fetchImpl = fetch) {
   const check = validateExistCounts(parsed.counts, (await readExistState(env)).counts);
   if (!check.ok) return { ok: false, reason: check.error };
   const state = await writeExistState(env, check.counts, parsed.source || source);
+  if (!state.unchanged) {
+    try {
+      await globalThis.caches?.default?.delete?.(new Request('https://apex-db.apexballtd-admin.workers.dev/status', { method: 'GET' }));
+    } catch { /* edge cache purge best-effort */ }
+  }
   return { ok: true, v: state.v, units: Object.keys(check.counts).length, unchanged: !!state.unchanged };
+}
+
+// ---- DISCORD WEBHOOKS (4 Channels: Bug Reports, Update Logs, Values, WIKI) --
+const DISCORD_WEBHOOK_CHANNELS = ['bugReports', 'updates', 'values', 'wiki'];
+const DISCORD_WEBHOOK_ENV_KEYS = {
+  bugReports: 'DISCORD_WEBHOOK_BUG_REPORTS',
+  updates: 'DISCORD_WEBHOOK_UPDATES',
+  values: 'DISCORD_WEBHOOK_VALUES',
+  wiki: 'DISCORD_WEBHOOK_WIKI',
+};
+const DISCORD_HOOK_RE = /^https:\/\/(?:canary\.|ptb\.)?discord(?:app)?\.com\/api\/webhooks\/\d{17,22}\/[A-Za-z0-9_-]{40,}$/;
+let IN_MEMORY_WEBHOOKS_FALLBACK = null;
+let IN_MEMORY_UPDATELOGS_FALLBACK = null;
+
+function validateDiscordWebhookUrl(rawUrl) {
+  const clean = String(rawUrl || '').trim();
+  if (!clean) return { ok: false, empty: true };
+  if (!DISCORD_HOOK_RE.test(clean)) return { ok: false, reason: 'Invalid Discord webhook URL format.' };
+  return { ok: true, url: clean };
+}
+
+function scrubDiscordText(value) {
+  return String(value ?? '')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ')
+    .replace(/@(everyone|here)/gi, '@ $1')
+    .replace(/<@[!&]?\d+>/g, '[mention]')
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[email]')
+    .replace(/https?:\/\/(?:canary\.|ptb\.)?discord(?:app)?\.com\/api\/webhooks\/[^\s)\]]+/gi, '[redacted-webhook]')
+    .trim();
+}
+
+async function readDiscordWebhooksMap(env) {
+  let raw = null;
+  try {
+    raw = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get('discordWebhooks') : IN_MEMORY_WEBHOOKS_FALLBACK;
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch { return {}; }
+}
+
+async function resolveDiscordWebhook(env, channel) {
+  if (!DISCORD_WEBHOOK_CHANNELS.includes(channel)) return null;
+  const kvMap = await readDiscordWebhooksMap(env);
+  const fromKv = kvMap[channel];
+  if (fromKv && DISCORD_HOOK_RE.test(String(fromKv).trim())) return { url: String(fromKv).trim(), source: 'kv' };
+  const fromEnv = env?.[DISCORD_WEBHOOK_ENV_KEYS[channel]];
+  if (fromEnv && DISCORD_HOOK_RE.test(String(fromEnv).trim())) return { url: String(fromEnv).trim(), source: 'secret' };
+  return null;
+}
+
+async function summarizeDiscordWebhooks(env) {
+  const kvMap = await readDiscordWebhooksMap(env);
+  const out = {};
+  for (const channel of DISCORD_WEBHOOK_CHANNELS) {
+    const kvUrl = String(kvMap[channel] || '').trim();
+    const envUrl = String(env?.[DISCORD_WEBHOOK_ENV_KEYS[channel]] || '').trim();
+    const active = DISCORD_HOOK_RE.test(kvUrl) ? { url: kvUrl, source: 'kv' }
+      : (DISCORD_HOOK_RE.test(envUrl) ? { url: envUrl, source: 'secret' } : null);
+    out[channel] = {
+      configured: Boolean(active),
+      source: active ? active.source : 'none',
+      masked: active ? `…${active.url.slice(-6)}` : '',
+    };
+  }
+  return out;
+}
+
+async function dispatchDiscordWebhook(env, channel, body, ctx = null) {
+  const resolved = await resolveDiscordWebhook(env, channel).catch(() => null);
+  if (!resolved?.url || typeof fetch !== 'function') return false;
+  const payload = {
+    username: 'Apex WIKI & Values',
+    allowed_mentions: { parse: [] },
+    ...body,
+  };
+  const task = fetch(resolved.url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  }).catch(() => null);
+  if (ctx?.waitUntil) {
+    ctx.waitUntil(task);
+    return true;
+  }
+  const res = await task;
+  return Boolean(res && res.ok);
+}
+
+function formatDiscordCompact(n) {
+  const num = Number(n);
+  if (!Number.isFinite(num)) return String(n ?? 'N/A');
+  if (num === 0) return '0';
+  const abs = Math.abs(num);
+  const units = [
+    [1e12, 'T'],
+    [1e9, 'B'],
+    [1e6, 'M'],
+    [1e3, 'K'],
+  ];
+  for (const [div, suf] of units) {
+    if (abs >= div) {
+      const scaled = (num / div).toFixed(2).replace(/\.?0+$/, '');
+      return `${scaled}${suf}`;
+    }
+  }
+  return String(Math.round(num * 100) / 100);
+}
+
+function formatDiscordMarketField(row, baseKey, maxKey, specialKey) {
+  if (!row || typeof row !== 'object') return '—';
+  const special = row[specialKey] || (['O/C', 'N/A', 'OC', 'NA'].includes(String(row[baseKey] || '').trim().toUpperCase()) ? String(row[baseKey]).trim().toUpperCase() : null);
+  if (special === 'OC') return 'O/C';
+  if (special === 'NA') return 'N/A';
+  if (special) return special;
+  const raw = row[baseKey];
+  if (raw === null || raw === undefined || raw === '') return '—';
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return scrubDiscordText(raw);
+  const maxNum = Number(row[maxKey]);
+  if (Number.isFinite(maxNum) && maxNum > num) {
+    return `${formatDiscordCompact(num)}–${formatDiscordCompact(maxNum)}`;
+  }
+  return formatDiscordCompact(num);
+}
+
+function buildBugReportDiscordEmbed(row, { merged = false } = {}) {
+  const sevColors = { Blocking: 0xef4444, High: 0xf97316, Normal: 0xfacc15, Low: 0x38bdf8 };
+  const color = sevColors[row.severity] || 0xfacc15;
+  const title = merged
+    ? `🔁 Recurring Bug (×${row.count || 2}): ${scrubDiscordText(row.title)}`
+    : `🐛 Bug Report: ${scrubDiscordText(row.title)}`;
+  const fields = [
+    { name: 'Category', value: scrubDiscordText(row.category || 'Other'), inline: true },
+    { name: 'Area', value: scrubDiscordText(row.area || 'Other'), inline: true },
+    { name: 'Severity', value: scrubDiscordText(row.severity || 'Normal'), inline: true },
+    { name: 'Frequency', value: scrubDiscordText(row.frequency || 'Sometimes'), inline: true },
+  ];
+  if (row.device) fields.push({ name: 'Device', value: scrubDiscordText(row.device), inline: true });
+  if (row.detail) fields.push({ name: 'Scope', value: scrubDiscordText(row.detail), inline: true });
+  if (row.explanation) {
+    fields.push({ name: 'Player Details', value: scrubDiscordText(row.explanation).slice(0, 900), inline: false });
+  }
+  return {
+    embeds: [{
+      author: { name: 'Apex WIKI & Values · Bug Inbox' },
+      title: title.slice(0, 256),
+      color,
+      fields: fields.slice(0, 10),
+      footer: { text: `Report #${row.id || 'live'} · Auto-redacted` },
+      timestamp: new Date().toISOString(),
+    }],
+  };
+}
+
+function buildUpdateLogDiscordEmbed(entry) {
+  const tagColors = {
+    theme: 0xc04dff,
+    values: 0xffd24d,
+    wiki: 0x4d9dff,
+    minigames: 0x42d392,
+    qol: 0x00e5ff,
+    site: 0xff7ad9,
+    fix: 0xff5c5c,
+  };
+  const tagLabels = {
+    theme: 'Theme Studio',
+    values: 'Values & Calculator',
+    wiki: 'WIKI',
+    minigames: 'Minigames',
+    qol: 'Quality of Life',
+    site: 'Site Update',
+    fix: 'Bug Fixes',
+  };
+  const lines = [];
+  if (entry.summary) lines.push(scrubDiscordText(entry.summary));
+  if (Array.isArray(entry.items) && entry.items.length) {
+    if (lines.length) lines.push('');
+    for (const item of entry.items) lines.push(`• ${scrubDiscordText(item)}`);
+  }
+  return {
+    embeds: [{
+      author: { name: `Apex WIKI & Values · ${tagLabels[entry.tag] || 'Update Log'}` },
+      title: `✨ ${scrubDiscordText(entry.title)}`.slice(0, 256),
+      description: lines.join('\n').slice(0, 3900) || 'New site improvements are now live.',
+      color: tagColors[entry.tag] || 0x38bdf8,
+      footer: { text: `Posted by ${scrubDiscordText(entry.authorName || 'APEX Team')}` },
+      timestamp: entry.createdAt || new Date().toISOString(),
+    }],
+  };
+}
+
+function summarizeValueRecordChange(record) {
+  const before = record.before || {};
+  const after = record.after || {};
+  const name = scrubDiscordText(after.name || before.name || record.slug);
+  if (record.kind === 'delete') {
+    return { name, changed: true, line: `**${name}** — Removed from Values overrides` };
+  }
+  const diffs = [];
+  const valB = formatDiscordMarketField(before, 'baseValue', 'baseValueMax', 'specialValue');
+  const valA = formatDiscordMarketField(after, 'baseValue', 'baseValueMax', 'specialValue');
+  if (valB !== valA) diffs.push(`Value: ${valB} → **${valA}**`);
+  const gemsB = formatDiscordMarketField(before, 'gems', 'gemsMax', 'specialGems');
+  const gemsA = formatDiscordMarketField(after, 'gems', 'gemsMax', 'specialGems');
+  if (gemsB !== gemsA) diffs.push(`Gems: ${gemsB} → **${gemsA}**`);
+  const coinsB = formatDiscordMarketField(before, 'coins', 'coinsMax', 'specialCoins');
+  const coinsA = formatDiscordMarketField(after, 'coins', 'coinsMax', 'specialCoins');
+  if (coinsB !== coinsA) diffs.push(`Coins: ${coinsB} → **${coinsA}**`);
+  if ((before.demand || null) !== (after.demand || null)) {
+    diffs.push(`Demand: ${scrubDiscordText(before.demand || '—')} → **${scrubDiscordText(after.demand || '—')}**`);
+  }
+  if ((before.scarcity || null) !== (after.scarcity || null)) {
+    diffs.push(`Scarcity: ${scrubDiscordText(before.scarcity || '—')} → **${scrubDiscordText(after.scarcity || '—')}**`);
+  }
+  if ((before.trend || null) !== (after.trend || null)) {
+    diffs.push(`Trend: ${scrubDiscordText(before.trend || 'stable')} → **${scrubDiscordText(after.trend || 'stable')}**`);
+  }
+  if ((before.notes || '') !== (after.notes || '') && after.notes) {
+    diffs.push(`Note updated`);
+  }
+  if (!diffs.length) return { name, changed: false, line: '' };
+  return {
+    name,
+    changed: true,
+    diffs,
+    rarity: after.rarity || before.rarity || null,
+    imageUrl: after.imageUrl || after.image_url || before.imageUrl || null,
+    line: `**${name}**: ${diffs.join(' · ')}`,
+  };
+}
+
+function buildValuesDiscordPayload(records, actorName) {
+  const changed = records.map(summarizeValueRecordChange).filter((r) => r.changed);
+  if (!changed.length) return null;
+  if (changed.length === 1) {
+    const item = changed[0];
+    const embed = {
+      author: { name: 'Apex WIKI & Values · Market Update' },
+      title: `💎 Values Update: ${item.name}`.slice(0, 256),
+      description: (item.diffs?.join('\n') || item.line).slice(0, 2000),
+      color: 0x38bdf8,
+      fields: [
+        ...(item.rarity ? [{ name: 'Rarity', value: scrubDiscordText(item.rarity), inline: true }] : []),
+        { name: 'Updated by', value: scrubDiscordText(actorName || 'Editor'), inline: true },
+      ],
+      footer: { text: 'Apex WIKI & Values' },
+      timestamp: new Date().toISOString(),
+    };
+    if (typeof item.imageUrl === 'string' && /^https:\/\//i.test(item.imageUrl)) {
+      embed.thumbnail = { url: item.imageUrl };
+    }
+    return { embeds: [embed] };
+  }
+  const lines = changed.slice(0, 20).map((c) => `• ${c.line}`);
+  if (changed.length > 20) lines.push(`…and **${changed.length - 20}** more entries.`);
+  return {
+    embeds: [{
+      author: { name: 'Apex WIKI & Values · Batch Market Update' },
+      title: `💎 ${changed.length} Values Updated`.slice(0, 256),
+      description: lines.join('\n').slice(0, 3900),
+      color: 0x38bdf8,
+      footer: { text: `Updated by ${scrubDiscordText(actorName || 'Editor')}` },
+      timestamp: new Date().toISOString(),
+    }],
+  };
+}
+
+function buildWikiDiscordPayload(records, actorName) {
+  const items = records.filter(Boolean);
+  if (!items.length) return null;
+  const labelMap = { wiki: 'WIKI Unit', map: 'Map', crate: 'Crate', materials: 'Material', item: 'Item' };
+  const summarize = (rec) => {
+    const before = rec.before || {};
+    const after = rec.after || {};
+    const name = scrubDiscordText(after.name || before.name || rec.slug);
+    const kindLabel = labelMap[rec.section] || 'WIKI';
+    if (rec.kind === 'delete') return `**${name}** (${kindLabel}) — Removed`;
+    if (rec.kind === 'restore') return `**${name}** (${kindLabel}) — Restored site-wide`;
+    if (!rec.before) return `**${name}** (${kindLabel}) — Added`;
+    const changedFields = [];
+    for (const [field, label] of [
+      ['name', 'Name'], ['rarity', 'Rarity'], ['type', 'Type'], ['category', 'Category'],
+      ['description', 'Description'], ['passive', 'Passive'], ['ability', 'Ability'],
+      ['synergy', 'Synergy'], ['upgrades', 'Upgrades'], ['image_url', 'Image'],
+    ]) {
+      if (JSON.stringify(before[field] ?? null) !== JSON.stringify(after[field] ?? null)) {
+        changedFields.push(label);
+      }
+    }
+    const detail = changedFields.length ? `Updated ${changedFields.slice(0, 5).join(', ')}` : 'Updated entry details';
+    return `**${name}** (${kindLabel}) — ${detail}`;
+  };
+
+  if (items.length === 1) {
+    const rec = items[0];
+    const line = summarize(rec);
+    const after = rec.after || rec.before || {};
+    const embed = {
+      author: { name: 'Apex WIKI & Values · Database Update' },
+      title: `📖 ${scrubDiscordText(after.name || rec.slug)}`.slice(0, 256),
+      description: line.slice(0, 2000),
+      color: rec.kind === 'delete' ? 0xef4444 : 0x59d1ff,
+      fields: [{ name: 'Updated by', value: scrubDiscordText(actorName || 'Editor'), inline: true }],
+      footer: { text: 'Apex WIKI & Values' },
+      timestamp: new Date().toISOString(),
+    };
+    const img = after.image_url || after.imageUrl;
+    if (typeof img === 'string' && /^https:\/\//i.test(img)) embed.thumbnail = { url: img };
+    return { embeds: [embed] };
+  }
+  const lines = items.slice(0, 20).map((rec) => `• ${summarize(rec)}`);
+  if (items.length > 20) lines.push(`…and **${items.length - 20}** more entries.`);
+  return {
+    embeds: [{
+      author: { name: 'Apex WIKI & Values · Batch WIKI Update' },
+      title: `📖 ${items.length} WIKI Entries Updated`.slice(0, 256),
+      description: lines.join('\n').slice(0, 3900),
+      color: 0x59d1ff,
+      footer: { text: `Updated by ${scrubDiscordText(actorName || 'Editor')}` },
+      timestamp: new Date().toISOString(),
+    }],
+  };
+}
+
+function diffBundleForWebhooks(previousBundle, nextBundle) {
+  const valueRecords = [];
+  const wikiRecords = [];
+  const compareSection = (section, sectionKey, targetList) => {
+    const prevMap = previousBundle?.[sectionKey] && typeof previousBundle[sectionKey] === 'object' ? previousBundle[sectionKey] : {};
+    const nextMap = nextBundle?.[sectionKey] && typeof nextBundle[sectionKey] === 'object' ? nextBundle[sectionKey] : {};
+    const slugs = new Set([...Object.keys(prevMap), ...Object.keys(nextMap)]);
+    for (const slug of slugs) {
+      const before = prevMap[slug] || null;
+      const after = nextMap[slug] || null;
+      if (JSON.stringify(before) === JSON.stringify(after)) continue;
+      targetList.push({
+        section,
+        slug,
+        kind: !after ? 'delete' : 'edit',
+        before,
+        after,
+      });
+    }
+  };
+  compareSection('value', 'valueOverrides', valueRecords);
+  for (const [sec, key] of [['wiki', 'wikiOverrides'], ['map', 'mapOverrides'], ['crate', 'crateOverrides'], ['materials', 'materialOverrides'], ['item', 'itemOverrides']]) {
+    compareSection(sec, key, wikiRecords);
+  }
+  return { valueRecords, wikiRecords };
 }
 
 
@@ -830,13 +1188,15 @@ async function writeOverridesBundle(env, bundle, { backup = 'auto' } = {}) {
         backupWritten = true;
         LAST_BACKUP_AT = Date.now();
       }
+      const existingMeta = META_CACHE.value || await readBundleMeta(env).catch(() => null);
+      const savedAnnounceV = Number(existingMeta?.announceV) || 0;
       const meta = {
         v: bundle.__v,
         at: bundle.timestamp,
         backupAt: new Date(backupWritten ? LAST_BACKUP_AT : lastBackupAt || Date.now()).toISOString(),
         // Kept so a bundle publish never resets the announcement revision the
-        // long-poll compares against.
-        ...(Number(META_CACHE.value?.announceV) ? { announceV: Number(META_CACHE.value.announceV) } : {}),
+        // long-poll compares against, even on cold isolates.
+        ...(savedAnnounceV ? { announceV: savedAnnounceV } : {}),
       };
       // Metadata + rollback are non-critical: run them together, tolerate
       // individual failures, and never fail an already-committed edit.
@@ -846,6 +1206,8 @@ async function writeOverridesBundle(env, bundle, { backup = 'auto' } = {}) {
           ? env.APEX_OVERRIDES.put('backup:previous', previous).then(countWrite)
           : Promise.resolve(null),
       ]);
+      META_CACHE.value = meta;
+      META_CACHE.at = Date.now();
     } else {
       IN_MEMORY_DB_FALLBACK = serialized;
       rememberRawBundle(serialized);
@@ -1299,6 +1661,9 @@ async function handleRequest(request, env, ctx) {
         v: (await readExistMeta(env)).v,
         units: (await readExistMeta(env)).units,
       },
+      webhooks: Object.fromEntries(
+        Object.entries(await summarizeDiscordWebhooks(env)).map(([k, info]) => [k, info.configured])
+      ),
     });
   }
 
@@ -1315,6 +1680,19 @@ async function handleRequest(request, env, ctx) {
   if (path === '/overrides/version' && request.method === 'GET') {
     const cache = globalThis.caches?.default;
     const vKey = versionCacheKey(request);
+    const bypassCache = url.searchParams.has('_') || url.searchParams.has('cacheBust') || url.searchParams.has('fresh');
+    if (!bypassCache) {
+      try {
+        const hit = await cache?.match(vKey);
+        if (hit) {
+          const hitEtag = hit.headers.get('ETag');
+          if (hitEtag && request.headers.get('If-None-Match') === hitEtag) {
+            return new Response(null, { status: 304, headers: { 'ETag': hitEtag, 'Cache-Control': 'public, max-age=15, s-maxage=60, stale-while-revalidate=30', 'Vary': 'Origin' } });
+          }
+          return hit;
+        }
+      } catch { /* cache miss is fine */ }
+    }
     const meta = await readBundleMeta(env);
     const etag = `W/"v${meta.v}"`;
     if (request.headers.get('If-None-Match') === etag) {
@@ -1324,7 +1702,7 @@ async function handleRequest(request, env, ctx) {
       status: 200,
       headers: { 'Content-Type': 'application/json', 'ETag': etag, 'Cache-Control': 'public, max-age=15, s-maxage=60, stale-while-revalidate=30', 'Vary': 'Origin' },
     });
-    if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(vKey, vRes.clone()).catch(() => {}));
+    if (cache && !bypassCache && ctx?.waitUntil) ctx.waitUntil(cache.put(vKey, vRes.clone()).catch(() => {}));
     return vRes;
   }
 
@@ -1354,6 +1732,7 @@ async function handleRequest(request, env, ctx) {
     });
     if (!check.ok) return jsonResponse({ error: check.error }, 422);
     const state = await writeExistState(env, check.counts, parsed.source || 'push');
+    if (!state.unchanged) await purgeOverridesCache(request, ctx);
     return jsonResponse({
       ok: true,
       v: state.v,
@@ -1766,6 +2145,149 @@ async function handleRequest(request, env, ctx) {
     return jsonResponse({ ok: true, ranks });
   }
 
+  // Discord Webhook Configuration (4 dedicated channels, Owner only; secrets
+  // never leave the worker — GET only reports configured/masked status).
+  if (path === '/admin/webhooks' && request.method === 'GET') {
+    const admin = await requireAdminRole(['owner']);
+    if (!admin) return denyAdmin('forbidden', 403);
+    const channels = await summarizeDiscordWebhooks(env);
+    return jsonResponse({ channels });
+  }
+  if (path === '/admin/webhooks' && request.method === 'POST') {
+    const admin = await requireAdminRole(['owner']);
+    if (!admin) return denyAdmin('forbidden', 403);
+    const payload = await request.json().catch(() => null);
+    if (!payload || typeof payload !== 'object') return jsonResponse({ error: 'Invalid JSON payload' }, 400);
+    const currentMap = await readDiscordWebhooksMap(env);
+    const nextMap = { ...currentMap };
+    const updates = payload.channels && typeof payload.channels === 'object' ? payload.channels : payload;
+    for (const channel of DISCORD_WEBHOOK_CHANNELS) {
+      if (!Object.prototype.hasOwnProperty.call(updates, channel)) continue;
+      const rawVal = updates[channel];
+      if (rawVal === null || rawVal === '') {
+        delete nextMap[channel];
+        continue;
+      }
+      const check = validateDiscordWebhookUrl(rawVal);
+      if (!check.ok) {
+        return jsonResponse({ error: `${channel}: ${check.reason || 'Invalid Discord webhook URL.'}` }, 400);
+      }
+      nextMap[channel] = check.url;
+    }
+    const serialized = JSON.stringify(nextMap);
+    if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('discordWebhooks', serialized);
+    else IN_MEMORY_WEBHOOKS_FALLBACK = serialized;
+    await auditAuth('webhooks.updated', admin.email, 'discordWebhooks');
+    return jsonResponse({ ok: true, channels: await summarizeDiscordWebhooks(env) });
+  }
+  if (path === '/admin/webhooks/test' && request.method === 'POST') {
+    const admin = await requireAdminRole(['owner']);
+    if (!admin) return denyAdmin('forbidden', 403);
+    const payload = await request.json().catch(() => null);
+    const channel = String(payload?.channel || '').trim();
+    if (!DISCORD_WEBHOOK_CHANNELS.includes(channel)) {
+      return jsonResponse({ error: 'Unknown webhook channel.' }, 400);
+    }
+    const resolved = await resolveDiscordWebhook(env, channel);
+    if (!resolved) {
+      return jsonResponse({ error: `No webhook configured for ${channel}. Save a Discord webhook URL or secret first.` }, 400);
+    }
+    const ok = await dispatchDiscordWebhook(env, channel, {
+      embeds: [{
+        author: { name: 'Apex WIKI & Values · Webhook Test' },
+        title: `✅ Connected: ${channel}`,
+        description: `Verified live connection from ${publicName(admin.email)}.`,
+        color: 0x34d399,
+        timestamp: new Date().toISOString(),
+      }],
+    });
+    if (!ok) return jsonResponse({ error: 'Discord rejected or could not reach that webhook URL.' }, 502);
+    return jsonResponse({ ok: true, channel });
+  }
+
+  // Non-technical Player Update Logs — GET is public (/changelog), POST & DELETE
+  // require Owner/Admin and automatically post to the Update Logs Discord channel.
+  async function readUpdateLogs() {
+    let raw = null;
+    try { raw = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get('updateLogs') : IN_MEMORY_UPDATELOGS_FALLBACK; } catch { raw = null; }
+    try {
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch { return []; }
+  }
+  async function writeUpdateLogs(list) {
+    const serialized = JSON.stringify(list.slice(0, 60));
+    if (env.APEX_OVERRIDES) { await env.APEX_OVERRIDES.put('updateLogs', serialized); countWrite(); }
+    else IN_MEMORY_UPDATELOGS_FALLBACK = serialized;
+  }
+
+  if (path === '/update-logs' && request.method === 'GET') {
+    const entries = await readUpdateLogs();
+    return new Response(JSON.stringify({ entries: publicData(entries) }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    });
+  }
+  if (path === '/update-logs' && request.method === 'POST') {
+    const admin = await requireAdminRole(['owner', 'admin']);
+    if (!admin) return denyAdmin('forbidden', 403);
+    const payload = await request.json().catch(() => null);
+    const allowedTags = new Set(['theme', 'values', 'wiki', 'minigames', 'qol', 'site', 'fix']);
+    const title = scrubDiscordText(String(payload?.title || '').trim()).slice(0, 120);
+    const tag = allowedTags.has(payload?.tag) ? payload.tag : 'site';
+    const summary = scrubDiscordText(String(payload?.summary || '').trim()).slice(0, 400);
+    const items = Array.isArray(payload?.items)
+      ? payload.items.map((it) => scrubDiscordText(String(it || '').trim()).slice(0, 200)).filter(Boolean).slice(0, 12)
+      : String(payload?.itemsText || '')
+          .split(/\r?\n/)
+          .map((line) => line.replace(/^[-*•]\s*/, '').trim())
+          .map((it) => scrubDiscordText(it).slice(0, 200))
+          .filter(Boolean)
+          .slice(0, 12);
+    if (!title || (!summary && items.length === 0)) {
+      return jsonResponse({ error: 'Provide a clear title and at least one player-facing note.' }, 400);
+    }
+    const now = new Date().toISOString();
+    const date = typeof payload?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(payload.date)
+      ? payload.date
+      : now.slice(0, 10);
+    const entry = {
+      id: Date.now(),
+      date,
+      tag,
+      title,
+      version: scrubDiscordText(String(payload?.version || '').trim()).slice(0, 32) || undefined,
+      summary,
+      items,
+      authorName: publicName(admin.email),
+      createdAt: now,
+    };
+    const entries = await readUpdateLogs();
+    entries.unshift(entry);
+    await writeUpdateLogs(entries);
+    await appendChangeLog(env, {
+      id: crypto.randomUUID(),
+      at: now,
+      by: admin.email,
+      byName: publicName(admin.email),
+      section: 'updates',
+      slug: String(entry.id),
+      kind: 'edit',
+      detail: `Published update log: ${title}`,
+    });
+    await dispatchDiscordWebhook(env, 'updates', buildUpdateLogDiscordEmbed(entry), ctx);
+    return jsonResponse({ ok: true, entry, entries: publicData(entries) });
+  }
+  const logSeg = path.split('/').filter(Boolean);
+  if (logSeg[0] === 'update-logs' && logSeg.length === 2 && request.method === 'DELETE') {
+    const admin = await requireAdminRole(['owner', 'admin']);
+    if (!admin) return denyAdmin('forbidden', 403);
+    const entries = await readUpdateLogs();
+    const next = entries.filter((item) => String(item?.id) !== String(logSeg[1]));
+    await writeUpdateLogs(next);
+    return jsonResponse({ ok: true, entries: publicData(next) });
+  }
+
   if (path === '/admin/invite' && request.method === 'POST') {
     const admin = await requireAdminRole(['owner', 'admin']);
     if (!admin) return denyAdmin('forbidden', 403);
@@ -2018,6 +2540,9 @@ function sanitizeBugExplanation(raw) {
           headers: { 'Content-Type': 'application/json' },
         });
       }
+      if (dup.count === 3 || dup.count === 5 || dup.count % 10 === 0) {
+        await dispatchDiscordWebhook(env, 'bugReports', buildBugReportDiscordEmbed(dup, { merged: true }), ctx);
+      }
       return new Response(JSON.stringify({ success: true, merged: true, message: 'Thanks! We already had this one — your report was counted.' }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -2073,6 +2598,8 @@ function sanitizeBugExplanation(raw) {
         headers: { 'Content-Type': 'application/json' },
       });
     }
+
+    await dispatchDiscordWebhook(env, 'bugReports', buildBugReportDiscordEmbed(reportRow), ctx);
 
     return new Response(JSON.stringify({ success: true, message: 'Bug report submitted successfully!' }), {
       status: 200,
@@ -2389,14 +2916,22 @@ function sanitizeBugExplanation(raw) {
     // cache, KV is read at most ~once a minute per edge location. Authenticated
     // admin requests skip the cache so editors always see fresh data.
     const isAdminFetch = Boolean(await authenticatedAdmin());
+    const bypassEdgeCache = url.searchParams.has('_') || url.searchParams.has('cacheBust') || url.searchParams.has('fresh');
     const cache = globalThis.caches?.default;
     // One canonical key for read, write AND purge. A mismatched purge was
     // letting public visitors keep a stale bundle after an editor published.
     const cacheKey = overridesCacheKey(request);
     let cached = null;
-    if (!isAdminFetch) {
+    if (!isAdminFetch && !bypassEdgeCache) {
       try { cached = await cache?.match(cacheKey); } catch { /* cache miss is fine */ }
       if (cached) {
+        const hitEtag = cached.headers.get('ETag');
+        if (hitEtag && request.headers.get('If-None-Match') === hitEtag) {
+          return new Response(null, {
+            status: 304,
+            headers: { 'ETag': hitEtag, 'Cache-Control': 'public, max-age=30, stale-while-revalidate=30', 'Vary': 'Origin' },
+          });
+        }
         // Responses written by this worker are already redacted (marker).
         // Legacy entries are sanitized once, then re-cached below.
         if (cached.headers.get('X-Apex-Sanitized') === '1') return cached;
@@ -2598,6 +3133,18 @@ function sanitizeBugExplanation(raw) {
 
     const writeError = await writeOverridesBundle(env, nextBundle, { backup: 'always' });
     if (writeError) return writeError;
+    await purgeOverridesCache(request, ctx);
+
+    const actorName = publicName(cleanEmail);
+    const { valueRecords, wikiRecords } = diffBundleForWebhooks(current, nextBundle);
+    if (valueRecords.length) {
+      const valuePayload = buildValuesDiscordPayload(valueRecords, actorName);
+      if (valuePayload) await dispatchDiscordWebhook(env, 'values', valuePayload, ctx);
+    }
+    if (wikiRecords.length) {
+      const wikiPayload = buildWikiDiscordPayload(wikiRecords, actorName);
+      if (wikiPayload) await dispatchDiscordWebhook(env, 'wiki', wikiPayload, ctx);
+    }
 
     const auditStored = await appendChangeLog(env, {
       id: crypto.randomUUID(),
@@ -2804,6 +3351,7 @@ function sanitizeBugExplanation(raw) {
     const announcement = { id: Date.now(), title: String(payload?.title || '').trim().slice(0, 60), message, type: payload.type || 'info', sentAt: new Date().toISOString(), expiresAt: new Date(Date.now() + (payload.durationMinutes || 60) * 60000).toISOString(), sentBy: cleanEmail };
     list.push(announcement);
     try { await writeAnnouncements(env, list); } catch (e) { return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json' } }); }
+    await purgeOverridesCache(request, ctx);
     await appendChangeLog(env, { id: announcement.id, at: new Date().toISOString(), by: cleanEmail, section: 'announcements', kind: 'edit', detail: `Published announcement: ${message.slice(0, 60)}` });
     return new Response(JSON.stringify({ success: true, announcements: list }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
@@ -2820,6 +3368,7 @@ function sanitizeBugExplanation(raw) {
     const list = await readAnnouncements(env);
     const next = list.filter((a) => String(a.id) !== String(annSeg[1]));
     try { await writeAnnouncements(env, next); } catch (e) { return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json' } }); }
+    await purgeOverridesCache(request, ctx);
     await appendChangeLog(env, { id: Date.now(), at: new Date().toISOString(), by: cleanEmail, section: 'announcements', kind: 'delete', detail: 'Removed an announcement' });
     return new Response(JSON.stringify({ success: true, announcements: next }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
@@ -2834,6 +3383,7 @@ function sanitizeBugExplanation(raw) {
     if (passcode !== passwordsMap[cleanEmail]) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json' } });
     try { if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.delete('announcements'); else IN_MEMORY_ANNOUNCEMENTS_FALLBACK = null; } catch (e) { return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json' } }); }
     await bumpAnnounceVersion(env).catch(() => {});
+    await purgeOverridesCache(request, ctx);
     await appendChangeLog(env, { id: Date.now(), at: new Date().toISOString(), by: cleanEmail, section: 'announcements', kind: 'delete', detail: 'Cleared all announcements' });
     return new Response(JSON.stringify({ success: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
@@ -2863,6 +3413,7 @@ function sanitizeBugExplanation(raw) {
       if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('maintenance', s);
       else IN_MEMORY_MAINTENANCE_FALLBACK = s;
     } catch (e) { return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json' } }); }
+    await purgeOverridesCache(request, ctx);
     await appendChangeLog(env, { id: Date.now(), at: new Date().toISOString(), by: cleanEmail, section: 'maintenance', kind: state.on ? 'edit' : 'delete', detail: state.on ? `Maintenance mode ON${state.message ? `: ${state.message}` : ''}` : 'Maintenance mode OFF' });
     return new Response(JSON.stringify({ success: true, ...state }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
@@ -3011,6 +3562,14 @@ function sanitizeBugExplanation(raw) {
     const writeError = await writeOverridesBundle(env, bundle);
     if (writeError) return writeError;
     await purgeOverridesCache(request, ctx);
+    const wikiPayload = buildWikiDiscordPayload([{
+      section: 'wiki',
+      slug,
+      kind: request.method === 'POST' ? 'delete' : 'restore',
+      before: bundle.wikiOverrides?.[slug] || null,
+      after: bundle.wikiOverrides?.[slug] || null,
+    }], publicName(cleanEmail));
+    if (wikiPayload) await dispatchDiscordWebhook(env, 'wiki', wikiPayload, ctx);
     await appendChangeLog(env, { id: crypto.randomUUID(), at: new Date().toISOString(), by: cleanEmail, byName: publicName(cleanEmail), section: 'wiki', slug, kind: request.method === 'POST' ? 'delete' : 'restore', detail: `${request.method === 'POST' ? 'Deleted' : 'Restored'} unit ${slug} site-wide` });
     return new Response(JSON.stringify({ success: true, version: bundle.__v, message }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
@@ -3087,6 +3646,18 @@ function sanitizeBugExplanation(raw) {
     const writeError = await writeOverridesBundle(env, bundle);
     if (writeError) return writeError;
     await purgeOverridesCache(request, ctx);
+
+    const actorName = publicName(cleanEmail);
+    const valueBatch = records.filter((r) => r.section === 'value');
+    const wikiBatch = records.filter((r) => r.section !== 'value');
+    if (valueBatch.length) {
+      const valuePayload = buildValuesDiscordPayload(valueBatch, actorName);
+      if (valuePayload) await dispatchDiscordWebhook(env, 'values', valuePayload, ctx);
+    }
+    if (wikiBatch.length) {
+      const wikiPayload = buildWikiDiscordPayload(wikiBatch, actorName);
+      if (wikiPayload) await dispatchDiscordWebhook(env, 'wiki', wikiPayload, ctx);
+    }
 
     // One change-log write for the whole batch.
     const at = new Date().toISOString();
@@ -3185,6 +3756,14 @@ function sanitizeBugExplanation(raw) {
     const wantsHistory = section === 'value';
     const unitHistory = wantsHistory ? await appendUnitHistory(env, section, slug, record) : false;
     const changeLog = await appendChangeLog(env, { id: record.id, at: record.at, by: cleanEmail, byName: publicName(cleanEmail), section, slug, kind: record.kind, detail: record.kind === 'delete' ? `Deleted ${section} override` : `Updated ${section} override` });
+    const actorName = publicName(cleanEmail);
+    if (section === 'value') {
+      const valuePayload = buildValuesDiscordPayload([record], actorName);
+      if (valuePayload) await dispatchDiscordWebhook(env, 'values', valuePayload, ctx);
+    } else {
+      const wikiPayload = buildWikiDiscordPayload([record], actorName);
+      if (wikiPayload) await dispatchDiscordWebhook(env, 'wiki', wikiPayload, ctx);
+    }
     return new Response(JSON.stringify({ success: true, version: bundle.__v, writes: WRITES_IN_REQUEST, audit: { unitHistory, changeLog } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
 

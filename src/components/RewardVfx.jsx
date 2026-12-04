@@ -218,7 +218,7 @@ export default function RewardVfx() {
 
   const { theme, mode } = state;
   const rewards = theme.rewards;
-  const effectiveColor = mode === 'completionist' ? '#f7d060' : (rewards.color || '#ffd76a');
+  const effectiveColor = rewards.color || theme.colors?.accent || '#f7d060';
 
   useEffect(() => {
     const root = document.documentElement;
@@ -265,7 +265,12 @@ export default function RewardVfx() {
       {mode === 'completionist' && (
         <>
           <div className="reward-completionist-aura" aria-hidden="true" />
-          <CompletionistGold density={rewards.density} intensity={rewards.intensity} />
+          <CompletionistGold
+            color={effectiveColor}
+            glyph={glyph || '✦'}
+            density={rewards.density}
+            intensity={rewards.intensity}
+          />
         </>
       )}
       {(mode === 'premium' || mode === 'admin') && (
@@ -513,10 +518,10 @@ function PrestigeRain({ color, glyph, density, intensity }) {
 }
 
 // ---------------------------------------------------------------------------
-// GOLDEN COMPLETIONIST — exclusive hammered-gold diamond dust & bullion crown
-// motes (palette strictly anchored to bullion gold, unreproducible via themes)
+// COMPLETIONIST RADIANCE — customizable dense diamond dust, sparkles & sigils
+// painted dynamically in the user's Reward Color + Theme accent
 // ---------------------------------------------------------------------------
-function CompletionistGold({ density, intensity }) {
+function CompletionistGold({ color, glyph, density, intensity }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -529,10 +534,17 @@ function CompletionistGold({ density, intensity }) {
     let raf = 0;
     let alive = true;
     const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    const [r, g, b] = parseHexRgb(color, [247, 208, 96]);
+    const highlightRgb = [Math.min(255, r + 42), Math.min(255, g + 42), Math.min(255, b + 42)];
+    const deepRgb = [
+      Math.max(0, Math.round(r * 0.72)),
+      Math.max(0, Math.round(g * 0.68)),
+      Math.max(0, Math.round(b * 0.6)),
+    ];
 
-    const goldSpark = buildSparkleSprite([255, 226, 122], 36);
-    const amberDust = buildSparkleSprite([218, 152, 34], 24);
-    const crownSigil = buildTextGlyphSprite('✦', [255, 224, 118], 0.9, 96);
+    const primarySpark = buildSparkleSprite(highlightRgb, 38);
+    const secondaryDust = buildSparkleSprite(deepRgb, 26);
+    const crownSigil = buildTextGlyphSprite(glyph || '✦', [r, g, b], Math.max(0.75, intensity), 96);
 
     function resize() {
       canvas.width = Math.max(1, Math.round(window.innerWidth * dpr));
@@ -540,18 +552,18 @@ function CompletionistGold({ density, intensity }) {
     }
     resize();
 
-    const count = Math.round(24 + density * 46);
-    const baseAlpha = 0.34 + intensity * 0.42;
+    const count = Math.round(64 + density * 108);
+    const baseAlpha = 0.36 + intensity * 0.44;
     const motes = Array.from({ length: count }, (_, i) => ({
       x: Math.random(),
       y: Math.random(),
-      size: i % 6 === 0 ? (18 + Math.random() * 14) : (7 + Math.random() * 11),
-      vy: 9 + Math.random() * 18,
-      vx: (Math.random() - 0.5) * 6,
+      size: i % 5 === 0 ? (17 + Math.random() * 14) : (6 + Math.random() * 11),
+      vy: 10 + Math.random() * 20,
+      vx: (Math.random() - 0.5) * 8,
       phase: Math.random() * Math.PI * 2,
-      phaseSpeed: 0.7 + Math.random() * 1.4,
+      phaseSpeed: 0.7 + Math.random() * 1.5,
       alpha: baseAlpha * (0.5 + Math.random() * 0.5),
-      kind: i % 6 === 0 ? 2 : (i % 2),
+      kind: i % 5 === 0 ? 2 : (i % 2),
     }));
 
     const start = performance.now();
@@ -562,14 +574,14 @@ function CompletionistGold({ density, intensity }) {
       if (!alive) return;
       const dt = last ? Math.min(0.05, (now - last) / 1000) * speed : 0.016;
       last = now;
-      const fade = Math.min(1, (now - start) / 700);
+      const fade = Math.min(1, (now - start) / 650);
       const { width, height } = canvas;
       ctx.clearRect(0, 0, width, height);
 
       for (let i = 0; i < motes.length; i += 1) {
         const m = motes[i];
         if (animate) {
-          m.y -= (m.vy / height) * dpr * dt * 1.15;
+          m.y -= (m.vy / height) * dpr * dt * 1.18;
           m.x += (m.vx / width) * dpr * dt;
           m.phase += m.phaseSpeed * dt;
           if (m.y < -0.06) { m.y = 1.06; m.x = Math.random(); }
@@ -581,7 +593,7 @@ function CompletionistGold({ density, intensity }) {
         const pulse = 0.78 + 0.24 * Math.sin(m.phase * 1.4);
         const drawSize = m.size * dpr * pulse;
         ctx.globalAlpha = m.alpha * (0.65 + 0.35 * Math.sin(m.phase)) * fade;
-        const sprite = m.kind === 2 ? crownSigil : (m.kind === 1 ? goldSpark : amberDust);
+        const sprite = m.kind === 2 ? crownSigil : (m.kind === 1 ? primarySpark : secondaryDust);
         ctx.drawImage(sprite, px - drawSize * 0.5, py - drawSize * 0.5, drawSize, drawSize);
       }
       ctx.globalAlpha = 1;
@@ -610,7 +622,7 @@ function CompletionistGold({ density, intensity }) {
       window.removeEventListener('apex-ux-updated', onUx);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [density, intensity]);
+  }, [color, glyph, density, intensity]);
 
   return <canvas ref={canvasRef} className="reward-float-canvas reward-completionist-canvas" aria-hidden="true" />;
 }

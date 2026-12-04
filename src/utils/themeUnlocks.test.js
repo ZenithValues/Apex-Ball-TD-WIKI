@@ -86,4 +86,11 @@ describe('reward theme unlocks', () => {
     expect(isRewardAllowed('premium', undefined)).toBe(false);
     expect(isRewardAllowed('bogus-mode', computeUnlocks({}))).toBe(false);
   });
+
+  it('allows completionist reward color customization instead of locking the palette', () => {
+    const completionist = REWARD_MODES.find((m) => m.id === 'completionist');
+    expect(completionist).toBeTruthy();
+    expect(completionist.lockedPalette).not.toBe(true);
+    expect(completionist.particles).toBe(true);
+  });
 });

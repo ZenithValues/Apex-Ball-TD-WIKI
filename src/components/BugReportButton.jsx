@@ -10,6 +10,7 @@ export default function BugReportButton() {
       ref={ref}
       to="/bug-report"
       style={style}
+      data-tutorial-target="bug-report-btn"
       className={({ isActive }) => `global-bug-report${isActive ? ' active' : ''}${dragging ? ' is-dragging' : ''}`}
       aria-label="Report a bug (drag to move, double-click to reset position)"
       title={isCustomPosition ? 'Report a bug (drag to move · double-click to reset)' : 'Report a bug (drag to move)'}

@@ -85,12 +85,12 @@
   to { opacity: 1; transform: translate3d(0, -12px, 0); }
 }
 
-/* --- Golden Completionist (Exclusive Unreproducible Gold Foil & Aura) ------ */
+/* --- Golden Completionist (Customizable Foil & Aura driven by Theme + Reward Color) --- */
 .reward-completionist-aura {
   background:
-    radial-gradient(72% 48% at 18% 0%, rgba(255, 232, 148, 0.16), transparent 68%),
-    radial-gradient(65% 48% at 84% 10%, rgba(212, 155, 39, 0.15), transparent 68%),
-    radial-gradient(85% 58% at 50% 100%, rgba(247, 208, 96, 0.13), transparent 72%);
+    radial-gradient(72% 48% at 18% 0%, color-mix(in srgb, var(--reward-color, #f7d060) 18%, transparent), transparent 68%),
+    radial-gradient(65% 48% at 84% 10%, color-mix(in srgb, var(--accent, #4d9dff) 14%, transparent), transparent 68%),
+    radial-gradient(85% 58% at 50% 100%, color-mix(in srgb, var(--reward-color, #f7d060) 14%, transparent), transparent 72%);
 }
 
 html[data-reward='completionist'] .card,
@@ -103,18 +103,30 @@ html[data-reward='completionist'] .ach-card,
 html[data-reward='completionist'] .ach-track-card,
 html[data-reward='completionist'] .page-intro,
 html[data-reward='completionist'] .ts-hero {
-  border-color: rgba(247, 208, 96, 0.56) !important;
+  border-color: color-mix(in srgb, var(--reward-color, #f7d060) 58%, transparent) !important;
   background-image:
-    linear-gradient(135deg, rgba(255, 243, 196, 0.085) 0%, rgba(212, 155, 39, 0.03) 45%, transparent 78%) !important;
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--reward-color, #f7d060) 10%, transparent) 0%,
+      color-mix(in srgb, var(--accent, #4d9dff) 4%, transparent) 48%,
+      transparent 78%
+    ) !important;
   box-shadow:
-    0 16px 40px rgba(0, 0, 0, 0.65),
-    0 0 calc(26px * (0.4 + var(--reward-intensity, 0.5))) rgba(247, 208, 96, 0.2),
-    inset 0 1px 0 rgba(255, 244, 199, 0.42),
-    inset 0 -1px 0 rgba(168, 114, 16, 0.35) !important;
+    0 16px 40px rgba(0, 0, 0, 0.55),
+    0 0 calc(28px * (0.4 + var(--reward-intensity, 0.5))) color-mix(in srgb, var(--reward-color, #f7d060) 24%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--reward-color, #f7d060) 40%, #ffffff),
+    inset 0 -1px 0 color-mix(in srgb, var(--reward-color, #f7d060) 32%, transparent) !important;
 }
 
 html[data-reward='completionist'] .unit-card-stripe {
-  background: linear-gradient(90deg, #a87210, #f7d060, #fff4c7, #d49b27, #a87210) !important;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--reward-color, #f7d060) 72%, #000000),
+    var(--reward-color, #f7d060),
+    color-mix(in srgb, var(--reward-color, #f7d060) 60%, #ffffff),
+    var(--accent, #f7d060),
+    color-mix(in srgb, var(--reward-color, #f7d060) 72%, #000000)
+  ) !important;
 }
 
 html[data-reward='completionist'] h1:not(:has(.kt-unit)):not(:has(.kt-letter)),
@@ -122,12 +134,17 @@ html[data-reward='completionist'] .ts-hero-title:not(:has(.kt-unit)),
 html[data-reward='completionist'] h1 .kt-unit,
 html[data-reward='completionist'] h1 .kt-letter,
 html[data-reward='completionist'] .ts-hero-title .kt-unit {
-  background: linear-gradient(135deg, #fff6cf 0%, #f7d060 48%, #d49b27 100%);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--reward-color, #f7d060) 38%, var(--text, #ffffff)) 0%,
+    var(--reward-color, #f7d060) 50%,
+    color-mix(in srgb, var(--reward-color, #f7d060) 68%, var(--accent, #4d9dff)) 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  filter: drop-shadow(0 0 16px rgba(247, 208, 96, 0.4));
+  filter: drop-shadow(0 0 16px color-mix(in srgb, var(--reward-color, #f7d060) 42%, transparent));
 }
 
 /* --- Gilded cards for premium/admin ---------------------------------------- */
@@ -176,30 +193,78 @@ html[data-reward='retro'] canvas {
   image-rendering: pixelated;
 }
 
+html[data-reward='retro'][data-retro-font='on'] {
+  --font: 'Press Start 2P', 'Courier New', monospace;
+  font-size: 11.5px;
+}
+
 html[data-reward='retro'][data-retro-font='on'] body,
+html[data-reward='retro'][data-retro-font='on'] h1,
+html[data-reward='retro'][data-retro-font='on'] h2,
+html[data-reward='retro'][data-retro-font='on'] h3,
+html[data-reward='retro'][data-retro-font='on'] h4,
+html[data-reward='retro'][data-retro-font='on'] h5,
+html[data-reward='retro'][data-retro-font='on'] h6,
+html[data-reward='retro'][data-retro-font='on'] p,
+html[data-reward='retro'][data-retro-font='on'] a,
+html[data-reward='retro'][data-retro-font='on'] li,
+html[data-reward='retro'][data-retro-font='on'] span,
+html[data-reward='retro'][data-retro-font='on'] strong,
+html[data-reward='retro'][data-retro-font='on'] small,
+html[data-reward='retro'][data-retro-font='on'] label,
 html[data-reward='retro'][data-retro-font='on'] button,
 html[data-reward='retro'][data-retro-font='on'] input,
 html[data-reward='retro'][data-retro-font='on'] select,
+html[data-reward='retro'][data-retro-font='on'] textarea,
+html[data-reward='retro'][data-retro-font='on'] th,
+html[data-reward='retro'][data-retro-font='on'] td,
+html[data-reward='retro'][data-retro-font='on'] code,
 html[data-reward='retro'][data-retro-font='on'] .card,
 html[data-reward='retro'][data-retro-font='on'] .home-card,
 html[data-reward='retro'][data-retro-font='on'] .unit-card,
+html[data-reward='retro'][data-retro-font='on'] .uv-card,
+html[data-reward='retro'][data-retro-font='on'] .entity-card,
 html[data-reward='retro'][data-retro-font='on'] .theme-section-card,
-html[data-reward='retro'][data-retro-font='on'] .ach-card {
+html[data-reward='retro'][data-retro-font='on'] .ach-card,
+html[data-reward='retro'][data-retro-font='on'] .nav-item,
+html[data-reward='retro'][data-retro-font='on'] .brand-lockup,
+html[data-reward='retro'][data-retro-font='on'] .apex-hero-display,
+html[data-reward='retro'][data-retro-font='on'] .apex-guide-card {
   font-family: 'Press Start 2P', 'Courier New', monospace;
   font-weight: 400;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.015em;
 }
 
 html[data-reward='retro'][data-retro-font='on'] body {
-  font-size: 0.78em;
-  line-height: 1.7;
+  font-size: 0.78rem;
+  line-height: 1.75;
+}
+html[data-reward='retro'][data-retro-font='on'] h1,
+html[data-reward='retro'][data-retro-font='on'] .ts-hero-title {
+  font-size: clamp(1.15rem, 3vw, 2.2rem);
+  line-height: 1.35;
+}
+html[data-reward='retro'][data-retro-font='on'] .apex-hero-display {
+  font-size: clamp(3rem, min(14vw, 25dvh), 14rem);
+  letter-spacing: 0.02em;
+}
+html[data-reward='retro'][data-retro-font='on'] h2 {
+  font-size: clamp(0.85rem, 2vw, 1.3rem);
+  line-height: 1.45;
+}
+html[data-reward='retro'][data-retro-font='on'] .nav-item,
+html[data-reward='retro'][data-retro-font='on'] button,
+html[data-reward='retro'][data-retro-font='on'] input,
+html[data-reward='retro'][data-retro-font='on'] select {
+  font-size: 0.68rem;
 }
 html[data-reward='retro'][data-retro-font='on'] .unit-card-stat-label,
 html[data-reward='retro'][data-retro-font='on'] .uv-stat-label,
 html[data-reward='retro'][data-retro-font='on'] .home-card-desc,
 html[data-reward='retro'][data-retro-font='on'] .home-card-note,
-html[data-reward='retro'][data-retro-font='on'] .ach-desc {
-  font-size: 0.62rem;
+html[data-reward='retro'][data-retro-font='on'] .ach-desc,
+html[data-reward='retro'][data-retro-font='on'] .mbn-label {
+  font-size: 0.6rem;
 }
 
 /* --- Motion safety --------------------------------------------------------- */

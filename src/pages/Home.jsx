@@ -121,7 +121,7 @@ export default function Home() {
                 <p>Compare the values on both sides of a trade.</p>
                 <Link to="/values/calculator" className="landing-text-link">Open calculator <CoolIcon name="arrow-up-right" size={18} /></Link>
               </div>
-              <div className="landing-trade-demo" data-scroll-reveal>
+              <div className="landing-trade-demo" data-scroll-reveal data-tutorial-target="home-trade-calc">
                 <LandingCalculator unitValues={calculatorUnits} imageMap={imageMap} />
               </div>
             </div>

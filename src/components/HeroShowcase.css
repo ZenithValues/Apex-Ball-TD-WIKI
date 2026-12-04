@@ -138,13 +138,20 @@ html[data-apex-theme="paper-editorial"] .apex-hero::before {
 .apex-hero-portrait.is-prepared .apex-hero-unit {
   filter: grayscale(1) contrast(1.32) brightness(0.94) drop-shadow(0 0 24px color-mix(in srgb, var(--accent, #fff) 24%, transparent));
 }
-.apex-hero-art-layer[data-artwork="shadow-prince"] .apex-hero-portrait.is-prepared .apex-hero-unit,
 .apex-hero-art-layer[data-artwork="shadow-prince"] .apex-hero-unit {
-  filter: grayscale(1) contrast(1.06) brightness(1.22) drop-shadow(0 0 20px rgba(255, 255, 255, 0.22));
+  filter: grayscale(1) contrast(1.58) brightness(1.02) drop-shadow(0 0 22px rgba(255, 255, 255, 0.24));
 }
-.apex-hero-art-layer[data-artwork="nightmare-ball"] .apex-hero-portrait.is-prepared .apex-hero-unit,
-.apex-hero-art-layer[data-artwork="nightmare-ball"] .apex-hero-unit {
-  filter: grayscale(1) contrast(1.16) brightness(1.08) drop-shadow(0 0 16px rgba(255, 255, 255, 0.16));
+.apex-hero-art-layer[data-artwork="shadow-prince"] .apex-hero-portrait.is-prepared .apex-hero-unit {
+  filter: grayscale(1) contrast(1.38) brightness(0.95) drop-shadow(0 0 22px rgba(255, 255, 255, 0.24));
+}
+.apex-hero-art-layer[data-artwork="zeus-ball"] .apex-hero-unit {
+  filter: grayscale(1) contrast(1.65) brightness(0.76) drop-shadow(0 0 24px color-mix(in srgb, var(--accent, #fff) 24%, transparent));
+}
+.apex-hero-art-layer[data-artwork="zeus-ball"] .apex-hero-portrait.is-prepared .apex-hero-unit {
+  filter: grayscale(1) contrast(1.24) brightness(0.86) drop-shadow(0 0 24px color-mix(in srgb, var(--accent, #fff) 24%, transparent));
+}
+.apex-hero-art-layer[data-artwork="zeus-ball"] .apex-hero-unit-contrast {
+  opacity: 0.24;
 }
 .apex-hero-unit-contrast {
   position: absolute;

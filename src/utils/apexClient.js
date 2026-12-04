@@ -402,3 +402,66 @@ export async function restoreOverridesBackup() {
   if (!response || !response.ok) return null;
   try { return await response.json(); } catch { return null; }
 }
+
+/** Public player-facing update logs (/changelog). */
+export async function fetchUpdateLogs() {
+  const response = await fetch(`${APEX_KV_URL}/update-logs`, { cache: 'no-store' }).catch(() => null);
+  if (!response || !response.ok) return [];
+  try {
+    const data = await response.json();
+    return Array.isArray(data?.entries) ? data.entries : [];
+  } catch { return []; }
+}
+
+/** Publish a player-facing update log entry (+ posts to Update Logs Discord webhook). */
+export async function publishUpdateLog(payload) {
+  const response = await fetch(`${APEX_KV_URL}/update-logs`, {
+    method: 'POST',
+    headers: getAdminHeaders(),
+    body: JSON.stringify(payload),
+  }).catch(() => null);
+  const data = response ? await response.json().catch(() => ({})) : {};
+  return { ok: Boolean(response && response.ok), status: response ? response.status : 0, ...data };
+}
+
+/** Remove an update log entry (Owner/Admin). */
+export async function deleteUpdateLog(id) {
+  const response = await fetch(`${APEX_KV_URL}/update-logs/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: getAdminHeaders(),
+  }).catch(() => null);
+  const data = response ? await response.json().catch(() => ({})) : {};
+  return { ok: Boolean(response && response.ok), status: response ? response.status : 0, ...data };
+}
+
+/** Masked configuration status of the 4 Discord webhooks (Owner only). */
+export async function fetchDiscordWebhooksStatus() {
+  const response = await fetch(`${APEX_KV_URL}/admin/webhooks`, {
+    headers: getAdminHeaders(),
+    cache: 'no-store',
+  }).catch(() => null);
+  const data = response ? await response.json().catch(() => ({})) : {};
+  return { ok: Boolean(response && response.ok), status: response ? response.status : 0, channels: data.channels || null, error: data.error };
+}
+
+/** Save one or more of the 4 Discord webhook URLs cleanly in KV (Owner only). */
+export async function saveDiscordWebhooks(channels) {
+  const response = await fetch(`${APEX_KV_URL}/admin/webhooks`, {
+    method: 'POST',
+    headers: getAdminHeaders(),
+    body: JSON.stringify({ channels }),
+  }).catch(() => null);
+  const data = response ? await response.json().catch(() => ({})) : {};
+  return { ok: Boolean(response && response.ok), status: response ? response.status : 0, channels: data.channels || null, error: data.error };
+}
+
+/** Send a safe test message to one of the 4 Discord webhook channels (Owner only). */
+export async function testDiscordWebhook(channel) {
+  const response = await fetch(`${APEX_KV_URL}/admin/webhooks/test`, {
+    method: 'POST',
+    headers: getAdminHeaders(),
+    body: JSON.stringify({ channel }),
+  }).catch(() => null);
+  const data = response ? await response.json().catch(() => ({})) : {};
+  return { ok: Boolean(response && response.ok), status: response ? response.status : 0, error: data.error };
+}

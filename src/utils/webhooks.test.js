@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateWebhookUrl, sanitizeWebhookPayload, scrubText } from './webhooks';
+import { validateWebhookUrl, sanitizeWebhookPayload, scrubText, buildDiscordChangelogEmbed } from './webhooks';
 
 const DISCORD_BASE = ['https://discord.com', 'api', 'webhooks'].join('/');
 const HTTP_DISCORD_BASE = ['http://discord.com', 'api', 'webhooks'].join('/');
@@ -28,5 +28,19 @@ describe('webhook security guards', () => {
     expect(safe.adminToken).toBeUndefined();
     expect(safe.name).toBe('Zeus Ball');
     expect(safe.note).toBe('ping @ here');
+  });
+
+  it('builds sanitized Discord changelog embeds preserving O/C and N/A values', () => {
+    const embed = buildDiscordChangelogEmbed('value_change', {
+      name: 'Shiny Temple',
+      rarity: 'Shiny Omegas',
+      before: '500M',
+      after: 'O/C',
+      demand: 'High',
+      editorName: 'JustABacon',
+    });
+    expect(embed.title).toContain('Shiny Temple');
+    expect(embed.fields.find((f) => f.name === 'Change')?.value).toBe('500M -> O/C');
+    expect(embed.fields.find((f) => f.name === 'Updated by')?.value).toBe('JustABacon');
   });
 });

@@ -294,7 +294,7 @@ export default function HeroShowcase() {
         <span className="apex-sr-only">APEX Wiki &amp; Values</span>
       </h1>
 
-      <figure className="apex-hero-visual" aria-label={`${artwork.name} artwork`} data-unit-slug={artwork.slug}>
+      <figure className="apex-hero-visual" aria-label={`${artwork.name} artwork`} data-unit-slug={artwork.slug} data-tutorial-target="hero-showcase">
         <div className="apex-hero-art">
           {slides.previous && layer(slides.previous, 'leaving')}
           {layer(slides.current, slides.previous ? 'entering' : slides.current.id === 0 ? 'initial' : 'current')}

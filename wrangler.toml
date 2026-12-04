@@ -57,5 +57,14 @@ database_id = "bd2c4ab8-9878-4c9d-abde-ac6c16c23e9d"
 # a configured source scheduled() is a harmless no-op. 96 polls/day, far below
 # the free 1,000 KV writes/day limit.
 # ============================================================================
+# ============================================================================
+# DISCORD WEBHOOK SECRETS (optional fallback if not set via Owner /admin UI)
+# Do NOT commit webhook URLs in git. You may either configure all 4 channels
+# live inside Admin -> Banner & Updates (Owner only), OR run wrangler secrets:
+#   npx wrangler secret put DISCORD_WEBHOOK_BUG_REPORTS
+#   npx wrangler secret put DISCORD_WEBHOOK_UPDATES
+#   npx wrangler secret put DISCORD_WEBHOOK_VALUES
+#   npx wrangler secret put DISCORD_WEBHOOK_WIKI
+# ============================================================================
 [triggers]
 crons = ["*/15 * * * *"]

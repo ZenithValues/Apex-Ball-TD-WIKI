@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { DEMAND_PERCENT } from '../data/taxonomy';
 import {
-  RARITY_VALUE_DEFAULTS, defaultValuesFor, appliesDefaultValues, priceRange,
+  RARITY_VALUE_DEFAULTS, defaultValuesFor, appliesDefaultValues, hasSpecialMarketValue, priceRange,
   shinyOCRank, relevancyRank, averageDemandPercent, demandVerdict,
 } from './valueRules';
 
@@ -13,12 +13,18 @@ describe('rarity value floors', () => {
     expect(RARITY_VALUE_DEFAULTS.Awesome).toEqual({ baseValue: 50, gems: 50, coins: 5000 });
     expect(RARITY_VALUE_DEFAULTS.Legendaries).toEqual({ baseValue: 500, gems: 500, coins: 50000 });
   });
-  it('never overwrites a real value, a shiny or WormBall', () => {
+  it('never overwrites a real value, O/C, N/A, a shiny or WormBall', () => {
     expect(defaultValuesFor({ slug: 'rareball', rarity: 'Rares' }, { baseValue: 900, gems: 10, coins: 10 })).toBeNull();
     expect(defaultValuesFor({ slug: 'shiny-ball', rarity: 'Shiny Normie' }, { baseValue: 0, gems: 0, coins: 0 })).toBeNull();
     expect(defaultValuesFor({ slug: 'wormball', rarity: 'Odds' }, { baseValue: 0, gems: 0, coins: 0 })).toBeNull();
+    expect(defaultValuesFor({ slug: 'skeleball', rarity: 'Rares' }, { baseValue: null, specialValue: 'O/C', gems: 0, coins: 0 })).toBeNull();
+    expect(defaultValuesFor({ slug: 'ball', rarity: 'Normie' }, { baseValue: 'N/A', gems: 0, coins: 0 })).toBeNull();
+    expect(defaultValuesFor({ slug: 'grug', rarity: 'Odds' }, { baseValue: 0, specialGems: 'O/C', coins: 0 })).toBeNull();
     expect(appliesDefaultValues({ baseValue: 0, gems: 0, coins: 0 })).toBe(true);
     expect(appliesDefaultValues({ baseValue: 7, gems: 0, coins: 0 })).toBe(false);
+    expect(appliesDefaultValues({ baseValue: null, specialValue: 'O/C', gems: null, coins: null })).toBe(false);
+    expect(hasSpecialMarketValue({ specialCoins: 'N/A' })).toBe(true);
+    expect(hasSpecialMarketValue({ baseValue: 100 })).toBe(false);
   });
   it('fills a zero row and keeps Normie unconditional', () => {
     expect(defaultValuesFor({ slug: 'ball', rarity: 'Normie' }, { baseValue: 42, gems: 0, coins: 0 })?.baseValue).toBe(1);

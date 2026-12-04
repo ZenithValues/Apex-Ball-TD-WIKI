@@ -10,10 +10,11 @@ describe('supplied artwork hero', () => {
     // Supplying arbitrary live unit data must not alter the fixed hero deck.
     const units = [{ slug: 'unsupplied-live-unit', name: 'Unsupplied Live Unit', imageUrl: '/not-supplied.png' }];
     const html = renderToStaticMarkup(<MemoryRouter><HeroShowcase units={units} /></MemoryRouter>);
-    expect(html).toContain('data-unit-count="39"');
+    expect(html).toContain('data-unit-count="38"');
     expect(HERO_ARTWORK.map((entry) => entry.slug)).toEqual(
-      expect.arrayContaining(['shadow-prince', 'nightmare-ball', 'jester']),
+      expect.arrayContaining(['shadow-prince', 'jester', 'zeus-ball']),
     );
+    expect(HERO_ARTWORK.map((entry) => entry.slug)).not.toContain('nightmare-ball');
     expect(html).toContain('/provided/wukongball.png');
     expect(html).toContain('/hero-desktop/wukongball.webp');
     expect(html).toContain('media="(min-width: 761px)"');

@@ -2,6 +2,7 @@
 // Kept in one pure module so the admin data, both pages and the tests all use
 // exactly the same numbers — no drift between display and calculation.
 import { DEMAND_PERCENT } from '../data/taxonomy';
+import { isSpecialBaseValue } from './formatNumber';
 
 // Zero-valued units get a sensible floor per rarity. Anything that already has
 // a real value is left alone (see appliesDefaultValues()).
@@ -31,9 +32,21 @@ export function normalizeRarity(rarity) {
   return RARITY_ALIASES[key] || (key.charAt(0).toUpperCase() + key.slice(1));
 }
 
-/** Only fill in rows whose value/gems/coins are all zero or missing. */
+export function hasSpecialMarketValue(row) {
+  if (!row || typeof row !== 'object') return false;
+  return Boolean(
+    isSpecialBaseValue(row.specialValue)
+    || isSpecialBaseValue(row.specialGems)
+    || isSpecialBaseValue(row.specialCoins)
+    || isSpecialBaseValue(row.baseValue ?? row.base_value)
+    || isSpecialBaseValue(row.gems)
+    || isSpecialBaseValue(row.coins)
+  );
+}
+
+/** Only fill in rows whose value/gems/coins are all zero or missing (and never O/C or N/A). */
 export function appliesDefaultValues(row) {
-  if (!row) return false;
+  if (!row || hasSpecialMarketValue(row)) return false;
   const nums = [row.baseValue ?? row.base_value, row.gems, row.coins];
   return nums.every((value) => value === null || value === undefined || value === '' || Number(value) === 0);
 }
@@ -42,9 +55,10 @@ export function defaultValuesFor(unit, row) {
   const slug = String(unit?.slug || '').toLowerCase();
   if (VALUE_DEFAULTS_EXCLUDED_SLUGS.has(slug)) return null;
   if (String(unit?.rarity || '').startsWith('Shiny')) return null; // shiny has its own market
+  if (hasSpecialMarketValue(row)) return null; // O/C and N/A markers are never overwritten by floors
   const tier = RARITY_VALUE_DEFAULTS[normalizeRarity(unit?.rarity)];
   if (!tier) return null;
-  // Normie / Odds are set unconditionally (the brief asked for EVERY one).
+  // Normie / Odds are set unconditionally (except explicit O/C or N/A rows).
   // Rares and above only when the row is still zero.
   const always = tier.baseValue <= 1;
   if (!always && !appliesDefaultValues(row)) return null;

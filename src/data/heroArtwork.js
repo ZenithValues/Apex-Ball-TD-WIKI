@@ -1,10 +1,9 @@
-// Website decoration only. These are the 39 character images supplied by the
-// team; they never change a unit's Wiki/Values image or its shiny variant.
+// Website decoration only. These are the 38 character images displayed in the
+// hero showcase; they never change a unit's Wiki/Values image or its shiny variant.
 // The PNGs are the portable/picture-fallback source, the WebP files are the
 // lossless-fidelity desktop presentation copies. Both sets are self-hosted.
 import wukong from '../assets/units/provided/wukongball.png';
 import shadowPrince from '../assets/units/provided/shadowprince.png';
-import nightmareBall from '../assets/units/provided/nightmareball.png';
 import jester from '../assets/units/provided/jester.png';
 import brainball from '../assets/units/provided/brainball.png';
 import fancyball from '../assets/units/provided/fancyball.png';
@@ -28,7 +27,6 @@ import forestBall from '../assets/units/provided/forestball.png';
 
 import wukongDesktop from '../assets/units/hero-desktop/wukongball.webp';
 import shadowPrinceDesktop from '../assets/units/hero-desktop/shadowprince.webp';
-import nightmareBallDesktop from '../assets/units/hero-desktop/nightmareball.webp';
 import jesterDesktop from '../assets/units/hero-desktop/jester.webp';
 import brainballDesktop from '../assets/units/hero-desktop/brainball.webp';
 import fancyballDesktop from '../assets/units/hero-desktop/fancyball.webp';
@@ -87,7 +85,6 @@ import moonlightBallDesktop from '../assets/units/hero-desktop/moonlightball.web
 export const HERO_ARTWORK = Object.freeze([
   { slug: 'wukong', name: 'Wukong', image: wukong, desktopImage: wukongDesktop },
   { slug: 'shadow-prince', name: 'Shadow Prince', image: shadowPrince, desktopImage: shadowPrinceDesktop },
-  { slug: 'nightmare-ball', name: 'Nightmare Ball', image: nightmareBall, desktopImage: nightmareBallDesktop },
   { slug: 'jester', name: 'Jester', image: jester, desktopImage: jesterDesktop },
   { slug: 'brainball', name: 'Brain Ball', image: brainball, desktopImage: brainballDesktop },
   { slug: 'fancyball', name: 'Fancy Ball', image: fancyball, desktopImage: fancyballDesktop },

@@ -385,7 +385,13 @@ export default function Header() {
                       to={link.to}
                       aria-current={matches ? 'page' : undefined}
                       className={matches ? 'nav-item active' : 'nav-item'}
-                      data-tutorial-target={link.to === '/wiki' ? 'nav-wiki' : link.to === '/values' ? 'nav-values' : undefined}
+                      data-tutorial-target={
+                        link.to === '/wiki' ? 'nav-wiki'
+                          : link.to === '/values' ? 'nav-values'
+                            : link.to === '/minigames' ? 'nav-minigames'
+                              : link.to === '/achievements' ? 'nav-achievements'
+                                : undefined
+                      }
                       onFocus={() => prefetchRoute(link.to)}
                       onClick={() => closeMenus()}
                     >
