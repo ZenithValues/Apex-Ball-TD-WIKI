@@ -22,7 +22,7 @@ const APEX_DB_URL = process.env.APEX_DB_URL || 'https://apex-db.apexballtd-admin
 const DISCORD_BOT_SECRET = process.env.DISCORD_BOT_SECRET || '';
 const SITE_BASE_URL = process.env.SITE_BASE_URL || 'https://apexballvalueswiki.github.io';
 const SYNC_INTERVAL_MS = Math.max(15_000, Number(process.env.SYNC_INTERVAL_MS) || 60_000);
-const BOT_HEALTH_PORT = Number(process.env.BOT_HEALTH_PORT || 8787);
+const BOT_HEALTH_PORT = Number(process.env.PORT || process.env.BOT_HEALTH_PORT || 8787);
 
 if (!DISCORD_TOKEN || !DISCORD_CLIENT_ID) {
   console.error('[APEX Bot] Missing DISCORD_TOKEN or DISCORD_CLIENT_ID. Copy .env.example to .env and configure credentials.');
