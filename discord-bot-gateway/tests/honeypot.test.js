@@ -10,6 +10,7 @@ function makeConfig(overrides = {}) {
   const base = defaultBotConfig();
   return {
     ...base,
+    loggingChannelId: MOD_LOG_CHANNEL_ID,
     modLogChannelId: MOD_LOG_CHANNEL_ID,
     honeypot: {
       ...base.honeypot,

@@ -4,7 +4,7 @@
 
 // Build marker for this worker — bump on every deploy so the admin panel
 // can tell the team when a deploy is still pending.
-const WORKER_VERSION = '2026-11-16.5';
+const WORKER_VERSION = '2026-11-16.8';
 // Features this worker build actually implements. The admin panel reads this so
 // a stale deploy cannot silently fall back to one-publish-per-row and burn the
 // free daily KV write allowance without anyone noticing.
@@ -23,6 +23,8 @@ const WORKER_CAPABILITIES = [
   'discord-webhooks',
   'update-logs',
   'discord-bot-dashboard',
+  'discord-bot-leveling',
+  'discord-bot-wfl-reactions',
 ];
 
 // Browser origins permitted to call state-changing endpoints. Public GETs are
@@ -759,6 +761,7 @@ function diffBundleForWebhooks(previousBundle, nextBundle) {
 let IN_MEMORY_BOT_CONFIG_FALLBACK = null;
 let IN_MEMORY_BOT_STATE_FALLBACK = null;
 let IN_MEMORY_BOT_LOGS_FALLBACK = null;
+const IN_MEMORY_BOT_LEVELS_FALLBACK = new Map();
 
 const SNOWFLAKE_RE = /^\d{17,22}$/;
 const BOT_HONEYPOT_MODES = new Set(['kick_dm', 'ban_dm', 'timeout_dm', 'log_only']);
@@ -769,7 +772,9 @@ const CUSTOM_EMOJI_RE = /^<a?:[A-Za-z0-9_]{2,32}:\d{17,22}>$/;
 function defaultDiscordBotConfig() {
   return {
     enabled: true,
-    guildId: '',
+    guildId: '1530341352905379910',
+    loggingChannelId: '1530396596183765103',
+    memberCountChannelId: '1530530387095326820',
     modLogChannelId: '',
     honeypot: {
       enabled: false,
@@ -790,6 +795,7 @@ function defaultDiscordBotConfig() {
       exemptChannelIds: [],
       blockScamLinks: true,
       blockDiscordInvites: true,
+      blockInternetSlop: true,
       blockedWords: [],
       maxMentions: 5,
       antiSpamEnabled: true,
@@ -809,7 +815,33 @@ function defaultDiscordBotConfig() {
     },
     autoReact: {
       enabled: true,
+      wflEnabled: true,
+      wflEmojis: ['🇼', '🇫', '🇱'],
       rules: [],
+    },
+    starboard: {
+      enabled: true,
+      channelId: '1531181687415771288',
+      threshold: 5,
+    },
+    leveling: {
+      enabled: true,
+      xpMin: 15,
+      xpMax: 25,
+      xpCooldownSeconds: 60,
+      levelUpChannelId: '',
+      allowedChannelIds: [],
+      ignoredChannelIds: [],
+    },
+    autoEmbeds: {
+      enabled: true,
+      refreshSeconds: 60,
+      targets: [
+        { id: 'embed-1', channelId: '1530347147885674589', messageId: '1530511326005166263', enabled: true },
+        { id: 'embed-2', channelId: '1530347093045149917', messageId: '1530515936581517443', enabled: true },
+        { id: 'embed-3', channelId: '1530347545547636796', messageId: '1530384554425192569', enabled: true },
+        { id: 'embed-4', channelId: '1530351986879238154', messageId: '1530382920433406064', enabled: true },
+      ],
     },
   };
 }
@@ -863,6 +895,9 @@ function sanitizeDiscordBotConfig(input) {
   const modSrc = src.moderation && typeof src.moderation === 'object' ? src.moderation : {};
   const qaSrc = src.autoAnswer && typeof src.autoAnswer === 'object' ? src.autoAnswer : {};
   const reactSrc = src.autoReact && typeof src.autoReact === 'object' ? src.autoReact : {};
+  const starSrc = src.starboard && typeof src.starboard === 'object' ? src.starboard : {};
+  const levelSrc = src.leveling && typeof src.leveling === 'object' ? src.leveling : {};
+  const embedSrc = src.autoEmbeds && typeof src.autoEmbeds === 'object' ? src.autoEmbeds : {};
 
   const hpChannel = sanitizeSnowflake(hpSrc.channelId);
   if (hpSrc.enabled === true && !hpChannel) {
@@ -912,14 +947,35 @@ function sanitizeDiscordBotConfig(input) {
       }).filter((rule) => rule.channelId && rule.emojis.length > 0)
     : [];
 
+  const rawWflEmojis = Array.isArray(reactSrc.wflEmojis)
+    ? reactSrc.wflEmojis
+    : String(reactSrc.wflEmojis || '').split(/[,\s]+/);
+  const configuredWflEmojis = [...new Set(rawWflEmojis.map(sanitizeEmojiToken).filter(Boolean))].slice(0, 3);
+  // Older saved dashboard configs may contain an empty emoji list. Use the
+  // requested flag-letter defaults until an admin chooses custom W/F/L emojis.
+  const wflEmojis = configuredWflEmojis.length > 0 ? configuredWflEmojis : base.autoReact.wflEmojis;
+
+  const autoEmbedTargets = Array.isArray(embedSrc.targets)
+    ? embedSrc.targets.slice(0, 20).map((target, idx) => ({
+        id: sanitizeBotText(target?.id || `embed-${idx + 1}`, 48).replace(/[^A-Za-z0-9_-]/g, '') || `embed-${idx + 1}`,
+        channelId: sanitizeSnowflake(target?.channelId),
+        messageId: sanitizeSnowflake(target?.messageId),
+        enabled: target?.enabled !== false,
+      })).filter((target) => target.channelId && target.messageId)
+    : base.autoEmbeds.targets;
+
   const blockedWords = Array.isArray(modSrc.blockedWords)
-    ? [...new Set(modSrc.blockedWords.map((w) => sanitizeBotText(w, 60).toLowerCase()).filter((w) => w.length >= 2))].slice(0, 100)
+    ? [...new Set(modSrc.blockedWords.map((w) => sanitizeBotText(w, 60).toLowerCase()).filter((w) => w.length >= 2))].slice(0, 500)
     : [];
 
   return {
     config: {
       enabled: src.enabled !== false,
-      guildId: sanitizeSnowflake(src.guildId),
+      guildId: sanitizeSnowflake(src.guildId) || base.guildId,
+      loggingChannelId: sanitizeSnowflake(src.loggingChannelId) || base.loggingChannelId,
+      memberCountChannelId: src.memberCountChannelId === undefined
+        ? base.memberCountChannelId
+        : sanitizeSnowflake(src.memberCountChannelId),
       modLogChannelId: sanitizeSnowflake(src.modLogChannelId),
       honeypot: {
         enabled: Boolean(hpSrc.enabled && hpChannel),
@@ -937,6 +993,7 @@ function sanitizeDiscordBotConfig(input) {
         exemptChannelIds: sanitizeSnowflakeList(modSrc.exemptChannelIds, 40),
         blockScamLinks: modSrc.blockScamLinks !== false,
         blockDiscordInvites: modSrc.blockDiscordInvites !== false,
+        blockInternetSlop: modSrc.blockInternetSlop !== false,
         blockedWords,
         maxMentions: clampInt(modSrc.maxMentions, 2, 30, base.moderation.maxMentions),
         antiSpamEnabled: modSrc.antiSpamEnabled !== false,
@@ -956,7 +1013,28 @@ function sanitizeDiscordBotConfig(input) {
       },
       autoReact: {
         enabled: reactSrc.enabled !== false,
+        wflEnabled: reactSrc.wflEnabled !== false,
+        wflEmojis,
         rules: reactRules,
+      },
+      starboard: {
+        enabled: starSrc.enabled !== false,
+        channelId: sanitizeSnowflake(starSrc.channelId) || base.starboard.channelId,
+        threshold: clampInt(starSrc.threshold, 2, 100, base.starboard.threshold),
+      },
+      leveling: {
+        enabled: levelSrc.enabled !== false,
+        xpMin: clampInt(levelSrc.xpMin, 1, 1000, base.leveling.xpMin),
+        xpMax: clampInt(levelSrc.xpMax, 1, 1000, base.leveling.xpMax),
+        xpCooldownSeconds: clampInt(levelSrc.xpCooldownSeconds, 0, 3600, base.leveling.xpCooldownSeconds),
+        levelUpChannelId: sanitizeSnowflake(levelSrc.levelUpChannelId),
+        allowedChannelIds: sanitizeSnowflakeList(levelSrc.allowedChannelIds, 100),
+        ignoredChannelIds: sanitizeSnowflakeList(levelSrc.ignoredChannelIds, 100),
+      },
+      autoEmbeds: {
+        enabled: embedSrc.enabled !== false,
+        refreshSeconds: clampInt(embedSrc.refreshSeconds, 30, 3600, base.autoEmbeds.refreshSeconds),
+        targets: autoEmbedTargets,
       },
     },
   };
@@ -986,6 +1064,22 @@ async function writeDiscordBotRecord(env, key, value, setFallback) {
   const serialized = JSON.stringify(value);
   if (env.APEX_OVERRIDES) { await env.APEX_OVERRIDES.put(key, serialized); countWrite(); }
   else setFallback(serialized);
+}
+
+function sanitizeBotLevelState(raw, guildId) {
+  const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const incomingUsers = source.users && typeof source.users === 'object' && !Array.isArray(source.users) ? source.users : {};
+  const users = {};
+  for (const [userId, value] of Object.entries(incomingUsers).slice(0, 100_000)) {
+    const id = sanitizeSnowflake(userId);
+    if (!id || !value || typeof value !== 'object') continue;
+    users[id] = {
+      xp: clampInt(value.xp, 0, Number.MAX_SAFE_INTEGER, 0),
+      messages: clampInt(value.messages, 0, Number.MAX_SAFE_INTEGER, 0),
+      lastAwardAt: clampInt(value.lastAwardAt, 0, Number.MAX_SAFE_INTEGER, 0),
+    };
+  }
+  return { guildId, updatedAt: new Date().toISOString(), users };
 }
 
 function sanitizeBotStatePayload(raw) {
@@ -1023,6 +1117,9 @@ function sanitizeBotStatePayload(raw) {
       honeypotTriggers: clampInt(stats.honeypotTriggers, 0, 10_000_000, 0),
       modActions: clampInt(stats.modActions, 0, 10_000_000, 0),
       reactionsAdded: clampInt(stats.reactionsAdded, 0, 10_000_000, 0),
+      levelXpAwarded: clampInt(stats.levelXpAwarded, 0, Number.MAX_SAFE_INTEGER, 0),
+      levelUps: clampInt(stats.levelUps, 0, 10_000_000, 0),
+      starboardPosts: clampInt(stats.starboardPosts, 0, 10_000_000, 0),
       dbSyncedAt: typeof stats.dbSyncedAt === 'string' ? stats.dbSyncedAt.slice(0, 40) : '',
       dbEntryCount: clampInt(stats.dbEntryCount, 0, 100_000, 0),
     },
@@ -2307,6 +2404,34 @@ async function handleRequest(request, env, ctx) {
       logs: Array.isArray(logs) ? logs : [],
       botSecretConfigured: Boolean(env.DISCORD_BOT_SECRET && String(env.DISCORD_BOT_SECRET).length >= 16),
     });
+  }
+  if (path === '/discord-bot/levels' && request.method === 'GET') {
+    if (!env.DISCORD_BOT_SECRET || String(env.DISCORD_BOT_SECRET).length < 16) {
+      return jsonResponse({ error: 'DISCORD_BOT_SECRET is not configured on this worker.' }, 503);
+    }
+    if (!isAuthorizedBot(request, env)) return authFailure('unauthorized', 401);
+    const guildId = sanitizeSnowflake(url.searchParams.get('guildId'));
+    if (!guildId) return jsonResponse({ error: 'A valid guildId is required.' }, 400);
+    const key = `discordBotLevels:${guildId}`;
+    const stored = await readDiscordBotRecord(env, key, IN_MEMORY_BOT_LEVELS_FALLBACK.get(key) || null);
+    return jsonResponse({ guildId, updatedAt: stored?.updatedAt || null, users: stored?.users || {} });
+  }
+  if (path === '/discord-bot/levels' && request.method === 'POST') {
+    if (!env.DISCORD_BOT_SECRET || String(env.DISCORD_BOT_SECRET).length < 16) {
+      return jsonResponse({ error: 'DISCORD_BOT_SECRET is not configured on this worker.' }, 503);
+    }
+    if (!isAuthorizedBot(request, env)) return authFailure('unauthorized', 401);
+    const rawText = await request.text();
+    if (rawText.length > 4_000_000) return jsonResponse({ error: 'Level data payload too large.' }, 413);
+    let payload = null;
+    try { payload = JSON.parse(rawText); } catch { payload = null; }
+    if (!payload || typeof payload !== 'object') return jsonResponse({ error: 'Invalid JSON payload.' }, 400);
+    const guildId = sanitizeSnowflake(payload.guildId);
+    if (!guildId) return jsonResponse({ error: 'A valid guildId is required.' }, 400);
+    const state = sanitizeBotLevelState(payload, guildId);
+    const key = `discordBotLevels:${guildId}`;
+    await writeDiscordBotRecord(env, key, state, (serialized) => IN_MEMORY_BOT_LEVELS_FALLBACK.set(key, serialized));
+    return jsonResponse({ ok: true, guildId, users: Object.keys(state.users).length, updatedAt: state.updatedAt });
   }
   if (path === '/discord-bot/heartbeat' && request.method === 'POST') {
     if (!env.DISCORD_BOT_SECRET || String(env.DISCORD_BOT_SECRET).length < 16) {
@@ -3932,6 +4057,8 @@ function sanitizeBugExplanation(raw) {
         'POST /discord-bot/config': 'Save Gateway bot config (Admin/Owner)',
         'GET /discord-bot/state': 'Read Gateway bot live status, guild channels/roles & logs (Admin/Owner)',
         'POST /discord-bot/heartbeat': 'Push Gateway bot heartbeat & guild metadata (X-Bot-Secret)',
+        'GET /discord-bot/levels': 'Read persistent Gateway bot leveling data (X-Bot-Secret)',
+        'POST /discord-bot/levels': 'Save persistent Gateway bot leveling data (X-Bot-Secret)',
         'POST /discord-bot/logs': 'Append sanitized bot moderation/honeypot/FAQ logs (X-Bot-Secret)',
         'DELETE /discord-bot/logs': 'Clear stored bot activity logs (Admin/Owner)',
         'GET /roles': 'Get team roles'

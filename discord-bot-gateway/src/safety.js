@@ -1,3 +1,29 @@
+import { createRequire } from 'node:module';
+import { readFile } from 'node:fs/promises';
+import initBadWords, { ProfanityFilter } from 'badwords-wasm';
+
+const require = createRequire(import.meta.url);
+const BADWORDS_LANGUAGE_CODES = Object.freeze([
+  'cs', 'da', 'de', 'el', 'en', 'es', 'es_419', 'fi', 'fr', 'hu', 'id', 'it', 'ja', 'ko', 'nl', 'no',
+  'pl', 'pt', 'pt_br', 'ro', 'ru', 'sv', 'th', 'tr', 'uk',
+]);
+let WIDE_WORD_FILTER = null;
+let WIDE_WORD_COUNT = 0;
+try {
+  const wasmBytes = await readFile(require.resolve('badwords-wasm/badwords_wasm_bg.wasm'));
+  await initBadWords({ module_or_path: wasmBytes });
+  WIDE_WORD_FILTER = new ProfanityFilter();
+  const dictionaries = BADWORDS_LANGUAGE_CODES.map((code) => require(`@badwords/languages/${code}`));
+  for (const words of dictionaries) {
+    WIDE_WORD_FILTER.addWords(words);
+    WIDE_WORD_COUNT += words.length;
+  }
+} catch (error) {
+  console.error('[APEX Automod] Could not load the multilingual wordlist; using the built-in fallback list:', error.message);
+}
+
+export const AUTOMOD_DATABASE_SIZE = WIDE_WORD_COUNT;
+
 const SNOWFLAKE_RE = /^\d{17,22}$/;
 
 // Discord PermissionFlagsBits integer values (avoid importing full discord.js here so unit tests remain fast & dependency-free)
@@ -159,15 +185,37 @@ export const DEFAULT_AUTOMOD_BLOCKLIST = Object.freeze([
   'boobs', 'nipple', 'nipples', 'anal', 'deepthroat', 'incest', 'bestiality', 'rape', 'rapist', 'raping',
 ]);
 
+// Current, distinctive meme spam phrases. Common terms such as “rizz” or
+// “sigma” are intentionally not blocked by themselves to reduce false positives.
+export const DEFAULT_INTERNET_SLOP_TERMS = Object.freeze([
+  'skibidi', 'skibidi toilet', 'what the sigma', 'sigma male', 'fanum tax', 'aura farming',
+  'italian brainrot', 'brainrot', 'six seven', 'lowkenuinely', 'the big 26', 'rizzler',
+  'gyatt', 'mewing', 'clanker', 'rage bait', 'only in ohio', 'tralalero tralala',
+  'tung tung tung sahur', 'bombardiro crocodilo', 'brr brr patapim', 'chimpanzini bananini',
+]);
+
 const LEET_TRANSLATIONS = Object.freeze({
   '0': 'o', '1': 'i', '2': 'z', '3': 'e', '4': 'a', '5': 's', '6': 'g', '7': 't', '8': 'b', '9': 'g',
-  '@': 'a', '$': 's', '!': 'i',
+  '@': 'a', '$': 's', '!': 'i', '+': 't',
+});
+
+const CONFUSABLE_TRANSLATIONS = Object.freeze({
+  'а': 'a', 'ɑ': 'a', 'α': 'a', 'в': 'b', 'Ь': 'b', 'ь': 'b', 'с': 'c', 'ϲ': 'c', 'ԁ': 'd',
+  'ԛ': 'q', 'е': 'e', 'ε': 'e', 'ҽ': 'e', 'ғ': 'f', 'ɡ': 'g', 'һ': 'h', 'н': 'h', 'і': 'i',
+  'ι': 'i', 'ј': 'j', 'κ': 'k', 'к': 'k', 'ӏ': 'l', 'м': 'm', 'ո': 'n', 'п': 'n', 'о': 'o',
+  'ο': 'o', 'р': 'p', 'ρ': 'p', 'զ': 'q', 'г': 'r', 'ѕ': 's', 'т': 't', 'τ': 't', 'υ': 'u',
+  'ս': 'u', 'ν': 'v', 'х': 'x', 'χ': 'x', 'у': 'y', 'ү': 'y', 'ᴢ': 'z',
 });
 
 function normalizeModerationText(value, compact = false) {
-  const folded = String(value ?? '').normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '');
+  const folded = String(value ?? '')
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/\p{M}/gu, '')
+    .replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, '')
+    .replace(/\p{Cf}/gu, '');
   let translated = '';
-  for (const char of folded) translated += LEET_TRANSLATIONS[char] || char;
+  for (const char of folded) translated += LEET_TRANSLATIONS[char] || CONFUSABLE_TRANSLATIONS[char] || char;
   return compact
     ? translated.replace(/[^a-z0-9]/g, '')
     : translated.replace(/[^a-z0-9]+/g, ' ').trim();
@@ -199,12 +247,13 @@ function getModerationCandidates(content) {
   return { spaced, candidates };
 }
 
-export function findBlockedWord(content, blockedWords = []) {
+export function findBlockedWord(content, blockedWords = [], { blockInternetSlop = true } = {}) {
   if (!String(content ?? '').trim()) return null;
   const { spaced, candidates } = getModerationCandidates(content);
   const words = [
     ...DEFAULT_AUTOMOD_BLOCKLIST,
-    ...(Array.isArray(blockedWords) ? blockedWords.slice(0, 100) : []),
+    ...(blockInternetSlop ? DEFAULT_INTERNET_SLOP_TERMS : []),
+    ...(Array.isArray(blockedWords) ? blockedWords.slice(0, 500) : []),
   ];
 
   for (const rawWord of words) {
@@ -217,6 +266,22 @@ export function findBlockedWord(content, blockedWords = []) {
       // merely because it contains a short fragment like “ass” or “sex”.
       const repeatedLetterPattern = new RegExp(`^${[...word].map((char) => `${char}+`).join('')}$`, 'i');
       if ([...candidates].some((candidate) => repeatedLetterPattern.test(candidate))) return word;
+    }
+  }
+
+  if (WIDE_WORD_FILTER) {
+    try {
+      const match = WIDE_WORD_FILTER.find(String(content), {
+        splitOnPunctuation: true,
+        collapseRepeats: true,
+        leetspeak: true,
+        phrases: true,
+        substring: false,
+        maxMatches: 1,
+      })[0];
+      if (match?.word) return normalizeModerationText(match.word).slice(0, 60) || String(match.word).slice(0, 60);
+    } catch {
+      // The local baseline above remains active if the optional wordlist engine fails.
     }
   }
   return null;

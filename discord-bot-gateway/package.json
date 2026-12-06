@@ -3,13 +3,15 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "24/7 Discord Gateway bot for APEX Ball TD Wiki & Values — Honeypot, Automod, Auto-Answer (apex-db + FAQ), Auto-Reactions, and /admin dashboard sync.",
+  "description": "Discord Gateway bot for APEX Ball TD Wiki & Values — Automod, W/F/L reactions, member count, starboard, leveling, auto-embeds, auto-answers, and /admin sync.",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {
+    "@badwords/languages": "^3.0.0",
+    "badwords-wasm": "^3.0.0",
     "discord.js": "^14.16.3",
     "dotenv": "^16.4.7"
   },

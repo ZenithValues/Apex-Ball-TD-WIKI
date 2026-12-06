@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isValidSnowflake } from './safety.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FALLBACK_PATH = path.resolve(__dirname, '../data/fallback-overrides.json');
@@ -61,7 +62,9 @@ export const TEST_REALM_SITE_BASE_URL = 'https://zenithvalues.github.io/Apex-Bal
 export function defaultBotConfig() {
   return {
     enabled: true,
-    guildId: '',
+    guildId: '1530341352905379910',
+    loggingChannelId: '1530396596183765103',
+    memberCountChannelId: '1530530387095326820',
     modLogChannelId: '',
     honeypot: {
       enabled: false,
@@ -82,6 +85,7 @@ export function defaultBotConfig() {
       exemptChannelIds: [],
       blockScamLinks: true,
       blockDiscordInvites: true,
+      blockInternetSlop: true,
       blockedWords: [],
       maxMentions: 5,
       antiSpamEnabled: true,
@@ -101,7 +105,33 @@ export function defaultBotConfig() {
     },
     autoReact: {
       enabled: true,
+      wflEnabled: true,
+      wflEmojis: ['🇼', '🇫', '🇱'],
       rules: [],
+    },
+    starboard: {
+      enabled: true,
+      channelId: '1531181687415771288',
+      threshold: 5,
+    },
+    leveling: {
+      enabled: true,
+      xpMin: 15,
+      xpMax: 25,
+      xpCooldownSeconds: 60,
+      levelUpChannelId: '',
+      allowedChannelIds: [],
+      ignoredChannelIds: [],
+    },
+    autoEmbeds: {
+      enabled: true,
+      refreshSeconds: 60,
+      targets: [
+        { id: 'embed-1', channelId: '1530347147885674589', messageId: '1530511326005166263', enabled: true },
+        { id: 'embed-2', channelId: '1530347093045149917', messageId: '1530515936581517443', enabled: true },
+        { id: 'embed-3', channelId: '1530347545547636796', messageId: '1530384554425192569', enabled: true },
+        { id: 'embed-4', channelId: '1530351986879238154', messageId: '1530382920433406064', enabled: true },
+      ],
     },
   };
 }
@@ -112,10 +142,20 @@ export function mergeBotConfig(incoming = {}) {
   return {
     ...defaults,
     ...source,
+    guildId: isValidSnowflake(source.guildId) ? String(source.guildId) : defaults.guildId,
+    loggingChannelId: source.loggingChannelId ?? defaults.loggingChannelId,
+    memberCountChannelId: source.memberCountChannelId ?? defaults.memberCountChannelId,
     honeypot: { ...defaults.honeypot, ...(source.honeypot || {}) },
     moderation: { ...defaults.moderation, ...(source.moderation || {}) },
     autoAnswer: { ...defaults.autoAnswer, ...(source.autoAnswer || {}) },
     autoReact: { ...defaults.autoReact, ...(source.autoReact || {}) },
+    starboard: { ...defaults.starboard, ...(source.starboard || {}) },
+    leveling: { ...defaults.leveling, ...(source.leveling || {}) },
+    autoEmbeds: {
+      ...defaults.autoEmbeds,
+      ...(source.autoEmbeds || {}),
+      targets: Array.isArray(source.autoEmbeds?.targets) ? source.autoEmbeds.targets : defaults.autoEmbeds.targets,
+    },
   };
 }
 
@@ -290,6 +330,9 @@ export class ApexBotSync {
       honeypotTriggers: 0,
       modActions: 0,
       reactionsAdded: 0,
+      levelXpAwarded: 0,
+      levelUps: 0,
+      starboardPosts: 0,
       dbSyncedAt: '',
       dbEntryCount: 0,
     };
@@ -370,6 +413,37 @@ export class ApexBotSync {
 
     await this.flushLogs();
     return { ok: true, ...results };
+  }
+
+  async loadLevelState(guildId) {
+    if (!this.apexDbUrl || !this.botSecret || !isValidSnowflake(guildId) || typeof this.fetch !== 'function') return null;
+    try {
+      const res = await this.fetch(`${this.apexDbUrl}/discord-bot/levels?guildId=${encodeURIComponent(guildId)}`, {
+        headers: { Accept: 'application/json', 'X-Bot-Secret': this.botSecret },
+      });
+      if (!res.ok) return null;
+      const body = await res.json();
+      return body?.users && typeof body.users === 'object' ? body : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async saveLevelState(guildId, users) {
+    if (!this.apexDbUrl || !this.botSecret || !isValidSnowflake(guildId) || typeof this.fetch !== 'function') return false;
+    try {
+      const res = await this.fetch(`${this.apexDbUrl}/discord-bot/levels`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Bot-Secret': this.botSecret,
+        },
+        body: JSON.stringify({ guildId, users }),
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
   }
 
   queueLog(entry) {

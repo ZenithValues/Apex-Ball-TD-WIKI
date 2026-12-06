@@ -61,6 +61,30 @@ export const SLASH_COMMANDS = [
     name: 'bot-status',
     description: 'Check live sync health and database coverage for APEX Bot',
   },
+  {
+    name: 'rank',
+    description: 'Show a member’s level, XP, and server rank',
+    options: [
+      {
+        name: 'member',
+        description: 'The member to check, defaulting to you',
+        type: 6,
+        required: false,
+      },
+    ],
+  },
+  {
+    name: 'leaderboard',
+    description: 'Show the server level leaderboard',
+    options: [
+      {
+        name: 'count',
+        description: 'How many members to show, up to 20',
+        type: 4,
+        required: false,
+      },
+    ],
+  },
 ];
 
 export async function handleAutocomplete(interaction, sync) {
@@ -74,7 +98,7 @@ export async function handleAutocomplete(interaction, sync) {
   );
 }
 
-export async function handleSlashCommand(interaction, sync) {
+export async function handleSlashCommand(interaction, sync, leveling = null) {
   const siteBase = sync?.siteBaseUrl || 'https://zenithvalues.github.io/Apex-Ball-TD-WIKI';
   const name = interaction.commandName;
 
@@ -156,6 +180,43 @@ export async function handleSlashCommand(interaction, sync) {
         color: 0xf59e0b,
         url: `${siteBase}/values`,
       }],
+    });
+    return;
+  }
+
+  if (name === 'rank') {
+    if (!leveling || sync?.config?.leveling?.enabled === false) {
+      await interaction.reply({ content: 'The leveling system is currently disabled.', ephemeral: true });
+      return;
+    }
+    if (!leveling.loaded) {
+      await interaction.reply({ content: 'Level data is still loading for this server.', ephemeral: true });
+      return;
+    }
+    const targetUser = interaction.options.getUser('member') || interaction.user;
+    await leveling.rankReply(interaction, targetUser.id);
+    return;
+  }
+
+  if (name === 'leaderboard') {
+    if (!leveling || sync?.config?.leveling?.enabled === false) {
+      await interaction.reply({ content: 'The leveling system is currently disabled.', ephemeral: true });
+      return;
+    }
+    if (!leveling.loaded) {
+      await interaction.reply({ content: 'Level data is still loading for this server.', ephemeral: true });
+      return;
+    }
+    const count = Math.min(20, Math.max(3, interaction.options.getInteger('count') || 10));
+    const top = leveling.getLeaderboard(interaction.guildId, count);
+    if (!top.length) {
+      await interaction.reply({ content: 'No one has earned XP yet.', ephemeral: true });
+      return;
+    }
+    const lines = top.map((entry, index) => `**#${index + 1}** <@${entry.userId}> — Level **${entry.level}** · ${entry.xp.toLocaleString()} XP`);
+    await interaction.reply({
+      embeds: [{ title: '🏆 Level Leaderboard', description: lines.join('\n'), color: 0xf59e0b }],
+      allowedMentions: { parse: [] },
     });
     return;
   }

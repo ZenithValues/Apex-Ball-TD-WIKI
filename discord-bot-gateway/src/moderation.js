@@ -5,10 +5,10 @@ import {
   defangUrl,
   findBlockedWord,
   isStaffOrExempt,
-  isValidSnowflake,
   looksLikeScamOrPhish,
   scrubReply,
 } from './safety.js';
+import { sendBotLog } from './logging.js';
 
 export class ModerationHandler {
   constructor() {
@@ -34,7 +34,7 @@ export class ModerationHandler {
     if (mod.blockDiscordInvites !== false && containsDiscordInvite(text)) {
       return { rule: 'discord_invite', label: 'Unauthorized Discord invite link' };
     }
-    const matchedWord = findBlockedWord(text, mod.blockedWords);
+    const matchedWord = findBlockedWord(text, mod.blockedWords, { blockInternetSlop: mod.blockInternetSlop !== false });
     if (matchedWord) {
       return { rule: 'blocked_word', label: 'Blocked term filter' };
     }
@@ -94,27 +94,20 @@ export class ModerationHandler {
 
     if (sync?.stats) sync.stats.modActions += 1;
 
-    if (isValidSnowflake(config?.modLogChannelId) && client?.channels) {
-      try {
-        const modCh = await client.channels.fetch(config.modLogChannelId).catch(() => null);
-        if (modCh && typeof modCh.send === 'function') {
-          await modCh.send({
-            embeds: [{
-              title: '🛡️ Automod Action',
-              color: timedOut ? 0xef4444 : deleted ? 0xf97316 : 0xeab308,
-              fields: [
-                { name: 'Member', value: `${userTag} (${userId})`, inline: false },
-                { name: 'Channel', value: `#${channelName}`, inline: false },
-                { name: 'Rule', value: violation.label, inline: false },
-                { name: 'Result', value: `${deleted ? '🟢 Deleted' : '🟡 Kept'}${timedOut ? `\n🔴 Timed out ${timeoutMinutes}m` : ''}`, inline: false },
-                { name: 'Excerpt (defanged)', value: excerpt || '[empty]', inline: false },
-              ],
-              timestamp: new Date(now).toISOString(),
-            }],
-          });
-        }
-      } catch { /* non-fatal */ }
-    }
+    await sendBotLog(client, config, {
+      embeds: [{
+        title: '🛡️ Automod Action',
+        color: timedOut ? 0xef4444 : deleted ? 0xf97316 : 0xeab308,
+        fields: [
+          { name: 'Member', value: `${userTag} (${userId})`, inline: false },
+          { name: 'Channel', value: `#${channelName}`, inline: false },
+          { name: 'Rule', value: violation.label, inline: false },
+          { name: 'Result', value: `${deleted ? '🟢 Deleted' : '🟡 Kept'}${timedOut ? `\n🔴 Timed out ${timeoutMinutes}m` : ''}`, inline: false },
+          { name: 'Excerpt (defanged)', value: excerpt || '[empty]', inline: false },
+        ],
+        timestamp: new Date(now).toISOString(),
+      }],
+    });
 
     if (typeof sync?.queueLog === 'function') {
       sync.queueLog({

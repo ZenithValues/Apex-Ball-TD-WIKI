@@ -10,6 +10,10 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+
+# Discord bot runtime state (keep XP and starboard mappings out of source control)
+/discord-bot-gateway/data/runtime/
+/discord-bot-gateway/data/*-state.json*
 *.local
 
 # Editor directories and files
@@ -30,6 +34,8 @@ dist-ssr
 webhook.txt
 .env
 .env.*
+!.env.example
+!discord-bot-gateway/.env.example
 *.pem
 *.key
 *.pfx

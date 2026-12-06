@@ -11,7 +11,9 @@ const SNOWFLAKE_RE = /^\d{17,22}$/;
 
 const DEFAULT_CONFIG = {
   enabled: true,
-  guildId: '',
+  guildId: '1530341352905379910',
+  loggingChannelId: '1530396596183765103',
+  memberCountChannelId: '1530530387095326820',
   modLogChannelId: '',
   honeypot: {
     enabled: false,
@@ -32,6 +34,7 @@ const DEFAULT_CONFIG = {
     exemptChannelIds: [],
     blockScamLinks: true,
     blockDiscordInvites: true,
+    blockInternetSlop: true,
     blockedWords: [],
     maxMentions: 5,
     antiSpamEnabled: true,
@@ -51,7 +54,33 @@ const DEFAULT_CONFIG = {
   },
   autoReact: {
     enabled: true,
+    wflEnabled: true,
+    wflEmojis: ['🇼', '🇫', '🇱'],
     rules: [],
+  },
+  starboard: {
+    enabled: true,
+    channelId: '1531181687415771288',
+    threshold: 5,
+  },
+  leveling: {
+    enabled: true,
+    xpMin: 15,
+    xpMax: 25,
+    xpCooldownSeconds: 60,
+    levelUpChannelId: '',
+    allowedChannelIds: [],
+    ignoredChannelIds: [],
+  },
+  autoEmbeds: {
+    enabled: true,
+    refreshSeconds: 60,
+    targets: [
+      { id: 'embed-1', channelId: '1530347147885674589', messageId: '1530511326005166263', enabled: true },
+      { id: 'embed-2', channelId: '1530347093045149917', messageId: '1530515936581517443', enabled: true },
+      { id: 'embed-3', channelId: '1530347545547636796', messageId: '1530384554425192569', enabled: true },
+      { id: 'embed-4', channelId: '1530351986879238154', messageId: '1530382920433406064', enabled: true },
+    ],
   },
 };
 
@@ -60,10 +89,18 @@ function mergeConfig(incoming) {
   return {
     ...DEFAULT_CONFIG,
     ...src,
+    guildId: SNOWFLAKE_RE.test(String(src.guildId || '')) ? String(src.guildId) : DEFAULT_CONFIG.guildId,
     honeypot: { ...DEFAULT_CONFIG.honeypot, ...(src.honeypot || {}) },
     moderation: { ...DEFAULT_CONFIG.moderation, ...(src.moderation || {}) },
     autoAnswer: { ...DEFAULT_CONFIG.autoAnswer, ...(src.autoAnswer || {}) },
     autoReact: { ...DEFAULT_CONFIG.autoReact, ...(src.autoReact || {}) },
+    starboard: { ...DEFAULT_CONFIG.starboard, ...(src.starboard || {}) },
+    leveling: { ...DEFAULT_CONFIG.leveling, ...(src.leveling || {}) },
+    autoEmbeds: {
+      ...DEFAULT_CONFIG.autoEmbeds,
+      ...(src.autoEmbeds || {}),
+      targets: Array.isArray(src.autoEmbeds?.targets) ? src.autoEmbeds.targets : DEFAULT_CONFIG.autoEmbeds.targets,
+    },
   };
 }
 
@@ -322,7 +359,7 @@ export default function DiscordBotStudio({ onStatus }) {
 
         <div className="bot-grid-2">
           <div className="bot-field">
-            <label>Target Guild (Server) ID (optional lock)</label>
+            <label>Target Guild (Server) ID</label>
             <input
               type="text"
               value={form.guildId}
@@ -331,11 +368,18 @@ export default function DiscordBotStudio({ onStatus }) {
             />
           </div>
           <ChannelPicker
-            label="Mod Log Channel (#mod-logs)"
-            value={form.modLogChannelId}
-            onChange={(val) => setForm((prev) => ({ ...prev, modLogChannelId: val }))}
+            label="Bot Logging Channel"
+            value={form.loggingChannelId}
+            onChange={(val) => setForm((prev) => ({ ...prev, loggingChannelId: val }))}
             channels={channels}
-            placeholder="Channel ID for honeypot & automod alerts"
+            placeholder="1530396596183765103"
+          />
+          <ChannelPicker
+            label="Human Member Count Channel"
+            value={form.memberCountChannelId}
+            onChange={(val) => setForm((prev) => ({ ...prev, memberCountChannelId: val }))}
+            channels={channels}
+            placeholder="1530530387095326820"
           />
         </div>
       </div>
@@ -346,6 +390,7 @@ export default function DiscordBotStudio({ onStatus }) {
           { id: 'moderation', label: '🛡️ Automod' },
           { id: 'autoAnswer', label: '💬 Auto-Answer & FAQ' },
           { id: 'autoReact', label: '⚡ Auto-Reactions' },
+          { id: 'systems', label: '⭐ Server Systems' },
           { id: 'logs', label: `📜 Activity Logs (${botState.logs.length})` },
         ].map((item) => (
           <button
@@ -457,7 +502,7 @@ export default function DiscordBotStudio({ onStatus }) {
           </div>
 
           <div className="bot-safety-note">
-            <strong>Built-in word filter:</strong> A 167-term profanity/explicit-content baseline runs automatically, including common leetspeak, punctuation, repeated-letter, and spaced-letter bypasses such as <code>sh1t</code>, <code>f'uc-</code>, and <code>s3x</code>. Add extra custom terms below.
+            <strong>Built-in word filter:</strong> The bot loads a 20,330-entry multilingual profanity list, then checks leetspeak, Unicode lookalikes, punctuation, repeated letters, and spaced-letter bypasses. A separate phrase filter covers current meme spam. Exact-word matching avoids blocking ordinary words just because they contain a shorter term.
           </div>
 
           <div className="bot-grid-2">
@@ -481,6 +526,17 @@ export default function DiscordBotStudio({ onStatus }) {
                 type="checkbox"
                 checked={form.moderation.blockDiscordInvites}
                 onChange={(e) => updateSection('moderation', { blockDiscordInvites: e.target.checked })}
+              />
+            </label>
+            <label className="bot-toggle-row">
+              <span className="bot-toggle-copy">
+                <strong>Block Current Meme Spam Phrases</strong>
+                <small>Filters a short list of current brainrot phrases without blocking common words like “rizz” by themselves.</small>
+              </span>
+              <input
+                type="checkbox"
+                checked={form.moderation.blockInternetSlop !== false}
+                onChange={(e) => updateSection('moderation', { blockInternetSlop: e.target.checked })}
               />
             </label>
           </div>
@@ -802,14 +858,39 @@ export default function DiscordBotStudio({ onStatus }) {
         <div className="card bot-panel">
           <div className="bot-toggle-row">
             <div className="bot-toggle-copy">
-              <strong>Enable Auto-Reactions & Auto-Threads</strong>
-              <small>Automatically react with preset emojis (like 👍 👎 on suggestions or 🔥 on showcases) and optionally open discussion threads.</small>
+              <strong>Enable Channel Auto-Reactions & Auto-Threads</strong>
+              <small>Configured rules can react in selected channels and create public discussion threads. W/F/L detection has its own switch below.</small>
             </div>
             <input
               type="checkbox"
               checked={form.autoReact.enabled}
               onChange={(e) => updateSection('autoReact', { enabled: e.target.checked })}
             />
+          </div>
+
+          <label className="bot-toggle-row">
+            <span className="bot-toggle-copy">
+              <strong>Auto React to W/L Messages</strong>
+              <small>Detects W/L, W-L, W L, WL, and punctuation/spacing variants. Defaults to 🇼, 🇫, 🇱, and you can replace them with this server’s custom emojis.</small>
+            </span>
+            <input
+              type="checkbox"
+              checked={form.autoReact.wflEnabled !== false}
+              onChange={(e) => updateSection('autoReact', { wflEnabled: e.target.checked })}
+            />
+          </label>
+
+          <div className="bot-field">
+            <label>W / F / L Reaction Emojis (comma-separated, in that order)</label>
+            <input
+              type="text"
+              value={(form.autoReact.wflEmojis || []).join(', ')}
+              onChange={(e) => updateSection('autoReact', {
+                wflEmojis: e.target.value.split(',').map((value) => value.trim()).filter(Boolean).slice(0, 3),
+              })}
+              placeholder="🇼, 🇫, 🇱"
+            />
+            <small>Enter W, F, L in order, comma-separated. Custom server emoji may be entered as <code>&lt;:name:emojiId&gt;</code> (or <code>&lt;a:name:emojiId&gt;</code> for animated emoji).</small>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -935,6 +1016,118 @@ export default function DiscordBotStudio({ onStatus }) {
               </label>
             </div>
           ))}
+        </div>
+      )}
+
+      {tab === 'systems' && (
+        <div className="card bot-panel">
+          <h3>Server Systems</h3>
+          <div className="bot-toggle-row">
+            <span className="bot-toggle-copy">
+              <strong>Starboard</strong>
+              <small>Post a message to the starboard after it receives the set number of ⭐ reactions. The post updates as the count changes.</small>
+            </span>
+            <input
+              type="checkbox"
+              checked={form.starboard.enabled !== false}
+              onChange={(e) => updateSection('starboard', { enabled: e.target.checked })}
+            />
+          </div>
+          <div className="bot-grid-2">
+            <ChannelPicker
+              label="Starboard Channel"
+              value={form.starboard.channelId}
+              onChange={(val) => updateSection('starboard', { channelId: val })}
+              channels={channels}
+              placeholder="1531181687415771288"
+            />
+            <div className="bot-field">
+              <label>Stars Needed</label>
+              <input
+                type="number"
+                min={2}
+                max={100}
+                value={form.starboard.threshold}
+                onChange={(e) => updateSection('starboard', { threshold: Number(e.target.value) || 5 })}
+              />
+            </div>
+          </div>
+
+          <div className="bot-toggle-row">
+            <span className="bot-toggle-copy">
+              <strong>Leveling</strong>
+              <small>Unlimited levels with saved XP, a 60 second anti-spam cooldown, and no daily XP cap.</small>
+            </span>
+            <input
+              type="checkbox"
+              checked={form.leveling.enabled !== false}
+              onChange={(e) => updateSection('leveling', { enabled: e.target.checked })}
+            />
+          </div>
+          <div className="bot-grid-2">
+            <div className="bot-field">
+              <label>XP per Message, Minimum</label>
+              <input
+                type="number"
+                min={1}
+                max={1000}
+                value={form.leveling.xpMin}
+                onChange={(e) => updateSection('leveling', { xpMin: Number(e.target.value) || 15 })}
+              />
+            </div>
+            <div className="bot-field">
+              <label>XP per Message, Maximum</label>
+              <input
+                type="number"
+                min={1}
+                max={1000}
+                value={form.leveling.xpMax}
+                onChange={(e) => updateSection('leveling', { xpMax: Number(e.target.value) || 25 })}
+              />
+            </div>
+            <div className="bot-field">
+              <label>XP Cooldown in Seconds</label>
+              <input
+                type="number"
+                min={0}
+                max={3600}
+                value={form.leveling.xpCooldownSeconds}
+                onChange={(e) => updateSection('leveling', { xpCooldownSeconds: Number(e.target.value) || 0 })}
+              />
+            </div>
+            <ChannelPicker
+              label="Level Up Announcement Channel (optional)"
+              value={form.leveling.levelUpChannelId}
+              onChange={(val) => updateSection('leveling', { levelUpChannelId: val })}
+              channels={channels}
+            />
+          </div>
+
+          <div className="bot-toggle-row">
+            <span className="bot-toggle-copy">
+              <strong>Auto Updating Embeds</strong>
+              <small>Refreshes these four messages when supported placeholders are present. The messages must be posted by this bot so Discord allows edits.</small>
+            </span>
+            <input
+              type="checkbox"
+              checked={form.autoEmbeds.enabled !== false}
+              onChange={(e) => updateSection('autoEmbeds', { enabled: e.target.checked })}
+            />
+          </div>
+          <div className="bot-field">
+            <label>Refresh Interval in Seconds</label>
+            <input
+              type="number"
+              min={30}
+              max={3600}
+              value={form.autoEmbeds.refreshSeconds}
+              onChange={(e) => updateSection('autoEmbeds', { refreshSeconds: Number(e.target.value) || 60 })}
+            />
+            <small>Placeholders: <code>{'{{humanMembers}}'}</code>, <code>{'{{serverName}}'}</code>, <code>{'{{botStatus}}'}</code>, <code>{'{{botUptime}}'}</code>, <code>{'{{autoModStatus}}'}</code>, <code>{'{{totalMessages}}'}</code>, <code>{'{{topLevelMembers}}'}</code>, <code>{'{{starboardChannel}}'}</code>, <code>{'{{updatedAt}}'}</code>.</small>
+          </div>
+          <div className="bot-safety-note">
+            <strong>Configured message targets:</strong> 4 messages from the supplied Discord links. If any is authored by another user or bot, Discord will not let this bot edit it. Post the embed from this bot and include the placeholders above to make it live.
+          </div>
         </div>
       )}
 

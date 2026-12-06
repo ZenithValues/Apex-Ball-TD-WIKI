@@ -1,4 +1,5 @@
 import { isStaffOrExempt, isValidSnowflake, scrubReply } from './safety.js';
+import { sendBotLog } from './logging.js';
 
 const RECENT_TRIGGER_TTL_MS = 60_000;
 
@@ -136,24 +137,17 @@ export class HoneypotHandler {
 
     if (sync?.stats) sync.stats.honeypotTriggers += 1;
 
-    // 4. Report safely to #mod-logs + apex-db
-    if (isValidSnowflake(config?.modLogChannelId) && client?.channels) {
-      try {
-        const modCh = await client.channels.fetch(config.modLogChannelId).catch(() => null);
-        if (modCh && typeof modCh.send === 'function') {
-          await modCh.send({
-            embeds: [{
-              title: '🍯 Honeypot Triggered',
-              color: 0xef4444,
-              fields: [
-                { name: 'User ID', value: userId, inline: false },
-                { name: 'Action Executed At', value: `<t:${Math.floor(actionExecutedAt / 1000)}:F>`, inline: false },
-              ],
-            }],
-          });
-        }
-      } catch { /* mod log failure must never break enforcement */ }
-    }
+    // 4. Report safely to the dedicated bot logging channel + apex-db
+    await sendBotLog(client, config, {
+      embeds: [{
+        title: '🍯 Honeypot Triggered',
+        color: 0xef4444,
+        fields: [
+          { name: 'User ID', value: userId, inline: false },
+          { name: 'Action Executed At', value: `<t:${Math.floor(actionExecutedAt / 1000)}:F>`, inline: false },
+        ],
+      }],
+    });
 
     if (typeof sync?.queueLog === 'function') {
       sync.queueLog({

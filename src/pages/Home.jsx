@@ -29,7 +29,7 @@ const DESTINATIONS = [
 const COMMUNITY = [
   { label: 'Credits', description: 'The people behind the wiki', to: '/credits' },
   { label: 'Play Ball TD', description: 'Official Roblox experience', href: 'https://www.roblox.com/games/18343561950/Ball-Tower-Defense' },
-  { label: 'Official Discord', description: 'Ball Tower Defense community', href: 'https://discord.gg/kWhpVncQwr' },
+  { label: 'Official Discord', description: 'Ball Tower Defense community', href: 'https://discord.gg/Wze7JBrJFZ' },
   { label: 'Cash Grab Studios', description: 'Official Roblox community', href: 'https://www.roblox.com/communities/32380537/Cash-Grab-Studios#!/about' },
   { label: 'YouTube', description: 'Cash Grab Studios channel', href: 'https://www.youtube.com/@CashGrabStudios' },
 ];

@@ -518,6 +518,13 @@ describe('truthful audit storage', () => {
     });
     expect(badHp.status).toBe(400);
 
+    const defaultBotConfig = await (await call('/discord-bot/config', { headers: auth })).json();
+    expect(defaultBotConfig.config.autoReact.wflEmojis).toEqual(['🇼', '🇫', '🇱']);
+    // Migrate older saved configs that contained an empty W/F/L emoji array.
+    database.set('discordBotConfig', JSON.stringify({ config: { autoReact: { wflEmojis: [] } } }));
+    const migratedBotConfig = await (await call('/discord-bot/config', { headers: auth })).json();
+    expect(migratedBotConfig.config.autoReact.wflEmojis).toEqual(['🇼', '🇫', '🇱']);
+
     // Valid config sanitizes dangerous FAQ external URLs and saves safely
     const saveCfg = await call('/discord-bot/config', {
       method: 'POST',
@@ -548,6 +555,7 @@ describe('truthful audit storage', () => {
               },
             ],
           },
+          autoReact: { wflEmojis: ['✅', '<:win:123456789012345678>', '🏆', '☠️'] },
         },
       }),
     });
@@ -561,6 +569,7 @@ describe('truthful audit storage', () => {
     expect(cfgJson.config.autoAnswer.faqRules[0].linkPath).toBe('');
     expect(cfgJson.config.autoAnswer.faqRules[0].answer).not.toContain('@everyone');
     expect(cfgJson.config.autoAnswer.faqRules[1].linkPath).toBe('/bug-report');
+    expect(cfgJson.config.autoReact.wflEmojis).toEqual(['✅', '<:win:123456789012345678>', '🏆']);
 
     // Bot posts heartbeat + sanitized logs; admin sees online state & defanged log excerpt
     const hbRes = await call('/discord-bot/heartbeat', {
