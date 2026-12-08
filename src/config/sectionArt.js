@@ -1,5 +1,5 @@
 // Render artwork for WIKI section chips, section header panels and portals.
-// Supplied by the team (2026-11-18); decorative only — never unit records.
+// Supplied by the team (2026-11-18); decorative only, never unit records.
 import tartarusball from '../assets/units/provided/tartarusball.png';
 import adball from '../assets/units/provided/adball.png';
 import geodeball from '../assets/units/provided/geodeball.png';

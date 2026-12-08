@@ -1,5 +1,5 @@
 // ============================================================================
-// ROLES RESOLUTION ENGINE v2 — the authoritative numeric permission matrix.
+// ROLES RESOLUTION ENGINE v2, the authoritative numeric permission matrix.
 // Every route, component and API decision resolves through can() below.
 // Values: 2 = full control, 1 = scoped/granted, 0 = DENIED (403).
 // The UI and the Wiki API both read this table; adding a role = one row.
@@ -57,7 +57,7 @@ export function allRoleRows() {
 }
 
 /**
- * Resolve an authenticated user's effective access map — used by useAdminStatus
+ * Resolve an authenticated user's effective access map, used by useAdminStatus
  * and by the Wiki API worker to decide 200 vs 403 per endpoint.
  */
 export function resolveAccess(role) {

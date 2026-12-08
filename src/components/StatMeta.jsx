@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from 'react-dom';
 
 // ============================================================================
-// StatMeta — shared icons + compact hover/focus tooltips for the stat labels
+// StatMeta, shared icons + compact hover/focus tooltips for the stat labels
 // used across the wiki (unit cards, values list, value detail). No glossary
 // page, no click-to-pin popovers: just a short, redesigned tooltip (see
 // .term-tip in index.css).
@@ -10,7 +10,7 @@ import { createPortal } from 'react-dom';
 
 export const TERM_TIPS = {
   value: 'Estimated trade worth, set by the APEX team.',
-  gems: 'Price in gems — the main trading currency.',
+  gems: 'Price in gems, the main trading currency.',
   coins: 'Price in coins.',
   demand: 'How wanted the unit is right now.',
   scarcity: 'How rare it is in circulation.',
@@ -21,7 +21,7 @@ export const TERM_TIPS = {
   cooldown: 'Seconds between attacks.',
   range: 'Attack reach.',
   placement: 'How many you can place.',
-  dps: 'Damage per second — overall attacking power.',
+  dps: 'Damage per second, overall attacking power.',
   costPerDps: 'Cash paid per point of DPS. Lower is better value.',
   upgradeCost: 'In-game cash to reach this upgrade level.',
   tradeValue: 'Estimated trade worth in gems.',
@@ -78,7 +78,7 @@ export const TERM_ACCENTS = {
   shiny: '#facc15',
   budget: '#4ade80',
 };
-// Minimal stroke icons (16x16, currentColor) — one per stat term.
+// Minimal stroke icons (16x16, currentColor), one per stat term.
 const ICONS = {
   value: (
     <>
@@ -312,7 +312,7 @@ export function TermTip({ term, children, className = '', icon = true }) {
         role="button"
         tabIndex={0}
         aria-expanded={open}
-        aria-label={`${children} — ${tip}`}
+        aria-label={`${children}, ${tip}`}
         onMouseEnter={() => { if (!pinned) setOpen(true); }}
         onMouseLeave={() => { if (!pinned) setOpen(false); }}
         onFocus={() => setOpen(true)}

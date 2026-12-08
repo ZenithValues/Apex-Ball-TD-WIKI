@@ -11,7 +11,7 @@ import {
   resetQuotaMeter,
 } from './kvQuota.js';
 
-// A tiny localStorage stub — the meter must work without a browser.
+// A tiny localStorage stub, the meter must work without a browser.
 const store = new Map();
 globalThis.localStorage = {
   getItem: (k) => (store.has(k) ? store.get(k) : null),

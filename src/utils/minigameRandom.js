@@ -16,7 +16,7 @@ export function hashString(value) {
   return 4294967296 * (2097151 & h2) + (h1 >>> 0);
 }
 
-/** mulberry32 — small, fast, well-distributed seeded PRNG. */
+/** mulberry32, small, fast, well-distributed seeded PRNG. */
 export function mulberry32(seed) {
   let a = seed >>> 0;
   return function next() {

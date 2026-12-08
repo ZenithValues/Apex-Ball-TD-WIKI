@@ -84,7 +84,7 @@ export function createShinyUnit(baseUnit) {
   unit.rarity = `Shiny ${baseUnit.rarity}`;
   unit.shiny = true;
   // Image-state isolation: Shiny units must never inherit the normal unit's
-  // custom/live image fields — only explicit shiny-* assets/overrides apply.
+  // custom/live image fields, only explicit shiny-* assets/overrides apply.
   delete unit.imageUrl;
   delete unit.image_url;
   delete unit.fallbackImageUrl;
@@ -117,7 +117,7 @@ export function createShinyUnit(baseUnit) {
 
 // REAL UNITS ADDED MANUALLY
 // These exist in the game but were once managed by the (now removed) custom
-// unit system — they are ordinary units now, same as the generated ones.
+// unit system, they are ordinary units now, same as the generated ones.
 // Images/descriptions still come from their live WIKI overrides in KV.
 // (Cube and Nemesis were removed from the site by owner decision.)
 export const EXTRA_STATIC_UNITS = [
@@ -1603,7 +1603,7 @@ export const EXTRA_STATIC_UNITS = [
   }
 ];
 
-// Shiny variant with no base unit in the dataset — added directly so she
+// Shiny variant with no base unit in the dataset, added directly so she
 // keeps her own page instead of vanishing with the custom-unit system.
 export const EXTRA_STATIC_SHINY_UNITS = [
   {

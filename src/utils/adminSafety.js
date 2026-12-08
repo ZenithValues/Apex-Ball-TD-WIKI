@@ -6,7 +6,7 @@
 // - recent edits: "recently touched" quick-row memory
 
 /** True when every word of `query` matches `text` as a subsequence
- *  (order-preserving, gaps allowed) — "shade d" matches "Shade Demon". */
+ *  (order-preserving, gaps allowed), "shade d" matches "Shade Demon". */
 export function fuzzyMatch(query, text) {
   const q = String(query || '').trim().toLowerCase();
   if (!q) return true;
@@ -64,7 +64,7 @@ export function compressImage(file, maxDim = 1280, quality = 0.85) {
   });
 }
 
-/** Passcode strength: 0–5. Weak (< 3) passcodes are rejected client-side. */
+/** Passcode strength: 0-5. Weak (< 3) passcodes are rejected client-side. */
 export function scorePasscode(pw) {
   const p = String(pw || '');
   let score = 0;

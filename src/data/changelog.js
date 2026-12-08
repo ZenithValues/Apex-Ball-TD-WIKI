@@ -1,5 +1,5 @@
 // ============================================================================
-// SITE CHANGELOG — "What's new on APEX". Newest first. Keep entries short and
+// SITE CHANGELOG, "What's new on APEX". Newest first. Keep entries short and
 // player-facing; internal refactors only when they change behavior.
 // Tags: theme | values | wiki | minigames | qol | site | ads | fix
 // ============================================================================

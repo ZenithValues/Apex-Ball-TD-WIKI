@@ -38,7 +38,7 @@ export default function AdminDashboard({
 
   // Is the deployed worker new enough to accept ONE commit for many rows? A
   // stale worker silently falls back to one publish per row, which is the exact
-  // thing that burns the 1,000/day allowance — so say it out loud.
+  // thing that burns the 1,000/day allowance, so say it out loud.
   useEffect(() => {
     let alive = true;
     fetchWorkerInfo()
@@ -117,7 +117,7 @@ export default function AdminDashboard({
       <CollapsiblePanel
         title="Team & access"
         icon="👥"
-        subtitle="Invite, rename, re-role or remove accounts — and edit Shiny O/C ranks"
+        subtitle="Invite, rename, re-role or remove accounts, and edit Shiny O/C ranks"
         defaultOpen
       >
         <AdminTeamPanel role={role} />
@@ -132,7 +132,7 @@ export default function AdminDashboard({
       >
         <div className="admin-stat-card admin-stat-featured">
           <div className="admin-stat-icon">🕒</div>
-          <div className="admin-stat-value">{edits24h ?? '—'}</div>
+          <div className="admin-stat-value">{edits24h ?? '·'}</div>
           <div className="admin-stat-label" title="Counted from the latest 200 shared changes; older entries may not be included.">Recent shared changes (24h)</div>
           <p className="admin-stat-note">Live pulse of the last 200 shared edits across values and WIKI.</p>
         </div>
@@ -158,7 +158,7 @@ export default function AdminDashboard({
         </div>
         <div className="admin-stat-card">
           <div className="admin-stat-icon">📢</div>
-          <div className="admin-stat-value">{announcementCount === null ? '—' : `${announcementCount}/5`}</div>
+          <div className="admin-stat-value">{announcementCount === null ? '·' : `${announcementCount}/5`}</div>
           <div className="admin-stat-label">Announcements Live</div>
         </div>
       </motion.div>
@@ -177,8 +177,8 @@ export default function AdminDashboard({
               <strong>Maintenance Mode</strong>
               <p className="admin-muted admin-status-copy">
                 {maintenance?.on
-                  ? 'ON — visitors see the maintenance page. Team keeps access.'
-                  : 'OFF — the site is open to everyone.'}
+                  ? 'ON, visitors see the maintenance page. Team keeps access.'
+                  : 'OFF, the site is open to everyone.'}
               </p>
             </div>
             {canManage ? (
@@ -202,7 +202,7 @@ export default function AdminDashboard({
                 {new Date(BUILD_STAMP.builtAt).toLocaleString()} · id <code>{BUILD_STAMP.id}</code>
                 <br />
                 Nothing here updates the live site: GitHub Pages only changes after the ZIP is
-                pushed. After a deploy, open <code>/build.json</code> on the site — if its id
+                pushed. After a deploy, open <code>/build.json</code> on the site, if its id
                 matches this one, the deploy really landed.
               </p>
             </div>
@@ -216,7 +216,7 @@ export default function AdminDashboard({
               <p className="admin-muted admin-status-copy">
                 ~{budget.used.toLocaleString()} / {budget.limit.toLocaleString()} KV writes used today
                 (estimate from this browser) · resets in {budget.resetIn} (00:00 UTC).
-                {queued > 0 ? ` ${queued} edit${queued === 1 ? '' : 's'} queued locally — they publish on the next retry.` : ''}
+                {queued > 0 ? ` ${queued} edit${queued === 1 ? '' : 's'} queued locally, they publish on the next retry.` : ''}
                 {' '}Bulk saves go out as ONE commit, so a 40-row spreadsheet save costs ~4 writes instead of ~160.
                 {batchLive === true && (
                   <span data-admin-batch-capability="live" className="admin-status-note is-ok">
@@ -225,7 +225,7 @@ export default function AdminDashboard({
                 )}
                 {batchLive === false && (
                   <span data-admin-batch-capability="missing" className="admin-status-note is-warn">
-                    ⚠ The deployed worker predates batch commits (needs 2026-11-03.1) — saves fall back to one
+                    ⚠ The deployed worker predates batch commits (needs 2026-11-03.1), saves fall back to one
                     publish per row, ~4 writes each. Deploy the worker before bulk editing.
                   </span>
                 )}
@@ -246,10 +246,10 @@ export default function AdminDashboard({
                 {worker.loading
                   ? 'Checking deploy status…'
                   : worker.version === null
-                    ? 'Could not reach the worker — edits stay local until it is back.'
+                    ? 'Could not reach the worker, edits stay local until it is back.'
                     : worker.version === EXPECTED_WORKER_VERSION
-                      ? `Up to date (${worker.version}) — server-side features live. This only describes the worker, NOT the front-end build below.`
-                      : `Outdated (${worker.version || 'old'}) — deploy pending (${EXPECTED_WORKER_VERSION}). Some features wait on wrangler deploy.`}
+                      ? `Up to date (${worker.version}), server-side features live. This only describes the worker, NOT the front-end build below.`
+                      : `Outdated (${worker.version || 'old'}), deploy pending (${EXPECTED_WORKER_VERSION}). Some features wait on wrangler deploy.`}
               </p>
             </div>
             {!worker.loading && (
@@ -266,7 +266,7 @@ export default function AdminDashboard({
             <div>
               <strong>🔒 Test Realm Gate</strong>
               <p className="admin-muted admin-status-copy">
-                Active — the Test Realm asks for an admin account before letting anyone in.
+                Active, the Test Realm asks for an admin account before letting anyone in.
               </p>
             </div>
             <span className="admin-count-badge admin-status-pill is-ok">ON</span>

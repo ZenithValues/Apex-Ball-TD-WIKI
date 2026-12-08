@@ -6,13 +6,13 @@
 // (https://<worker>/image/<slug>?v=<upload-time>).
 //
 // Why this changed (2026-11-13, operator report "changing unit images is STILL
-// BUGGED — only saves locally no matter what I try"):
+// BUGGED, only saves locally no matter what I try"):
 //   • the old flow inlined the whole base64 picture into `staticOverrides`, so
 //     the shared bundle had grown to 7.7 MB (6.2 MB of artwork). Every image
 //     save rewrote that entire record, every visitor re-downloaded all of it
 //     after any edit, and
-//   • the editor ALSO cached the same base64 in localStorage — twice (draft +
-//     image cache) — so after a few dozen units the 5 MB quota filled up. Every
+//   • the editor ALSO cached the same base64 in localStorage, twice (draft +
+//     image cache), so after a few dozen units the 5 MB quota filled up. Every
 //     later save silently failed to persist its draft, the publish lost its
 //     payload and the edit stayed local. That is the bug.
 // One KV key per image fixes all of it: 1 write, tiny rows, no localStorage
@@ -87,7 +87,7 @@ export function isInlineImage(value) {
 /**
  * Store a data URL under its own KV key. Returns `{ ok, url, error }`.
  * A caller that gets `ok: false` still has the data URL, so the edit is never
- * lost — but it must SAY so instead of pretending the picture was published.
+ * lost, but it must SAY so instead of pretending the picture was published.
  */
 export async function storeUnitImage(slug, dataUrl) {
   if (!slug || !isInlineImage(dataUrl)) return { ok: false, error: 'Nothing to store.' };

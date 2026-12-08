@@ -3,8 +3,30 @@ import {
   listAdminAccounts, createAdminInvite, resetAdminPasscode, mutateAdminRoster,
 } from '../../utils/adminAccounts';
 import { registerRuntimeTeamMember } from '../../utils/teamMembers';
+import { allRoleRows, PERMISSION_KEYS } from '../../utils/rolesResolution';
 import OCRankEditor from './OCRankEditor';
 import './AdminTeamPanel.css';
+
+// Full role list (the 10-role matrix plus the plain Editor default).
+const ROLE_OPTIONS = [
+  ['owner', 'Owner'],
+  ['admin', 'Admin'],
+  ['lead_value_editor', 'Lead Value Editor'],
+  ['lead_wiki_editor', 'Lead Wiki Editor'],
+  ['value_editor', 'Value Editor'],
+  ['wiki_editor', 'Wiki Editor'],
+  ['trial_value_editor', 'Trial Value Editor'],
+  ['trial_wiki_editor', 'Trial Wiki Editor'],
+  ['head_moderator', 'Head Moderator'],
+  ['moderator', 'Moderator'],
+  ['editor', 'Editor'],
+];
+
+const PERM_LABELS = {
+  valueEdit: 'Values', wikiEdit: 'Wiki', announce: 'Announce',
+  valueLogs: 'Value Logs', wikiLogs: 'Wiki Logs', botDash: 'Bot Dash',
+  botMod: 'Trade Mod', tradeSessions: 'Trade Sessions', trialGate: 'Trial Gate',
+};
 
 function relative(iso) {
   if (!iso) return 'never';
@@ -20,7 +42,7 @@ function relative(iso) {
 
 /**
  * Self-service team management. The owner can create, rename, re-role and
- * remove accounts right here — no worker deploy, no code change, no asking
+ * remove accounts right here, no worker deploy, no code change, no asking
  * anyone. Presence (joined / online) comes from the worker's heartbeat.
  */
 export default function AdminTeamPanel({ role }) {
@@ -60,7 +82,7 @@ export default function AdminTeamPanel({ role }) {
     else {
       setResult({
         kind: 'invite', email,
-        title: 'Invite link ready — send it privately',
+        title: 'Invite link ready, send it privately',
         body: `${window.location.origin}${res.claimPath}`,
         note: 'Works once, expires in 60 minutes. Never post this link publicly.',
       });
@@ -74,7 +96,7 @@ export default function AdminTeamPanel({ role }) {
     const res = await resetAdminPasscode(email);
     if (!res.ok) setError(res.error || 'Could not reset the passcode.');
     else {
-      setResult({ kind: 'reset', email, title: 'New passcode — shown once', body: res.passcode, note: 'Copy this and give it to the editor privately.' });
+      setResult({ kind: 'reset', email, title: 'New passcode, shown once', body: res.passcode, note: 'Copy this and give it to the editor privately.' });
       await load();
     }
     setBusy('');
@@ -117,7 +139,7 @@ export default function AdminTeamPanel({ role }) {
       <div className="admin-team-head">
         <div>
           <h2>👥 Team &amp; access</h2>
-          <p>Create accounts yourself — no code changes needed. Passcodes are generated with a one-time invite link.</p>
+          <p>Create accounts yourself, no code changes needed. Passcodes are generated with a one-time invite link.</p>
         </div>
         <button type="button" className="admin-team-refresh" onClick={load} aria-label="Refresh account list">↻ Refresh</button>
       </div>
@@ -129,8 +151,7 @@ export default function AdminTeamPanel({ role }) {
           <input type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="neweditor@email.com" aria-label="New account email" />
           <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Display name" aria-label="Display name" />
           <select value={newRole} onChange={(e) => setNewRole(e.target.value)} aria-label="New account role">
-            <option value="editor">Editor</option>
-            <option value="admin">Admin</option>
+            {ROLE_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
           <button type="button" className="filled" onClick={create} disabled={busy === 'create' || !newEmail.trim()}>
             {busy === 'create' ? 'Working…' : '➕ Create account'}
@@ -169,8 +190,9 @@ export default function AdminTeamPanel({ role }) {
                   onChange={(e) => changeRole(account, e.target.value)}
                 >
                   <option value="owner">Owner</option>
-                  <option value="admin">Admin</option>
-                  <option value="editor">Editor</option>
+                  {ROLE_OPTIONS.filter(([v]) => v !== 'owner').map(([value, label]) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
                 </select>
               </div>
             )}
@@ -201,6 +223,33 @@ export default function AdminTeamPanel({ role }) {
       )}
       {canEditRanks && <OCRankEditor />}
       <p className="admin-team-foot">Only the owner can create, remove, rename or re-role accounts. Every change is written to the admin audit log.</p>
+
+      <div className="admin-roles-matrix" data-testid="roles-matrix">
+        <h3>Roles matrix</h3>
+        <p className="admin-roles-matrix-note">What each role can do. Trial roles block edits that would change more than 20% of the values table.</p>
+        <div className="admin-roles-matrix-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Role</th>
+                {PERMISSION_KEYS.map((key) => <th key={key}>{PERM_LABELS[key] || key}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(allRoleRows()).map(([role, row]) => (
+                <tr key={role}>
+                  <td>{(ROLE_OPTIONS.find(([v]) => v === role) || [role, role])[1]}</td>
+                  {PERMISSION_KEYS.map((key) => (
+                    <td key={key} title={PERM_LABELS[key] || key}>
+                      {row[key] >= 2 ? '✅' : row[key] === 1 ? '◐' : '🚫'}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
   );
 }

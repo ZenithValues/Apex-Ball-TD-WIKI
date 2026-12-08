@@ -4,7 +4,7 @@ import { VALUE_ROLES, WIKI_ROLES, FANART_ROLES, canEditValue, canEditWiki, canEd
 // Public entry graph (useAdminStatus, DataContext) must be able to import the
 // role gates WITHOUT pulling utils/adminForms and its generated value datasets
 // into the initial bundle. See scripts/check-entry-graph.mjs.
-describe('utils/roles — entry-safe role gates', () => {
+describe('utils/roles, entry-safe role gates', () => {
   it('answers the same role questions as adminForms', () => {
     expect(canEditValue('owner')).toBe(true);
     expect(canEditValue('value_editor')).toBe(true);

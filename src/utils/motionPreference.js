@@ -2,7 +2,7 @@ import { normalizeAnimSpeed } from './uxSettings';
 
 /**
  * A visitor's operating-system and in-site motion choices both take precedence
- * over automatic animation — UNLESS they explicitly opt back in.
+ * over automatic animation, UNLESS they explicitly opt back in.
  *
  * `motionOverride` is the escape hatch for desktop browsers that report
  * `prefers-reduced-motion: reduce` because of an OS accessibility setting

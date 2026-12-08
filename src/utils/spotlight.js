@@ -1,15 +1,15 @@
 /**
- * spotlight.js — LIQUID cursor-light inversion on text headers, APEX LANDING
+ * spotlight.js, LIQUID cursor-light inversion on text headers, APEX LANDING
  * PAGE ONLY (operator 2026-11-19: "ONLY on the APEX page" and the light's
- * shape should be liquid — slight waves trailing the cursor).
+ * shape should be liquid, slight waves trailing the cursor).
  *
  * On first pointer contact with a landing header (h1, h2, the APEX brand) we
  * append one aria-hidden clone layer. Inside it three blurred blobs build the
  * light: the head blob tracks the cursor while two lagged trail blobs chase
  * short history points, so the glow wobbles like liquid as the cursor moves.
  * `.spot-ink` clones the text and paints its inversion clipped to the glyphs,
- * so only letter portions inside the light ever flip — mid-stroke, no box.
- * Pointer-driven class updates — no :hover rules — so the quiet-text-hover
+ * so only letter portions inside the light ever flip, mid-stroke, no box.
+ * Pointer-driven class updates, no :hover rules, so the quiet-text-hover
  * pass cannot strip it; motion gates freeze the wobble.
  */
 const HEAD_SELECTOR = 'h1, h2, .brand-text'; // .brand-text = the APEX wordmark

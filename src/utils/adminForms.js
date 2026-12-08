@@ -83,7 +83,7 @@ export function normalizeValueForm(data) {
   const specialCoins = isSpecialBaseValue(coins);
   return {
     baseValue: special || asNumber(data?.baseValue),
-    // A marker replaces the number entirely — a stale range must not survive.
+    // A marker replaces the number entirely, a stale range must not survive.
     baseValueMax: special ? null : ((data?.baseValueMax !== '' && data?.baseValueMax != null) ? asNumber(data.baseValueMax) : null),
     gems: specialGems || asNumber(gems),
     gemsMax: specialGems ? null : ((gemsMax !== '' && gemsMax != null) ? asNumber(gemsMax) : null),
@@ -171,7 +171,7 @@ export function formatObtainText(obtain) {
   if (Array.isArray(obtain)) return obtain.join('\n');
   if (typeof obtain === 'string') return obtain;
   if (typeof obtain === 'object') {
-    if (obtain.method && obtain.source) return `${obtain.method} — ${obtain.source}`;
+    if (obtain.method && obtain.source) return `${obtain.method}, ${obtain.source}`;
     return Object.entries(obtain).map(([k, v]) => `${k}: ${v}`).join('\n');
   }
   return String(obtain);

@@ -37,7 +37,7 @@ export default function InviteClaim() {
       await navigator.clipboard.writeText(state.passcode);
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
-    } catch { /* clipboard blocked — the text is selectable below */ }
+    } catch { /* clipboard blocked, the text is selectable below */ }
   }
 
   return (
@@ -71,7 +71,7 @@ export default function InviteClaim() {
           <>
             <KineticText as="h1" text="You're on the team 🎉" />
             <p className="invite-muted">
-              Signed in as <strong>{state.email}</strong>. Save this passcode now — it will not be shown again.
+              Signed in as <strong>{state.email}</strong>. Save this passcode now, it will not be shown again.
             </p>
             <div className="invite-passcode-block">
               <span className="invite-passcode-label">YOUR PASSCODE</span>
@@ -81,7 +81,7 @@ export default function InviteClaim() {
             <ol className="invite-steps">
               <li>Copy the passcode above and store it in a password manager.</li>
               <li>Open the admin panel and sign in with your email + passcode.</li>
-              <li>If you lose it, ask an owner for a reset — nobody can read it back.</li>
+              <li>If you lose it, ask an owner for a reset, nobody can read it back.</li>
             </ol>
             <Link to="/admin" className="invite-cta">Go to the admin panel →</Link>
           </>

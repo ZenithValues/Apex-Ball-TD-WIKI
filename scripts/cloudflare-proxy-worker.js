@@ -1,8 +1,8 @@
-// APEX — Cloudflare KV worker: the live Values & WIKI database.
+// APEX, Cloudflare KV worker: the live Values & WIKI database.
 // Deploy: Dashboard -> Workers & Pages -> create/paste this code, then
 // Settings -> KV Namespace Bindings -> bind "APEX_OVERRIDES" -> Deploy.
 
-// Build marker for this worker — bump on every deploy so the admin panel
+// Build marker for this worker, bump on every deploy so the admin panel
 // can tell the team when a deploy is still pending.
 const WORKER_VERSION = '2026-11-16.8';
 // Features this worker build actually implements. The admin panel reads this so
@@ -36,7 +36,7 @@ const ALLOWED_ORIGINS = new Set([
   'https://zenithvalues.github.io',
   // Preview / local development hosts. Without these a dev server or a preview
   // deployment is CORS-blocked, the bundle fetch fails and the app silently
-  // falls back to the baked snapshot — which looked like "the databases are
+  // falls back to the baked snapshot, which looked like "the databases are
   // disconnected" (operator, 2026-11-12). Any *.github.io page of this project
   // and localhost on any port are allowed; nothing else is.
   'http://localhost:5173',
@@ -226,7 +226,7 @@ function kvWriteFailure(error) {
 
 // ---- STORAGE BACKEND: D1 (preferred) with KV as the fallback ----------------
 // Why this exists: KV gives the whole account 1,000 writes and 100,000 reads per
-// day, and every visitor costs a 7-14 MB bundle read — that read cap is what
+// day, and every visitor costs a 7-14 MB bundle read, that read cap is what
 // took the site down on 2026-11-15 (it looked exactly like data loss: 503s,
 // provisionedAccounts:0, /image 404s). D1 gives 100,000 row writes and
 // 5,000,000 row reads per day, so the database now carries the traffic while KV
@@ -515,18 +515,18 @@ function formatDiscordCompact(n) {
 }
 
 function formatDiscordMarketField(row, baseKey, maxKey, specialKey) {
-  if (!row || typeof row !== 'object') return '—';
+  if (!row || typeof row !== 'object') return '·';
   const special = row[specialKey] || (['O/C', 'N/A', 'OC', 'NA'].includes(String(row[baseKey] || '').trim().toUpperCase()) ? String(row[baseKey]).trim().toUpperCase() : null);
   if (special === 'OC') return 'O/C';
   if (special === 'NA') return 'N/A';
   if (special) return special;
   const raw = row[baseKey];
-  if (raw === null || raw === undefined || raw === '') return '—';
+  if (raw === null || raw === undefined || raw === '') return '·';
   const num = Number(raw);
   if (!Number.isFinite(num)) return scrubDiscordText(raw);
   const maxNum = Number(row[maxKey]);
   if (Number.isFinite(maxNum) && maxNum > num) {
-    return `${formatDiscordCompact(num)}–${formatDiscordCompact(maxNum)}`;
+    return `${formatDiscordCompact(num)}-${formatDiscordCompact(maxNum)}`;
   }
   return formatDiscordCompact(num);
 }
@@ -602,7 +602,7 @@ function summarizeValueRecordChange(record) {
   const after = record.after || {};
   const name = scrubDiscordText(after.name || before.name || record.slug);
   if (record.kind === 'delete') {
-    return { name, changed: true, line: `**${name}** — Removed from Values overrides` };
+    return { name, changed: true, line: `**${name}**, Removed from Values overrides` };
   }
   const diffs = [];
   const valB = formatDiscordMarketField(before, 'baseValue', 'baseValueMax', 'specialValue');
@@ -615,10 +615,10 @@ function summarizeValueRecordChange(record) {
   const coinsA = formatDiscordMarketField(after, 'coins', 'coinsMax', 'specialCoins');
   if (coinsB !== coinsA) diffs.push(`Coins: ${coinsB} → **${coinsA}**`);
   if ((before.demand || null) !== (after.demand || null)) {
-    diffs.push(`Demand: ${scrubDiscordText(before.demand || '—')} → **${scrubDiscordText(after.demand || '—')}**`);
+    diffs.push(`Demand: ${scrubDiscordText(before.demand || '·')} → **${scrubDiscordText(after.demand || '·')}**`);
   }
   if ((before.scarcity || null) !== (after.scarcity || null)) {
-    diffs.push(`Scarcity: ${scrubDiscordText(before.scarcity || '—')} → **${scrubDiscordText(after.scarcity || '—')}**`);
+    diffs.push(`Scarcity: ${scrubDiscordText(before.scarcity || '·')} → **${scrubDiscordText(after.scarcity || '·')}**`);
   }
   if ((before.trend || null) !== (after.trend || null)) {
     diffs.push(`Trend: ${scrubDiscordText(before.trend || 'stable')} → **${scrubDiscordText(after.trend || 'stable')}**`);
@@ -682,9 +682,9 @@ function buildWikiDiscordPayload(records, actorName) {
     const after = rec.after || {};
     const name = scrubDiscordText(after.name || before.name || rec.slug);
     const kindLabel = labelMap[rec.section] || 'WIKI';
-    if (rec.kind === 'delete') return `**${name}** (${kindLabel}) — Removed`;
-    if (rec.kind === 'restore') return `**${name}** (${kindLabel}) — Restored site-wide`;
-    if (!rec.before) return `**${name}** (${kindLabel}) — Added`;
+    if (rec.kind === 'delete') return `**${name}** (${kindLabel}), Removed`;
+    if (rec.kind === 'restore') return `**${name}** (${kindLabel}), Restored site-wide`;
+    if (!rec.before) return `**${name}** (${kindLabel}), Added`;
     const changedFields = [];
     for (const [field, label] of [
       ['name', 'Name'], ['rarity', 'Rarity'], ['type', 'Type'], ['category', 'Category'],
@@ -696,7 +696,7 @@ function buildWikiDiscordPayload(records, actorName) {
       }
     }
     const detail = changedFields.length ? `Updated ${changedFields.slice(0, 5).join(', ')}` : 'Updated entry details';
-    return `**${name}** (${kindLabel}) — ${detail}`;
+    return `**${name}** (${kindLabel}), ${detail}`;
   };
 
   if (items.length === 1) {
@@ -1194,7 +1194,7 @@ function recordLoginFail(ip) {
 }
 
 // GENERIC RATE LIMITING for public/semi-public POST routes (bug reports,
-// login attempts, password changes). Per-isolate sliding window — best-effort
+// login attempts, password changes). Per-isolate sliding window, best-effort
 // abuse deterrence without any storage cost (KV writes cost quota).
 const RATE_BUCKETS = new Map();
 
@@ -1225,11 +1225,11 @@ function tooManyResponse(retryAfterSec) {
 
 // BUNDLE VERSIONING + CHANGE HISTORY
 // The live bundle carries __v (bumped on every write). Full-bundle POSTs can
-// pass __baseVersion — a stale version is rejected with 409 so concurrent
+// pass __baseVersion, a stale version is rejected with 409 so concurrent
 // admins can no longer silently overwrite each other (last-writer-wins).
 // Every per-slug write/delete appends to:
-//   changeLog            — shared recent-changes feed (cap 1000)
-//   history:<sec>:<slug> — per-unit edit history (cap 50) for trends/rollback
+//   changeLog           , shared recent-changes feed (cap 1000)
+//   history:<sec>:<slug>, per-unit edit history (cap 50) for trends/rollback
 const BUNDLE_SECTIONS = {
   value: 'valueOverrides',
   wiki: 'wikiOverrides',
@@ -1255,7 +1255,7 @@ async function readOverridesBundle(env) {
   if (!Array.isArray(bundle.deletedUnits)) bundle.deletedUnits = [];
   if (!bundle.materialOverrides || typeof bundle.materialOverrides !== 'object') bundle.materialOverrides = {};
   if (!bundle.itemOverrides || typeof bundle.itemOverrides !== 'object') bundle.itemOverrides = {};
-  // MATERIALS ARE NOT UNITS — they live in their OWN section. One-time
+  // MATERIALS ARE NOT UNITS, they live in their OWN section. One-time
   // self-heal: any legacy material rows stored in the wiki section (the old
   // shared system) migrate over automatically. There are NO shiny materials:
   // any 'shiny-'-prefixed material junk is dropped outright.
@@ -1305,7 +1305,7 @@ async function writeOverridesBundle(env, bundle, { backup = 'auto' } = {}) {
       // at most every 15 minutes; the metadata tells the next isolate when.
       let backupWritten = false;
       // A FULL bundle publish (`backup: 'always'`) is exactly when a rollback
-      // matters — a bulk restore or a whole-database overwrite — so it always
+      // matters, a bulk restore or a whole-database overwrite, so it always
       // refreshes the copy. Incremental row/batch saves use the 15-minute
       // throttle, which is where the daily budget actually gets burnt.
       const lastBackupAt = previous && previous !== serialized ? await readLastBackupAt(env) : Date.now();
@@ -1476,7 +1476,7 @@ const BASE_TEAM_ROLES = {
   'johnmustard129@gmail.com': 'admin',
   'hellfiregamingytt@gmail.com': 'admin',
   'bigbig4780@gmail.com': 'editor',
-  // Moonlight — corrected spelling: mnight (with an i), confirmed 2026-11-11.
+  // Moonlight, corrected spelling: mnight (with an i), confirmed 2026-11-11.
   'mnightapexhelper@gmail.com': 'editor',
   'knwasdo@gmail.com': 'editor',
 };
@@ -1671,7 +1671,7 @@ async function writeLiveVersionMarker(v, a = null) {
  * Announcements change without touching the overrides bundle, so a publish used
  * to wait for the next 60s poll. Bumping a tiny counter inside `bundleMeta`
  * (same KV record, no extra put) wakes every open tab through the SAME
- * long-poll the values use — without making anyone re-download the bundle.
+ * long-poll the values use, without making anyone re-download the bundle.
  */
 async function bumpAnnounceVersion(env) {
   const meta = await readBundleMeta(env).catch(() => ({ v: 0, at: null }));
@@ -1728,7 +1728,7 @@ async function handleRequest(request, env, ctx) {
     });
   }
 
-  // WORKER VERSION — bump on every deploy. The admin dashboard compares
+  // WORKER VERSION, bump on every deploy. The admin dashboard compares
   // this against the version the site expects and shows a chip when the
   // worker is outdated (features that need a deploy stay visible).
   if (path === '/version' && request.method === 'GET') {
@@ -1757,7 +1757,7 @@ async function handleRequest(request, env, ctx) {
 
   // ============================================================
   // INVENTORY (operator request 2026-12-07): per-IP saved unit collections.
-  // Keyed server-side by caller IP — no login, no PII stored beyond the IP
+  // Keyed server-side by caller IP, no login, no PII stored beyond the IP
   // hash used as the KV key. Rate-limited like other writes.
   //   GET /inventory      -> { items: [...] } for the caller IP
   //   PUT /inventory      -> { items: [...] } save for the caller IP
@@ -1767,7 +1767,7 @@ async function handleRequest(request, env, ctx) {
   }
 
   // ============================================================
-  // WIKI API DATASET UPLOAD — owner/admin uploads the baked structured
+  // WIKI API DATASET UPLOAD, owner/admin uploads the baked structured
   // dataset (scripts/generate-wiki-api-dataset.mjs --upload). Served merged
   // with live overrides by /api/wiki/*.
   // ============================================================
@@ -2188,7 +2188,7 @@ async function handleRequest(request, env, ctx) {
     });
   }
 
-  // SELF-SERVICE ACCOUNT SYSTEM — owner only. No code deploy needed to add,
+  // SELF-SERVICE ACCOUNT SYSTEM, owner only. No code deploy needed to add,
   // remove, rename or re-role a teammate anymore.
   if (path === '/admin/roster' && request.method === 'POST') {
     const admin = await requireAdminRole(['owner']);
@@ -2205,7 +2205,7 @@ async function handleRequest(request, env, ctx) {
 
     if (action === 'create') {
       if (TEAM_ROLES[email] && !existing.removed) return jsonResponse({ error: 'That account already exists.' }, 409);
-      const role = ['admin', 'editor'].includes(payload?.role) ? payload.role : 'editor';
+      const role = ['owner', 'admin', 'lead_value_editor', 'lead_wiki_editor', 'value_editor', 'wiki_editor', 'trial_value_editor', 'trial_wiki_editor', 'moderator', 'editor'].includes(payload?.role) ? payload.role : 'editor';
       store.accounts[email] = {
         role,
         name: String(payload?.name || email.split('@')[0]).slice(0, 40),
@@ -2228,7 +2228,7 @@ async function handleRequest(request, env, ctx) {
         if (changed && env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('adminInvites', JSON.stringify(invites));
       } catch { /* best effort */ }
     } else if (action === 'role') {
-      if (!['owner', 'admin', 'editor'].includes(payload?.role)) return jsonResponse({ error: 'Invalid role.' }, 400);
+      if (!['owner', 'admin', 'lead_value_editor', 'lead_wiki_editor', 'value_editor', 'wiki_editor', 'trial_value_editor', 'trial_wiki_editor', 'moderator', 'editor'].includes(payload?.role)) return jsonResponse({ error: 'Invalid role.' }, 400);
       if (!TEAM_ROLES[email]) return jsonResponse({ error: 'Account not found.' }, 404);
       store.accounts[email] = { ...existing, role: payload.role, name: existing.name || publicName(email), joinedAt: existing.joinedAt || new Date().toISOString() };
     } else if (action === 'name') {
@@ -2247,7 +2247,7 @@ async function handleRequest(request, env, ctx) {
     return jsonResponse({ ok: true, email, action });
   }
 
-  // Shiny O/C ranking — public read, Owner + Hellfire write only.
+  // Shiny O/C ranking, public read, Owner + Hellfire write only.
   if (path === '/oc-ranks' && request.method === 'GET') {
     let ranks = [];
     try { if (env.APEX_OVERRIDES) ranks = JSON.parse((await env.APEX_OVERRIDES.get('ocRanks')) || '[]'); } catch { ranks = []; }
@@ -2274,7 +2274,7 @@ async function handleRequest(request, env, ctx) {
   }
 
   // Discord Webhook Configuration (4 dedicated channels, Owner only; secrets
-  // never leave the worker — GET only reports configured/masked status).
+  // never leave the worker, GET only reports configured/masked status).
   if (path === '/admin/webhooks' && request.method === 'GET') {
     const admin = await requireAdminRole(['owner']);
     if (!admin) return denyAdmin('forbidden', 403);
@@ -2333,7 +2333,7 @@ async function handleRequest(request, env, ctx) {
     return jsonResponse({ ok: true, channel });
   }
 
-  // Non-technical Player Update Logs — GET is public (/changelog), POST & DELETE
+  // Non-technical Player Update Logs, GET is public (/changelog), POST & DELETE
   // require Owner/Admin and automatically post to the Update Logs Discord channel.
   async function readUpdateLogs() {
     let raw = null;
@@ -2600,7 +2600,7 @@ async function handleRequest(request, env, ctx) {
     // Returned ONCE. The client must show it immediately and never log it.
     return jsonResponse({
       email, role: TEAM_ROLES[email], passcode,
-      message: 'Save this passcode now — it will not be shown again.',
+      message: 'Save this passcode now, it will not be shown again.',
     });
   }
 
@@ -2648,7 +2648,7 @@ async function handleRequest(request, env, ctx) {
     passwords[owner] = passcode;
     await writePasswordsMap(passwords);
     await auditAuth('account.bootstrap', 'system', owner);
-    return jsonResponse({ email: owner, passcode, message: 'Save this passcode now — it will not be shown again.' });
+    return jsonResponse({ email: owner, passcode, message: 'Save this passcode now, it will not be shown again.' });
   }
 
   // A supplied admin header must pass the same checks for every endpoint;
@@ -2696,7 +2696,7 @@ function sanitizeBugExplanation(raw) {
 
   // 2. POST /bug-reports - Submit a bug report into D1/KV
   if (path === '/bug-reports' && request.method === 'POST') {
-    // Rate limit: 5 reports per IP per hour — stops spam floods cold.
+    // Rate limit: 5 reports per IP per hour, stops spam floods cold.
     const rl = rateLimited(`bug-report:${clientIp(request)}`, 5, 60 * 60 * 1000);
     if (rl) return tooManyResponse(rl);
 
@@ -2791,7 +2791,7 @@ function sanitizeBugExplanation(raw) {
       if (dup.count === 3 || dup.count === 5 || dup.count % 10 === 0) {
         await dispatchDiscordWebhook(env, 'bugReports', buildBugReportDiscordEmbed(dup, { merged: true }), ctx);
       }
-      return new Response(JSON.stringify({ success: true, merged: true, message: 'Thanks! We already had this one — your report was counted.' }), {
+      return new Response(JSON.stringify({ success: true, merged: true, message: 'Thanks! We already had this one, your report was counted.' }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       });
@@ -2820,7 +2820,7 @@ function sanitizeBugExplanation(raw) {
 
     reports.push(reportRow);
 
-    // Storage cap: keep at most 500 rows — oldest resolved ones go first.
+    // Storage cap: keep at most 500 rows, oldest resolved ones go first.
     if (reports.length > 500) {
       const resolvedOld = reports.filter((r) => r.resolved)
         .sort((a, b) => (Date.parse(a.created_at) || 0) - (Date.parse(b.created_at) || 0));
@@ -3001,7 +3001,7 @@ function sanitizeBugExplanation(raw) {
     });
   }
 
-  // UNDO A BAD PUBLISH — every write already stores backup:previous. This
+  // UNDO A BAD PUBLISH, every write already stores backup:previous. This
   // makes an accidental unit deletion recoverable instead of permanent.
   if (path === '/overrides/restore-backup' && request.method === 'POST') {
     if (!await authenticatedAdmin()) return jsonResponse({ error: 'Unauthorized' }, 401);
@@ -3058,7 +3058,7 @@ function sanitizeBugExplanation(raw) {
   // the shared database ~7.7 MB (6.2 MB of it artwork). Every visitor then had
   // to re-download all of it after any edit, every image save rewrote the whole
   // record, and a browser that cached the data URLs in localStorage filled up
-  // and silently lost the draft — which is why changing a unit image looked
+  // and silently lost the draft, which is why changing a unit image looked
   // like it "only saved locally".
   // One KV key per image: 1 write per image, a short URL in the row, and the
   // browser caches the bytes like any other picture.
@@ -3197,14 +3197,14 @@ function sanitizeBugExplanation(raw) {
       }
     } catch (e) {
       // KV read failed (daily quota / transient). NEVER fall through to the
-      // GitHub bootstrap below — that would overwrite the live database with
+      // GitHub bootstrap below, that would overwrite the live database with
       // the static baseline and wipe every editor's overrides.
-      console.error('KV read failed (NOT bootstrapping — live data must survive):', e);
+      console.error('KV read failed (NOT bootstrapping, live data must survive):', e);
       kvFailed = true;
     }
 
     if (kvFailed) {
-      return new Response(JSON.stringify({ error: 'KV temporarily unavailable — try again shortly.' }), {
+      return new Response(JSON.stringify({ error: 'KV temporarily unavailable, try again shortly.' }), {
         status: 503,
         headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
       });
@@ -3351,7 +3351,7 @@ function sanitizeBugExplanation(raw) {
     }
     if (!payload.__forceRestore && payload.__baseVersion !== current.__v) {
       return new Response(JSON.stringify({
-        error: 'Out of date: the database changed while you were editing. Refetched and re-merged — please save again.',
+        error: 'Out of date: the database changed while you were editing. Refetched and re-merged, please save again.',
         currentVersion: current.__v,
       }), { status: 409, headers: { 'Content-Type': 'application/json' } });
     }
@@ -3549,7 +3549,7 @@ function sanitizeBugExplanation(raw) {
     });
   }
 
-  // ANNOUNCEMENTS — a LIST of active announcements (multiple can be live at
+  // ANNOUNCEMENTS, a LIST of active announcements (multiple can be live at
   // once, each with its own type and expiry; max 5). Stored in KV as a JSON
   // array under 'announcements'; a legacy single-object value is migrated
   // automatically. Expired entries are dropped on every read/write.
@@ -3636,7 +3636,7 @@ function sanitizeBugExplanation(raw) {
     return new Response(JSON.stringify({ success: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
 
-  // MAINTENANCE MODE — owner/admin can close the site for everyone except
+  // MAINTENANCE MODE, owner/admin can close the site for everyone except
   // the team. GET is public; POST is owner/admin-only.
   if (path === '/maintenance' && request.method === 'GET') {
     let state = { on: false };
@@ -3773,7 +3773,7 @@ function sanitizeBugExplanation(raw) {
     const randomPasscode = strongPasscode(24);
     passwordsMap[cleanEmail] = randomPasscode;
     await auditAuth('passcode.rotated', cleanEmail, cleanEmail, 'logout-all');
-    // BUGFIX: the old code wrote through `env.KV`, which is never bound —
+    // BUGFIX: the old code wrote through `env.KV`, which is never bound , 
     // logout-all reported success but never persisted the rotation.
     const serializedPasswords = JSON.stringify(passwordsMap);
     if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('adminPasswords', serializedPasswords);
@@ -3826,7 +3826,7 @@ function sanitizeBugExplanation(raw) {
   //      (admin-only). section: value | wiki | map | crate. Records history
   //      and the shared change feed, and bumps the bundle version.
   const seg = path.split('/').filter(Boolean);
-  // 11c. POST /overrides/batch — MANY rows, ONE commit.
+  // 11c. POST /overrides/batch, MANY rows, ONE commit.
   // Free-plan KV counts every put(): saving 40 spreadsheet rows one by one used
   // to cost ~200 puts. This endpoint applies the whole batch with one bundle
   // write, one change-log write and (at most BATCH_HISTORY_BUDGET) history
@@ -3972,7 +3972,7 @@ function sanitizeBugExplanation(raw) {
       }
       // MERGE, never replace: a client payload that omits a field (e.g. a
       // wiki save that doesn't include rarity) must not erase the stored
-      // value — replacing rows is how units lost their rarity and vanished.
+      // value, replacing rows is how units lost their rarity and vanished.
       const existing = bundle[sectionKey][slug];
       const incoming = syncImageAliases(Object.fromEntries(
         Object.entries(entry).filter(([, v]) => v !== undefined)
@@ -3997,7 +3997,7 @@ function sanitizeBugExplanation(raw) {
       after: request.method === 'DELETE' ? null : bundle[sectionKey][slug],
     };
     // WRITE BUDGET (rev 9): a per-unit history put is only worth a free-plan
-    // write for VALUES — that is the only section whose trend chart reads it.
+    // write for VALUES, that is the only section whose trend chart reads it.
     // Wiki / map / crate / material / item saves now cost one put fewer, which is
     // roughly a third more edits per day on the 1,000-put free allowance. The
     // shared change log still records every edit, so nothing becomes invisible.
@@ -4048,7 +4048,7 @@ function sanitizeBugExplanation(raw) {
   }
 
   // 12c. GET /history/:section/:slug - Public per-unit edit history
-  //      (editor emails stripped — public trends don't need them)
+  //      (editor emails stripped, public trends don't need them)
   if (seg[0] === 'history' && seg.length === 3 && request.method === 'GET') {
     const section = seg[1];
     const slug = decodeURIComponent(seg[2]);

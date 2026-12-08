@@ -12,7 +12,7 @@ import { DataProvider } from '../context/DataContext';
 // Admin smoke render: the purely presentational admin pieces must render
 // without a runtime crash. Born from a real regression (v0e0c8d9): a banner
 // component referenced a prop that didn't exist in AuthPanel's scope and
-// crashed the whole admin panel at load — invisible to public-route tests.
+// crashed the whole admin panel at load, invisible to public-route tests.
 // Every future admin UI addition should get a line here.
 describe('admin parts smoke render', () => {
   it('AuthPanel renders with a message and children', () => {

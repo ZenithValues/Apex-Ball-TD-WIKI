@@ -3,7 +3,7 @@ import { AdminImageDrop, AdminInput, AdminMessage, AdminSelect, EditorTitle } fr
 import { SKIN_CATEGORIES } from '../../data/taxonomy';
 
 /**
- * SkinEditor — unified single-card skin editor matching ContentEditor and Materials.
+ * SkinEditor, unified single-card skin editor matching ContentEditor and Materials.
  */
 export default function SkinEditor({ skin, note = '', onSave, onReset, saving }) {
   const [form, setForm] = useState({

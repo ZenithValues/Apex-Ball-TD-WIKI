@@ -16,7 +16,7 @@ import {
 
 const EVENT = 'apex-live-status';
 const CHANNEL_NAME = 'apex-live-status-sync';
-// rev 8: the site must follow the live database on its own — "I want the website
+// rev 8: the site must follow the live database on its own, "I want the website
 // to autosync to live values". The consolidated /status probe is ~80 bytes, so a
 // 20s cadence costs nothing and a published value is visible within ~20s without
 // anyone refreshing. The multi-megabyte bundle is still only re-downloaded when

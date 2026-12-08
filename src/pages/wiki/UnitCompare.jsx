@@ -11,7 +11,7 @@ import { useData } from '../../context/DataContext';
 import './UnitCompare.css';
 
 function statValue(unit, key) {
-  return unit?.minMaxStats?.[key] || '—';
+  return unit?.minMaxStats?.[key] || '·';
 }
 
 function collectStatKeys(a, b) {
@@ -26,7 +26,7 @@ export default function UnitCompare() {
     return unitValues.find((unit) => unit.slug === slug) || unitValues[0];
   }
 
-  // Grouped + sorted (rarity ladder first, then A–Z within each rarity) so a
+  // Grouped + sorted (rarity ladder first, then A-Z within each rarity) so a
   // unit like KrampusBall (Transcendent) sits with the other Transcendents
   // instead of appearing in the middle of the Legendaries.
   const { imageMap } = useWikiImageOverrides(options.map((u) => u.slug));
@@ -133,8 +133,8 @@ function CompareCard({ unit }) {
         <span>Type</span><b>{unit.type}</b>
         <span>Raw Type</span><b>{unit.rawType}</b>
         <span>Category</span><b>{unit.category}</b>
-        <span>Placement</span><b>{unit.placementLimit || '—'}</b>
-        <span>Total Cost</span><b>{unit.totalCost || '—'}</b>
+        <span>Placement</span><b>{unit.placementLimit || '·'}</b>
+        <span>Total Cost</span><b>{unit.totalCost || '·'}</b>
       </div>
       <Link to={`/wiki/units/${encodeURIComponent(unit.rarity)}/${unit.slug}`} className="compare-link">Open page →</Link>
     </div>
@@ -157,13 +157,13 @@ function UpgradeSummary({ unit, upgrade }) {
     <div className="compare-upgrade-card">
       <div className="compare-upgrade-head">
         <strong>{unit.name}</strong>
-        <span>{upgrade.label} · {upgrade.costRaw || '—'}</span>
+        <span>{upgrade.label} · {upgrade.costRaw || '·'}</span>
       </div>
       <div className="compare-mini-stats">
-        <span>Cooldown: {upgrade.cooldown || '—'}</span>
-        <span>Range: {upgrade.range || '—'}</span>
-        <span>DPS: {Object.values(upgrade.dps || {}).join(' / ') || '—'}</span>
-        <span>Cost/DPS: {upgrade.costPerDps || '—'}</span>
+        <span>Cooldown: {upgrade.cooldown || '·'}</span>
+        <span>Range: {upgrade.range || '·'}</span>
+        <span>DPS: {Object.values(upgrade.dps || {}).join(' / ') || '·'}</span>
+        <span>Cost/DPS: {upgrade.costPerDps || '·'}</span>
       </div>
       {damageRows.length > 0 && <p>{damageRows.join(' / ')}</p>}
     </div>

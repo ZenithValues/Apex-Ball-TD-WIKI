@@ -16,7 +16,7 @@ const entry = (slug, name, image_url, rarity = 'Omegas') => ({
   slug, name, image_url, imageUrl: image_url, rarity, kind: 'unit',
 });
 
-describe('balling — duplicate shiny artwork / duplicate names', () => {
+describe('balling, duplicate shiny artwork / duplicate names', () => {
   // Reproduces the reported data bug: a shiny row reusing the normal unit's
   // name AND render. Before the fix both were valid answers, so a correct
   // guess resolved to the normal slug and was always marked wrong.
@@ -72,7 +72,7 @@ describe('balling — duplicate shiny artwork / duplicate names', () => {
   });
 });
 
-describe('balling — forgiving typed names', () => {
+describe('balling, forgiving typed names', () => {
   const normal = entry('crusherball', 'CrusherBall', ART_NORMAL, 'Legendaries');
   const shiny = entry('shiny-crusherball', 'CrusherBall', ART_SHINY, 'Shiny Legendaries');
   const groups = buildGuessGroups([normal, shiny]);

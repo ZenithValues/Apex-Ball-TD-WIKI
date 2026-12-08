@@ -118,7 +118,7 @@
 .landing-market-row:hover > .cool-icon { color: var(--text); transform: translate(3px, -3px); }
 .landing-empty { padding: 18px 0; color: var(--text-dim); font-size: .8rem; }
 
-/* WIKI section — transparent background (uses global page background, no solid block) */
+/* WIKI section, transparent background (uses global page background, no solid block) */
 .landing-wiki {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   background: transparent;

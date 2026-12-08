@@ -1,14 +1,14 @@
 // CRAWLABLE STATIC CONTENT for every pre-rendered page.
 //
 // Vite ships a client-rendered SPA. A crawler that does not execute JavaScript
-// used to see only `<div id="root"></div>` — an empty page. This module emits
+// used to see only `<div id="root"></div>`, an empty page. This module emits
 // a genuine, readable HTML snapshot of the same information the app shows,
 // into `#root`. React's createRoot() replaces it as soon as the app boots, so
 // human visitors see the normal interactive site. Nothing is hidden, cloaked
 // or keyword-stuffed: the text below is the real page content.
 //
 // It also means the legal pages, About and Contact are fully readable without
-// JavaScript — which is what an AdSense reviewer (or a parent) needs.
+// JavaScript, which is what an AdSense reviewer (or a parent) needs.
 import { OPERATOR as OP, LAST_UPDATED } from '../../src/data/operator.js';
 
 const NAV = [
@@ -45,7 +45,7 @@ function legalBodies(link) {
         <p>What this site collects, why, who is responsible, and how to exercise your rights. Last updated ${esc(LAST_UPDATED)}.</p>
         <h2>1. Who is responsible</h2>
         <p>Apex WIKI &amp; Values is an unofficial, independently operated, fan-made companion for the Roblox experience Ball Tower Defense. It is not affiliated with, endorsed by, or sponsored by Roblox Corporation, Cash Grab Studios, or the game's creators.</p>
-        <p><strong>Controller / operator:</strong> ${esc(OP.name)} — ${esc(OP.entity)}, based in ${esc(OP.jurisdiction)}. No physical postal address is published; please use the private contact channel below.</p>
+        <p><strong>Controller / operator:</strong> ${esc(OP.name)}, ${esc(OP.entity)}, based in ${esc(OP.jurisdiction)}. No physical postal address is published; please use the private contact channel below.</p>
         <p><strong>Private contact for privacy, parental, copyright and removal requests:</strong> ${mail}. <strong>Response time:</strong> we answer every request within ${esc(OP.sla)}, free of charge, worldwide.</p>
         <h2>2. What we collect</h2>
         <p><strong>From public visitors: no personal data is collected by this site.</strong> There are no accounts, no sign-up, no contact form with free text, no analytics, no advertising identifiers, and no third-party fonts, images or time services. Optional on-device statistics are off by default and stay in your browser only.</p>
@@ -60,7 +60,7 @@ function legalBodies(link) {
         <h2>5. Advertising</h2>
         <p>On the public site, optional display advertising is served via <strong>AdsTerra</strong> (Native Banner, 728×90, and 320×50) only after visitor opt-in via Privacy choices. The Test Realm can never serve ads.</p>
         <p>Banner placements run inside isolated sandboxed frames on public content routes only, and never on legal, contact, or admin pages.</p>
-        <p>That will only happen after a <strong>Google-certified consent platform</strong> is in place — Google's own free "Privacy &amp; messaging" CMP, not a paid third-party service — after child-safety settings are configured, and only for visitors who have opted in. The site requests <strong>non-personalised ads by default</strong> and never targets personalised advertising at children. Consent can be withdrawn at any time.</p>
+        <p>That will only happen after a <strong>Google-certified consent platform</strong> is in place, Google's own free "Privacy &amp; messaging" CMP, not a paid third-party service, after child-safety settings are configured, and only for visitors who have opted in. The site requests <strong>non-personalised ads by default</strong> and never targets personalised advertising at children. Consent can be withdrawn at any time.</p>
         <p>Useful links: <a href="https://business.safety.google/privacy/" rel="noopener noreferrer">How Google uses data from partner sites</a>, <a href="https://myadcenter.google.com/" rel="noopener noreferrer">Google My Ad Center</a>, <a href="https://www.aboutads.info/choices/" rel="noopener noreferrer">aboutads.info choices</a>.</p>
         
         <h2>6. Children and families</h2>
@@ -142,7 +142,7 @@ function legalBodies(link) {
         <h1>Contact</h1>
         <p>One private channel, one named operator, one published response time. No forms, no accounts, no middlemen. Last updated ${esc(LAST_UPDATED)}.</p>
         <h2>1. Operator and email</h2>
-        <p><strong>Operator:</strong> ${esc(OP.name)} — ${esc(OP.entity)}, based in ${esc(OP.jurisdiction)}.</p>
+        <p><strong>Operator:</strong> ${esc(OP.name)}, ${esc(OP.entity)}, based in ${esc(OP.jurisdiction)}.</p>
         <p><strong>Private contact:</strong> ${mail}. This mailbox is monitored by the operator, not by a support team or a third-party service. We do not publish a physical postal address; where a legal formality requires one, it is supplied privately during that request.</p>
         <h2>2. What to send here</h2>
         <p>Use this address for privacy or data requests, parental and child-safety questions, copyright and trademark removal notices, factual corrections to WIKI or values data, accessibility problems and general questions. For content errors, include the page URL and unit or item name. Rights-holder removal requests should include the page URL, a description of the work and your authority to act; this is the site's designated takedown channel. See the ${link('/disclaimer', 'Fan-content &amp; IP disclaimer')}.</p>
@@ -163,7 +163,7 @@ export function buildStaticBody(route, ctx) {
   const e = ctx.esc || esc;
   const base = ctx.basePath || '';
   const link = (path, label) => `<a href="${e(base + (path === '/' ? '/' : path))}">${label}</a>`;
-  const heading = e((route.title || 'Apex WIKI &amp; Values').split(' — ')[0]);
+  const heading = e((route.title || 'Apex WIKI &amp; Values').split(', ')[0]);
   const legal = legalBodies(link)[route.path];
 
   let core;
@@ -179,11 +179,11 @@ export function buildStaticBody(route, ctx) {
 
     if (path === '/') {
       sections.push(`<h2>Explore the site</h2><ul>
-        <li>${link('/wiki', 'WIKI')} — unit statistics, upgrade costs, placement limits and items.</li>
-        <li>${link('/values', 'Trade values')} — community-observed values, demand and trends.</li>
-        <li>${link('/values/calculator', 'Trade calculator')} — check value totals and overpay.</li>
-        <li>${link('/values/afford', 'What can I afford?')} — find units within your budget.</li>
-        <li>${link('/minigames', 'Minigames')} — small browser games.</li>
+        <li>${link('/wiki', 'WIKI')}, unit statistics, upgrade costs, placement limits and items.</li>
+        <li>${link('/values', 'Trade values')}, community-observed values, demand and trends.</li>
+        <li>${link('/values/calculator', 'Trade calculator')}, check value totals and overpay.</li>
+        <li>${link('/values/afford', 'What can I afford?')}, find units within your budget.</li>
+        <li>${link('/minigames', 'Minigames')}, small browser games.</li>
       </ul>`);
       sections.push('<p>Apex WIKI &amp; Values is a free, unofficial fan-made companion for Ball Tower Defense by Cash Grab Studios. It has no accounts, no paid tier and no advertising. Values are community opinions, not official prices.</p>');
     } else if (path === '/wiki' || path === '/wiki/units' || path === '/values' || path === '/values/units') {
@@ -193,9 +193,9 @@ export function buildStaticBody(route, ctx) {
       sections.push(`<h2>Item groups</h2><ul>${itemGroups.map((g) => `<li>${link('/wiki/items/' + encodeURIComponent(g), e(g))}</li>`).join('')}</ul>`);
     } else if (path === '/minigames') {
       sections.push(`<h2>Minigames</h2><ul>
-        <li>${link('/minigames/ball-knowledge', 'Ball Knowledge')} — a daily reset tracker.</li>
-        <li>${link('/minigames/ballonomics', 'Ballonomics')} — higher or lower values.</li>
-        <li>${link('/minigames/balling', 'Balling')} — pixel reveal guessing game.</li>
+        <li>${link('/minigames/ball-knowledge', 'Ball Knowledge')}, a daily reset tracker.</li>
+        <li>${link('/minigames/ballonomics', 'Ballonomics')}, higher or lower values.</li>
+        <li>${link('/minigames/balling', 'Balling')}, pixel reveal guessing game.</li>
       </ul>`);
     } else if (/^\/wiki\/units\/[^/]+$/.test(path) || /^\/values\/units\/[^/]+$/.test(path)) {
       sections.push(`<h2>Browse units</h2><ul>${rarities.map((r) => `<li>${link('/' + (path.startsWith('/values') ? 'values' : 'wiki') + '/units/' + encodeURIComponent(r), e(r))}</li>`).join('')}</ul>`);
@@ -206,7 +206,7 @@ export function buildStaticBody(route, ctx) {
   }
 
   const nav = `<nav aria-label="Site sections"><h2>Site sections</h2><ul>${NAV.map(([p, label]) => `<li>${link(p, e(label))}</li>`).join('')}</ul></nav>`;
-  const note = `<p class="apex-static-note">This is the text version of the page. The interactive WIKI, live values and tools load with JavaScript. Apex WIKI &amp; Values is free, unofficial, and has no accounts. Operator: ${e(OP.name)} — ${link('/contact', 'Contact')} · ${link('/privacy', 'Privacy policy')}.</p>`;
+  const note = `<p class="apex-static-note">This is the text version of the page. The interactive WIKI, live values and tools load with JavaScript. Apex WIKI &amp; Values is free, unofficial, and has no accounts. Operator: ${e(OP.name)}, ${link('/contact', 'Contact')} · ${link('/privacy', 'Privacy policy')}.</p>`;
   return `<main class="apex-static" id="apex-static-content">\n      ${core}\n      ${nav}\n      ${note}\n    </main>`;
 }
 

@@ -1,4 +1,4 @@
-/* Small corner chip — never a full-page overlay, never a click blocker. */
+/* Small corner chip, never a full-page overlay, never a click blocker. */
 .apex-motion-notice {
   position: fixed;
   right: 14px;

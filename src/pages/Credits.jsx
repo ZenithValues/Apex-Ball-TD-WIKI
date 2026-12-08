@@ -20,7 +20,7 @@ const cardVariants = {
   animate: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.72, ease: [0.16, 1, 0.3, 1] } },
 };
 
-// Public names only — staff emails are never shown to visitors.
+// Public names only, staff emails are never shown to visitors.
 const credits = [
   { name: 'JustABacon', role: 'Owner', emoji: '👑', icon: 'crown', tier: 'owner' },
   { name: 'Nemuiito', role: 'Co-Owner', emoji: '👑', icon: 'crown', tier: 'owner' },

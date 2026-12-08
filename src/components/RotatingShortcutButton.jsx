@@ -31,7 +31,7 @@ function dedupeUnits(units) {
 }
 
 /**
- * HoloExplorerHub — Reinvented & Redesigned WIKI / Values Explorer Terminal.
+ * HoloExplorerHub, Reinvented & Redesigned WIKI / Values Explorer Terminal.
  * Replaces the plain rotating pill with a high-tech, interactive radar array,
  * instant division chips, tactile dice re-roller, and direct portals.
  */

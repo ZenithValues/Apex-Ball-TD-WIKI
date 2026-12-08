@@ -46,7 +46,7 @@ export default function OCRankEditor() {
   async function save() {
     setBusy(true); setNote('');
     const res = await saveOCRanks(groups);
-    setNote(res.ok ? '✓ Ranking saved — live for every visitor.' : (res.error || 'Only the Owner and Hellfire can save this.'));
+    setNote(res.ok ? '✓ Ranking saved, live for every visitor.' : (res.error || 'Only the Owner and Hellfire can save this.'));
     if (res.ok) await refreshOCRanks();
     setBusy(false);
   }
@@ -74,7 +74,7 @@ export default function OCRankEditor() {
         ))}
       </ol>
       <div className="oc-rank-add">
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add a rank — use commas for a tie" aria-label="Add a rank" onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
+        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add a rank, use commas for a tie" aria-label="Add a rank" onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
         <button type="button" onClick={add}>Add</button>
         <button type="button" onClick={() => setGroups(DEFAULTS)}>Reset</button>
       </div>

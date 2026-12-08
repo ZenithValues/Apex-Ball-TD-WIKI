@@ -1,5 +1,5 @@
 // ============================================================================
-// HINTS — a shared wallet across all minigames. Earn hints by winning dailies,
+// HINTS, a shared wallet across all minigames. Earn hints by winning dailies,
 // perfect runs and streak milestones; spend them on in-game hints.
 // Storage: 'apex-hints-v1' { balance, earnedTotal, spentTotal }.
 // ============================================================================
@@ -29,7 +29,7 @@ function save(wallet) {
   } catch { /* ignore */ }
 }
 
-/** Current balance (cheap — reads storage each call, storage is fast). */
+/** Current balance (cheap, reads storage each call, storage is fast). */
 export function hintBalance() {
   return load().balance;
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// SOCIAL CARD GENERATOR — MONOCHROME EDITION
+// SOCIAL CARD GENERATOR, MONOCHROME EDITION
 //
 // Generates 1200x630 Open Graph images into public/social/ (Vite copies
 // public/ into dist/, so the deploy needs no native deps). Re-run with:
@@ -208,7 +208,7 @@ function footer(left = SITE_URL, right = 'STATS · VALUES · TRADES') {
   <text x="1132" y="586" font-family="${MONO}" font-size="15" fill="#7E7E7E" text-anchor="end" letter-spacing="2">${escXml(right)}</text>`;
 }
 
-/** Slim hairline index strip — replaces the old giant "321+" number. */
+/** Slim hairline index strip, replaces the old giant "321+" number. */
 function indexStrip(items, y = 486, x0 = 68, width = 544) {
   const colW = width / items.length;
   const cells = items.map((label, i) => {
@@ -330,7 +330,7 @@ ${footer(pathLabel, side === 'VALUES' ? 'APEX VALUE INDEX' : 'APEX UNIT INDEX')}
 }
 
 /* ------------------------------------------------------------------ */
-/* PER-PAGE LINK IMAGE — every non-unit route gets its own card        */
+/* PER-PAGE LINK IMAGE, every non-unit route gets its own card        */
 /* ------------------------------------------------------------------ */
 function fitTitle(text, maxWidth = 545) {
   const words = String(text || '').split(/\s+/).filter(Boolean);

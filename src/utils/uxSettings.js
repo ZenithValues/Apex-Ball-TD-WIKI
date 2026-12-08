@@ -22,18 +22,18 @@ export const UX_DEFAULTS = {
   headingStyle: 'editorial', // editorial | tight | wide | uppercase
   fontStyle: 'sans',         // Montserrat across all interfaces
   metalFinish: 'chrome',     // chrome | titanium | mercury | prismatic
-  glassOpacity: 0.75,        // surface opacity, 0.25–0.95
+  glassOpacity: 0.75,        // surface opacity, 0.25-0.95
   glassBlur: 12,             // desktop backdrop blur in pixels
   heroTint: 0.16,            // selected accent influence on hero
-  artTint: 0.96,             // theme-cutout tint opacity, 0–1
-  artBrightness: 1,          // theme-cutout brightness, 0.5–1.5
+  artTint: 0.96,             // theme-cutout tint opacity, 0-1
+  artBrightness: 1,          // theme-cutout brightness, 0.5-1.5
   smoothScroll: true,
   scrollEase: 1.4,           // PC-only Lenis glide: 0.6 (crisp) to 1.5 (long/soft)
   scrollScene: true,
   cursorGlow: 0.24,          // 0 to 0.85
   cursorGlowSize: 280,       // 140 to 460 px
   cursorGlowColor: '',       // '' = match accent, or custom #hex
-  animSpeed: 1,              // 0 = animations off; otherwise a speed multiplier (0.25–1.5)
+  animSpeed: 1,              // 0 = animations off; otherwise a speed multiplier (0.25-1.5)
   colorblind: 'none',        // none | protanopia | deuteranopia | tritanopia
   highContrast: false,
   accentLinks: false,        // subtle accent underline on interactive copy links

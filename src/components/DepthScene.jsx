@@ -1,5 +1,5 @@
 /**
- * DepthScene — a cluster of slow CSS-3D objects (rings, slab, orb) that gives a
+ * DepthScene, a cluster of slow CSS-3D objects (rings, slab, orb) that gives a
  * section real spatial depth. All motion is ambient, >9s, and runs through the
  * normal motion gates (disabled with data-motion="off" / anim-speed none).
  */

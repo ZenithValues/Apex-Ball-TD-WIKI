@@ -5,7 +5,7 @@ import { subscribeLiveStatus, getLiveStatus, SELF_PUBLISH_EVENT } from '../../ut
 import { useData } from '../../context/DataContext';
 import './SoftLockBanner.css';
 
-// Stale-form warning: three independent signals — a recent edit by someone
+// Stale-form warning: three independent signals, a recent edit by someone
 // else, this unit open in another tab, and a newer published database version.
 const RECENT_MS = 15 * 60 * 1000;
 
@@ -91,7 +91,7 @@ export default function SoftLockBanner({ slug, selfEmail }) {
       <div className="softlock-body">
         <strong>Heads up before you save</strong>
         {newVersion !== null && <span>The database moved to <b>v{newVersion}</b> while this form was open. Your changes may overwrite newer values.</span>}
-        {otherTabs > 0 && <span>This unit is open in <b>{otherTabs} other tab{otherTabs === 1 ? '' : 's'}</b> — editing both will overwrite each other.</span>}
+        {otherTabs > 0 && <span>This unit is open in <b>{otherTabs} other tab{otherTabs === 1 ? '' : 's'}</b>, editing both will overwrite each other.</span>}
         {recent && <span><b>{recent.name}</b> edited this unit about {recent.mins === 1 ? 'a minute' : `${recent.mins} minutes`} ago.</span>}
       </div>
       <div className="softlock-actions">

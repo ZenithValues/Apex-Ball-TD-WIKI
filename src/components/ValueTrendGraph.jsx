@@ -79,7 +79,7 @@ export default function ValueTrendGraph({ slug, currentValue, currentGems, curre
 
   const [history, setHistory] = useState([]);
   // REAL shared history: every editor's saves live in the KV database, so
-  // trends reflect the actual market — not just this one browser.
+  // trends reflect the actual market, not just this one browser.
   const [serverHistory, setServerHistory] = useState([]);
 
   useEffect(() => {
@@ -121,7 +121,7 @@ export default function ValueTrendGraph({ slug, currentValue, currentGems, curre
     return (
       <div className="vtg-empty">
         <span>📈</span>
-        <p>Not enough data yet. Every save records Value, Gems and Coins — switch metrics above once history builds up.</p>
+        <p>Not enough data yet. Every save records Value, Gems and Coins, switch metrics above once history builds up.</p>
       </div>
     );
   }

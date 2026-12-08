@@ -113,7 +113,7 @@ void main() {
   // =========================================================================
   // 3. 6 STRICTLY NON-OVERLAPPING SCULPTED SILK FOLDS (k = 0 .. 5)
   // Baseline spacing dv = 0.148; per-fold wave |w_k| <= 0.036 < 0.5 * dv.
-  // Therefore V_k(u) - V_{k+1}(u) >= 0.076 > 0 everywhere — ZERO OVERLAP!
+  // Therefore V_k(u) - V_{k+1}(u) >= 0.076 > 0 everywhere, ZERO OVERLAP!
   // =========================================================================
   for (int k = 0; k < 6; k++) {
     float fk = float(k);

@@ -1,4 +1,4 @@
-/* ACHIEVEMENT POPUP V2 — tier-colored glass slab + icon ring + sweep. */
+/* ACHIEVEMENT POPUP V2, tier-colored glass slab + icon ring + sweep. */
 .ach-pop-container {
   position: fixed; right: 18px; bottom: 18px; z-index: 980;
   display: flex; flex-direction: column-reverse; gap: 12px; pointer-events: none;

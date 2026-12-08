@@ -1,6 +1,6 @@
 import { Component } from 'react';
 
-// ERROR BOUNDARY — if any part of the UI crashes at render time, the site
+// ERROR BOUNDARY, if any part of the UI crashes at render time, the site
 // shows a calm recovery screen instead of a blank white page. Reload always
 // fixes a one-off crash; "back to home" clears any bad route state.
 
@@ -15,7 +15,7 @@ export default class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
-    // Keep a trace in the console for debugging — never crash the UI for it.
+    // Keep a trace in the console for debugging, never crash the UI for it.
     console.error('[APEX] UI crash caught by boundary:', error, info?.componentStack);
   }
 
@@ -28,7 +28,7 @@ export default class ErrorBoundary extends Component {
           <div style={{ fontSize: '36px', marginBottom: '8px' }}>💥</div>
           <h1 style={{ margin: '0 0 8px', fontSize: '22px' }}>Something went wrong</h1>
           <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '14px', margin: '0 0 6px' }}>
-            A part of the page crashed — the rest of the site is fine. Try reloading.
+            A part of the page crashed, the rest of the site is fine. Try reloading.
           </p>
           <p style={{ color: 'rgba(255,255,255,0.35)', fontSize: '12px', margin: '0 0 18px', fontFamily: 'var(--font)', wordBreak: 'break-word' }}>{message}</p>
           <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>

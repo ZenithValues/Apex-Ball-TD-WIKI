@@ -1,5 +1,5 @@
 // ============================================================================
-// INVENTORY MANAGER storage — per-IP saved unit collections.
+// INVENTORY MANAGER storage, per-IP saved unit collections.
 // Primary store: the shared APEX worker (/inventory, keyed server-side by the
 // caller's IP). Fallback: localStorage (per-browser) so the feature works even
 // when the worker endpoint is unreachable or not yet deployed. Writes go
@@ -56,7 +56,7 @@ export async function loadInventory() {
         return { items: data.items, storage: 'ip' };
       }
     }
-  } catch { /* offline — fall through */ }
+  } catch { /* offline, fall through */ }
   return readLocal();
 }
 

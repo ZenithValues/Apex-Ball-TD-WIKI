@@ -169,7 +169,7 @@
   font-size: 0.98rem;
   letter-spacing: -0.02em;
   color: var(--text);
-  /* One line only — long names collapse into an ellipsis (2026-11-12). */
+  /* One line only, long names collapse into an ellipsis (2026-11-12). */
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -230,4 +230,4 @@
 }
 
 /* DPS + $/DPS use the exact same .unit-card-stat widgets as Damage/Cooldown/
-   Range/Placement — no separate row, no divider, no extra styling. */
+   Range/Placement, no separate row, no divider, no extra styling. */

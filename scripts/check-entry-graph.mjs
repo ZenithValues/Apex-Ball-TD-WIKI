@@ -11,7 +11,7 @@ import { cwd } from 'node:process';
 const root = cwd();
 const htmlPath = join(root, 'dist', 'index.html');
 if (!existsSync(htmlPath)) {
-  console.error('ENTRY-GRAPH FAIL: dist/index.html missing — run `npm run build` first.');
+  console.error('ENTRY-GRAPH FAIL: dist/index.html missing, run `npm run build` first.');
   process.exit(1);
 }
 const html = readFileSync(htmlPath, 'utf8');
@@ -36,7 +36,7 @@ for (const rel of preloads) {
 const assetsDir = join(root, 'dist', 'assets');
 const assets = existsSync(assetsDir) ? readdirSync(assetsDir) : [];
 if (!assets.some((a) => /^(AdminHome|adminForms)-.*\.js$/.test(a))) {
-  console.warn('ENTRY-GRAPH WARN: no AdminHome/adminForms chunk in dist/assets — verify /admin manually.');
+  console.warn('ENTRY-GRAPH WARN: no AdminHome/adminForms chunk in dist/assets, verify /admin manually.');
 }
 
 if (failures.length) {

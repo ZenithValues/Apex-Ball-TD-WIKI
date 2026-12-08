@@ -1,6 +1,6 @@
-// BALLONOMICS — pure game logic (higher-or-lower value chain).
+// BALLONOMICS, pure game logic (higher-or-lower value chain).
 // The component owns rendering; everything deterministic lives here so it is
-// unit-testable. Values always come from the live values database — nothing
+// unit-testable. Values always come from the live values database, nothing
 // is invented.
 
 import { rngFromSeed, randInt } from './minigameRandom';
@@ -58,7 +58,7 @@ export function saveStats(storageKey, stats) {
   try {
     localStorage.setItem(storageKey, JSON.stringify(stats));
   } catch {
-    // storage may be blocked — the run still works, just not persisted
+    // storage may be blocked, the run still works, just not persisted
   }
 }
 
@@ -127,7 +127,7 @@ export function nextEndlessPair(pool, seed, streak, previous, difficulty = 'medi
 export function buildShareText({ dayKey, correct, total, streak }) {
   const blocks = Array.from({ length: total }, (_, i) => (i < correct ? '🟩' : i === correct ? '🟥' : '⬛')).join('');
   return [
-    `Ballonomics ${dayKey} — higher or lower`,
+    `Ballonomics ${dayKey}, higher or lower`,
     `${correct}/${total}`,
     blocks,
     `Streak: ${streak}`,

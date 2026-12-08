@@ -37,7 +37,7 @@ export default function RestorePublishButton({ onDone, className = '' }) {
         className="admin-restore-btn"
         onClick={restore}
         disabled={busy}
-        title="Undo the last publish — restores the previous saved database"
+        title="Undo the last publish, restores the previous saved database"
       >
         {busy ? 'Restoring…' : '↩︎ Undo last publish'}
       </button>

@@ -1,12 +1,15 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { BASE_UNITS } from '../../data/units';
 import { dailySeed, seededSample, seededShuffle, scoreStamp, claimAttempt } from '../../utils/minigameAntiCheat';
 import { awardTips } from '../../utils/tips';
 import { playSfx } from '../../utils/sfx';
 import UnitIcon from '../../components/UnitIcon';
+import PageIntro from '../../components/PageIntro';
+import '../../styles/site-panels.css';
 import './MemoryMatch.css';
 
-// MEMORY MATCH — daily: 16 unit-art pairs (32 cards), fresh shuffle every day.
+// MEMORY MATCH, daily: 16 unit-art pairs (32 cards), fresh shuffle every day.
 // One daily run; tips awarded (never endless). Anti-cheat: deterministic daily
 // seed + attempt claim + timing-checked score stamp.
 
@@ -73,43 +76,55 @@ export default function MemoryMatch() {
 
   return (
     <main className="page-shell mm-page">
-      <header className="mm-head">
-        <h1>Memory Match</h1>
-        <p className="mm-sub">16 unit-art pairs · fresh every day. Match them all in as few moves as you can.</p>
-        <div className="mm-stats">
-          <span>Moves <strong>{moves}</strong></span>
-          <span>Pairs <strong>{matched.length}</strong> / {PAIRS}</span>
-          {finished && <span className="mm-done-tag">Daily complete ✓</span>}
+      <PageIntro
+        eyebrow="Memory arcade"
+        title="Memory Match"
+        actions={<Link className="hero-btn secondary" to="/minigames">All minigames</Link>}
+      >
+        16 unit art pairs, fresh shuffle every day. Match them all in as few moves as you can.
+      </PageIntro>
+
+      <section className="apx-panel mm-vault">
+        <div className="apx-panel-head">
+          <div>
+            <div className="apx-kicker">Daily board</div>
+            <div className="apx-title"><span className="apx-dot" />Memory match · {TODAY}</div>
+          </div>
+          <div className="mm-stats">
+            <div className="apx-cell"><span className="apx-cell-label">Moves</span><span className="apx-cell-value">{moves}</span></div>
+            <div className="apx-cell accent"><span className="apx-cell-label">Pairs</span><span className="apx-cell-value">{matched.length}/{PAIRS}</span></div>
+            {finished && <span className="apx-pill" style={{ '--pill-glow': '#34d399' }}>Daily complete ✓</span>}
+          </div>
         </div>
-      </header>
 
-      <section className="mm-grid" aria-label="Memory board">
-        {deck.map((card, i) => {
-          const isUp = flipped.includes(i) || matched.includes(card.pair);
-          return (
-            <button
-              key={card.key}
-              type="button"
-              className={`mm-card ${isUp ? 'up' : ''} ${matched.includes(card.pair) ? 'matched' : ''}`}
-              onClick={() => flip(i)}
-              aria-label={isUp ? card.unit.name : 'Hidden card'}
-            >
-              {isUp ? (
-                <>
-                  <UnitIcon unit={card.unit} size={56} />
-                  <span className="mm-name">{card.unit.name}</span>
-                </>
-              ) : (
-                <span className="mm-back">?</span>
-              )}
-            </button>
-          );
-        })}
+        <div className="mm-grid" aria-label="Memory board">
+          {deck.map((card, i) => {
+            const isUp = flipped.includes(i) || matched.includes(card.pair);
+            return (
+              <button
+                key={card.key}
+                type="button"
+                className={`mm-card ${isUp ? 'up' : ''} ${matched.includes(card.pair) ? 'matched' : ''}`}
+                onClick={() => flip(i)}
+                aria-label={isUp ? card.unit.name : 'Hidden card'}
+              >
+                {isUp ? (
+                  <>
+                    <UnitIcon unit={card.unit} size={56} />
+                    <span className="mm-name">{card.unit.name}</span>
+                  </>
+                ) : (
+                  <span className="mm-back">?</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {finished && (
+          <p className="mm-notice">Daily board complete, tips awarded. Come back tomorrow for a new shuffle.</p>
+        )}
       </section>
-
-      {finished && (
-        <p className="mm-notice">Daily board complete — tips awarded. Come back tomorrow for a new shuffle!</p>
-      )}
     </main>
   );
 }

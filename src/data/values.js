@@ -7,7 +7,7 @@ import { defaultValuesFor } from '../utils/valueRules';
 import { isSpecialBaseValue } from '../utils/formatNumber';
 import staticOverridesJson from './overrides/staticOverrides.json';
 
-// VALUES DATABASE — market data for the Values pages and Trade Calculator.
+// VALUES DATABASE, market data for the Values pages and Trade Calculator.
 // tradeValue is always DERIVED via computeTradeValue(); never hand-entered.
 // GENERATED_VALUE_OVERRIDES holds placeholder 1s from the stat sheet; real
 // market data goes in VALUE_OVERRIDES or the live KV bundle (both win).
@@ -48,7 +48,7 @@ function withComputedValue(entry) {
   const specialGems = isSpecialBaseValue(data.gems);
   const specialCoins = isSpecialBaseValue(data.coins);
   const tradeValue = specialValue ? null : computeTradeValue(rawBase, data.demand, data.scarcity);
-  // Gems/Coins aren't in the source stat sheet yet (all N/A) — default to the
+  // Gems/Coins aren't in the source stat sheet yet (all N/A), default to the
   // same placeholder of 1 unless a real value or special marker has been set.
   const rawGems = data.gems ?? 1;
   const rawCoins = data.coins ?? 1;
@@ -78,7 +78,7 @@ export function getUnitValueBySlug(slug) {
   return UNIT_VALUES.find((u) => u.slug === slug);
 }
 
-// SHARED VALUE INDEX — single source of truth for anything that has (or will
+// SHARED VALUE INDEX, single source of truth for anything that has (or will
 // have) a market value: units + items today, more categories later. This is
 // what the Trade Calculator (and anything else that needs to "pick an item
 // with a value") should read from, so a value/demand/scarcity update here

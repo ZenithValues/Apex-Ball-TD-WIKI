@@ -1,5 +1,5 @@
 // ============================================================================
-// STRICT SUITE — MINIGAME ANTI-CHEAT (operator item 23) + BALLIONAIRE
+// STRICT SUITE, MINIGAME ANTI-CHEAT (operator item 23) + BALLIONAIRE
 // question generator (operator item 26).
 // ============================================================================
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -54,7 +54,7 @@ describe('seededShuffle / seededSample', () => {
   });
 });
 
-describe('score stamps — tamper evidence + timing floors', () => {
+describe('score stamps, tamper evidence + timing floors', () => {
   const good = [{ ms: 900, correct: true }, { ms: 1200, correct: false }, { ms: 700, correct: true }];
 
   it('accepts honest answer logs', () => {
@@ -81,7 +81,7 @@ describe('score stamps — tamper evidence + timing floors', () => {
   });
 });
 
-describe('replay protection — one scored attempt per game/day', () => {
+describe('replay protection, one scored attempt per game/day', () => {
   let store;
   beforeEach(() => {
     store = new Map();

@@ -98,7 +98,7 @@ html[data-bg-gradient="horizon"] .holo-vignette {
 @media (max-width: 900px) {
   /* Only the heavy particle/scanline layers are disabled on small screens.
      The CRT texture has no mix-blend-mode and is a single compositor-friendly
-     transform, so it stays active — mobile and tablet otherwise had ZERO
+     transform, so it stays active, mobile and tablet otherwise had ZERO
      running animations after their intro effects finished ("animations only
      work on desktop"). */
   .holo-scanline,

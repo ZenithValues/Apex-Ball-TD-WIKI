@@ -68,7 +68,7 @@ export default function Balling() {
   const [mode, setMode] = useState('daily');
   const [timeState, setTimeState] = useState({ status: 'loading' });
   const [dayKey, setDayKey] = useState(null);
-  const [countdown, setCountdown] = useState('—');
+  const [countdown, setCountdown] = useState('·');
   const userSeed = useMemo(() => getUserSeed(USER_SEED_KEY), []);
 
   const pool = useMemo(() => eligiblePool(allValueEntries), [allValueEntries]);
@@ -197,11 +197,11 @@ export default function Balling() {
 
   function usePixelHint() {
     if (!answer || finished) return;
-    if (!spendHint()) { setMessage('No hints left — win dailies to earn more.'); return; }
+    if (!spendHint()) { setMessage('No hints left, win dailies to earn more.'); return; }
     setHints(hintBalance());
     const next = Math.min(stageIndex + 1, PIXEL_STAGES.length - 1);
     setStageIndex(next);
-    setMessage(`Hint used — revealed more pixels (${PIXEL_STAGES[next]}px).`);
+    setMessage(`Hint used, revealed more pixels (${PIXEL_STAGES[next]}px).`);
   }
 
   function submitGuess(event) {
@@ -259,7 +259,7 @@ export default function Balling() {
       }
       incrementStat('balling_solved', 1);
       if (stageIndex === 0) incrementStat('balling_pixel_perfect', 1);
-      setMessage(`Spotted it at ${PIXEL_STAGES[stageIndex] || 'full'}px — ${stagePoints(stageIndex)} points.`);
+      setMessage(`Spotted it at ${PIXEL_STAGES[stageIndex] || 'full'}px, ${stagePoints(stageIndex)} points.`);
       clearGuess();
       return;
     }
@@ -275,7 +275,7 @@ export default function Balling() {
         setQuick({ ...quick, lost: true, guesses });
         setQuickChain(0);
       }
-      setMessage(`Out of pixels — it was ${answer.name}.`);
+      setMessage(`Out of pixels, it was ${answer.name}.`);
     } else {
       setStageIndex(afterWrong.stageIndex);
       if (mode === 'daily') {
@@ -287,7 +287,7 @@ export default function Balling() {
       }
       const pxNow = PIXEL_STAGES[afterWrong.stageIndex];
       const remaining = allowed - wrongCount - 1;
-      setMessage(`Not ${match.name} — sharpening to ${pxNow}px. ${remaining} ${remaining === 1 ? 'guess' : 'guesses'} left.`);
+      setMessage(`Not ${match.name}, sharpening to ${pxNow}px. ${remaining} ${remaining === 1 ? 'guess' : 'guesses'} left.`);
     }
     clearGuess();
   }
@@ -386,7 +386,7 @@ export default function Balling() {
             <div className="ball-result-name">{daily.solved ? answer?.name : 'Missed It'}</div>
             <div className="ball-result-sub">
               {daily.solved
-                ? `Solved at ${PIXEL_STAGES[daily.stageIndex] || 'full'}px — ${stagePoints(daily.stageIndex)} points · streak ${stats.currentStreak}`
+                ? `Solved at ${PIXEL_STAGES[daily.stageIndex] || 'full'}px, ${stagePoints(daily.stageIndex)} points · streak ${stats.currentStreak}`
                 : `It was ${answer?.name}. Streak reset.`}
             </div>
             <div className="ball-actions-row">
@@ -398,7 +398,7 @@ export default function Balling() {
 
         {mode === 'quick' && !quick && (
           <div className="ball-result">
-            <div className="ball-result-sub">Random units, one after another — build a solve streak.</div>
+            <div className="ball-result-sub">Random units, one after another, build a solve streak.</div>
             <button type="button" className="ball-again" onClick={startQuick}>Start</button>
           </div>
         )}
@@ -406,7 +406,7 @@ export default function Balling() {
         {mode === 'quick' && quick && quick.solved && (
           <div className="ball-result">
             <div className="ball-result-name">{answer?.name}</div>
-            <div className="ball-result-sub">Solved at {PIXEL_STAGES[stageIndex] || 'full'}px — {stagePoints(stageIndex)} points · chain {quickChain}</div>
+            <div className="ball-result-sub">Solved at {PIXEL_STAGES[stageIndex] || 'full'}px, {stagePoints(stageIndex)} points · chain {quickChain}</div>
             <button type="button" className="ball-again" onClick={nextQuick}>Next Ball →</button>
           </div>
         )}

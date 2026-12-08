@@ -3,7 +3,7 @@
 // Vite-style extensionless imports ("./taxonomy") that plain Node cannot
 // resolve. esbuild ships with the project's toolchain, so each heavy script
 // is bundled to a temporary file (node_modules/.apex-scripts/) and then
-// executed — no extra dev dependencies, and the exact same data the app
+// executed, no extra dev dependencies, and the exact same data the app
 // renders is what gets pre-rendered.
 
 import { build } from 'esbuild';
@@ -30,7 +30,7 @@ export async function runBundled(entryName, { external = [] } = {}) {
   });
 
   // The bundled file lives inside node_modules/, so scripts cannot derive the
-  // project root from their own location — hand it over explicitly.
+  // project root from their own location, hand it over explicitly.
   process.env.APEX_PROJECT_ROOT = ROOT;
   await import(pathToFileURL(outfile).href);
 }

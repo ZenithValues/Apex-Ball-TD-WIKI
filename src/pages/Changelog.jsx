@@ -6,7 +6,7 @@ import './Changelog.css';
 import KineticText from '../components/KineticText';
 
 // ============================================================================
-// Changelog — "What's new on APEX". Merges live team update logs from the
+// Changelog, "What's new on APEX". Merges live team update logs from the
 // worker with any bundled entries, newest first.
 // ============================================================================
 
@@ -45,7 +45,7 @@ export default function Changelog() {
         <p className="crumb">APEX / CHANGELOG</p>
         <KineticText as="h1" text="What's new on APEX" />
         <p className="changelog-sub">
-          Non-technical site updates, new features, visual polish, and fixes — newest first.
+          Non-technical site updates, new features, visual polish, and fixes, newest first.
           Daily market value adjustments live on the Values pages.
         </p>
       </motion.section>

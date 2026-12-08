@@ -20,7 +20,7 @@ import {
 import PageShell from '../components/PageShell';
 import KineticText from '../components/KineticText';
 import DepthScene from '../components/DepthScene';
-import SectionPalettes from '../components/SectionPalettes';
+import ShopPanel from '../components/ShopPanel';
 import { useData } from '../context/DataContext';
 import UnitValueCard from '../components/UnitValueCard';
 import { formatCompactNumber } from '../utils/formatNumber';
@@ -89,7 +89,7 @@ const PRESET_CATEGORIES = [
 const SECTION_TABS = [
   { id: 'colors', label: '🎨 Colors & Palette' },
   { id: 'surfaces', label: '🖼️ Surfaces & Chrome' },
-  { id: 'palettes', label: '🎯 Section Palettes' },
+  { id: 'shop', label: '🛍️ Rewards Shop' },
   { id: 'motion', label: '✨ Motion & FX' },
   { id: 'access', label: '♿ Accessibility' },
   { id: 'advanced', label: '🏆 Rewards & FX' },
@@ -273,7 +273,7 @@ export default function ThemeStudio() {
       effects: { ...prev.effects },
       rewards: { ...prev.rewards },
       custom: { ...prev.custom },
-    }), `Applied "${preset.name}" — sliders kept.`);
+    }), `Applied "${preset.name}", sliders kept.`);
   }
 
   function handleQuickAccent(hex) {
@@ -350,12 +350,12 @@ export default function ThemeStudio() {
 
   function handleRewardMode(mode) {
     if (!isRewardAllowed(mode.id, rewardUnlocks)) {
-      showStatus(mode.adminOnly ? '🎩 APEX Team is for team admins.' : `🔒 Locked — ${mode.category} set incomplete.`);
+      showStatus(mode.adminOnly ? '🎩 APEX Team is for team admins.' : `🔒 Locked, ${mode.category} set incomplete.`);
       return;
     }
     commitTheme(
       (prev) => ({ ...prev, rewards: { ...prev.rewards, mode: mode.id, color: mode.color || prev.rewards.color } }),
-      mode.id === 'none' ? 'Reward theme off.' : `${mode.icon} ${mode.label} active — customize below.`
+      mode.id === 'none' ? 'Reward theme off.' : `${mode.icon} ${mode.label} active, customize below.`
     );
   }
 
@@ -550,7 +550,7 @@ export default function ThemeStudio() {
       ...DEFAULT_THEME,
       effects: { ...prev.effects },
       rewards: { ...prev.rewards },
-    }), '✓ Reset colors to Apex Classic — personal sliders kept.');
+    }), '✓ Reset colors to Apex Classic, personal sliders kept.');
   }
 
   function handleResetUX() {
@@ -592,11 +592,11 @@ export default function ThemeStudio() {
       <section className="ts-hero">
         <DepthScene className="ts-hero-depth" />
         <div className="ts-hero-copy">
-          <p className="ts-kicker">APPEARANCE LAB — STUDIO PRO</p>
+          <p className="ts-kicker">APPEARANCE LAB, STUDIO PRO</p>
           <h1 className="ts-hero-title"><KineticText text={'Theme\neditor.'} /></h1>
           <p className="ts-sub">
             Sculpt colors, top bar style, glass materials, backdrop patterns, cursor aura,
-            motion physics, and personal vault themes — all live sitewide.
+            motion physics, and personal vault themes, all live sitewide.
           </p>
           <div className="ts-hero-toolbar">
             <button type="button" className="ts-tool-btn" onClick={handleUndo} disabled={historyIdx <= 0} title="Undo last change">
@@ -658,9 +658,9 @@ export default function ThemeStudio() {
         <div className="theme-studio-grid">
           {/* LEFT: CONTROLS */}
           <div className="theme-studio-controls" data-section={activeSection}>
-            {/* ---- SECTION: PER-SECTION PALETTES (V2) ---- */}
-            <div className="theme-section-card theme-section-palettes">
-              <SectionPalettes />
+            {/* ---- SECTION: REWARDS SHOP (tips, cosmetics) ---- */}
+            <div className="theme-section-card theme-section-shop">
+              <ShopPanel />
             </div>
             {/* ---- SECTION 01: COLORS & PALETTE ---- */}
             <div className="theme-section-card theme-section-colors">
@@ -1099,7 +1099,7 @@ export default function ThemeStudio() {
                 <div className="theme-slider-item">
                   <div className="theme-slider-head"><span>PC Smooth Scrolling</span><strong>{uxSettings.smoothScroll !== false ? 'ON' : 'OFF'}</strong></div>
                   <button type="button" className={uxSettings.smoothScroll !== false ? 'preset-chip active' : 'preset-chip'} onClick={() => updateUX('smoothScroll', uxSettings.smoothScroll === false)}> {uxSettings.smoothScroll !== false ? 'Enabled' : 'Disabled'} </button>
-                  <p className="theme-card-hint">Mouse and trackpad only. Touch, reduced motion and animations-off always stay native — no scroll-jacking.</p>
+                  <p className="theme-card-hint">Mouse and trackpad only. Touch, reduced motion and animations-off always stay native, no scroll-jacking.</p>
                 </div>
                 <div className="theme-slider-item">
                   <div className="theme-slider-head"><span>PC Scroll Ease</span><strong>{Number(uxSettings.scrollEase ?? 1).toFixed(1)}×</strong></div>
@@ -1240,7 +1240,7 @@ export default function ThemeStudio() {
 
             <div className="theme-section-card theme-section-advanced">
               <h2><KineticText text="Reward effects" step={0.06} /></h2>
-              <p className="theme-card-hint">Special looks earned by completing achievement sets — still fully customizable. Team admins unlock everything.</p>
+              <p className="theme-card-hint">Special looks earned by completing achievement sets, still fully customizable. Team admins unlock everything.</p>
               <div className="theme-presets-grid">
                 {REWARD_MODES.map((mode) => {
                   const allowed = isRewardAllowed(mode.id, rewardUnlocks);
@@ -1343,7 +1343,7 @@ export default function ThemeStudio() {
                             style={{ width: 90, padding: '5px 9px', border: '1px solid var(--border)', borderRadius: 8, background: 'var(--bg-elevated)', color: 'var(--text)', fontSize: '0.85rem' }}
                           />
                         </div>
-                        <p className="theme-card-hint" style={{ margin: '6px 0 0' }}>Pick or type any emoji — particles get painted in your Reward Color.</p>
+                        <p className="theme-card-hint" style={{ margin: '6px 0 0' }}>Pick or type any emoji, particles get painted in your Reward Color.</p>
                       </div>
                     )}
                   </div>
@@ -1477,7 +1477,7 @@ export default function ThemeStudio() {
                   ))}
                 </div>
               </div>
-              <p className="theme-card-hint">Real components with your theme applied — updates as you tweak.</p>
+              <p className="theme-card-hint">Real components with your theme applied, updates as you tweak.</p>
 
               <div className="live-preview-box">
                 {previewMode === 'showcase' && (

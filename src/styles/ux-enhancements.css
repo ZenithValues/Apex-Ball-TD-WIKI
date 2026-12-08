@@ -1,5 +1,5 @@
 /* ============================================================
-   BACKGROUND PATTERNS — grid, dots, lines, crosshair, hex, circuit, noise
+   BACKGROUND PATTERNS, grid, dots, lines, crosshair, hex, circuit, noise
    Painted on the .holo-bg layer (the fixed backdrop that covers the
    page). Subtle architectural opacity so pure #000000 remains dominant.
    ============================================================ */
@@ -190,7 +190,7 @@ button,
 }
 
 /* ============================================================
-   COLORBLIND MODE — remaps EVERY status color sitewide
+   COLORBLIND MODE, remaps EVERY status color sitewide
    ============================================================ */
 [data-colorblind="protanopia"] {
   --c-success: #0077bb !important;
@@ -290,7 +290,7 @@ button,
 
 
 /* ============================================================
-   FOCUS INDICATORS (Accessibility — preserve element border-radius!)
+   FOCUS INDICATORS (Accessibility, preserve element border-radius!)
    ============================================================ */
 :focus-visible {
   outline: 2px solid var(--accent, var(--c-info));
@@ -402,7 +402,7 @@ textarea,
   transform: scale(0.97);
 }
 
-/* Undo last publish — admin only. */
+/* Undo last publish, admin only. */
 .admin-restore-wrap { display: inline-flex; align-items: center; gap: 8px; }
 .admin-restore-btn {
   cursor: pointer; font-family: inherit; font-size: 11px; font-weight: 800;

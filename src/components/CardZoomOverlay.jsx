@@ -6,7 +6,7 @@ import UnitIcon from './UnitIcon';
 import './CardZoomOverlay.css';
 
 /**
- * CardZoomOverlay — shows a zoomed unit card with 5% watermark on hover/click
+ * CardZoomOverlay, shows a zoomed unit card with 5% watermark on hover/click
  */
 export default function CardZoomOverlay({ unit, children }) {
   const [show, setShow] = useState(false);

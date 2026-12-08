@@ -6,7 +6,7 @@ import { compressImage } from '../../utils/adminSafety';
 import Dropdown from '../Dropdown';
 import { UNIT_TAGS } from '../../utils/originTag';
 
-// CREATE UNIT — a dedicated admin page for WIKI editors to add REAL units to
+// CREATE UNIT, a dedicated admin page for WIKI editors to add REAL units to
 // the site. This is not a "custom unit" concept: a created unit behaves
 // exactly like a built-in one (wiki page, shiny variant, values entry,
 // search, tier lists). After creation you land in the WIKI editor to fill
@@ -55,7 +55,7 @@ export default function CreateUnitPage({ session, onCreate, saving, existingSlug
       return;
     }
     if (slugClash) {
-      setError(`A unit called "${cleanName}" already exists — edit it in the WIKI editor instead.`);
+      setError(`A unit called "${cleanName}" already exists, edit it in the WIKI editor instead.`);
       return;
     }
     if (!session?.user?.id) {
@@ -114,7 +114,7 @@ export default function CreateUnitPage({ session, onCreate, saving, existingSlug
       <p className="admin-kicker">New unit</p>
       <h2>✨ Create a Unit</h2>
       <p className="admin-muted">
-        Adds a real unit to the site — it gets its own WIKI page, a shiny variant, a Values entry and
+        Adds a real unit to the site, it gets its own WIKI page, a shiny variant, a Values entry and
         shows up in search, exactly like the built-in units. After creating it, you land in the WIKI
         editor to fill in its stat sheet.
       </p>
@@ -130,7 +130,7 @@ function UnitFormFields({ name, setName, rarity, setRarity, type, setType, categ
       <label className="admin-field">
         <span>Ball Name</span>
         <input className="admin-text-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ball" required />
-        {slug && <small className="admin-field-hint">Page: /wiki/units/{rarity}/{slug}{slugClash ? ' — ⚠️ already exists!' : ''}</small>}
+        {slug && <small className="admin-field-hint">Page: /wiki/units/{rarity}/{slug}{slugClash ? ', ⚠️ already exists!' : ''}</small>}
       </label>
       <div className="admin-field">
         <span>Rarity</span>
@@ -157,7 +157,7 @@ function UnitFormFields({ name, setName, rarity, setRarity, type, setType, categ
           🖼️ Unit Image (optional)
           <input type="file" accept="image/*" onChange={(e) => handleImage(e.target.files?.[0])} />
         </label>
-        {imageFile && <small className="admin-field-hint">{imageFile.name} ready — auto-compressed before upload.</small>}
+        {imageFile && <small className="admin-field-hint">{imageFile.name} ready, auto-compressed before upload.</small>}
       </div>
       <div className="admin-field full">
         <button type="submit" className="filled" disabled={working}>

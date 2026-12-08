@@ -1,5 +1,5 @@
 /**
- * Advanced Search — filters by rarity, value range, demand, scarcity, type
+ * Advanced Search, filters by rarity, value range, demand, scarcity, type
  */
 
 export function advancedFilter(units, filters) {

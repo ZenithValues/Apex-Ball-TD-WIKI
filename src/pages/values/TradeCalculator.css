@@ -1,4 +1,4 @@
-/* TradeCalculator.css — Modern 2026 Split Trade Arena */
+/* TradeCalculator.css, Modern 2026 Split Trade Arena */
 .calc-page-head {
   position: relative;
   display: flex;
@@ -711,7 +711,7 @@
   color: var(--accent-inverse, #06080f);
 }
 
-/* ---- Currency Amount Modal (.cam-*) — Portaled to document.body ------- */
+/* ---- Currency Amount Modal (.cam-*), Portaled to document.body ------- */
 .cam-overlay {
   position: fixed;
   inset: 0;

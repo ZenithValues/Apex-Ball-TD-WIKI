@@ -13,7 +13,7 @@
   --danger: var(--c-danger);
   --success: #34d399;
 
-  /* Status colors used across the whole UI — remapped by the colorblind and
+  /* Status colors used across the whole UI, remapped by the colorblind and
      high-contrast accessibility modes. Keep in sync with ux-enhancements.css. */
   --c-success: #34d399;
   --c-danger: #f87171;
@@ -518,7 +518,7 @@ html[data-anim-speed="none"] .skeleton::after { animation: none; }
 }
 
 /* SHINY CARDS (2026-11-12 rev 2)
-   Every shiny card is tinted with ITS OWN rarity colour — only shiny Omegas
+   Every shiny card is tinted with ITS OWN rarity colour, only shiny Omegas
    keep the reserved magenta. On top of the tint they get three restrained
    effects so a shiny is obvious without shouting:
      1. an animated gradient stripe along the top edge,
@@ -689,7 +689,7 @@ html[data-anim-speed="none"] .card-shiny-fx::before { opacity: 0; }
 }
 
 /* ============================================================================
-   Stat term tooltips — redesigned hover/focus cards
+   Stat term tooltips, redesigned hover/focus cards
    Heading + body + accent arrow, one opaque surface. No glossary page, no
    click-to-pin popover: hover or keyboard focus only.
    ========================================================================== */
@@ -756,7 +756,7 @@ html[data-anim-speed="none"] .card-shiny-fx::before { opacity: 0; }
   display: flex;
   flex-direction: column;
   gap: 6px;
-  /* One solid, opaque surface — no backdrop-filter, so it paints identically
+  /* One solid, opaque surface, no backdrop-filter, so it paints identically
      in Chromium, Firefox and Safari and never flashes white on first hover. */
   background: linear-gradient(158deg, #20202e 0%, #0a0a11 70%);
   border: 1px solid color-mix(in srgb, var(--tip-accent) 40%, rgba(255, 255, 255, 0.13));
@@ -956,7 +956,7 @@ html[data-anim-speed="none"] .term-tip-pop-fixed { animation: none; }
   border: 1px solid;
 }
 
-/* Shiny toggle — segmented Base ↔ Shiny switch on unit pages */
+/* Shiny toggle, segmented Base ↔ Shiny switch on unit pages */
 .shiny-toggle {
   display: inline-flex;
   align-items: center;

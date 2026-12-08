@@ -291,7 +291,7 @@
 .sms-td-num { min-width: 148px; }
 .sms-td-chip { min-width: 118px; }
 
-/* min – max pair */
+/* min, max pair */
 .sms-pair {
   display: flex;
   align-items: center;

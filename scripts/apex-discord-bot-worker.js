@@ -1,5 +1,5 @@
 // ============================================================================
-// APEX DISCORD BOT WORKER (2026-12-07) — ALWAYS-ON Apex Assistant.
+// APEX DISCORD BOT WORKER (2026-12-07), ALWAYS-ON Apex Assistant.
 //   * Discord Interactions endpoint (slash commands), Ed25519 signature check
 //   * /value <unit>      -> live values from the APEX DB worker (WIKI API)
 //   * /verify            -> automatic TRADE VERIFICATION sessions (both sides
@@ -13,7 +13,7 @@
 //   DISCORD_PUBLIC_KEY, DISCORD_APP_ID, DISCORD_BOT_TOKEN,
 //   APEX_DB_URL (default https://apex-db.apexballtd-admin.workers.dev)
 // Never commit tokens/keys. The bot NEVER shuts down: it is a pure HTTP
-// worker — every request is served cold or warm, always online.
+// worker, every request is served cold or warm, always online.
 // ============================================================================
 
 const APEX_DB = 'https://apex-db.apexballtd-admin.workers.dev';
@@ -135,7 +135,7 @@ async function handleInteraction(body, env) {
       const vres = await fetch(`${APEX_DB}/api/wiki/values/${encodeURIComponent(top.slug)}`);
       const v = await vres.json();
       return simpleReply(
-        `**${v.name || top.title}** (${v.rarity || '?'})\nValue: ${fmt(v.value)} · Demand: ${v.demand || '—'} · Scarcity: ${v.scarcity || '—'}${v.live ? '\n_(live values)_' : ''}`
+        `**${v.name || top.title}** (${v.rarity || '?'})\nValue: ${fmt(v.value)} · Demand: ${v.demand || '·'} · Scarcity: ${v.scarcity || '·'}${v.live ? '\n_(live values)_' : ''}`
       );
     }
 
@@ -152,7 +152,7 @@ async function handleInteraction(body, env) {
         `Side A total: ${fmt(verdict.totals.sideA)} · Side B total: ${fmt(verdict.totals.sideB)}\n` +
         `Verdict: **${verdict.wfl}** (Δ ${verdict.deltaPct}%)\n` +
         (verdict.unknownItems ? `⚠ ${verdict.unknownItems} item(s) had no listed value.\n` : '') +
-        `_Automatic verification — always on._`
+        `_Automatic verification, always on._`
       );
     }
 
@@ -177,7 +177,7 @@ function slugify(s) {
 
 function fmt(v) {
   const n = Number(v);
-  if (!Number.isFinite(n)) return '—';
+  if (!Number.isFinite(n)) return '·';
   if (n >= 1e9) return `${Math.round(n / 1e8) / 10}B`;
   if (n >= 1e6) return `${Math.round(n / 1e5) / 10}M`;
   if (n >= 1e3) return `${Math.round(n / 1e2) / 10}k`;
@@ -205,6 +205,6 @@ export default {
       return new Response(JSON.stringify(reply), { headers: { 'Content-Type': 'application/json' } });
     }
 
-    return new Response('apex discord bot — always online', { status: 200 });
+    return new Response('apex discord bot, always online', { status: 200 });
   },
 };

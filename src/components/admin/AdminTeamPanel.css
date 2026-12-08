@@ -60,3 +60,13 @@
 .admin-team-edit input { width: 130px; }
 .admin-team-edit select { width: 92px; }
 @media (max-width: 820px) { .admin-team-create { grid-template-columns: 1fr 1fr; } }
+
+/* Roles matrix table (all 10 roles, live permissions) */
+.admin-roles-matrix { margin-top: 18px; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--border, #1f1f28); background: var(--bg-elevated, #0c0c11); }
+.admin-roles-matrix h3 { margin: 0 0 6px; font-size: 0.95rem; letter-spacing: -0.01em; }
+.admin-roles-matrix-note { margin: 0 0 12px; color: var(--text-dim, #a1a1aa); font-size: 0.78rem; }
+.admin-roles-matrix-scroll { overflow-x: auto; }
+.admin-roles-matrix table { border-collapse: collapse; width: 100%; min-width: 640px; }
+.admin-roles-matrix th, .admin-roles-matrix td { padding: 8px 10px; text-align: center; border-bottom: 1px solid var(--border, #1f1f28); font-size: 0.78rem; }
+.admin-roles-matrix th:first-child, .admin-roles-matrix td:first-child { text-align: left; font-weight: 800; white-space: nowrap; }
+.admin-roles-matrix th { font-family: var(--font-mono, monospace); font-size: 0.62rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-faint, #72727e); }

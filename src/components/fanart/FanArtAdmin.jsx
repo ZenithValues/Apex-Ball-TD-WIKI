@@ -19,7 +19,7 @@ export default function FanArtAdmin({ onChange }) {
     try {
       const response = await fetch(`${APEX_KV_URL}/fanart`, { headers: getAdminHeaders(), cache: 'no-store' }).catch(() => null);
       if (!response || !response.ok) {
-        setMessage('Failed to load entries — the FanArt database is unreachable.');
+        setMessage('Failed to load entries, the FanArt database is unreachable.');
         setPendingEntries([]);
       } else {
         const all = await response.json();

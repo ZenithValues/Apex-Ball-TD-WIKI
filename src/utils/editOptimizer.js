@@ -8,7 +8,7 @@
 // Background sync: a tiny scheduler flushes every outbox (publish, inventory)
 // when the browser regains connectivity, when the worker's quota window rolls
 // over (§1.3.4 signature clears), and on a light interval. Offline and
-// limit-reached edits are never lost — they ride the outbox.
+// limit-reached edits are never lost, they ride the outbox.
 // ============================================================================
 
 import { enqueuePublish } from './publishOutbox';
@@ -38,7 +38,7 @@ export function applyPatch(base, patch) {
 }
 
 /**
- * Enqueue one EDIT as a delta — the single-edit path. When `before` is given,
+ * Enqueue one EDIT as a delta, the single-edit path. When `before` is given,
  * only the changed fields are queued (KV/D1 weight = changed fields, not the
  * whole row). Falls back to a full row when `before` is missing.
  */
@@ -54,7 +54,7 @@ export function enqueueEdit({ section, slug, before = null, after = null, patch 
 }
 
 /**
- * Merge many queued rows for one section into a single payload — one write
+ * Merge many queued rows for one section into a single payload, one write
  * per section per flush (batch optimization).
  */
 export function mergeSectionWrites(entries) {

@@ -1,4 +1,4 @@
-// Ball Knowledge — pure time/date helpers, extracted from the component so
+// Ball Knowledge, pure time/date helpers, extracted from the component so
 // they're unit-testable. All the daily-puzzle + reset-math lives here.
 
 export const EST_OFFSET_MS = 5 * 60 * 60 * 1000;
@@ -37,7 +37,7 @@ export function isNightmareMode(modeConfig) {
 
 /**
  * Next reset timestamp (ms) for the given mode. Nightmare (3-day cycle) uses
- * the reset-adjusted day (getDailyKey), NOT the raw calendar day — the raw
+ * the reset-adjusted day (getDailyKey), NOT the raw calendar day, the raw
  * day made the timer jump at EST midnight.
  */
 export function nextResetMs(nowMs, modeConfig) {

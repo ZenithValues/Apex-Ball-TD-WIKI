@@ -4,7 +4,7 @@ import { uploadContentImage } from '../../utils/adminImage';
 import { compressImage } from '../../utils/adminSafety';
 import { AdminImageDrop } from './AdminParts';
 
-// Create a REAL map — appears on /wiki/maps and the Maps editor like built-ins.
+// Create a REAL map, appears on /wiki/maps and the Maps editor like built-ins.
 export default function CreateMapForm({ session, onCreate, saving, existingSlugs }) {
   const [name, setName] = useState('');
   const [difficulty, setDifficulty] = useState('Normal');
@@ -37,7 +37,7 @@ export default function CreateMapForm({ session, onCreate, saving, existingSlugs
       <label className="admin-field">
         <span>Map Name</span>
         <input className="admin-text-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Frozen Wasteland" required />
-        {slug && <small className="admin-field-hint">Page slug: {slug}{clash ? ' — ⚠️ already exists!' : ''}</small>}
+        {slug && <small className="admin-field-hint">Page slug: {slug}{clash ? ', ⚠️ already exists!' : ''}</small>}
       </label>
       <label className="admin-field">
         <span>Difficulty</span>

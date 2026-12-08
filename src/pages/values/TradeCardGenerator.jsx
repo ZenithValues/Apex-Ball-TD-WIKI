@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { ALL_UNITS } from '../../data/units';
 import { CARD_THEMES, FRAME_STYLES, drawTradeCard, exportCardPng } from '../../utils/tradeCard';
 import { playSfx } from '../../utils/sfx';
+import PageIntro from '../../components/PageIntro';
+import '../../styles/site-panels.css';
 import './TradeCardGenerator.css';
 
-// TRADING CARD GENERATOR — fully customizable: theme colors, frame design,
+// TRADING CARD GENERATOR, fully customizable: theme colors, frame design,
 // unit art (auto from the roster), and free text blocks like "LF x" / "NLF x".
-// Export PNG. Foil finish is a Cosmetic Shop unlock.
+// Export PNG. Foil finish is a Rewards Shop unlock.
 
 export default function TradeCardGenerator() {
   const canvasRef = useRef(null);
@@ -77,38 +79,64 @@ export default function TradeCardGenerator() {
 
   return (
     <main className="page-shell tcg-page">
-      <header>
-        <h1>Trading Card Generator</h1>
-        <p className="tcg-sub">Colors, frame, unit art, custom text — export a PNG and post it anywhere.</p>
-      </header>
+      <PageIntro
+        eyebrow="Trading card studio"
+        title="Trading Card Generator"
+        actions={(
+          <>
+            <button type="button" className="hero-btn primary" onClick={download}>Download PNG</button>
+            <button type="button" className="hero-btn secondary" onClick={() => setFoil((f) => !f)}>
+              Foil {foil ? 'on' : 'off'}
+            </button>
+          </>
+        )}
+      >
+        Colors, frame, unit art and custom text lines. Export a PNG and post it anywhere. Foil finish is a Rewards Shop unlock.
+      </PageIntro>
 
       <div className="tcg-layout">
-        <section className="card tcg-controls">
-          <label>Theme
-            <select value={themeKey} onChange={(e) => setThemeKey(e.target.value)}>
-              {Object.entries(CARD_THEMES).map(([k, v]) => <option key={k} value={k}>{v.name}</option>)}
-            </select>
-          </label>
-          <label>Frame style
-            <select value={frameStyle} onChange={(e) => setFrameStyle(e.target.value)}>
-              {FRAME_STYLES.map((f) => <option key={f} value={f}>{f}</option>)}
-            </select>
-          </label>
-          <label>Unit
-            <input value={unitQuery} onChange={(e) => setUnitQuery(e.target.value)} placeholder="Search roster…" />
-          </label>
-          {matches.length > 0 && (
-            <ul className="tcg-matches">
-              {matches.map((u) => (
-                <li key={u.slug}><button type="button" onClick={() => pickUnit(u)}>{u.name} · {u.rarity}</button></li>
-              ))}
-            </ul>
-          )}
-          <label>Title<input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
-          <label>Subtitle<input value={subtitle} onChange={(e) => setSubtitle(e.target.value)} /></label>
-          <label>Rarity label<input value={rarityLabel} onChange={(e) => setRarityLabel(e.target.value)} /></label>
+        <section className="apx-panel tcg-controls">
+          <div className="apx-panel-head">
+            <div>
+              <div className="apx-kicker">Card studio</div>
+              <div className="apx-title"><span className="apx-dot" />Design controls</div>
+            </div>
+          </div>
 
-          <fieldset>
+          <div className="tcg-fields">
+            <label className="apx-field">
+              <span>Theme</span>
+              <select value={themeKey} onChange={(e) => setThemeKey(e.target.value)}>
+                {Object.entries(CARD_THEMES).map(([k, v]) => <option key={k} value={k}>{v.name}</option>)}
+              </select>
+            </label>
+            <label className="apx-field">
+              <span>Frame style</span>
+              <select value={frameStyle} onChange={(e) => setFrameStyle(e.target.value)}>
+                {FRAME_STYLES.map((f) => <option key={f} value={f}>{f}</option>)}
+              </select>
+            </label>
+            <label className="apx-field tcg-unit-field">
+              <span>Unit</span>
+              <input value={unitQuery} onChange={(e) => setUnitQuery(e.target.value)} placeholder="Search roster" />
+            </label>
+            {matches.length > 0 && (
+              <ul className="tcg-matches">
+                {matches.map((u) => (
+                  <li key={u.slug}>
+                    <button type="button" className="inv-match" onClick={() => pickUnit(u)}>
+                      <strong>{u.name}</strong> <span className="apx-pill" style={{ '--pill-glow': '#fb7185' }}>{u.rarity}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <label className="apx-field"><span>Title</span><input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
+            <label className="apx-field"><span>Subtitle</span><input value={subtitle} onChange={(e) => setSubtitle(e.target.value)} /></label>
+            <label className="apx-field"><span>Rarity label</span><input value={rarityLabel} onChange={(e) => setRarityLabel(e.target.value)} /></label>
+          </div>
+
+          <fieldset className="tcg-lines">
             <legend>Text lines (LF x / NLF x / notes)</legend>
             {texts.map((t, i) => (
               <div key={i} className="tcg-textrow">
@@ -117,34 +145,41 @@ export default function TradeCardGenerator() {
                   onChange={(e) => setTexts(texts.map((x, j) => (j === i ? e.target.value : x)))}
                   placeholder={i === 0 ? 'LF: Cube' : 'NLF: lowballs'}
                 />
-                <button type="button" onClick={() => setTexts(texts.filter((_, j) => j !== i))}>×</button>
+                <button type="button" className="apx-tool-btn" aria-label="Remove line" onClick={() => setTexts(texts.filter((_, j) => j !== i))}>×</button>
               </div>
             ))}
-            <button type="button" className="tcg-add" onClick={() => setTexts([...texts, ''])}>+ Add line</button>
+            <button type="button" className="apx-tool-btn tcg-add" onClick={() => setTexts([...texts, ''])}>+ Add line</button>
           </fieldset>
 
-          <fieldset>
-            <legend>Stats</legend>
+          <fieldset className="tcg-lines">
+            <legend>Stat cells</legend>
             {stats.map((s, i) => (
-              <div key={i} className="tcg-textrow">
-                <input value={s.label} onChange={(e) => setStats(stats.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} placeholder="Label" />
-                <input value={s.value} onChange={(e) => setStats(stats.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)))} placeholder="Value" />
-                <button type="button" onClick={() => setStats(stats.filter((_, j) => j !== i))}>×</button>
+              <div key={i} className="tcg-statrow">
+                <input
+                  value={s.label}
+                  onChange={(e) => setStats(stats.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))}
+                  placeholder="Label"
+                  className="tcg-stat-label"
+                />
+                <input
+                  value={s.value}
+                  onChange={(e) => setStats(stats.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)))}
+                  placeholder="Value"
+                />
+                <button type="button" className="apx-tool-btn" aria-label="Remove stat" onClick={() => setStats(stats.filter((_, j) => j !== i))}>×</button>
               </div>
             ))}
-            <button type="button" className="tcg-add" onClick={() => setStats([...stats, { label: '', value: '' }])}>+ Add stat</button>
+            <button type="button" className="apx-tool-btn tcg-add" onClick={() => setStats([...stats, { label: 'Stat', value: '' }])}>+ Add stat</button>
           </fieldset>
-
-          <label className="tcg-foil">
-            <input type="checkbox" checked={foil} onChange={(e) => setFoil(e.target.checked)} />
-            Foil finish (Cosmetic Shop unlock)
-          </label>
-
-          <button type="button" className="filled tcg-download" onClick={download}>Download PNG</button>
         </section>
 
-        <section className="tcg-preview">
-          <canvas ref={canvasRef} width={720} height={1000} aria-label="Trading card preview" />
+        <section className="apx-feature tcg-stage">
+          <div className="apx-kicker">Live preview</div>
+          <canvas ref={canvasRef} width={720} height={920} className="tcg-canvas" />
+          <div className="tcg-stage-foot">
+            <span className="apx-pill" style={{ '--pill-glow': theme?.accent || '#fb7185' }}>{theme?.name || themeKey}</span>
+            <span className="apx-pill" style={{ '--pill-glow': foil ? '#fde68a' : '#72727e' }}>{foil ? 'Foil finish' : 'Standard finish'}</span>
+          </div>
         </section>
       </div>
     </main>

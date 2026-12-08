@@ -1,4 +1,4 @@
-// APEX KV API CLIENT (Cloudflare Workers KV — Supabase-free)
+// APEX KV API CLIENT (Cloudflare Workers KV, Supabase-free)
 // The single-file Cloudflare Worker (scripts/cloudflare-proxy-worker.js,
 // deployed as `apex-db`) is the ONLY backend. Both the Test Realm and the
 // production site point at this ONE shared database: an editor publishing a
@@ -265,7 +265,7 @@ export async function pushKvEntry(section, slug, entry) {
 }
 
 /**
- * Write MANY rows in one commit — one bundle write + one change-log write
+ * Write MANY rows in one commit, one bundle write + one change-log write
  * instead of a full publish per row. `entries` = [{ section, slug, row }]
  * (use `{ delete: true }` to remove one). Falls back to the per-row endpoint
  * when the deployed worker predates /overrides/batch.

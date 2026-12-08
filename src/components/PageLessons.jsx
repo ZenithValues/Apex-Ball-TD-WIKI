@@ -5,9 +5,9 @@ import KineticText from './KineticText';
 import './PageLessons.css';
 
 // ============================================================================
-// FIRST TIME TUTORIAL V2 — per-page lessons (2026-12-07).
+// FIRST TIME TUTORIAL V2, per-page lessons (2026-12-07).
 // Brain Ball SPEAKS through a Speech Balloon on every page the first time you
-// visit it — many short instructions, all pages (wiki, values, tools, games,
+// visit it, many short instructions, all pages (wiki, values, tools, games,
 // admin, legal). Progress persists in localStorage; "Don't teach again" and
 // per-page "Got it" controls. Works together with FirstTimeTutorial (the intro)
 // and BrainBallAssistant (the always-on Q&A).
@@ -15,8 +15,8 @@ import './PageLessons.css';
 
 export const PAGE_LESSONS = {
   '/': [
-    "Welcome to APEX! This is the home base — every section lives in the top menu.",
-    "Tip: press Ctrl+K anytime to open the unified search — it's typo tolerant.",
+    "Welcome to APEX! This is the home base, every section lives in the top menu.",
+    "Tip: press Ctrl+K anytime to open the unified search, it's typo tolerant.",
     "Visit enough pages and you'll unlock the Explorer achievement.",
   ],
   '/wiki': [
@@ -26,31 +26,27 @@ export const PAGE_LESSONS = {
   ],
   '/values': [
     "VALUES holds MARKET estimates: what players trade each unit for.",
-    "Every unit shows Value, Demand and Scarcity — Brain Ball can explain those.",
+    "Every unit shows Value, Demand and Scarcity, Brain Ball can explain those.",
     "Use the Trade Calculator before accepting any deal!",
   ],
   '/values/calculator': [
-    "Put YOUR offer on one side, THEIRS on the other — extras and gamepasses count too.",
+    "Put YOUR offer on one side, THEIRS on the other, extras and gamepasses count too.",
     "Green = you win, red = you lose; the percentage shows by how much.",
   ],
   '/values/afford': [
     "Reverse lookup: type your budget and see every unit you can afford.",
   ],
   '/values/inventory': [
-    "Your Inventory saves PER-IP on the APEX server — same collection, any browser on your network.",
+    "Your Inventory saves PER-IP on the APEX server, same collection, any browser on your network.",
     "Offline edits queue up and sync automatically when you're back.",
   ],
   '/values/card': [
     "Design trading cards: colors, frames, unit art and text lines like 'LF x' / 'NLF x'.",
-    "Download the PNG and post it anywhere — foil finish is a Cosmetic Shop unlock.",
-  ],
-  '/shop': [
-    "Tips come from minigames (every mode except endless variants).",
-    "Spend them on themes, effects and special finishes here.",
+    "Download the PNG and post it anywhere. Foil finish is a Rewards Shop unlock.",
   ],
   '/search': [
     "Unified search: units, values, tools and editors in one place.",
-    "Misspellings are fine — 'achivements' still finds Achievements.",
+    "Misspellings are fine, 'achivements' still finds Achievements.",
   ],
   '/minigames': [
     "Five minigames, one hub. Daily boards reset every day at midnight UTC.",
@@ -63,29 +59,30 @@ export const PAGE_LESSONS = {
     "Higher or lower? Predict where each unit's value lands. Streaks score big.",
   ],
   '/minigames/balling': [
-    "Pixelated unit icon — guess it before the pixels clear. Fewer pixels = more points.",
+    "Pixelated unit icon, guess it before the pixels clear. Fewer pixels = more points.",
   ],
   '/minigames/ballinionaire': [
     "Rich Ball asks 10 daily questions about REAL stats at specific levels.",
-    "All four answers look believable — only one is true. One run per day.",
+    "All four answers look believable, only one is true. One run per day.",
   ],
   '/minigames/memory-match': [
     "32 cards, 16 unit pairs, one daily shuffle. Match them all in as few moves as you can.",
   ],
   '/achievements': [
     "Achievements run deep: 7-tier chains (Bronze → Apex) across every feature.",
-    "Watch your progress bars — the Completionist trophy needs everything else first.",
+    "Watch your progress bars, the Completionist trophy needs everything else first.",
   ],
   '/theme-editor': [
-    "Theme Studio: per-section palettes, previews and motion controls.",
+    "Theme Studio: colors, surfaces, motion controls and previews.",
+    "The Rewards Shop lives here too. Tips unlock themes, effects and special finishes.",
     "Achievement themes unlock here as you collect trophies.",
   ],
   '/admin': [
     "Editor HQ: value/wiki editing, logs with contribution percentages, announcements.",
-    "Your role decides what you see here — Trial editors get safety rails on big changes.",
+    "Your role decides what you see here, Trial editors get safety rails on big changes.",
   ],
   '/changelog': ['Every published change lands here, newest first.'],
-  '/credits': ['The people behind APEX — check who keeps the values honest.'],
+  '/credits': ['The people behind APEX, check who keeps the values honest.'],
   '/bug-report': ['Found something broken? Reports go straight to the team.'],
 };
 

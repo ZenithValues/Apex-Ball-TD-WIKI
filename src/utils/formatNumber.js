@@ -46,7 +46,7 @@ export function formatRelativeTime(input) {
 }
 
 // ---- Special non-numeric market markers -------------------------------------
-// 'O/C' (one-of-one / overcomp — nobody active can offer for it) and 'N/A'
+// 'O/C' (one-of-one / overcomp, nobody active can offer for it) and 'N/A'
 // (not assignable) are legitimate values for Value, Gems AND Coins. They are
 // stored as strings, never coerced to 0. Kept here so the input parsers, the
 // form normalizer, the spreadsheet and the display layer all agree.
@@ -96,7 +96,7 @@ export function parseCompactRange(input, { allowSpecial = false } = {}) {
   const raw = String(input ?? '').trim();
   if (!raw) return { min: '', max: '', valid: false };
   // O/C and N/A are whole-field markers: no range applies, so the max is
-  // always cleared. Only value editors opt in — other callers stay numeric.
+  // always cleared. Only value editors opt in, other callers stay numeric.
   if (allowSpecial) {
     const special = isSpecialBaseValue(raw);
     if (special) return { min: special, max: '', valid: true, special: true };
@@ -118,7 +118,7 @@ export function parseCompactRange(input, { allowSpecial = false } = {}) {
 /** Render a numeric form value as a compact, editable string. */
 export function formatRangeForInput(min, max) {
   const special = isSpecialBaseValue(min);
-  if (special) return special; // a marker has no range — ignore any stale max
+  if (special) return special; // a marker has no range, ignore any stale max
   const low = parseCompactValue(min);
   const high = parseCompactValue(max);
   const lowText = low === null ? (min ?? '') : formatCompactNumber(low);

@@ -114,13 +114,13 @@ function formatUptime(seconds) {
   return d > 0 ? `${d}d ${h % 24}h` : `${h}h ${m % 60}m`;
 }
 
-function ChannelPicker({ label, value, onChange, channels = [], placeholder = 'Discord Channel ID (17–22 digits)' }) {
+function ChannelPicker({ label, value, onChange, channels = [], placeholder = 'Discord Channel ID (17-22 digits)' }) {
   return (
     <div className="bot-field">
       <label>{label}</label>
       {channels.length > 0 && (
         <select value={channels.some((c) => c.id === value) ? value : ''} onChange={(e) => onChange(e.target.value)}>
-          <option value="">— Select synced channel or paste ID below —</option>
+          <option value="">,  Select synced channel or paste ID below , </option>
           {channels.map((ch) => (
             <option key={ch.id} value={ch.id}>
               #{ch.name}{ch.parentName ? ` (${ch.parentName})` : ''}
@@ -259,7 +259,7 @@ export default function DiscordBotStudio({ onStatus }) {
     setSavedConfig(merged);
     setForm(merged);
     setUpdatedMeta((prev) => ({ ...prev, updatedAt: res.updatedAt || new Date().toISOString() }));
-    if (onStatus) onStatus('🤖 Saved Discord Bot settings — the 24/7 Gateway bot syncs them within 60 seconds.');
+    if (onStatus) onStatus('🤖 Saved Discord Bot settings, the 24/7 Gateway bot syncs them within 60 seconds.');
   }
 
   async function handleClearLogs() {
@@ -311,7 +311,7 @@ export default function DiscordBotStudio({ onStatus }) {
             {botState.state?.botTag ? `Connected as ${botState.state.botTag} · ` : ''}
             {updatedMeta.updatedAt
               ? `Last config save: ${new Date(updatedMeta.updatedAt).toLocaleString()}${updatedMeta.updatedByName ? ` by ${updatedMeta.updatedByName}` : ''}`
-              : 'No saved config override yet — using safe defaults'}
+              : 'No saved config override yet, using safe defaults'}
           </small>
         </div>
 

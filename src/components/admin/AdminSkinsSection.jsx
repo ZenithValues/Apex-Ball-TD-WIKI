@@ -7,7 +7,7 @@ import { slugify } from '../../utils/slug';
 import SkinEditor from './SkinEditor';
 
 /**
- * Skins editor — standardized two-column .admin-content-layout matching Units,
+ * Skins editor, standardized two-column .admin-content-layout matching Units,
  * Maps, and Materials: searchable left picker + unified SkinEditor on the right.
  */
 export default function AdminSkinsSection({ session, onSave, saving = false }) {
@@ -52,7 +52,7 @@ export default function AdminSkinsSection({ session, onSave, saving = false }) {
       image_url: imageUrl,
     });
     setSlug(targetSlug);
-    setNote(`✓ ${name} saved — live on /wiki/skins.`);
+    setNote(`✓ ${name} saved, live on /wiki/skins.`);
   }
 
   return (

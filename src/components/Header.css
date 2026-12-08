@@ -1,5 +1,5 @@
 /* ============================================================================
-   REIMAGINED TOP BAR — Floating Precision Command Dock with Dropdown Menus
+   REIMAGINED TOP BAR, Floating Precision Command Dock with Dropdown Menus
    Supports 4 live header styles (`dock` default | `sleek` | `minimal` | `compact`)
    plus sticky vs scrolling placement via `data-sticky-header`.
    ============================================================================ */
@@ -293,7 +293,7 @@ html[data-header-style="compact"] .nav-item { min-height: 30px; padding: 5px 12p
   color: var(--accent-inverse, #06070b);
 }
 
-/* Dropdown panel — non-motion wrapper keeps translateX(-50%) centering intact */
+/* Dropdown panel, non-motion wrapper keeps translateX(-50%) centering intact */
 .nav-dropdown {
   position: absolute;
   top: 100%;

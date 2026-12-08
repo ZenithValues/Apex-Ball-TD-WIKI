@@ -1,9 +1,9 @@
 // ============================================================================
-// SEARCH MENU V2 — unified search engine over EVERY page surface: wiki units,
+// SEARCH MENU V2, unified search engine over EVERY page surface: wiki units,
 // values, unit comparison, artifacts, crates, gamepasses, the trade
 // calculator, "what can I afford?", and every editor. Fuzzy index + typo
 // corpus make every query survive misspellings ("templebal", "templebll").
-// Pure functions — fully unit-testable.
+// Pure functions, fully unit-testable.
 // ============================================================================
 
 /** Damerau-Levenshtein distance (restricted; typo tolerance core). */
@@ -97,7 +97,7 @@ export const SEARCH_TARGETS = [
   { kind: 'tool', label: 'What Can I Afford?', to: '/values/afford', keywords: 'afford budget reverse finder' },
   { kind: 'tool', label: 'Inventory Manager', to: '/values/inventory', keywords: 'inventory collection manager my units' },
   { kind: 'tool', label: 'Trading Card Generator', to: '/values/card', keywords: 'card generator trading card png lf nfl' },
-  { kind: 'tool', label: 'Cosmetic Shop', to: '/shop', keywords: 'shop cosmetics tips rewards themes effects' },
+  { kind: 'tool', label: 'Rewards Shop', to: '/theme-editor?tab=shop', keywords: 'shop cosmetics tips rewards themes effects unlocks' },
   { kind: 'page', label: 'Achievements', to: '/achievements', keywords: 'achievements trophies badges progress' },
   { kind: 'page', label: 'Theme Studio', to: '/theme-editor', keywords: 'theme studio colors palette customize' },
   { kind: 'page', label: 'Minigames Hub', to: '/minigames', keywords: 'minigames arcade play' },

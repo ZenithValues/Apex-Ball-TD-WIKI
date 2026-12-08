@@ -5,7 +5,7 @@ import { subscribeLiveStatus, ensureLiveStatus, refreshLiveStatus } from '../uti
 import { useAdminStatus } from '../hooks/useAdminStatus';
 import './GlobalAnnouncement.css';
 
-// GLOBAL ANNOUNCEMENTS — stacked banners at the top of the site. Multiple can
+// GLOBAL ANNOUNCEMENTS, stacked banners at the top of the site. Multiple can
 // be live at once (each with its own type and expiry). They arrive in the
 // consolidated /status poll, so a broadcast from the admin Announcement
 // Studio appears for EVERY visitor without a dedicated 30s timer.

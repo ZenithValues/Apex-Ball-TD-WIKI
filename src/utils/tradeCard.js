@@ -1,5 +1,5 @@
 // ============================================================================
-// TRADING CARD GENERATOR — pure canvas rendering, fully customizable:
+// TRADING CARD GENERATOR, pure canvas rendering, fully customizable:
 // colors, frame design, unit art, and free text blocks ("LF x", "NLF x",
 // usernames, notes). Exported as PNG. No external assets required (unit art
 // is drawn from an <img> the caller loads; a colored placeholder is drawn
@@ -51,10 +51,13 @@ export function drawTradeCard(ctx, spec) {
     ctx.fillRect(0, 0, width, height);
   }
 
-  // Frame
+  // Frame (with theme glow)
   const pad = 18;
   ctx.lineWidth = frameStyle === 'ornate' ? 10 : 6;
   ctx.strokeStyle = t.frame;
+  ctx.save();
+  ctx.shadowColor = t.frame;
+  ctx.shadowBlur = 26;
   if (frameStyle === 'rounded') {
     roundRect(ctx, pad, pad, width - pad * 2, height - pad * 2, 28);
     ctx.stroke();
@@ -68,6 +71,7 @@ export function drawTradeCard(ctx, spec) {
     roundRect(ctx, pad, pad, width - pad * 2, height - pad * 2, 14);
     ctx.stroke();
   }
+  ctx.restore();
 
   // Title band
   ctx.fillStyle = t.text;
@@ -98,11 +102,24 @@ export function drawTradeCard(ctx, spec) {
       const dh = img.naturalHeight * scale;
       ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
     } else {
-      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      const g = ctx.createRadialGradient(x + w / 2, y + h / 2, 10, x + w / 2, y + h / 2, w * 0.75);
+      g.addColorStop(0, `${t.frame}33`);
+      g.addColorStop(1, 'rgba(255,255,255,0.04)');
+      ctx.fillStyle = g;
       ctx.fillRect(x, y, w, h);
+      // Diamond placeholder glyph
+      ctx.save();
+      ctx.translate(x + w / 2, y + h / 2 - h * 0.06);
+      ctx.rotate(Math.PI / 4);
+      const d = w * 0.11;
+      ctx.fillStyle = `${t.frame}66`;
+      ctx.fillRect(-d, -d, d * 2, d * 2);
+      ctx.restore();
       ctx.fillStyle = t.sub;
-      ctx.font = `700 ${Math.round(w / 8)}px Montserrat, sans-serif`;
-      ctx.fillText((title || '?').slice(0, 2), x + w / 2, y + h / 2 + w / 20);
+      ctx.font = `700 ${Math.round(width / 42)}px monospace`;
+      ctx.textAlign = 'center';
+      ctx.fillText('SELECT UNIT ART', x + w / 2, y + h * 0.78);
+      ctx.textAlign = 'left';
     }
     ctx.restore();
     ctx.lineWidth = 3;
@@ -111,16 +128,30 @@ export function drawTradeCard(ctx, spec) {
     ctx.stroke();
   }
 
-  // Stat rows
+  // Stat rows with dotted leaders
   let sy = height * 0.62;
   ctx.textAlign = 'left';
   for (const s of stats.slice(0, 6)) {
     ctx.fillStyle = t.sub;
     ctx.font = `600 ${Math.round(width / 32)}px Montserrat, sans-serif`;
-    ctx.fillText(String(s.label), pad + 36, sy);
+    const label = String(s.label);
+    const labelW = ctx.measureText(label).width;
+    ctx.fillText(label, pad + 36, sy);
     ctx.fillStyle = t.text;
     ctx.textAlign = 'right';
-    ctx.fillText(String(s.value), width - pad - 36, sy);
+    const value = String(s.value);
+    const valueW = ctx.measureText(value).width;
+    ctx.fillText(value, width - pad - 36, sy);
+    // dotted leader between label and value
+    ctx.save();
+    ctx.strokeStyle = `${t.sub}66`;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([3, 6]);
+    ctx.beginPath();
+    ctx.moveTo(pad + 36 + labelW + 12, sy - width / 70);
+    ctx.lineTo(width - pad - 36 - valueW - 12, sy - width / 70);
+    ctx.stroke();
+    ctx.restore();
     ctx.textAlign = 'left';
     sy += width / 18;
   }

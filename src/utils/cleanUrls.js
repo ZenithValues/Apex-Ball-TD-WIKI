@@ -71,7 +71,7 @@ export function normalizeUrlForCleanRouting(input) {
       try {
         window.history.replaceState(window.history.state, document.title, next.toString());
       } catch {
-        // ignore — the app still boots on the un-normalized URL
+        // ignore, the app still boots on the un-normalized URL
       }
     }
     return next.toString();

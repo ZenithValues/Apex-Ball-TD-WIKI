@@ -1,4 +1,4 @@
-/* Unit Compare V2 — arena layout redesign.
+/* Unit Compare V2, arena layout redesign.
    Two slots face each other across a VS spine: search + card stacked per
    side, then numbered panels (01 at a glance · 02 min→max · 03 upgrade path). */
 
@@ -195,7 +195,7 @@
 }
 .cmp-panel-head span:not(.cmp-panel-num) { color: var(--text-faint, #6b6b78); font-size: .78rem; }
 
-/* 01 — at a glance with delta bars */
+/* 01, at a glance with delta bars */
 .cmp-quick { display: flex; flex-direction: column; gap: 6px; }
 .cmp-quick-row {
   position: relative;
@@ -239,7 +239,7 @@
 .cmp-quick-val.win { color: #a3e635; text-shadow: 0 0 18px color-mix(in srgb, #a3e635 45%, transparent); }
 .cmp-quick-row[data-stat] { animation: none; }
 
-/* 02 — min → max */
+/* 02, min → max */
 .cmp-minmax { display: flex; flex-direction: column; gap: 8px; }
 .cmp-minmax-legend, .cmp-minmax-row {
   display: grid;
@@ -293,7 +293,7 @@
 .cmp-rail.is-best .cmp-rail-fill { background: linear-gradient(90deg, #65a30d, #a3e635); box-shadow: 0 0 14px color-mix(in srgb, #a3e635 55%, transparent); }
 .cmp-rail-empty, .cmp-empty { color: var(--text-faint, #6b6b78); }
 
-/* 03 — upgrade ladders */
+/* 03, upgrade ladders */
 .cmp-ladders {
   display: grid;
   grid-template-columns: 1fr 1fr;

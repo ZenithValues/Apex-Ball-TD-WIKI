@@ -89,7 +89,7 @@ export default function CreateItemForm() {
             <span>{label}</span>
             {key === 'rarity' ? (
               <select value={form[key]} onChange={(e) => set(key, e.target.value)}>
-                {RARITIES.map((r) => <option key={r} value={r}>{r || '— none —'}</option>)}
+                {RARITIES.map((r) => <option key={r} value={r}>{r || ',  none , '}</option>)}
               </select>
             ) : key === 'description' || key === 'effect' ? (
               <textarea value={form[key]} onChange={(e) => set(key, e.target.value)} rows={2} />
@@ -113,7 +113,7 @@ export default function CreateItemForm() {
 
       <div className="cif-list">
         <h3>Existing items <small>{(itemRows || []).length}</small></h3>
-        {Object.entries(grouped).length === 0 && <p className="cif-empty">Nothing here yet — create the first one.</p>}
+        {Object.entries(grouped).length === 0 && <p className="cif-empty">Nothing here yet, create the first one.</p>}
         {Object.entries(grouped).map(([group, rows]) => (
           <div key={group} className="cif-group">
             <strong>{group}</strong>

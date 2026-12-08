@@ -1,4 +1,4 @@
-/* First Time Tutorial V2 — per-page speech balloon */
+/* First Time Tutorial V2, per-page speech balloon */
 .pl-root {
   position: fixed; left: 18px; bottom: 24px; z-index: 930;
   display: flex; align-items: flex-end; gap: 10px; max-width: min(460px, 92vw);

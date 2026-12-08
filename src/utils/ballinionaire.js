@@ -1,5 +1,5 @@
 // ============================================================================
-// BALLIONAIRE'S SHOW — daily trivia: Rich Ball asks 10 random questions about
+// BALLIONAIRE'S SHOW, daily trivia: Rich Ball asks 10 random questions about
 // random units' stats at specific upgrade levels; 4 VERY believable choices.
 // Question generation is deterministic per day (anti-cheat daily seed).
 // ============================================================================
@@ -7,7 +7,7 @@
 import { dailySeed, makeRng } from './minigameAntiCheat';
 import { cycleDamage } from './unitStats';
 
-// parseNumericish isn't exported from unitStats — local numeric parse.
+// parseNumericish isn't exported from unitStats, local numeric parse.
 function num(v) {
   if (v === null || v === undefined) return null;
   const head = String(v).split('→')[0].split('/')[0].split('-')[0].trim().replace(/[$,\s]/g, '');
@@ -38,7 +38,7 @@ function upgradeQuestion(unit, upgrade, levelIndex, kind) {
 function distractor(value, rng, allValues) {
   const near = allValues.filter((v) => v !== value && v > 0);
   if (near.length > 2 && rng() < 0.55) {
-    // A REAL other stat — believable because it exists somewhere in the game.
+    // A REAL other stat, believable because it exists somewhere in the game.
     return near[Math.floor(rng() * near.length)];
   }
   const factor = [0.6, 0.75, 0.85, 1.15, 1.3, 1.6][Math.floor(rng() * 6)];

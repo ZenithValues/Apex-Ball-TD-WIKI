@@ -1,4 +1,4 @@
-// TRADE CALCULATOR — shareable PNG renderer.
+// TRADE CALCULATOR, shareable PNG renderer.
 //
 // Produces the "Export Image" / "Save PNG" card. Everything is drawn with the
 // Canvas 2D API from the live trade state, so the exported image always

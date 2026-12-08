@@ -21,7 +21,7 @@ const SECTION_ACCENTS = {
 };
 
 const SECTION_BLURBS = {
-  artifacts: 'Artifacts and keys — everything that opens something else in the game.',
+  artifacts: 'Artifacts and keys, everything that opens something else in the game.',
   gamepasses: 'Store gamepasses and what each one unlocks.',
   materials: 'Crafting materials dropped by maps, bosses and events.',
   currencies: 'Gems, coins and tokens.',

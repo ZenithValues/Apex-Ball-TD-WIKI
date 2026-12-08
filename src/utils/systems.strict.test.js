@@ -1,5 +1,5 @@
 // ============================================================================
-// STRICT SUITE — SCARCITY TIERS (item 6) + LOGS V2 (item 20) +
+// STRICT SUITE, SCARCITY TIERS (item 6) + LOGS V2 (item 20) +
 // SINGLE-EDIT OPTIMIZER (item 14) + TIPS ECONOMY (item 24) + INVENTORY (item 4).
 // ============================================================================
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -16,7 +16,7 @@ import {
   upsertInventoryItem, removeInventoryItem, exportInventory, importInventory,
 } from './inventory';
 
-describe('SCARCITY — operator ladder (A1: Exotic between Rare and Extremely Rare)', () => {
+describe('SCARCITY, operator ladder (A1: Exotic between Rare and Extremely Rare)', () => {
   it('ladder order and multipliers are monotonic except the N/A sentinel', () => {
     const ladder = ['Flooded', 'Very Common', 'Standard', 'Limited', 'Rare', 'Exotic', 'Extremely Rare', '1/1'];
     const values = ladder.map((k) => SCARCITY[k]);
@@ -43,7 +43,7 @@ describe('SCARCITY — operator ladder (A1: Exotic between Rare and Extremely Ra
   });
 });
 
-describe('LOGS V2 — dynamic contribution analytics', () => {
+describe('LOGS V2, dynamic contribution analytics', () => {
   const entries = [
     { author: 'ada', at: '2026-12-01T10:00:00Z', kind: 'value', slug: 'cube', oldValue: 100, newValue: 150 },
     { author: 'ada', at: '2026-12-02T10:00:00Z', kind: 'value', slug: 'temple', oldValue: 1000, newValue: 2000 },
@@ -87,7 +87,7 @@ describe('LOGS V2 — dynamic contribution analytics', () => {
   });
 });
 
-describe('SINGLE-EDIT OPTIMIZER — delta patches (KV/D1 weight = changed fields only)', () => {
+describe('SINGLE-EDIT OPTIMIZER, delta patches (KV/D1 weight = changed fields only)', () => {
   it('diffPatch emits only changed keys; applyPatch roundtrips', () => {
     const before = { a: 1, b: 2, c: 3 };
     const after = { a: 1, b: 20, d: 4 };
@@ -123,7 +123,7 @@ describe('SINGLE-EDIT OPTIMIZER — delta patches (KV/D1 weight = changed fields
   });
 });
 
-describe('TIPS ECONOMY — every minigame EXCEPT endless awards tips', () => {
+describe('TIPS ECONOMY, every minigame EXCEPT endless awards tips', () => {
   let store;
   beforeEach(() => {
     store = new Map();
@@ -177,7 +177,7 @@ describe('TIPS ECONOMY — every minigame EXCEPT endless awards tips', () => {
   });
 });
 
-describe('INVENTORY — pure collection operations + export format', () => {
+describe('INVENTORY, pure collection operations + export format', () => {
   it('upsert adds, counts and merges by slug', () => {
     let items = upsertInventoryItem([], { slug: 'cube', name: 'Cube', rarity: 'Normie' });
     items = upsertInventoryItem(items, { slug: 'cube', name: 'Cube', rarity: 'Normie', count: 2 });

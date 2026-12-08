@@ -1,4 +1,4 @@
-// "Gets Overpays" / "Gets Underpays" — the two new trade-behaviour fields.
+// "Gets Overpays" / "Gets Underpays", the two new trade-behaviour fields.
 // Labels are deliberately short and the colours match the existing Status
 // strip so all three read as one family on a unit card.
 export const OVERPAY_OPTIONS = ['Easily', 'Yes', 'Rarely', 'No'];

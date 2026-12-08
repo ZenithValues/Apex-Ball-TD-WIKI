@@ -1,4 +1,4 @@
-// APEX KV PUBLISH LAYER — full-bundle publish with concurrency protection.
+// APEX KV PUBLISH LAYER, full-bundle publish with concurrency protection.
 // Extracted from AdminHome so the publish flow is testable and reusable.
 import { APEX_KV_URL, getAdminHeaders } from '../../utils/apexClient';
 import {
@@ -73,10 +73,10 @@ export async function buildFullPublishBundle({ freshKV = false } = {}) {
   };
 
   for (const { key, baked, kv, local, deletedKey } of sections) {
-    // Field-level merge per slug — the same rule as the worker's per-entry
+    // Field-level merge per slug, the same rule as the worker's per-entry
     // route ("MERGE, never replace"). A layer that omits a key (a quota-pruned
     // local draft, a shiny payload without image_url) must not erase a stored
-    // field; explicit values — including null — still win by layer order.
+    // field; explicit values, including null, still win by layer order.
     const layers = [baked, kv, local].map((l) => (l && typeof l === 'object' ? l : {}));
     const slugs = new Set();
     layers.forEach((layer) => Object.keys(layer).forEach((slug) => slugs.add(slug)));

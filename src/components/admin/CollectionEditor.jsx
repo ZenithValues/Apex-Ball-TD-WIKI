@@ -90,7 +90,7 @@ export default function CollectionEditor({ group, title = 'Entry', icon = '🧩'
     payload.documented = isEntryDocumented(payload);
     const res = await pushKvEntry('item', slug, payload);
     if (res.ok) {
-      setNote(`✓ ${name} saved — live on /wiki/traits.`);
+      setNote(`✓ ${name} saved, live on /wiki/traits.`);
       setSelected(slug);
       await refresh?.();
     } else {

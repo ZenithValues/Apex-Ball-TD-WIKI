@@ -7,7 +7,7 @@ afterEach(() => {
 
 describe('normalizeUrlForCleanRouting', () => {
   // In the test environment import.meta.env.BASE_URL is '/', so the rebuilt
-  // path has no repo subfolder — exactly like a custom-domain deployment.
+  // path has no repo subfolder, exactly like a custom-domain deployment.
   it('converts legacy hash-routed links into clean paths keeping the query', () => {
     const result = normalizeUrlForCleanRouting('https://zenithvalues.github.io/Apex-Ball-TD-WIKI/#/wiki/units/Rares?x=1');
     expect(result).toBe('https://zenithvalues.github.io/wiki/units/Rares?x=1');

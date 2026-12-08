@@ -63,12 +63,12 @@ export default function App() {
   const motionAllowed = useMotionPreference();
 
   // Search V2 hotkey (Ctrl/Cmd+K) + background sync scheduler (offline and
-  // limit-reached edits flush automatically — operator items 13/14).
+  // limit-reached edits flush automatically, operator items 13/14).
   useSearchHotkey(() => setSearchOpen(true));
   useEffect(() => startBackgroundSync(), []);
 
   // Maintenance is delivered by the SAME consolidated /status poll that
-  // drives the shared database — no second 60s timer. A legacy worker (or a
+  // drives the shared database, no second 60s timer. A legacy worker (or a
   // slow first load) still falls back to the standalone endpoint once.
   useEffect(() => {
     let alive = true;
@@ -212,14 +212,14 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [location.pathname, navigate]);
 
-  // Gates — evaluated AFTER all hooks so hook order stays unconditional.
+  // Gates, evaluated AFTER all hooks so hook order stays unconditional.
   // The staging UI stays closed while saved credentials are being verified;
   // GitHub Pages files still require separate server/edge access protection.
   // The public invite-claim page must stay reachable while the staging gate
   // or maintenance mode is up, otherwise a new editor can never redeem a link.
   const publicInvite = location.pathname.startsWith('/invite');
   if (!publicInvite && !maintenance.loading && maintenance.on && !isAdmin && !location.pathname.startsWith('/admin')) {
-    // /admin stays reachable during maintenance — the login screen lives
+    // /admin stays reachable during maintenance, the login screen lives
     // there, so a logged-out owner can always get in and turn it off.
     return <><AmbientAccents /><MaintenancePage message={maintenance.message} /></>;
   }
@@ -243,14 +243,14 @@ export default function App() {
       <GlobalAnnouncement />
       {maintenance.on && isAdmin && !location.pathname.startsWith('/admin') && (
         <div role="status" style={{ position: 'fixed', bottom: '14px', right: '14px', zIndex: 90, background: 'rgba(229, 72, 77, 0.15)', border: '1px solid rgba(229, 72, 77, 0.5)', color: '#ff9b9b', borderRadius: '12px', padding: '10px 14px', fontSize: '13px', maxWidth: '300px' }}>
-          🛠️ Maintenance mode is ON — visitors see the maintenance page. Manage it in the admin dashboard.
+          🛠️ Maintenance mode is ON, visitors see the maintenance page. Manage it in the admin dashboard.
         </div>
       )}
       <Header />
       <MobileBottomNav />
       <ShortcutHelp open={shortcutOpen} onClose={() => setShortcutOpen(false)} isAdmin={isAdmin} />
       <BugReportButton />
-      {/* SEARCH MENU V2 — unified fuzzy/typo-tolerant engine replaces the
+      {/* SEARCH MENU V2, unified fuzzy/typo-tolerant engine replaces the
           legacy command palette as the Ctrl+K surface (operator spec). */}
       {searchOpen && <SearchMenuV2 onClose={() => setSearchOpen(false)} />}
       <OfflineValuesBanner />

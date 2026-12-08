@@ -7,7 +7,7 @@ import KineticText from './KineticText';
 import './BrainBallAssistant.css';
 
 // ============================================================================
-// APEX ASSISTANT (Brain Ball) — ALWAYS ONLINE (2026-12-07).
+// APEX ASSISTANT (Brain Ball), ALWAYS ONLINE (2026-12-07).
 // A persistent floating helper with a SPEECH BALLOON. Never shuts down: it
 // lives at the app root for every page, remembers the conversation across
 // pages, and answers from a local knowledge engine (navigation, unit lookups
@@ -15,24 +15,24 @@ import './BrainBallAssistant.css';
 // ============================================================================
 
 const KNOWLEDGE = [
-  { match: /(hi|hello|hey|yo)\b/i, answer: "Hey! I'm Brain Ball — always here. Ask me about units, values, trading, minigames, or type 'help'." },
+  { match: /(hi|hello|hey|yo)\b/i, answer: "Hey! I'm Brain Ball, always here. Ask me about units, values, trading, minigames, or type 'help'." },
   { match: /help|what can you do/i, answer: "I can: look up any unit ('find templeball'), explain values/demand/scarcity, explain the trade calculator, list minigames, explain editor roles, or take you anywhere ('go to shop')." },
   { match: /(what|how).*(value|worth)/i, answer: "Values come from live market estimates edited by the Value Team. Open VALUES → a unit → the value card shows estimate, demand and scarcity. The Trade Calculator compares both sides of a deal." },
   { match: /(demand|scarcity)/i, answer: "Demand = how badly players want the unit (Awful → Above Average). Scarcity = how hard it is to find: Flooded → Very Common → Standard → Limited → Rare → Exotic → Extremely Rare → 1/1 → N/A." },
   { match: /(shiny)/i, answer: "Shiny variants deal 50% more damage (x1.5). Shiny Autosync writes their stats automatically; shiny pages show shiny stats even before sync catches up." },
-  { match: /(trade|calculator|fair|wfl)/i, answer: "Trade Calculator (VALUES menu): pick units + extras on both sides — it sums values and tells you who wins and by how much." },
+  { match: /(trade|calculator|fair|wfl)/i, answer: "Trade Calculator (VALUES menu): pick units + extras on both sides, it sums values and tells you who wins and by how much." },
   { match: /(minigame|play|game)/i, answer: "Five minigames: Ball Knowledge, Ballonomics, Balling, Ballinionaire's Show (daily stats trivia) and Memory Match (daily 16 pairs). All except endless modes earn tips for the Cosmetic Shop!" },
   { match: /(tips|shop|cosmetic)/i, answer: "Tips are earned in every minigame except endless variants. Spend them in the Cosmetic Shop on themes, effects and special finishes." },
   { match: /(role|editor|permission|trial)/i, answer: "Roles: Owner/Admin (everything), Lead Value/WIKI Editors (their domain + announcements + domain logs), Value/WIKI Editors (edits only), Trial Value Editors (≤20% value changes), Trial WIKI Editors (wiki only), Head Moderator (trade sessions + logs), Moderator (sessions view)." },
-  { match: /(inventory)/i, answer: "Inventory Manager (VALUES → Inventory): insert every unit you own — it saves per-IP on the APEX server with offline background sync." },
-  { match: /(card|trading card)/i, answer: "Trading Card Generator (VALUES → Card): fully custom colors, frames, unit art and text lines like 'LF x' / 'NLF x' — exports PNG." },
-  { match: /(search|find|typo)/i, answer: "Unified Search (Ctrl+K or /search) is fuzzy + typo tolerant — 'templebal' finds TempleBall. It covers units, values, tools and editors." },
+  { match: /(inventory)/i, answer: "Inventory Manager (VALUES → Inventory): insert every unit you own, it saves per-IP on the APEX server with offline background sync." },
+  { match: /(card|trading card)/i, answer: "Trading Card Generator (VALUES → Card): fully custom colors, frames, unit art and text lines like 'LF x' / 'NLF x', exports PNG." },
+  { match: /(search|find|typo)/i, answer: "Unified Search (Ctrl+K or /search) is fuzzy + typo tolerant, 'templebal' finds TempleBall. It covers units, values, tools and editors." },
   { match: /(achievement|trophy)/i, answer: "Achievements track deep progression chains (Bronze → Apex) across minigames, collections, cards and more. New popups show tier colors and progress." },
-  { match: /(sfx|sound|audio)/i, answer: "SFX can be toggled in the Cosmetic Shop header — tiny synthesized sounds, no downloads." },
+  { match: /(sfx|sound|audio)/i, answer: "SFX can be toggled in the Cosmetic Shop header, tiny synthesized sounds, no downloads." },
 ];
 
 const FALLBACKS = [
-  "Not sure I caught that — try 'help' for what I know, or 'find <unit>' to look something up.",
+  "Not sure I caught that, try 'help' for what I know, or 'find <unit>' to look something up.",
   "Hmm! I answer best about units, values, trading, minigames, roles and navigation. Type 'help'!",
 ];
 
@@ -41,9 +41,9 @@ export default function BrainBallAssistant() {
   const [messages, setMessages] = useState(() => {
     try {
       const raw = sessionStorage.getItem('apex-brainball-chat');
-      return raw ? JSON.parse(raw) : [{ from: 'bot', text: "Hey! I'm Brain Ball — your always-online assistant. Type 'help' to see what I can do." }];
+      return raw ? JSON.parse(raw) : [{ from: 'bot', text: "Hey! I'm Brain Ball, your always-online assistant. Type 'help' to see what I can do." }];
     } catch {
-      return [{ from: 'bot', text: "Hey! I'm Brain Ball — your always-online assistant. Type 'help' to see what I can do." }];
+      return [{ from: 'bot', text: "Hey! I'm Brain Ball, your always-online assistant. Type 'help' to see what I can do." }];
     }
   });
   const [input, setInput] = useState('');
@@ -72,7 +72,7 @@ export default function BrainBallAssistant() {
       const hits = searchIndex(index, go[1], 1);
       if (hits[0]) {
         nav(hits[0].to);
-        return `On it — heading to ${hits[0].title}.`;
+        return `On it, heading to ${hits[0].title}.`;
       }
       return `I couldn't find a page called "${go[1]}".`;
     }
@@ -82,7 +82,7 @@ export default function BrainBallAssistant() {
       if (hits.length) {
         return `Top matches:\n${hits.map((h) => `• ${h.title} (${h.subtitle})`).join('\n')}`;
       }
-      return `Nothing matched "${find[1]}" — it may be misspelled, but I'm typo tolerant so try fewer letters.`;
+      return `Nothing matched "${find[1]}", it may be misspelled, but I'm typo tolerant so try fewer letters.`;
     }
     for (const k of KNOWLEDGE) {
       if (k.match.test(t)) return k.answer;

@@ -174,7 +174,7 @@ describe('truthful audit storage', () => {
     expect(latest.after.name).toBe('Revised');
   });
   it('archives evicted entries and field history without exposing staff data publicly', async () => {
-    // The hot feed keeps CHANGE_LOG_CAP (1,000) entries — the Logs page used to
+    // The hot feed keeps CHANGE_LOG_CAP (1,000) entries, the Logs page used to
     // stop at 200 (operator, 2026-11-12). Filling it exactly means the next
     // publish evicts and archives the oldest entry.
     const oldChanges = Array.from({ length: CHANGE_LOG_CAP }, (_, i) => ({ id: `old-${i}`, at: new Date(Date.UTC(2026, 0, 1, 0, 0, CHANGE_LOG_CAP - i)).toISOString(), by: TEAM_EMAIL, section: 'wiki', slug: 'unit' }));
@@ -409,7 +409,7 @@ describe('truthful audit storage', () => {
           area: 'Values',
           severity: 'High',
           frequency: 'Every time',
-          explanation: 'Skeleball shows 5 instead of O/C — ping @everyone me@test.com',
+          explanation: 'Skeleball shows 5 instead of O/C, ping @everyone me@test.com',
         }),
       });
       expect(bugRes.status).toBe(200);

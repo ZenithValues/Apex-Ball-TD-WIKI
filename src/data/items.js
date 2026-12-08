@@ -2,7 +2,7 @@ import { ITEM_ARTIFACTS, ITEM_MATERIALS, ITEM_CURRENCIES, ITEM_CRATES } from './
 import { buildStub, mergeOverrides } from './placeholders';
 import { slugify } from '../utils/slug';
 
-// ITEMS DATABASE — Artifacts, Materials, Currencies, Crates (Consumables deleted)
+// ITEMS DATABASE, Artifacts, Materials, Currencies, Crates (Consumables deleted)
 // Same override pattern as units.js: fill ITEM_OVERRIDES keyed by slug(name).
 // ITEM SCHEMA: slug, name, group, description, obtain, effect, baseValue
 

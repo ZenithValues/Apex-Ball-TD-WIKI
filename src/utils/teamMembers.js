@@ -1,4 +1,4 @@
-// TEAM ROSTER — must mirror TEAM_ROLES in scripts/cloudflare-proxy-worker.js
+// TEAM ROSTER, must mirror TEAM_ROLES in scripts/cloudflare-proxy-worker.js
 // exactly (same addresses, same roles). The worker is the source of truth
 // for authentication; this file drives the client UI (role badges, gates).
 // Roles: owner | admin | editor. Editors can edit both Values and WIKI;

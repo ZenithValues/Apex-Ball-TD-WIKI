@@ -1,26 +1,99 @@
-.tcg-page { max-width: 1240px; margin: 0 auto; padding: 24px 16px 80px; }
-.tcg-page h1 { font-weight: 800; letter-spacing: -0.02em; }
-.tcg-sub { color: var(--muted, #8b8b96); margin: 6px 0 18px; }
-.tcg-layout { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
-.tcg-controls { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-.tcg-controls label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted, #8b8b96); }
-.tcg-controls input, .tcg-controls select {
-  padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border, #191920);
-  background: var(--bg-elevated, #08080b); color: #fff; font: 500 14px Montserrat, sans-serif;
+/* Trading Card Generator, site panel system look */
+.tcg-page { max-width: var(--container-wide, 1720px); margin: 0 auto; padding: 28px 22px 64px; }
+
+.tcg-layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 480px) minmax(0, 1fr);
+  gap: 22px;
+  margin-top: 26px;
+  align-items: start;
 }
-.tcg-controls fieldset { border: 1px solid var(--border, #191920); border-radius: 12px; padding: 10px; }
-.tcg-controls legend { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted, #8b8b96); }
-.tcg-textrow { display: flex; gap: 6px; margin: 6px 0; }
-.tcg-textrow input { flex: 1; }
-.tcg-textrow button { border: none; background: transparent; color: #f87171; cursor: pointer; font-size: 16px; }
-.tcg-add { background: transparent; border: 1px dashed var(--border, #191920); color: var(--muted, #8b8b96); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
-.tcg-matches { list-style: none; margin: -6px 0 0; padding: 0; display: grid; gap: 4px; }
-.tcg-matches button { width: 100%; text-align: left; padding: 8px 10px; border-radius: 10px; background: var(--bg-card-hover, #0c0c10); border: 1px solid var(--border, #191920); color: #fff; cursor: pointer; font-size: 13px; }
-.tcg-foil { flex-direction: row !important; align-items: center; gap: 8px; }
-.tcg-download { margin-top: 6px; }
-.tcg-preview { display: flex; justify-content: center; }
-.tcg-preview canvas {
-  width: min(520px, 100%); height: auto; border-radius: 18px;
-  box-shadow: 0 24px 80px rgba(251, 113, 133, 0.16);
+@media (max-width: 1020px) {
+  .tcg-layout { grid-template-columns: 1fr; }
 }
-@media (max-width: 920px) { .tcg-layout { grid-template-columns: 1fr; } }
+
+.tcg-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding: 18px 22px 6px;
+}
+.tcg-unit-field { grid-column: 1 / -1; }
+
+.tcg-matches {
+  grid-column: 1 / -1;
+  list-style: none;
+  margin: -4px 0 0;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--bg-elevated, #0c0c11);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.tcg-matches .inv-match {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text, #fff);
+  font: 700 0.82rem Montserrat, sans-serif;
+  cursor: pointer;
+}
+.tcg-matches .inv-match:hover { background: rgba(255, 255, 255, 0.06); }
+
+.tcg-lines {
+  margin: 12px 22px 0;
+  padding: 12px 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+}
+.tcg-lines legend {
+  padding: 0 8px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text-faint, #72727e);
+}
+.tcg-textrow, .tcg-statrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.tcg-textrow input, .tcg-statrow input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text, #fff);
+  font: 700 0.8rem Montserrat, sans-serif;
+}
+.tcg-stat-label { max-width: 34%; }
+.tcg-add { margin-top: 2px; }
+
+.tcg-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.tcg-canvas {
+  width: min(720px, 100%);
+  height: auto;
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+.tcg-stage-foot {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}

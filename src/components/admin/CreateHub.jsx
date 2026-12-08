@@ -4,7 +4,7 @@ import CreateUnitPage from './CreateUnitPage';
 import CreateMaterialForm from './CreateMaterialForm';
 import CreateItemForm from './CreateItemForm';
 
-// CREATE HUB — the main creation page for WIKI editors. Everything created
+// CREATE HUB, the main creation page for WIKI editors. Everything created
 // here is a REAL entity (no "custom" concept) and behaves like the built-ins.
 
 const TABS = [
@@ -14,8 +14,8 @@ const TABS = [
 ];
 
 const SUBTITLES = {
-  unit: 'Adds a real unit — WIKI page, shiny variant, Values entry and search, exactly like the built-ins.',
-  material: 'Adds a real material — its own separate system, never a unit and never a shiny variant.',
+  unit: 'Adds a real unit, WIKI page, shiny variant, Values entry and search, exactly like the built-ins.',
+  material: 'Adds a real material, its own separate system, never a unit and never a shiny variant.',
   item: 'Create or edit a Gamepass, Artifact (keys included), Crate, or Material.',
 };
 

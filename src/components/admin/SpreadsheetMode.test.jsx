@@ -10,8 +10,8 @@ describe('spreadsheet prefill', () => {
     expect(html).toContain('value="1.23K"');
     expect(html).toContain('value="1.5K"');
     // Exact numbers remain available on hover for editors who need them.
-    expect(html).toContain('title="1,234 — K/M/B/T accepted"');
-    expect(html).toContain('title="1,500 — K/M/B/T accepted"');
+    expect(html).toContain('title="1,234, K/M/B/T accepted"');
+    expect(html).toContain('title="1,500, K/M/B/T accepted"');
     // Non-numeric special values and sub-1000 numbers are untouched.
     expect(html).toContain('value="O/C"');
     expect(html).toContain('value="55"');

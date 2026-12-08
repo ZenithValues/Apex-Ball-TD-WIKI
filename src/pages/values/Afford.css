@@ -83,7 +83,7 @@
 html[data-motion="off"] .afford-card,
 html[data-motion="off"] .afford-bar > div { transition: none; }
 
-/* Custom Dropdown in the filters — matches the compact input styling. */
+/* Custom Dropdown in the filters, matches the compact input styling. */
 .afford-dd.dd-root { min-width: 0; }
 .afford-dd .dd-button {
   min-height: 46px; padding: 12px 14px; border-radius: var(--radius-sm, 12px);
@@ -102,7 +102,7 @@ html[data-motion="off"] .afford-bar > div { transition: none; }
   color: var(--afford-glow); font-size: 10px; font-weight: 900; letter-spacing: .06em;
 }
 
-/* Better "Include Shiny" control — a real toggle button, not a bare checkbox. */
+/* Better "Include Shiny" control, a real toggle button, not a bare checkbox. */
 .afford-shiny-toggle {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 46px; padding: 11px 16px; border-radius: var(--radius-sm, 12px); cursor: pointer;

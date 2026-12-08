@@ -11,6 +11,10 @@ const ROLE_EMOJI = {
   lead_wiki_editor: '📖',
   value_editor: '💰',
   wiki_editor: '📖',
+  trial_value_editor: '🧪',
+  trial_wiki_editor: '🧪',
+  head_moderator: '🛡️',
+  moderator: '🛡️',
   fanart_editor: '🎨',
 };
 

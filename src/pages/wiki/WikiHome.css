@@ -529,7 +529,7 @@ html[data-motion="off"] .hub-quick-link { transition: none; }
 }
 
 /* Section chip artwork */
-/* Artwork sits directly on the tile — no pillow frame (operator 2026-11-19).
+/* Artwork sits directly on the tile, no pillow frame (operator 2026-11-19).
    Theme tint still comes from the ThemeCutout blend inside. */
 .wiki-section-art {
   width: 54px;

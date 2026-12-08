@@ -15,7 +15,7 @@
   font-size: 10.5px; font-weight: 900; color: #241a02; background: #fbbf24; border: 1px solid #fbbf24;
 }
 .softlock-actions button.ghost { color: #cfc9b9; background: transparent; border-color: rgba(255,255,255,.18); }
-/* Drafts pill + panel — was previously unstyled. */
+/* Drafts pill + panel, was previously unstyled. */
 .admin-drafts-wrap { position: relative; }
 .admin-drafts-pill {
   cursor: pointer; padding: 7px 12px; border-radius: 999px; font-family: inherit;

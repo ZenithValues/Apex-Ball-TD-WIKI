@@ -39,7 +39,7 @@ export function getCutoutForRarity(rarity = '') {
 /**
  * Theme-adaptive website ornament, not a unit record or unit image.
  * `tintColor` lets a caller pin the tint to something other than the active
- * theme — the Browse by Rarity cards use their own rarity colour for this.
+ * theme, the Browse by Rarity cards use their own rarity colour for this.
  */
 export default function ThemeCutout({
   variant = 'overlord',

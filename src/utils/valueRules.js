@@ -1,6 +1,6 @@
 // Shared value rules for "What can I afford?" and the Trade Calculator.
 // Kept in one pure module so the admin data, both pages and the tests all use
-// exactly the same numbers — no drift between display and calculation.
+// exactly the same numbers, no drift between display and calculation.
 import { DEMAND_PERCENT } from '../data/taxonomy';
 import { isSpecialBaseValue } from './formatNumber';
 

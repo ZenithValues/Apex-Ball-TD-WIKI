@@ -28,7 +28,7 @@ import { ALL_MAPS } from '../data/maps';
 import { CRATES, MATERIALS } from '../data/items';
 
 // How often a change-triggered resync may hit the network. Publishing more
-// often than this is fine — the request is deferred, never dropped.
+// often than this is fine, the request is deferred, never dropped.
 const SYNC_MIN_INTERVAL_MS = 8000;
 
 // Lets the deferred-resync timer call the latest syncFromKV without creating a
@@ -64,7 +64,7 @@ function rowToValueData(row) {
     notes: row.notes || "",
     updatedAt: row.updated_at || row.updatedAt || new Date().toISOString(),
     updatedBy: row.updated_by || row.updatedBy,
-    // Display name only — an email is resolved to the public name, never shown.
+    // Display name only, an email is resolved to the public name, never shown.
     updatedByName: publicDisplayName(row),
     getsOverpays: row.getsOverpays ?? row.gets_overpays ?? null,
     getsUnderpays: row.getsUnderpays ?? row.gets_underpays ?? null,
@@ -79,7 +79,7 @@ function withLiveValue(entry, rowsBySlug, localValueOverrides = {}) {
 
   const live = rowToValueData(localOver ? { ...(dbRow || {}), ...localOver } : dbRow);
   if (!live) return entry;
-  // O/C and N/A apply to Value, Gems AND Coins — a marker replaces that
+  // O/C and N/A apply to Value, Gems AND Coins, a marker replaces that
   // number; the other fields still show whatever was entered.
   const tradeValue = live.specialValue ? null : computeTradeValue(live.baseValue);
   const gems = live.specialGems ? null : computeTradeValue(live.gems);
@@ -190,7 +190,7 @@ function saveCachedTable(key, rows) {
 
 // KV bundle -> row mappers. The bundle may contain BOTH snake_case DB-row
 // payloads (base_value, image_url) and camelCase entries (baseValue,
-// imageUrl) depending on which editor wrote them — normalize both.
+// imageUrl) depending on which editor wrote them, normalize both.
 function bundleToValueRows(data = {}) {
   return Object.entries(data?.valueOverrides || {}).map(([slug, val]) => ({
     slug,
@@ -255,7 +255,7 @@ function bundleToItemRows(data = {}) {
 }
 
 function bundleToMaterialRows(data = {}) {
-  // MATERIALS ARE NOT UNITS — their own section, their own shape. Nothing
+  // MATERIALS ARE NOT UNITS, their own section, their own shape. Nothing
   // here ever flows through the unit/wiki pipeline, so no shiny variants can
   // exist for materials, ever.
   return Object.entries(data?.materialOverrides || {}).map(([slug, row]) => ({
@@ -319,7 +319,7 @@ const CRATE_CACHE_KEY = 'apex-cache-crate-overrides-v1';
  * Cloudflare KV mode: the app boots instantly from the baked static snapshot
  * (or the localStorage cache of the last bundle), then pulls the LIVE bundle
  * from the KV worker. Edits published by admins appear for everyone on the
- * next sync — on mount, on tab focus, on reconnect, or via the lightweight
+ * next sync, on mount, on tab focus, on reconnect, or via the lightweight
  * polling interval below. No realtime socket required.
  */
 export function DataProvider({ children }) {
@@ -358,7 +358,7 @@ export function DataProvider({ children }) {
   const [wikiLoading, setWikiLoading] = useState(false);
   const [error, setError] = useState(null);
   const [wikiError, setWikiError] = useState(null);
-  // OFFLINE Values mode — persistent, visitor-switchable, no live data calls.
+  // OFFLINE Values mode, persistent, visitor-switchable, no live data calls.
   const [offlineMode, setOfflineModeState] = useState(() => isOfflineValuesMode());
   const [browserOnline, setBrowserOnline] = useState(() => isBrowserOnline());
   const [bundleSource, setBundleSource] = useState('baked');
@@ -436,7 +436,7 @@ export function DataProvider({ children }) {
   const lastFetchRef = useRef(0);
   const inFlightRef = useRef(false);
   // A publish can land while the 15s anti-thrash window is still open. The old
-  // code returned silently and the change was simply DROPPED — visitors kept
+  // code returned silently and the change was simply DROPPED, visitors kept
   // the old numbers until the next 60s poll (or a reload). Now the request is
   // remembered and replayed the moment the window closes.
   const pendingSyncRef = useRef(null);
@@ -486,8 +486,8 @@ export function DataProvider({ children }) {
   const applyBundle = useCallback((data, metaVersion = null, { fromIdb = false } = {}) => {
     if (!data) return;
     const version = typeof data.__v === 'number' ? data.__v : metaVersion;
-    // NEVER GO BACKWARDS (rev 8). If a stale copy of the bundle arrives — an
-    // edge cache hit, a bfcache snapshot, a slow in-flight response — it must
+    // NEVER GO BACKWARDS (rev 8). If a stale copy of the bundle arrives, an
+    // edge cache hit, a bfcache snapshot, a slow in-flight response, it must
     // not replace a newer snapshot the visitor is already looking at.
     const cached = readCachedVersion();
     if (typeof version === 'number' && cached !== null && version < cached && hasHydratedFullImagesRef.current) {
@@ -535,7 +535,7 @@ export function DataProvider({ children }) {
     setLoading(false);
     setWikiLoading(false);
     // AUTOSYNC: this bundle is newer than the one on screen, so values changed
-    // under the visitor — the UI re-renders silently. The old "⚡ Live data
+    // under the visitor, the UI re-renders silently. The old "⚡ Live data
     // updated" popup was removed on operator request: sync always applies
     // automatically with no interruption.
   }, []);
@@ -572,7 +572,7 @@ export function DataProvider({ children }) {
           : await fetchBundleMeta();
       }
       if (meta && lastVersionRef.current !== null && meta.version === lastVersionRef.current && hasCompleteWikiData()) {
-        // Nothing new to fetch — the rows on screen already carry this exact
+        // Nothing new to fetch, the rows on screen already carry this exact
         // version AND full unstripped artwork is hydrated.
         setBundleSource('live');
         setError(null);
@@ -590,7 +590,7 @@ export function DataProvider({ children }) {
       const serverV = typeof meta?.version === 'number' ? meta.version : null;
       const payloadV = data && typeof data.__v === 'number' ? data.__v : null;
       if (serverV !== null && payloadV !== null && payloadV < serverV) {
-        console.info(`[APEX] Bundle came back stale (v${payloadV} < v${serverV}) — forcing a cache-busted refetch.`);
+        console.info(`[APEX] Bundle came back stale (v${payloadV} < v${serverV}), forcing a cache-busted refetch.`);
         const fresh = await fetchKvBundle({ cacheBust: true });
         if (fresh && !fresh.__unchanged) {
           const freshV = typeof fresh.__v === 'number' ? fresh.__v : null;
@@ -601,7 +601,7 @@ export function DataProvider({ children }) {
       if (data?.__unchanged) {
         if (!hasCompleteWikiData()) {
           // Either localStorage never held the wiki rows or its heavy base64
-          // images were stripped and IDB missed — fetch the full payload so
+          // images were stripped and IDB missed, fetch the full payload so
           // unit artwork never vanishes on returning visits.
           const full = await fetchKvBundle({ cacheBust: true });
           if (full && !full.__unchanged) {
@@ -612,7 +612,7 @@ export function DataProvider({ children }) {
           }
         } else {
           // Only claim the new version when the snapshot on this device really is
-          // that version — otherwise we would mark a stale cache "up to date".
+          // that version, otherwise we would mark a stale cache "up to date".
           if (meta && typeof meta.version === 'number' && readCachedVersion() === meta.version) {
             lastVersionRef.current = meta.version;
           }
@@ -626,13 +626,13 @@ export function DataProvider({ children }) {
       if (data) {
         // NEVER GO BACKWARDS. If the live database is unreachable and the
         // baked snapshot is older than what this tab already has, keep the
-        // newer values — but still backfill any stripped unit images so cards
+        // newer values, but still backfill any stripped unit images so cards
         // never render missing avatars.
         const incomingV = typeof data.__v === 'number' ? data.__v : null;
         const knownV = typeof lastVersionRef.current === 'number' ? lastVersionRef.current : null;
         if (source === 'baked' && incomingV !== null && knownV !== null && incomingV < knownV) {
           if (!hasHydratedFullImagesRef.current) hydrateMissingWikiImagesFromBundle(data);
-          console.info(`[APEX] Live database unavailable — keeping newer snapshot v${knownV} (baked file is v${incomingV}).`);
+          console.info(`[APEX] Live database unavailable, keeping newer snapshot v${knownV} (baked file is v${incomingV}).`);
           setError(null);
           setWikiError(null);
           return;
@@ -646,14 +646,14 @@ export function DataProvider({ children }) {
         setError(null);
         setWikiError(null);
       } else if (!force) {
-        // Keep serving whatever we already have — no need to alarm anyone.
+        // Keep serving whatever we already have, no need to alarm anyone.
         setError(null);
       }
     } catch (e) {
       // Honest, single-line diagnosis: name what failed and which snapshot the
       // visitor is looking at, so "the database is disconnected" is not a
       // mystery. The baked file is refreshed by `node scripts/bake-data.mjs`.
-      console.warn(`[APEX] Live database unavailable (${e?.message || 'network error'}) — showing the baked snapshot.`);
+      console.warn(`[APEX] Live database unavailable (${e?.message || 'network error'}), showing the baked snapshot.`);
       setDiagnostics((prev) => ({ ...prev, lastError: e?.message || 'network error' }));
     } finally {
       inFlightRef.current = false;
@@ -663,7 +663,7 @@ export function DataProvider({ children }) {
   // Keep the deferral timer pointed at the newest syncFromKV.
   syncRef.current = syncFromKV;
 
-  // Stable public API — AdminHome calls these after publishing edits.
+  // Stable public API, AdminHome calls these after publishing edits.
   const refresh = useCallback(async () => syncFromKV({ force: true, applyAnyway: true }), [syncFromKV]);
   const refreshWiki = refresh;
   const refreshContent = refresh;
@@ -736,7 +736,7 @@ export function DataProvider({ children }) {
     return subscribeLiveStatus((status) => {
       if (typeof status?.v !== 'number') return;
       if (status.v !== lastVersionRef.current) {
-        // On BOOT the initial sync is already in flight — a second forced fetch
+        // On BOOT the initial sync is already in flight, a second forced fetch
         // would download the whole database twice. A version that changes while
         // we already have data is a real publish, so that one bypasses the
         // anti-thrash window (and is deferred, never dropped, if it is busy).
@@ -767,7 +767,7 @@ export function DataProvider({ children }) {
   }, [syncFromKV]);
 
   // Static roster: slugs shipped in the data files. Any WIKI database row
-  // whose slug is NOT here is a unit an editor created at runtime — it is
+  // whose slug is NOT here is a unit an editor created at runtime, it is
   // treated as a real unit everywhere (no separate concept).
   const staticSlugs = useMemo(() => new Set(ALL_UNITS.map((u) => u.slug)), []);
 
@@ -878,12 +878,12 @@ export function DataProvider({ children }) {
   }, [mapRows, localMapOverrides]);
 
   // Skins created/edited by editors live as WIKI rows with a `kind` marker
-  // so they never pollute unit lists. (Materials used to live here too —
+  // so they never pollute unit lists. (Materials used to live here too , 
   // they now have their own dedicated system, see materialRowMap.)
   const kindRows = useMemo(() => {
     const rows = {};
     const collect = (source) => Object.entries(source || {}).forEach(([slug, row]) => {
-      // Skins live as wiki rows. Materials DO NOT — they have their own
+      // Skins live as wiki rows. Materials DO NOT, they have their own
       // dedicated system (see materialRowMap below) and never appear here.
       if (row && row.kind === 'skin') rows[slug] = row;
     });
@@ -895,7 +895,7 @@ export function DataProvider({ children }) {
   const staticMaterialSlugs = useMemo(() => new Set(MATERIALS.map((m) => m.slug)), []);
 
   // The materials system: EVERY row in the materials lane (local first, then
-  // the KV 'materials' section). This is the ONLY source of material data —
+  // the KV 'materials' section). This is the ONLY source of material data , 
   // nothing is derived from wiki/unit rows, so no shiny variants can ever be
   // generated for materials.
   const materialRowMap = useMemo(() => {

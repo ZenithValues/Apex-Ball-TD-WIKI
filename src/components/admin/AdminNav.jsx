@@ -5,7 +5,7 @@ import './AdminNav.css';
 /**
  * Admin sidebar with real dropdown menus (2026-11-12). Every group is a
  * collapsible menu; the group that owns the active view starts open. Nothing
- * is hidden — a closed group still shows its label, count and chevron.
+ * is hidden, a closed group still shows its label, count and chevron.
  */
 export const ADMIN_NAV_GROUPS = [
   {
@@ -25,7 +25,7 @@ export const ADMIN_NAV_GROUPS = [
     // EDITORS and every other editor merged into them"). Units, artifacts,
     // gamepasses, currencies, items, crates, materials, maps, skins, traits and
     // the "create anything" form all live behind the family switch INSIDE these
-    // two screens — same components, same KV lanes, one place to work.
+    // two screens, same components, same KV lanes, one place to work.
     items: [
       { id: 'values', icon: '💰', label: 'Values Editor', tool: 'values' },
       { id: 'wiki', icon: '📖', label: 'WIKI Editor', tool: 'units' },

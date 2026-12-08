@@ -1,5 +1,5 @@
 // ============================================================================
-// MINIGAME ANTI-CHEAT ENGINE — deterministic daily seeds (so answers cannot be
+// MINIGAME ANTI-CHEAT ENGINE, deterministic daily seeds (so answers cannot be
 // regenerated differently per client), tamper-evident score stamps (checksum),
 // timing floors (bots answer instantly), and replay protection (one attempt
 // stamp per day/round id). Pure functions where possible for strict tests.
@@ -21,7 +21,7 @@ export function dailySeed(game, dateStr = new Date().toISOString().slice(0, 10))
   return fnv1a(`${game}|${dateStr}|apex-salt-v2`);
 }
 
-/** mulberry32 PRNG — fast, deterministic, well-distributed. */
+/** mulberry32 PRNG, fast, deterministic, well-distributed. */
 export function makeRng(seed) {
   let a = seed >>> 0;
   return function rng() {
@@ -92,7 +92,7 @@ export function claimAttempt(game, dateStr) {
     localStorage.setItem(key, String(Date.now()));
     return true;
   } catch {
-    return true; // storage unavailable — do not block play
+    return true; // storage unavailable, do not block play
   }
 }
 

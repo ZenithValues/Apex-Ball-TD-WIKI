@@ -1,5 +1,5 @@
 // ============================================================================
-// STRICT SUITE — ROLES MATRIX V2 (operator item 18). Every cell asserted.
+// STRICT SUITE, ROLES MATRIX V2 (operator item 18). Every cell asserted.
 // ============================================================================
 import { describe, it, expect } from 'vitest';
 import {
@@ -26,7 +26,7 @@ const MATRIX_EXPECTED = {
   moderator:           { valueEdit: 0, wikiEdit: 0, announce: 0, valueLogs: 0, wikiLogs: 0, botDash: 1, botMod: 0, tradeSessions: 1, trialGate: 0 },
 };
 
-describe('ROLES MATRIX — full cell-level verification', () => {
+describe('ROLES MATRIX, full cell-level verification', () => {
   for (const [role, row] of Object.entries(MATRIX_EXPECTED)) {
     for (const perm of PERMISSION_KEYS) {
       const level = row[perm];
@@ -71,7 +71,7 @@ describe('ROLES MATRIX — full cell-level verification', () => {
   });
 });
 
-describe('ROLE GATES — legacy surface (adminForms/entry graph)', () => {
+describe('ROLE GATES, legacy surface (adminForms/entry graph)', () => {
   it('value/wiki/fanart edit gates match the matrix domains', () => {
     expect(canEditValue('value_editor')).toBe(true);
     expect(canEditValue('wiki_editor')).toBe(false);
@@ -125,7 +125,7 @@ describe('ROLE GATES — legacy surface (adminForms/entry graph)', () => {
   });
 });
 
-describe('TRIAL VALUE EDITOR — magnitude gate (A2: >20% blocked, <=20% allowed)', () => {
+describe('TRIAL VALUE EDITOR, magnitude gate (A2: >20% blocked, <=20% allowed)', () => {
   it('blocks changes above 20%', () => {
     const r = isValueChangeAllowed('trial_value_editor', 100, 120.01);
     expect(r.allowed).toBe(false);
@@ -153,7 +153,7 @@ describe('TRIAL VALUE EDITOR — magnitude gate (A2: >20% blocked, <=20% allowed
   });
 });
 
-describe('TRIAL EDITORS — domain lockdown', () => {
+describe('TRIAL EDITORS, domain lockdown', () => {
   it('trial roles cannot cross domains', () => {
     expect(canCrossDomains('trial_value_editor')).toBe(false);
     expect(canCrossDomains('trial_wiki_editor')).toBe(false);
@@ -162,7 +162,7 @@ describe('TRIAL EDITORS — domain lockdown', () => {
   });
 });
 
-describe('resolveAccess — effective access map for UI + API', () => {
+describe('resolveAccess, effective access map for UI + API', () => {
   it('head moderator gets moderation + sessions but no controls', () => {
     const a = resolveAccess('head_moderator');
     expect(a.tradeModeration).toBe(true);

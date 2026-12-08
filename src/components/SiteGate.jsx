@@ -152,7 +152,7 @@ export function AccessGate() {
         </p>
         <TeamSignInForm buttonLabel="Enter Test Realm" />
         <p style={{ margin: '20px 0 0', color: '#72727e', fontSize: '12px', lineHeight: 1.5 }}>
-          No account? Ask an owner for an invite link — it creates your passcode automatically.<br />
+          No account? Ask an owner for an invite link, it creates your passcode automatically.<br />
           Looking for the live site? <a href="https://apexballvalueswiki.github.io/" style={{ color: '#ffffff', textDecoration: 'underline', textUnderlineOffset: '3px' }}>apexballvalueswiki.github.io</a>
         </p>
       </div>

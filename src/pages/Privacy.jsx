@@ -32,7 +32,7 @@ export default function Privacy() {
       <section id="operator" className="legal-section">
         <h2>1. Who is responsible</h2>
         <p>Apex WIKI &amp; Values is an unofficial, independently operated, fan-made companion for the Roblox experience Ball Tower Defense. It is not affiliated with, endorsed by, or sponsored by Roblox Corporation, Cash Grab Studios, or the game’s creators.</p>
-        <p><strong>Controller / operator:</strong> {OPERATOR.name} — {OPERATOR.entity}, based in {OPERATOR.jurisdiction}. No physical postal address is published; please use the private contact channel below. Where a legal formality requires a guardian’s involvement it is handled privately and does not change who operates the site.</p>
+        <p><strong>Controller / operator:</strong> {OPERATOR.name}, {OPERATOR.entity}, based in {OPERATOR.jurisdiction}. No physical postal address is published; please use the private contact channel below. Where a legal formality requires a guardian’s involvement it is handled privately and does not change who operates the site.</p>
         <p><strong>Private contact for privacy, parental, copyright and removal requests:</strong> <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>. This mailbox is monitored by the operator. Do not post personal information in public bug reports or community channels.</p>
         <p><strong>Response time:</strong> we acknowledge requests immediately and answer every request within <strong>{OPERATOR.sla}</strong>, free of charge, worldwide. This single deadline is applied to all visitors regardless of where they live.</p>
       </section>
@@ -48,7 +48,7 @@ export default function Privacy() {
         <h2>3. Hosting and service providers</h2>
         <p>The site is hosted on GitHub Pages. The shared values and WIKI database is served by a Cloudflare Worker with a KV namespace. When your browser loads any page, those providers necessarily receive ordinary network information such as IP address, request time, user agent and the requested resource, and apply their own security and log-retention practices.</p>
         <p>The site does not send personal data to any advertising, analytics, profiling, or data-broker service. It does not use WorldTimeAPI, TimeAPI.io, Google Fonts, Supabase-hosted images, or any other third-party asset host.</p>
-        <p>One shared database serves both the public site and the Test Realm, so a value published by an editor on the Test Realm appears for production visitors. That database contains game values, unit descriptions and structured, non-identifying issue reports — not visitor profiles.</p>
+        <p>One shared database serves both the public site and the Test Realm, so a value published by an editor on the Test Realm appears for production visitors. That database contains game values, unit descriptions and structured, non-identifying issue reports, not visitor profiles.</p>
       </section>
 
       <section id="storage" className="legal-section">

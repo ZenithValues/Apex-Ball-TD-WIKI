@@ -11,7 +11,7 @@ import { AdminImageDrop } from './AdminParts';
 import './ItemFamilyEditor.css';
 
 /**
- * ItemFamilyEditor — the item half of the WIKI and Values editors (operator, rev 8:
+ * ItemFamilyEditor, the item half of the WIKI and Values editors (operator, rev 8:
  * "Delete Consumables and merge every other item/gear into the WIKI editor and
  * Value Editor").
  *
@@ -32,7 +32,7 @@ import './ItemFamilyEditor.css';
  * `item` lane the public pages read, so a save is live immediately.
  *
  * Artwork (operator, rev 8): "Make the 'Artwork URL' just be a image input like
- * every other damn unit" — the paste-a-URL box is GONE. These editors now use the
+ * every other damn unit", the paste-a-URL box is GONE. These editors now use the
  * same drag-and-drop upload zone as the unit / crate / map / skin editors:
  * pick a file, it is downscaled in the browser (`compressImage`), stored in the
  * shared image store (`uploadUnitImage` → `/image/<slug>`) and the row keeps the
@@ -45,11 +45,11 @@ export const ITEM_FAMILIES = {
     plural: 'Artifacts',
     icon: '🗝️',
     accent: '#ffd24d',
-    // Keys ARE artifacts (operator, 2026-11-12) — legacy 'Key' rows land here.
+    // Keys ARE artifacts (operator, 2026-11-12), legacy 'Key' rows land here.
     groups: ['Artifact', 'Key'],
     builtIn: ITEM_ARTIFACTS,
     wiki: (slug) => `/wiki/artifacts/${slug}`,
-    blurb: 'Artifacts and keys — anything that opens or unlocks something else in the game.',
+    blurb: 'Artifacts and keys, anything that opens or unlocks something else in the game.',
     fields: [
       ['name', 'Artifact name', 'text'],
       ['rarity', 'Rarity', 'text'],
@@ -84,7 +84,7 @@ export const ITEM_FAMILIES = {
     groups: ['Currency', 'Currencies'],
     builtIn: ITEM_CURRENCIES,
     wiki: (slug) => `/wiki/currencies/${slug}`,
-    blurb: 'Every currency in the game — Gems and Coins only since rev 8.',
+    blurb: 'Every currency in the game, Gems and Coins only since rev 8.',
     fields: [
       ['name', 'Currency name', 'text'],
       ['description', 'Description', 'textarea'],
@@ -96,7 +96,7 @@ export const ITEM_FAMILIES = {
 /** Families that live inside the WIKI / Values editors. */
 export const MERGED_FAMILIES = ['Artifact', 'Gamepass'];
 
-/** "an Artifact" / "a Gamepass" — the picker placeholders read as English. */
+/** "an Artifact" / "a Gamepass", the picker placeholders read as English. */
 function article(word) {
   return /^[aeiou]/i.test(word) ? `an ${word}` : `a ${word}`;
 }
@@ -154,7 +154,7 @@ export default function ItemFamilyEditor({ family = 'Artifact', session = null }
   }
 
   // Switching family in the WIKI editor must not carry the previous family's row
-  // over — the slug belongs to another group, so the form resets to NEW.
+  // over, the slug belongs to another group, so the form resets to NEW.
   useEffect(() => {
     setSelected('');
     setForm(blankFor(family));
@@ -204,7 +204,7 @@ export default function ItemFamilyEditor({ family = 'Artifact', session = null }
       setSelected(slug);
       setImageUrl(artwork || '');
       setImageFile(null);
-      setNote(`✓ ${name} saved — live on ${config.wiki(slug)}.`);
+      setNote(`✓ ${name} saved, live on ${config.wiki(slug)}.`);
       await refresh?.();
     } else {
       setNote(res.error || 'Could not save. Are you signed in?');
@@ -265,7 +265,7 @@ export default function ItemFamilyEditor({ family = 'Artifact', session = null }
             </button>
           ))}
           {filtered.length === 0 && (
-            <p className="itf-empty">Nothing here yet — create the first {config.title.toLowerCase()}.</p>
+            <p className="itf-empty">Nothing here yet, create the first {config.title.toLowerCase()}.</p>
           )}
         </div>
 

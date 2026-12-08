@@ -4,7 +4,7 @@ import { uploadUnitImage } from '../../utils/adminImage';
 import { compressImage } from '../../utils/adminSafety';
 import { AdminImageDrop } from './AdminParts';
 
-// Create a REAL material — stored as a WIKI row with kind:'material' so it
+// Create a REAL material, stored as a WIKI row with kind:'material' so it
 // shows on the Materials pages without polluting unit lists.
 export default function CreateMaterialForm({ session, onCreate, saving, existingSlugs }) {
   const [name, setName] = useState('');
@@ -40,7 +40,7 @@ export default function CreateMaterialForm({ session, onCreate, saving, existing
       <label className="admin-field">
         <span>Material Name</span>
         <input className="admin-text-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Frost Shard" required />
-        {slug && <small className="admin-field-hint">Slug: {slug}{clash ? ' — ⚠️ already exists!' : ''}</small>}
+        {slug && <small className="admin-field-hint">Slug: {slug}{clash ? ', ⚠️ already exists!' : ''}</small>}
       </label>
       <label className="admin-field full">
         <span>Description</span>

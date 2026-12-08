@@ -1,5 +1,5 @@
 // ============================================================================
-// Origin tags — badges showing obtainability tiers (Normal, Seasonal,
+// Origin tags, badges showing obtainability tiers (Normal, Seasonal,
 // Exclusive, Limited, Unobtainable). Canonical tier ordering places Normal
 // units first, followed by Seasonal, Exclusive, Limited, and Unobtainable,
 // sorted strictly A-Z within each obtainability tier.
@@ -19,7 +19,7 @@ const TAG_STYLE = {
 
 /**
  * Resolve the origin tag for a unit/entity object. Always returns
- * { label, color } — units without a special category get "Normal".
+ * { label, color }, units without a special category get "Normal".
  */
 export function originTag(entity) {
   if (!entity) return { label: 'Normal', color: TAG_STYLE.Normal.color };

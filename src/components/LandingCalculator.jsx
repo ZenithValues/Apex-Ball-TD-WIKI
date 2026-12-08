@@ -163,7 +163,7 @@ export default function LandingCalculator({ unitValues = [], imageMap = {} }) {
         {slugs.length < MAX_PER_SIDE && (
           picking === side ? (
             /* A real searchable unit picker (icons, rarity, price) instead of
-               the browser's native <select> — same dropdown as the rest of the
+               the browser's native <select>, same dropdown as the rest of the
                site, so the landing preview feels like the product. */
             <div className="landing-calc-picker-wrap">
               <Dropdown
@@ -178,7 +178,7 @@ export default function LandingCalculator({ unitValues = [], imageMap = {} }) {
                   label: 'Prized units',
                   options: priced.slice(0, 80).filter((u) => !slugs.includes(u.slug)).map((u) => ({
                     value: u.slug,
-                    label: `${u.name} — ${formatCompactNumber(u.tradeValue)}`,
+                    label: `${u.name}, ${formatCompactNumber(u.tradeValue)}`,
                     icon: imageMap[u.slug] || u.imageUrl || undefined,
                   })),
                 }]}

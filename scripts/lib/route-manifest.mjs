@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ROUTE MANIFEST — one source of truth for BOTH the prerendered HTML pages
+// ROUTE MANIFEST, one source of truth for BOTH the prerendered HTML pages
 // and their Open Graph link images.
 //
 // Every public route gets its OWN monochrome card file. Previously only the
@@ -35,7 +35,7 @@ const BAKED_ITEMS = (() => {
   } catch { return []; }
 })();
 export const DEFAULT_DESCRIPTION =
-  'Apex WIKI & Values — the complete companion for Ball Tower Defense by Cash Grab Studios $$$$. Unit database, live trade values, and trade calculator.';
+  'Apex WIKI & Values, the complete companion for Ball Tower Defense by Cash Grab Studios $$$$. Unit database, live trade values, and trade calculator.';
 
 const WINDOWS_ILLEGAL = /[<>:"\\|?*]/;
 export const enc = encodeURIComponent;
@@ -78,38 +78,38 @@ export function buildRouteManifest() {
   }
 
   // Core pages
-  addRoute('/', { title: `${SITE_NAME} — Ball Tower Defense`, description: DEFAULT_DESCRIPTION, priority: '1.0' });
-  addRoute('/minigames', { title: 'Minigames — Ball TD arcade', priority: '0.7' });
-  addRoute('/minigames/ball-knowledge', { title: 'Ball Knowledge — daily reset tracker', priority: '0.5' });
-  addRoute('/minigames/ballonomics', { title: 'Ballonomics — higher or lower values game', priority: '0.5' });
-  addRoute('/minigames/balling', { title: 'Balling — pixel reveal guessing game', priority: '0.5' });
-  addRoute('/about', { title: 'About — Apex WIKI & Values', description: 'Who runs Apex WIKI & Values, what the site contains, how it handles data, and how to contact the operator.', priority: '0.5' });
-  addRoute('/contact', { title: 'Contact — Apex WIKI & Values', description: 'Contact the operator of Apex WIKI & Values for privacy, parental, copyright, removal and correction requests.', priority: '0.5' });
+  addRoute('/', { title: `${SITE_NAME}, Ball Tower Defense`, description: DEFAULT_DESCRIPTION, priority: '1.0' });
+  addRoute('/minigames', { title: 'Minigames, Ball TD arcade', priority: '0.7' });
+  addRoute('/minigames/ball-knowledge', { title: 'Ball Knowledge, daily reset tracker', priority: '0.5' });
+  addRoute('/minigames/ballonomics', { title: 'Ballonomics, higher or lower values game', priority: '0.5' });
+  addRoute('/minigames/balling', { title: 'Balling, pixel reveal guessing game', priority: '0.5' });
+  addRoute('/about', { title: 'About, Apex WIKI & Values', description: 'Who runs Apex WIKI & Values, what the site contains, how it handles data, and how to contact the operator.', priority: '0.5' });
+  addRoute('/contact', { title: 'Contact, Apex WIKI & Values', description: 'Contact the operator of Apex WIKI & Values for privacy, parental, copyright, removal and correction requests.', priority: '0.5' });
   addRoute('/credits', { title: 'Credits', priority: '0.3' });
   addRoute('/privacy', { title: 'Privacy & Storage', priority: '0.3' });
   addRoute('/terms', { title: 'Terms of Use', priority: '0.3' });
   addRoute('/cookies', { title: 'Cookie & Storage Notice', priority: '0.3' });
   addRoute('/disclaimer', { title: 'Fan-Content & IP Disclaimer', priority: '0.3' });
-  addRoute('/changelog', { title: "What's new — Changelog", priority: '0.4' });
-  addRoute('/invite', { title: 'Team invite — APEX WIKI & Values', priority: '0.1' });
-  addRoute('/values/afford', { title: 'What can I afford? — APEX Values', priority: '0.6' });
+  addRoute('/changelog', { title: "What's new, Changelog", priority: '0.4' });
+  addRoute('/invite', { title: 'Team invite, APEX WIKI & Values', priority: '0.1' });
+  addRoute('/values/afford', { title: 'What can I afford?, APEX Values', priority: '0.6' });
   for (const [section, label] of [
     ['artifacts', 'Artifacts'],
     ['gamepasses', 'Gamepasses'],
     ['crates', 'Crates'],
   ]) {
     addRoute(`/values/${section}`, {
-      title: `${label} values — APEX Values`,
+      title: `${label} values, APEX Values`,
       description: `Live trade values for every ${label.replace(/s$/, '').toLowerCase()} in Ball Tower Defense, in value, gems and coins.`,
       priority: '0.5',
     });
   }
-  addRoute('/wiki', { title: 'WIKI — Ball Tower Defense database', priority: '0.9' });
+  addRoute('/wiki', { title: 'WIKI, Ball Tower Defense database', priority: '0.9' });
   addRoute('/wiki/compare', { title: 'Compare Units', priority: '0.5' });
   addRoute('/wiki/units', { title: 'Units', priority: '0.7' });
   addRoute('/wiki/units/search', { title: 'Search Units', priority: '0.4' });
   addRoute('/bug-report', { title: 'Report a Bug', priority: '0.3' });
-  addRoute('/values', { title: 'Trade Values — live Ball TD values', priority: '0.9' });
+  addRoute('/values', { title: 'Trade Values, live Ball TD values', priority: '0.9' });
   addRoute('/values/units', { title: 'Unit Values', priority: '0.7' });
   addRoute('/values/units/search', { title: 'Search Values', priority: '0.4' });
   addRoute('/values/calculator', {
@@ -120,14 +120,14 @@ export function buildRouteManifest() {
 
   // Unit rarity + detail pages (both WIKI and Values sides)
   for (const rarity of UNIT_RARITIES) {
-    addRoute(`/wiki/units/${enc(rarity)}`, { title: `${rarity} Units — WIKI`, priority: '0.6' });
+    addRoute(`/wiki/units/${enc(rarity)}`, { title: `${rarity} Units, WIKI`, priority: '0.6' });
     addRoute(`/values/units/${enc(rarity)}`, { title: `${rarity} Unit Values`, priority: '0.6' });
   }
 
   for (const unit of ALL_UNITS) {
     const description =
       `${unit.name} is a ${unit.rarity}${unit.type ? ` ${unit.type}` : ''} unit in Ball Tower Defense. ` +
-      `Full stats, upgrade costs, and how to obtain — on ${SITE_NAME}.`;
+      `Full stats, upgrade costs, and how to obtain, on ${SITE_NAME}.`;
     const body = [
       `<h1>${esc(unit.name)}</h1>`,
       `<p>${esc(description)}</p>`,
@@ -135,7 +135,7 @@ export function buildRouteManifest() {
       unit.totalCost ? `<p>Total cost: ${esc(unit.totalCost)}.</p>` : '',
     ].filter(Boolean).join('\n      ');
     addRoute(`/wiki/units/${enc(unit.rarity)}/${enc(unit.slug)}`, {
-      title: `${unit.name} (${unit.rarity}) — Ball TD WIKI`,
+      title: `${unit.name} (${unit.rarity}), Ball TD WIKI`,
       description,
       image: `unit-${unit.slug}.png`,
       type: 'article',
@@ -143,12 +143,12 @@ export function buildRouteManifest() {
       prerenderBody: body,
     });
     const valueBody = [
-      `<h1>${esc(unit.name)} — trade value</h1>`,
+      `<h1>${esc(unit.name)}, trade value</h1>`,
       `<p>Live trade value, demand, trend and gem/coin ratio for ${esc(unit.name)} (${esc(unit.rarity)}) on ${esc(SITE_NAME)}.</p>`,
       `<p>Values on this site are community-observed opinions, not official prices. They change over time, are not financial advice, and we do not buy, sell, broker or guarantee any in-game item.</p>`,
     ].join('\n      ');
     addRoute(`/values/units/${enc(unit.rarity)}/${enc(unit.slug)}`, {
-      title: `${unit.name} Value — live trade value`,
+      title: `${unit.name} Value, live trade value`,
       description: `Live trade value, demand, trend and gem/coin ratio for ${unit.name} (${unit.rarity}) on ${SITE_NAME}.`,
       image: `unit-value-${unit.slug}.png`,
       type: 'article',
@@ -159,11 +159,11 @@ export function buildRouteManifest() {
 
   // Items
   for (const [group, items] of Object.entries(ITEM_GROUPS)) {
-    addRoute(`/wiki/items/${enc(group)}`, { title: `${group} — Items`, priority: '0.6' });
+    addRoute(`/wiki/items/${enc(group)}`, { title: `${group}, Items`, priority: '0.6' });
     for (const item of items) {
       addRoute(`/wiki/items/${enc(group)}/${enc(item.slug)}`, {
-        title: `${item.name} — ${group}`,
-        description: `${item.name} (${group}) in Ball Tower Defense — details on ${SITE_NAME}.`,
+        title: `${item.name}, ${group}`,
+        description: `${item.name} (${group}) in Ball Tower Defense, details on ${SITE_NAME}.`,
         type: 'article',
         priority: '0.7',
       });
@@ -237,7 +237,7 @@ const SECTIONS = {
 
 function shortTitle(route) {
   const raw = String(route.title || '');
-  const head = raw.split(/\s+[—–]\s+/)[0].trim();
+  const head = raw.split(/\s+[, -]\s+/)[0].trim();
   return head || raw;
 }
 

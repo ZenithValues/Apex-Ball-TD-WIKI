@@ -1,5 +1,5 @@
 /* ============================================================================
-   REWARD VFX — layers for achievement-unlocked reward themes.
+   REWARD VFX, layers for achievement-unlocked reward themes.
    All layers sit behind page content (z-index: var(--z-bg, -1)) and never
    intercept input.
    ========================================================================== */

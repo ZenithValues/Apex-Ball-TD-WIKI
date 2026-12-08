@@ -1,8 +1,8 @@
-/* AdminDraftsPanel.css — the unsaved-drafts popup.
+/* AdminDraftsPanel.css, the unsaved-drafts popup.
  *
  * It is PORTALED to document.body (see AdminDraftsPanel.jsx) because the admin
  * top bar clips its own children with `overflow: hidden` for the cutout art.
- * Positioning is inline (fixed, measured from the pill) — this file only owns
+ * Positioning is inline (fixed, measured from the pill), this file only owns
  * the look.
  */
 

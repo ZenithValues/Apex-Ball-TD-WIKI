@@ -6,7 +6,7 @@ import { SKIN_CATEGORIES } from '../../data/taxonomy';
 import Dropdown from '../Dropdown';
 import { AdminImageDrop } from './AdminParts';
 
-// Create a REAL skin — stored as a WIKI row with kind:'skin' so it shows on
+// Create a REAL skin, stored as a WIKI row with kind:'skin' so it shows on
 // the skins pages without polluting unit lists.
 export default function CreateSkinForm({ session, onCreate, saving, existingSlugs }) {
   const [name, setName] = useState('');
@@ -39,7 +39,7 @@ export default function CreateSkinForm({ session, onCreate, saving, existingSlug
       <label className="admin-field">
         <span>Skin Name</span>
         <input className="admin-text-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Doom Ball" required />
-        {slug && <small className="admin-field-hint">Slug: {slug}{clash ? ' — ⚠️ already exists!' : ''}</small>}
+        {slug && <small className="admin-field-hint">Slug: {slug}{clash ? ', ⚠️ already exists!' : ''}</small>}
       </label>
       <div className="admin-field">
         <span>Category</span>

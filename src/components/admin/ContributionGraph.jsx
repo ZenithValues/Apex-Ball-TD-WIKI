@@ -181,7 +181,7 @@ export default function ContributionGraph({ valueLogs = [], wikiLogs = [] }) {
                   onMouseEnter={() => setHoveredEmail(slice.email)}
                   onClick={() => setHoveredEmail(slice.email)}
                 >
-                  <title>{`${slice.name} (${slice.roleLabel}) — ${slice.percent}% (${slice.count} edits)`}</title>
+                  <title>{`${slice.name} (${slice.roleLabel}), ${slice.percent}% (${slice.count} edits)`}</title>
                 </path>
               );
             })}

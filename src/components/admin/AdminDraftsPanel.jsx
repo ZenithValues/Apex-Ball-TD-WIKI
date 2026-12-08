@@ -5,7 +5,7 @@ import './AdminDraftsPanel.css';
 /**
  * The "N unsaved" popup.
  *
- * BUG (operator, 2026-11-13 — image-13): the panel was `position: absolute`
+ * BUG (operator, 2026-11-13, image-13): the panel was `position: absolute`
  * inside `.admin-topbar`, and the top bar has `overflow: hidden` (it clips its
  * own cutout artwork). So the panel was chopped off by the bar's bottom border
  * the moment it opened.
@@ -45,7 +45,7 @@ export default function AdminDraftsPanel({
       const rect = anchor?.getBoundingClientRect();
       if (!rect) return;
       // The bar itself can be taller than its buttons (cutout art, safe-area
-      // padding), so hang the panel off whichever bottom edge is lowest — it
+      // padding), so hang the panel off whichever bottom edge is lowest, it
       // must never start underneath the bar and look "cut".
       const barRect = anchor.closest?.('.admin-topbar')?.getBoundingClientRect?.();
       const top = Math.max(rect.bottom, barRect?.bottom ?? 0) + 10;

@@ -39,7 +39,7 @@
   border-radius: 50%;
   border: 1px dashed color-mix(in srgb, var(--accent, #ffffff) 28%, transparent);
   transform: perspective(600px) rotateX(62deg) rotateZ(0deg);
-  animation: none; /* ring kept static — spinning read as a glitch */
+  animation: none; /* ring kept static, spinning read as a glitch */
   pointer-events: none;
   z-index: 0;
 }
@@ -134,3 +134,7 @@
   }
   .page-intro-3d-ring { right: -12px; opacity: .55; }
 }
+
+/* Compact hero variant (Search page and other tool surfaces) */
+.page-intro.page-intro-compact { min-height: 0; padding: 22px 24px; margin-bottom: 22px; }
+.page-intro.page-intro-compact h1 { font-size: clamp(1.7rem, 3.4vw, 2.5rem); }

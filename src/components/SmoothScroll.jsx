@@ -8,7 +8,7 @@ import useMotionPreference from '../hooks/useMotionPreference';
 // Desktop / PC detection. Some Windows laptops and 2-in-1 devices report
 // `(pointer: fine)` as false even with a mouse attached, which silently killed
 // Lenis on exactly the machines the operator complained about. Use a width
-// check plus "not a touch-first device" instead — far more reliable.
+// check plus "not a touch-first device" instead, far more reliable.
 const WIDE_MEDIA = '(min-width: 900px)';
 const COARSE_MEDIA = '(pointer: coarse)';
 
@@ -18,7 +18,7 @@ function clamp(value, min, max, fallback) {
 }
 
 /**
- * One scroll controller for every route — never a second one.
+ * One scroll controller for every route, never a second one.
  *
  * "Re-adding" PC smooth scrolling means the desktop path is now explicit and
  * observable: <html data-apex-smooth-scroll="lenis|native|off"> is written on

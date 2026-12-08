@@ -7,20 +7,20 @@ import { formatCompactNumber, formatFullNumber } from '../utils/formatNumber';
 import './ValuePillow.css';
 
 /**
- * ValuePillow — the ONE panel that shows every trade number.
+ * ValuePillow, the ONE panel that shows every trade number.
  *
  * Operator (2026-11-13): "make the divider between demand and scarcity and the
  * rest is just like the others. Make the demand text the same green it says on
  * the tooltip and scarcity the same golden orange as the tooltip. Also make
  * status appear in the same pillow as the demand, scarcity, value, gems…"
  *
- * So: Value / Gems / Coins, then Demand, then Scarcity, then Status — all in a
+ * So: Value / Gems / Coins, then Demand, then Scarcity, then Status, all in a
  * single bordered pillow, every pair separated by the SAME hairline.
  *
  * Operator (2026-11-13, later the same day): "make the Demand/Scarcity text
  * follow the original colors they used to be." The demand / scarcity WORD and
  * its bar therefore go back to the original per-tier palette
- * (`DEMAND_COLORS` / `SCARCITY_COLORS` — Abysmal dark red, Godly purple,
+ * (`DEMAND_COLORS` / `SCARCITY_COLORS`, Abysmal dark red, Godly purple,
  * Flooded red, Rare purple, …), which is the colour that carries the meaning:
  * an "ABYSMAL" printed in green read as good news. The DEMAND / SCARCITY
  * LABELS keep the tooltip accents (green / golden orange) the operator asked
@@ -30,10 +30,10 @@ import './ValuePillow.css';
  * never drift apart again.
  */
 
-// Tooltip accents — used by the row LABELS and as the fallback when a tier has
+// Tooltip accents, used by the row LABELS and as the fallback when a tier has
 // no entry in the original palette (e.g. an editor typed a custom demand word).
-const DEMAND_ACCENT = TERM_ACCENTS.demand;   // #4ade80 — the tooltip's green
-const SCARCITY_ACCENT = TERM_ACCENTS.scarcity; // #fb923c — the tooltip's golden orange
+const DEMAND_ACCENT = TERM_ACCENTS.demand;   // #4ade80, the tooltip's green
+const SCARCITY_ACCENT = TERM_ACCENTS.scarcity; // #fb923c, the tooltip's golden orange
 
 const demandTone = (tier) => DEMAND_COLORS[tier] || DEMAND_ACCENT;
 const scarcityTone = (tier) => SCARCITY_COLORS[tier] || SCARCITY_ACCENT;
@@ -66,7 +66,7 @@ function SignalRow({ term, label, tier, percent, accent }) {
 
 /**
  * Overpay / Underpay rows. Operator (2026-11-13): they belong INSIDE the same
- * pillow as Value/Gems/Coins — one panel, one hairline between every pair.
+ * pillow as Value/Gems/Coins, one panel, one hairline between every pair.
  */
 function TradeRow({ term, label, value, color }) {
   if (!value) return null;

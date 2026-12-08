@@ -31,7 +31,7 @@ export default function UnitSearchPanel({ basePath, autoFocus = true, units: pro
     return sortUnitsByRarityThenName(pool);
   }, [query, units]);
 
-  // Typo-tolerant quick suggestions (top 8) — "krampuss" still finds KrampusBall
+  // Typo-tolerant quick suggestions (top 8), "krampuss" still finds KrampusBall
   const suggestions = useMemo(() => fuzzySuggest(query, units, 8), [query, units]);
   const showSuggest = query.trim().length > 0 && suggestions.length > 0;
 
@@ -117,7 +117,7 @@ export default function UnitSearchPanel({ basePath, autoFocus = true, units: pro
             <p>No units match "{query}"</p>
           </div>
         ) : viewMode === 'grid' ? (
-          // Grid View — grouped by rarity
+          // Grid View, grouped by rarity
           groups.map(({ rarity, units }) => {
             const glow = getRarityGlow(rarity);
             return (
@@ -151,7 +151,7 @@ export default function UnitSearchPanel({ basePath, autoFocus = true, units: pro
             );
           })
         ) : (
-          // List View — flat list
+          // List View, flat list
           <div className="usp-list">
             {flatResults.map((unit, i) => {
               const unitGlow = getRarityGlow(unit.rarity);

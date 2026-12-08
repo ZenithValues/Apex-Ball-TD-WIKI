@@ -1,5 +1,5 @@
 /* ============================================================================
-   THEME STUDIO PRO — Architectural Customization Lab
+   THEME STUDIO PRO, Architectural Customization Lab
    ========================================================================== */
 
 /* ---- Hero band ----------------------------------------------------------- */
@@ -192,7 +192,7 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
 /* Show active section only */
 .theme-studio-controls[data-section="colors"] .theme-section-card:not(.theme-section-colors),
 .theme-studio-controls[data-section="surfaces"] .theme-section-card:not(.theme-section-surfaces),
-.theme-studio-controls[data-section="palettes"] .theme-section-card:not(.theme-section-palettes),
+.theme-studio-controls[data-section="shop"] .theme-section-card:not(.theme-section-shop),
 .theme-studio-controls[data-section="motion"] .theme-section-card:not(.theme-section-motion),
 .theme-studio-controls[data-section="access"] .theme-section-card:not(.theme-section-access),
 .theme-studio-controls[data-section="advanced"] .theme-section-card:not(.theme-section-advanced),

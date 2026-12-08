@@ -1,16 +1,16 @@
-// BALL KNOWLEDGE CANDIDATES — which (unit, upgrade) pairs may appear as
+// BALL KNOWLEDGE CANDIDATES, which (unit, upgrade) pairs may appear as
 // puzzles. Extracted from the page so the eligibility rules are testable.
 //
 // The core rule the game promises players: an upgrade may never REVEAL its
-// unit's name in its text. That includes PARTS of compound names —
-// "SnowmanBuilder" must not keep any upgrade that says "Snowman" — and it
+// unit's name in its text. That includes PARTS of compound names , 
+// "SnowmanBuilder" must not keep any upgrade that says "Snowman", and it
 // applies to the daily puzzle AND Endless (both draw from this pool).
 
 import { BASE_UNITS } from '../data/units';
 import { labelAttacks } from './attacks';
 
 // camelCase-split name parts that are too generic to identify a unit on
-// their own ("Ball", "Shiny") — they never trigger a filter by themselves.
+// their own ("Ball", "Shiny"), they never trigger a filter by themselves.
 const GENERIC_PARTS = new Set(['ball', 'shiny']);
 
 function hasEntries(obj) {
@@ -55,7 +55,7 @@ export function unitNameStems(unitName) {
   stems.add(lower.replace(/\s+/g, ''));
   for (const word of rawWords) {
     if (word.length >= 3) stems.add(word.toLowerCase());
-    // "SnowmanBuilder" -> snowman / builder — the whole-word rule above
+    // "SnowmanBuilder" -> snowman / builder, the whole-word rule above
     // cannot see these, and upgrades that say just "Snowman" give the
     // unit away just as much.
     for (const part of word.split(/(?<=[a-z])(?=[A-Z])/)) {
@@ -67,7 +67,7 @@ export function unitNameStems(unitName) {
   return [...stems];
 }
 
-/** True when the upgrade's text contains any stem of the unit's name —
+/** True when the upgrade's text contains any stem of the unit's name , 
  *  such upgrades are cleared from the candidate pool. */
 export function upgradeContainsUnitName(unit, upgrade) {
   if (!unit || !upgrade) return false;

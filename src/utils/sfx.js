@@ -1,5 +1,5 @@
 // ============================================================================
-// SFX — tiny WebAudio synthesizer (no asset files, nothing to download).
+// SFX, tiny WebAudio synthesizer (no asset files, nothing to download).
 // Sounds: click, hover, win, lose, coin, levelup, achievement, error, flip.
 // Global toggle persisted in localStorage; respects prefers-reduced-motion for
 // jarring sounds (achievement/error still play at low gain).

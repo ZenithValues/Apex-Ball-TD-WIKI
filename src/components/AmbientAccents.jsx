@@ -4,7 +4,7 @@ import { ambientForPath } from '../data/ambientArtwork';
 import useMotionPreference from '../hooks/useMotionPreference';
 import './AmbientAccents.css';
 
-// Two quiet cutouts per view — never parallax, never scroll-linked, never a
+// Two quiet cutouts per view, never parallax, never scroll-linked, never a
 // third-party request. They are decorative only (aria-hidden, pointer-events
 // none) and are skipped entirely on touch, small screens, data-saver and
 // reduced-motion/animations-off. The pair is deterministic per route so

@@ -1,4 +1,4 @@
-// CURRENCY CONVERSION — gems and coins are NOT a flat ratio. Measured from
+// CURRENCY CONVERSION, gems and coins are NOT a flat ratio. Measured from
 // the live APEX value database (328 units, 2026-09): coins-per-gem falls
 // from ~100 on cheap units to ~65 around 1M and ~50-62 on 4M+ Omegas, while
 // gems track value closely with a small premium at the top end.
@@ -28,7 +28,7 @@ export function valueFromGems(gems) {
   return Math.round(g * valuePerGem(g * 1.05));
 }
 
-/** Convert a pure coins amount into equivalent trade value (iterative —
+/** Convert a pure coins amount into equivalent trade value (iterative , 
  *  the coins-per-gem ratio depends on the value tier being solved for). */
 export function valueFromCoins(coins) {
   const c = Math.max(0, Number(coins) || 0);
@@ -38,7 +38,7 @@ export function valueFromCoins(coins) {
 }
 
 /** Smallest whole currency amount whose trade value reaches `target`
- *  (binary search — both forward curves are monotonic but tier-scaled). */
+ *  (binary search, both forward curves are monotonic but tier-scaled). */
 function smallestAmountReaching(target, forward) {
   const goal = Math.floor(Number(target) || 0);
   if (goal <= 0) return 0;
@@ -63,13 +63,13 @@ export function gemsFromValue(target) {
   return smallestAmountReaching(target, valueFromGems);
 }
 
-/** Inverse of valueFromCoins — same contract as gemsFromValue. */
+/** Inverse of valueFromCoins, same contract as gemsFromValue. */
 export function coinsFromValue(target) {
   return smallestAmountReaching(target, valueFromCoins);
 }
 
 /**
- * Apex trade value — the number the team types is the number everyone sees.
+ * Apex trade value, the number the team types is the number everyone sees.
  * Demand and Scarcity NO LONGER modify prices (owner decision): they remain
  * on the cards as information only. The labels are kept in the signature so
  * existing callers work unchanged.
@@ -82,14 +82,14 @@ export function computeTradeValue(baseValue) {
   return Math.round(base);
 }
 
-/** Prices are exact — there is no combined multiplier anymore (always 1). */
+/** Prices are exact, there is no combined multiplier anymore (always 1). */
 export function getCombinedMultiplier() {
   return 1;
 }
 
 /**
  * Compares two "sides" of a trade (arrays of {tradeValue}) and returns a
- * verdict from the "YOU" side's perspective — sideA is always YOU, sideB is
+ * verdict from the "YOU" side's perspective, sideA is always YOU, sideB is
  * always THEM (the other player).
  *
  * A trade is good FOR YOU when THEM is putting in MORE value than you are

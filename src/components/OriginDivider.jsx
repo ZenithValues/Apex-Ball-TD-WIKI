@@ -3,10 +3,10 @@ import './OriginDivider.css';
 /**
  * Section divider used inside unit lists:
  *   ──────────────── // SEASONAL // ────────────────
- * Purely visual grouping — the cards stay in the same grid, so filters,
+ * Purely visual grouping, the cards stay in the same grid, so filters,
  * scrolling and "#slug" highlighting keep working exactly as before.
  */
-// `count` is accepted for backwards compatibility but never rendered — the
+// `count` is accepted for backwards compatibility but never rendered, the
 // tag stays clean ("Seasonal", not "Seasonal (3)"), operator 2026-11-12.
 export default function OriginDivider({ label, color = '#a7b0bd' }) {
   return (

@@ -1,5 +1,5 @@
 // ============================================================================
-// REWARD THEMES — special themes/VFX unlocked by completing achievement
+// REWARD THEMES, special themes/VFX unlocked by completing achievement
 // sets. Admins (owner/admin on the roster) unlock everything, including the
 // exclusive APEX Team theme. Golden Completionist is unlocked strictly by
 // earning every achievement (or team admin access) and cannot be recreated
@@ -16,7 +16,7 @@ export const REWARD_MODES = [
   { id: 'ballonomics', label: 'Money Grid', icon: '📈', category: 'Ballonomics', color: '#ffd94d', desc: 'Faceted coins and diamond gems inlaid on the grid with interactive click glints.' },
   { id: 'retro', label: 'Retro Ball', icon: '🟪', category: 'Balling', color: '#ff7ad9', desc: 'Arcade bevel framing paired with an optional 8-bit pixel font toggle (clean Montserrat when off).' },
   { id: 'premium', label: 'Premium Aura', icon: '👑', category: 'General', color: '#ffd76a', desc: 'Ambient aura backdrop and refined gilded card highlights.' },
-  { id: 'completionist', label: 'Golden Completionist', icon: '🏆', category: 'Completionist', color: '#f7d060', particles: true, desc: 'Radiant aura, dense floating particles, and gilded foil framing — customizable with your Reward Color & glyph.' },
+  { id: 'completionist', label: 'Golden Completionist', icon: '🏆', category: 'Completionist', color: '#f7d060', particles: true, desc: 'Radiant aura, dense floating particles, and gilded foil framing, customizable with your Reward Color & glyph.' },
   { id: 'admin', label: 'APEX Team', icon: '🎩', adminOnly: true, color: '#ffd76a', particles: true, desc: 'Exclusive to the team running the site, with prestige crown particles and aura.' },
 ];
 

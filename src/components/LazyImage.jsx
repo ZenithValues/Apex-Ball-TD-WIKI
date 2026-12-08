@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { resolveImageUrl } from '../utils/localAssets';
 
 /**
- * LazyImage — lazy loads images with blur-up placeholder
+ * LazyImage, lazy loads images with blur-up placeholder
  */
 export default function LazyImage({ src, alt, className, style, width, height }) {
   const [loaded, setLoaded] = useState(false);

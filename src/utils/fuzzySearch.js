@@ -1,5 +1,5 @@
 // ============================================================================
-// Fuzzy search — typo-tolerant suggestions for unit lookup.
+// Fuzzy search, typo-tolerant suggestions for unit lookup.
 // "krampuss" → KrampusBall, "shiny kramp" → shiny-krampusball, etc.
 // ============================================================================
 
@@ -52,7 +52,7 @@ function scoreCandidate(query, candidate) {
     );
     if (d <= tolerance) return 500 - d * 100 - name.length;
   }
-  // Suffix-tolerant match: the query is (nearly) the unit's PREFIX —
+  // Suffix-tolerant match: the query is (nearly) the unit's PREFIX , 
   // "krampuss" ≈ "krampus" + trailing typo, even though the full name
   // "krampusball" is 4 edits away. Compare against the name truncated
   // to the query's length.

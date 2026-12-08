@@ -6,9 +6,11 @@ import {
   exportInventory, importInventory, flushInventoryOutbox,
 } from '../../utils/inventory';
 import { playSfx } from '../../utils/sfx';
+import PageIntro from '../../components/PageIntro';
+import '../../styles/site-panels.css';
 import './InventoryManager.css';
 
-// INVENTORY MANAGER — insert every unit you own; the collection saves per-IP
+// INVENTORY MANAGER, insert every unit you own; the collection saves per-IP
 // through the APEX worker with a localStorage fallback and a background-sync
 // outbox for offline edits.
 
@@ -94,74 +96,93 @@ export default function InventoryManager() {
 
   return (
     <main className="page-shell inv-page">
-      <header className="inv-head">
-        <h1>Inventory Manager</h1>
-        <p className="inv-sub">
-          Every unit you own — saved <strong>per-IP</strong> on the APEX server (browser fallback + background sync).
-          Storage: <span className="badge">{storage === 'ip' ? 'server (per-IP)' : 'this browser'}</span>
-        </p>
-      </header>
-
-      <section className="card inv-add">
-        <input
-          className="inv-search"
-          placeholder="Search a unit to add… (e.g. TempleBall)"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          aria-label="Search units"
-        />
-        {matches.length > 0 && (
-          <ul className="inv-matches">
-            {matches.map((u) => (
-              <li key={u.slug}>
-                <button type="button" onClick={() => addUnit(u)}>
-                  <strong>{u.name}</strong> <span className="badge">{u.rarity}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+      <PageIntro
+        eyebrow="Collection vault"
+        title="Inventory Manager"
+        actions={(
+          <>
+            <button type="button" className="hero-btn primary" onClick={exportJson}>Export JSON</button>
+            <label className="hero-btn secondary" style={{ cursor: 'pointer' }}>
+              Import
+              <input type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && importJson(e.target.files[0])} />
+            </label>
+            <Link className="hero-btn secondary" to="/values/card">Make a trade card</Link>
+          </>
         )}
-      </section>
+      >
+        Track every unit you own. Your collection saves per-IP on the APEX server with a browser fallback and background sync.
+      </PageIntro>
 
-      <section className="inv-meta card">
-        <label>
-          Display name
-          <input value={ownerName} onChange={(e) => { setOwnerName(e.target.value); try { localStorage.setItem('apex-inv-name', e.target.value); } catch { /* ignore */ } }} placeholder="Anonymous" />
-        </label>
-        <div className="inv-totals">
-          <span><strong>{totals.count}</strong> units</span>
-          <span><strong>{totals.unique}</strong> unique</span>
-        </div>
-        <div className="inv-actions">
-          <button type="button" className="filled" onClick={exportJson}>Export JSON</button>
-          <label className="inv-filebtn">
-            Import JSON
-            <input type="file" accept="application/json" onChange={(e) => e.target.files?.[0] && importJson(e.target.files[0])} />
-          </label>
-        </div>
-      </section>
-
-      {status && <p className="inv-status">{status}</p>}
-
-      <section className="inv-grid">
-        {items.length === 0 && (
-          <div className="card inv-empty">
-            <p>No units yet — search above to start your collection.</p>
-            <Link to="/values" className="btn">Browse values →</Link>
+      <section className="apx-panel inv-vault">
+        <div className="apx-panel-head">
+          <div>
+            <div className="apx-kicker">RNG discovery vault</div>
+            <div className="apx-title"><span className="apx-dot" />Inventory manager · {totals.count} units</div>
           </div>
-        )}
-        {items.map((it) => (
-          <article key={it.slug} className="card inv-card">
-            <h3>{it.name}</h3>
-            <span className="badge">{it.rarity}</span>
-            <div className="inv-count">
-              <button type="button" onClick={() => bump(it.slug, -1)} aria-label="decrease">−</button>
-              <strong>{it.count || 1}</strong>
-              <button type="button" onClick={() => bump(it.slug, 1)} aria-label="increase">+</button>
-            </div>
-            <button type="button" className="inv-remove" onClick={() => persist(removeInventoryItem(items, it.slug))}>Remove</button>
-          </article>
-        ))}
+          <div className="inv-stats">
+            <div className="apx-cell"><span className="apx-cell-label">Total units</span><span className="apx-cell-value">{totals.count}</span></div>
+            <div className="apx-cell"><span className="apx-cell-label">Unique</span><span className="apx-cell-value">{totals.unique}</span></div>
+            <div className="apx-cell"><span className="apx-cell-label">Storage</span><span className="apx-cell-value" style={{ fontSize: '0.82rem' }}>{storage === 'ip' ? 'Server (per-IP)' : 'This browser'}</span></div>
+          </div>
+        </div>
+
+        <div className="inv-add-row">
+          <div className="apx-search inv-search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <input
+              placeholder="Search a unit to add (e.g. TempleBall)"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label="Search units"
+            />
+          </div>
+          {matches.length > 0 && (
+            <ul className="inv-matches">
+              {matches.map((u) => (
+                <li key={u.slug}>
+                  <button type="button" className="inv-match" onClick={() => addUnit(u)}>
+                    <strong>{u.name}</strong> <span className="apx-pill" style={{ '--pill-glow': '#fb7185' }}>{u.rarity}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {status && <p className="inv-status">{status}</p>}
+
+        <div className="inv-grid">
+          {items.length === 0 && (
+            <p className="inv-empty">No units yet. Search above to add your first one.</p>
+          )}
+          {items.map((it) => (
+            <article key={it.slug} className="apx-wing inv-card">
+              <div className="inv-card-top">
+                {it.imageUrl
+                  ? <img src={it.imageUrl} alt="" className="inv-img" loading="lazy" />
+                  : <div className="inv-img inv-img-fallback">{(it.name || '?').slice(0, 2)}</div>}
+                <div className="inv-card-names">
+                  <span className="apx-pill" style={{ '--pill-glow': '#fb7185' }}>{it.rarity || 'unit'}</span>
+                  <h3>{it.name}</h3>
+                </div>
+              </div>
+              <div className="inv-card-foot">
+                <div className="inv-stepper">
+                  <button type="button" className="apx-tool-btn" aria-label={`Remove one ${it.name}`} onClick={() => bump(it.slug, -1)}>−</button>
+                  <span className="inv-count">{it.count || 1}</span>
+                  <button type="button" className="apx-tool-btn" aria-label={`Add one ${it.name}`} onClick={() => bump(it.slug, 1)}>+</button>
+                </div>
+                <button
+                  type="button"
+                  className="apx-tool-btn"
+                  onClick={() => { playSfx('error'); persist(removeInventoryItem(items, it.slug)); }}
+                >
+                  Remove
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
       </section>
     </main>
   );

@@ -49,7 +49,7 @@ const SECTION_ACCENTS = {
 };
 
 const SECTION_BLURBS = {
-  artifacts: 'Artifacts and keys — everything that opens something else in the game.',
+  artifacts: 'Artifacts and keys, everything that opens something else in the game.',
   gamepasses: 'Store gamepasses and what each one unlocks.',
   crates: 'Every crate in the game, with its live trade value.',
 };
@@ -120,7 +120,7 @@ export default function ValueItemSectionList({ sectionPath = null, section: sect
       <SectionSubnav mode="values" activeSection={section.path} />
 
       {items.length === 0 ? (
-        <div className="empty-state">Nothing in this section yet — create one in the admin panel.</div>
+        <div className="empty-state">Nothing in this section yet, create one in the admin panel.</div>
       ) : (
         <div className="value-item-grid">
           {items.map((item) => {

@@ -1,5 +1,5 @@
 // ============================================================================
-// STRICT SUITE — AUTO DPS ENGINE + SHINY AUTOSYNC (operator items 1,2,3).
+// STRICT SUITE, AUTO DPS ENGINE + SHINY AUTOSYNC (operator items 1,2,3).
 // Every rule from the spec is asserted, including edge cases and invariants.
 // ============================================================================
 import { describe, it, expect } from 'vitest';
@@ -15,7 +15,7 @@ import {
 
 const dmg = (n) => ({ Melee: { Damage: String(n) } });
 
-describe('AUTO DPS — cycleDamage', () => {
+describe('AUTO DPS, cycleDamage', () => {
   it('sums damage across attack blocks', () => {
     expect(cycleDamage({ attacks: [{ stats: dmg(25) }, { stats: dmg(75) }] })).toBe(100);
   });
@@ -35,7 +35,7 @@ describe('AUTO DPS — cycleDamage', () => {
   });
 });
 
-describe('AUTO DPS — computeUpgradeDps', () => {
+describe('AUTO DPS, computeUpgradeDps', () => {
   it('derives dps = damage / cooldown and costPerDps = cost / dps', () => {
     const out = computeUpgradeDps({ cost: 1000, cooldown: '2', attacks: [{ stats: dmg(250) }] });
     expect(out.dps).toBeCloseTo(125);
@@ -58,7 +58,7 @@ describe('AUTO DPS — computeUpgradeDps', () => {
   });
 });
 
-describe('AUTO DPS — enrichUpgradeDps (hidden inputs are authoritative-derived)', () => {
+describe('AUTO DPS, enrichUpgradeDps (hidden inputs are authoritative-derived)', () => {
   it('overwrites a stale manual dps object with the computed value', () => {
     const up = enrichUpgradeDps({ cooldown: '1', attacks: [{ stats: dmg(200) }], dps: { DPS: '9999' }, costPerDps: '1' });
     expect(up.dps.DPS).toBe('200');
@@ -81,7 +81,7 @@ describe('AUTO DPS — enrichUpgradeDps (hidden inputs are authoritative-derived
   });
 });
 
-describe('AUTO DPS — formToUpgrade computes on save (no manual dps inputs)', () => {
+describe('AUTO DPS, formToUpgrade computes on save (no manual dps inputs)', () => {
   it('fills dps + costPerDps from stats text automatically', () => {
     const up = formToUpgrade({
       label: 'Upgrade 1', costRaw: '500', cooldown: '2',
@@ -96,7 +96,7 @@ describe('AUTO DPS — formToUpgrade computes on save (no manual dps inputs)', (
   });
 });
 
-describe('SHINY AUTOSYNC — scaleUpgrades fixes the v1 gap (structured fields)', () => {
+describe('SHINY AUTOSYNC, scaleUpgrades fixes the v1 gap (structured fields)', () => {
   const upgrade = {
     label: 'Max', cost: 100, cooldown: '1',
     stats: { Damage: '200', Health: '50' },
@@ -128,7 +128,7 @@ describe('SHINY AUTOSYNC — scaleUpgrades fixes the v1 gap (structured fields)'
   });
 });
 
-describe('SHINY DISPLAY — repairShinyUnit (UnitDetail always shows shiny stats)', () => {
+describe('SHINY DISPLAY, repairShinyUnit (UnitDetail always shows shiny stats)', () => {
   const base = {
     slug: 'templeball', name: 'TempleBall', rarity: 'Omegas',
     min_max_stats: { Damage: '100' },
@@ -180,11 +180,11 @@ describe('SHINY DISPLAY — repairShinyUnit (UnitDetail always shows shiny stats
   });
 });
 
-describe('AUTO DPS — legacy getUnitDps invariants still hold', () => {
+describe('AUTO DPS, legacy getUnitDps invariants still hold', () => {
   it('parses compact numbers and ranges', () => {
     expect(parseNumericish('2.5k')).toBe(2500);
     expect(parseNumericish('25 → 75')).toBe(25);
-    expect(parseNumericish('—')).toBeNull();
+    expect(parseNumericish('·')).toBeNull();
   });
   it('getUnitDps computes from min stats', () => {
     const out = getUnitDps({ min_max_stats: { Damage: '300' }, upgrades: [{ cost: 600, cooldown: '3' }] });

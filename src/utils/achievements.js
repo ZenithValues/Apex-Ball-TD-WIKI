@@ -1,5 +1,5 @@
 /**
- * Achievement System — tracks progress, multi-tier chains, and unlocks badges.
+ * Achievement System, tracks progress, multi-tier chains, and unlocks badges.
  * Progress is functional site state persisted in localStorage only (never sent
  * to the network).
  */
@@ -13,7 +13,7 @@ const ALL_PAGES = [
   '/values', '/values/units/Normie', '/values/calculator',
   '/minigames', '/minigames/ball-knowledge', '/minigames/ballonomics', '/minigames/balling',
   '/minigames/ballinionaire', '/minigames/memory-match',
-  '/values/inventory', '/values/card', '/shop', '/search',
+  '/values/inventory', '/values/card', '/search',
   '/achievements', '/credits',
 ];
 
@@ -26,7 +26,7 @@ export const TIER_CHAINS = {
   'bk-endless': { name: 'Endless Endurance', icon: '♾️', category: 'Ball Knowledge', stat: 'bk_endless_best' },
   'bono-calls': { name: 'Market Analyst', icon: '📈', category: 'Ballonomics', stat: 'bono_correct' },
   'balling-solves': { name: 'Pixel Decoder', icon: '👁️', category: 'Balling', stat: 'balling_solved' },
-  // ACHIEVEMENTS V2 — deep progression chains (2026-12-07)
+  // ACHIEVEMENTS V2, deep progression chains (2026-12-07)
   'memory-pairs': { name: 'Perfect Recall', icon: '🃏', category: 'Memory Match', stat: 'memory_matches' },
   'ballq-wins': { name: 'Ballionaire Contender', icon: '💰', category: "Ballinionaire's Show", stat: 'ballq_correct' },
   'inv-collector': { name: 'Collection Curator', icon: '📦', category: 'Inventory', stat: 'inv_units_added' },
@@ -37,7 +37,7 @@ export const TIER_CHAINS = {
 
 // Achievement definitions
 export const ACHIEVEMENTS = [
-  // Ball Knowledge — Tiered Mastery Chain
+  // Ball Knowledge, Tiered Mastery Chain
   { id: 'bk-beginner', name: 'Beginner', desc: 'Get 1 correct Ball Knowledge answer', icon: '🧠', category: 'Ball Knowledge', goal: 1, stat: 'bk_correct', chainId: 'bk-accuracy', tier: 1, tierLabel: 'Bronze' },
   { id: 'bk-skilled', name: 'Skilled', desc: 'Get 10 correct Ball Knowledge answers', icon: '🧠', category: 'Ball Knowledge', goal: 10, stat: 'bk_correct', chainId: 'bk-accuracy', tier: 2, tierLabel: 'Silver' },
   { id: 'bk-pro', name: 'Pro', desc: 'Get 35 correct Ball Knowledge answers', icon: '🧠', category: 'Ball Knowledge', goal: 35, stat: 'bk_correct', chainId: 'bk-accuracy', tier: 3, tierLabel: 'Gold' },
@@ -54,14 +54,14 @@ export const ACHIEVEMENTS = [
   { id: 'bk-endless-5', name: 'Endless V', desc: 'Reach level 5 in Ball Knowledge Endless', icon: '♾️', category: 'Ball Knowledge', goal: 5, stat: 'bk_endless_best', chainId: 'bk-endless', tier: 1, tierLabel: 'Bronze' },
   { id: 'bk-endless-15', name: 'Endless XV', desc: 'Reach level 15 in Ball Knowledge Endless', icon: '🌀', category: 'Ball Knowledge', goal: 15, stat: 'bk_endless_best', chainId: 'bk-endless', tier: 2, tierLabel: 'Gold' },
 
-  // Ballonomics — Tiered Analyst Chain + Specials
+  // Ballonomics, Tiered Analyst Chain + Specials
   { id: 'bono-first', name: 'First Call', desc: 'Make your first correct Ballonomics call', icon: '📈', category: 'Ballonomics', goal: 1, stat: 'bono_correct', chainId: 'bono-calls', tier: 1, tierLabel: 'Bronze' },
   { id: 'bono-sense', name: 'Market Sense', desc: 'Make 25 correct Ballonomics calls', icon: '📊', category: 'Ballonomics', goal: 25, stat: 'bono_correct', chainId: 'bono-calls', tier: 2, tierLabel: 'Silver' },
   { id: 'bono-master', name: 'Market Master', desc: 'Make 100 correct Ballonomics calls', icon: '💼', category: 'Ballonomics', goal: 100, stat: 'bono_correct', chainId: 'bono-calls', tier: 3, tierLabel: 'Gold' },
   { id: 'bono-perfect', name: 'Perfect Market', desc: 'Score 9/9 on a Ballonomics daily', icon: '🎯', category: 'Ballonomics', goal: 1, stat: 'bono_daily_perfect' },
   { id: 'bono-streak', name: 'Hot Hand', desc: 'Reach a 10 chain in Ballonomics Endless', icon: '🔥', category: 'Ballonomics', goal: 1, stat: 'bono_endless_streak_10' },
 
-  // Balling — Tiered Decoder Chain + Specials
+  // Balling, Tiered Decoder Chain + Specials
   { id: 'ball-first', name: 'Sharp Eye', desc: 'Solve your first Balling puzzle', icon: '👁️', category: 'Balling', goal: 1, stat: 'balling_solved', chainId: 'balling-solves', tier: 1, tierLabel: 'Bronze' },
   { id: 'ball-ten', name: 'Blurred Lines', desc: 'Solve 10 Balling puzzles', icon: '🟪', category: 'Balling', goal: 10, stat: 'balling_solved', chainId: 'balling-solves', tier: 2, tierLabel: 'Silver' },
   { id: 'ball-eagle', name: 'Eagle Eye', desc: 'Solve 25 Balling puzzles', icon: '🦅', category: 'Balling', goal: 25, stat: 'balling_solved', chainId: 'balling-solves', tier: 3, tierLabel: 'Gold' },
@@ -84,7 +84,7 @@ export const ACHIEVEMENTS = [
   { id: 'gen-completionist', name: 'Completionist', desc: 'Unlock all achievements to earn Golden Completionist', icon: '🏆', category: 'General', goal: 0, stat: 'achievements_unlocked' },
 
   // ================= ACHIEVEMENTS V2 (2026-12-07) =================
-  // Memory Match — deep progression chain
+  // Memory Match, deep progression chain
   { id: 'mm-first', name: 'First Flip', desc: 'Match your first Memory Match pair', icon: '🃏', category: 'Memory Match', goal: 1, stat: 'memory_matches', chainId: 'memory-pairs', tier: 1, tierLabel: 'Bronze' },
   { id: 'mm-ten', name: 'Mind Palace', desc: 'Match 10 pairs across Memory Match runs', icon: '🃏', category: 'Memory Match', goal: 10, stat: 'memory_matches', chainId: 'memory-pairs', tier: 2, tierLabel: 'Silver' },
   { id: 'mm-thirty', name: 'Total Recall', desc: 'Match 30 pairs across Memory Match runs', icon: '🧠', category: 'Memory Match', goal: 30, stat: 'memory_matches', chainId: 'memory-pairs', tier: 3, tierLabel: 'Gold' },
@@ -94,7 +94,7 @@ export const ACHIEVEMENTS = [
   { id: 'mm-500', name: 'Living Archive', desc: 'Match 500 pairs across Memory Match runs', icon: '🏛️', category: 'Memory Match', goal: 500, stat: 'memory_matches', chainId: 'memory-pairs', tier: 7, tierLabel: 'Apex' },
   { id: 'mm-perfect', name: 'Clean Sweep', desc: 'Finish a Memory Match board in under 20 moves', icon: '⚡', category: 'Memory Match', goal: 1, stat: 'memory_perfect' },
 
-  // Ballinionaire's Show — deep progression chain
+  // Ballinionaire's Show, deep progression chain
   { id: 'bq-first', name: 'Contestant', desc: 'Answer your first Ballinionaire question correctly', icon: '💰', category: "Ballinionaire's Show", goal: 1, stat: 'ballq_correct', chainId: 'ballq-wins', tier: 1, tierLabel: 'Bronze' },
   { id: 'bq-ten', name: 'Warm-Up Act', desc: 'Get 10 Ballinionaire answers right', icon: '🎤', category: "Ballinionaire's Show", goal: 10, stat: 'ballq_correct', chainId: 'ballq-wins', tier: 2, tierLabel: 'Silver' },
   { id: 'bq-thirty', name: 'Crowd Favorite', desc: 'Get 30 Ballinionaire answers right', icon: '🌟', category: "Ballinionaire's Show", goal: 30, stat: 'ballq_correct', chainId: 'ballq-wins', tier: 3, tierLabel: 'Gold' },

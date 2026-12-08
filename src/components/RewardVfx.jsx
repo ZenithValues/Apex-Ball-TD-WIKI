@@ -4,7 +4,7 @@ import { getUnlockedRewards, isRewardAllowed } from '../utils/themeUnlocks';
 import './RewardVfx.css';
 
 // ============================================================================
-// REWARD VFX — hardware-friendly, sprite-cached reward layers.
+// REWARD VFX, hardware-friendly, sprite-cached reward layers.
 // Every particle renderer pre-bakes offscreen sprites ONCE on mount/change so
 // the requestAnimationFrame loop only executes fast ctx.drawImage() blits (zero
 // per-frame ctx.shadowBlur or ctx.fillText). Money Grid uses a single 420x420
@@ -281,7 +281,7 @@ export default function RewardVfx() {
 }
 
 // ---------------------------------------------------------------------------
-// KNOWLEDGE RISE — pre-baked custom "?" sigil + star sparkle blits (<0.4ms)
+// KNOWLEDGE RISE, pre-baked custom "?" sigil + star sparkle blits (<0.4ms)
 // ---------------------------------------------------------------------------
 function KnowledgeFloat({ color, glyph, density, intensity }) {
   const canvasRef = useRef(null);
@@ -421,7 +421,7 @@ function KnowledgeFloat({ color, glyph, density, intensity }) {
 }
 
 // ---------------------------------------------------------------------------
-// PRESTIGE RAIN (APEX Team) — sprite-cached downward rain + custom glyph
+// PRESTIGE RAIN (APEX Team), sprite-cached downward rain + custom glyph
 // ---------------------------------------------------------------------------
 function PrestigeRain({ color, glyph, density, intensity }) {
   const canvasRef = useRef(null);
@@ -518,7 +518,7 @@ function PrestigeRain({ color, glyph, density, intensity }) {
 }
 
 // ---------------------------------------------------------------------------
-// COMPLETIONIST RADIANCE — customizable dense diamond dust, sparkles & sigils
+// COMPLETIONIST RADIANCE, customizable dense diamond dust, sparkles & sigils
 // painted dynamically in the user's Reward Color + Theme accent
 // ---------------------------------------------------------------------------
 function CompletionistGold({ color, glyph, density, intensity }) {
@@ -628,7 +628,7 @@ function CompletionistGold({ color, glyph, density, intensity }) {
 }
 
 // ---------------------------------------------------------------------------
-// MONEY GRID (Ballonomics) — single 420x420 tiled pattern (<700 KB vs 68 MB)
+// MONEY GRID (Ballonomics), single 420x420 tiled pattern (<700 KB vs 68 MB)
 // drawn once to a tiny pattern tile and composited cleanly with translate3d,
 // paired with demand-only interactive click burst sparks (zero idle CPU).
 // ---------------------------------------------------------------------------

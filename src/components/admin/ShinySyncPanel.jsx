@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { buildShinyPayload, shinyDiff } from '../../utils/shinySync';
 
-// SHINY SYNC — scan every normal unit, compare its published shiny row against
+// SHINY SYNC, scan every normal unit, compare its published shiny row against
 // what the canonical auto-sync WOULD produce, and re-sync the ones that
 // drifted. Publishes go through the background queue; the panel warns about
 // the daily publish budget so a full-site sync never happens by accident.
@@ -61,7 +61,7 @@ export default function ShinySyncPanel({ units, wikiRows, onSyncSelected, canEdi
     <div className={`shiny-sync card${open ? ' open' : ''}`}>
       <button type="button" className="shiny-sync-header" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
         <span className="shiny-sync-title">
-          ✨ Shiny Sync <span className="shiny-sync-sub">keep every shiny variant matching its base unit — 1.5× damage, rarity, name</span>
+          ✨ Shiny Sync <span className="shiny-sync-sub">keep every shiny variant matching its base unit, 1.5× damage, rarity, name</span>
         </span>
         <span className={`shiny-sync-caret${open ? ' flipped' : ''}`} aria-hidden="true">▾</span>
       </button>
@@ -78,7 +78,7 @@ export default function ShinySyncPanel({ units, wikiRows, onSyncSelected, canEdi
               </button>
               <span className="shiny-sync-count">
                 {results.length} out of sync{issueCounts.missing ? ` · ${issueCounts.missing} missing` : ''}{issueCounts.fields ? ` · ${issueCounts.fields} drifted` : ''}
-                {selected.size > SAFE_BATCH && <strong className="shiny-sync-warn"> — large batch: this uses ~{selected.size} publishes of the daily budget, consider doing it in two passes</strong>}
+                {selected.size > SAFE_BATCH && <strong className="shiny-sync-warn">, large batch: this uses ~{selected.size} publishes of the daily budget, consider doing it in two passes</strong>}
               </span>
             </>
           )}
@@ -100,7 +100,7 @@ export default function ShinySyncPanel({ units, wikiRows, onSyncSelected, canEdi
                 />
                 <strong>{r.name}</strong>
                 <span className="shiny-sync-issues">
-                  {r.issues.includes('missing') ? 'shiny row missing — will be created' : r.issues.join(', ')}
+                  {r.issues.includes('missing') ? 'shiny row missing, will be created' : r.issues.join(', ')}
                 </span>
               </label>
             ))}

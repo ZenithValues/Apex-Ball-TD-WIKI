@@ -47,7 +47,6 @@ const Contact = lazyWithRetry(() => import('./pages/Contact'));
 const ThemeStudio = lazyWithRetry(() => import('./pages/ThemeStudio'));
 const InventoryManager = lazyWithRetry(() => import('./pages/values/InventoryManager'));
 const TradeCardGenerator = lazyWithRetry(() => import('./pages/values/TradeCardGenerator'));
-const Shop = lazyWithRetry(() => import('./pages/Shop'));
 const Ballinionaire = lazyWithRetry(() => import('./pages/minigames/Ballinionaire'));
 const MemoryMatch = lazyWithRetry(() => import('./pages/minigames/MemoryMatch'));
 const SearchPage = lazyWithRetry(() => import('./pages/SearchPage'));
@@ -105,12 +104,12 @@ export default function AppRoutes() {
       <Route path="/minigames/memory-match" element={page(<MemoryMatch />)} />
       <Route path="/values/inventory" element={page(<InventoryManager />)} />
       <Route path="/values/card" element={page(<TradeCardGenerator />)} />
-      <Route path="/shop" element={page(<Shop />)} />
+      <Route path="/shop" element={<Navigate to="/theme-editor?tab=shop" replace />} />
       <Route path="/search" element={page(<SearchPage />)} />
       <Route path="/ball-knowledge" element={<Navigate to="/minigames/ball-knowledge" replace />} />
       <Route path="/invite" element={page(<InviteClaim />)} />
       <Route path="/values/afford" element={page(<Afford />)} />
-      {/* rev 8: non-unit trade values (Artifacts, Gamepasses, Crates — Materials are WIKI-only). */}
+      {/* rev 8: non-unit trade values (Artifacts, Gamepasses, Crates, Materials are WIKI-only). */}
       {['artifacts', 'gamepasses', 'crates'].map((section) => (
         <Route
           key={section}
@@ -198,7 +197,7 @@ export default function AppRoutes() {
   );
 }
 
-// Route-chunk prefetch: call when a user hovers/focuses a link — the chunk
+// Route-chunk prefetch: call when a user hovers/focuses a link, the chunk
 // downloads before they click, so navigation feels instant. Same dynamic
 // imports as the lazy routes above → same chunks, no duplicates.
 const PREFETCH_ROUTES = [

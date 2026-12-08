@@ -1,5 +1,5 @@
 // ============================================================================
-// Shiny sync engine — shared by the per-save auto-sync and the bulk Shiny Sync
+// Shiny sync engine, shared by the per-save auto-sync and the bulk Shiny Sync
 // panel. Extracted so both paths compute stats identically while STRICTLY
 // isolating shiny artwork from normal unit saves.
 // ============================================================================
@@ -51,7 +51,7 @@ export function scaleUpgrades(upgrades, multiplier) {
     if (!upgrade) return upgrade;
     const scaled = { ...upgrade };
     // FIX (shiny autosync v2): structured `stats` and `dps` objects were never
-    // scaled — only the legacy *_Text strings were — so shiny pages displayed
+    // scaled, only the legacy *_Text strings were, so shiny pages displayed
     // the normal unit's numbers unless an editor typed shiny stats by hand.
     if (scaled.stats && typeof scaled.stats === 'object') {
       scaled.stats = scaleDamageStats(scaled.stats, multiplier);
@@ -153,7 +153,7 @@ export function findBaseUnit(shinyUnit, allUnits) {
 
 /**
  * Display-time repair for shiny unit pages. When a shiny row still carries the
- * normal unit's stats (unscaled clone — the pre-v2 autosync bug), rebuild the
+ * normal unit's stats (unscaled clone, the pre-v2 autosync bug), rebuild the
  * scaled stats live so the detail page is ALWAYS correct even before the
  * background sync catches up. Manually curated shiny stats are respected
  * untouched (only missing auto DPS is filled in).
@@ -165,7 +165,7 @@ export function repairShinyUnit(shinyUnit, baseUnit) {
   const statsCloned = Boolean(baseUnit) && same(shinyUnit.upgrades, baseUnit.upgrades);
   const mmCloned = Boolean(baseUnit) && same(shinyUnit.min_max_stats, baseUnit.min_max_stats);
   if (!statsCloned && !mmCloned) {
-    // Curated shiny data — just make sure DPS fields are present.
+    // Curated shiny data, just make sure DPS fields are present.
     return {
       ...shinyUnit,
       upgrades: Array.isArray(shinyUnit.upgrades) ? shinyUnit.upgrades.map((u) => enrichUpgradeDps(u)) : shinyUnit.upgrades,

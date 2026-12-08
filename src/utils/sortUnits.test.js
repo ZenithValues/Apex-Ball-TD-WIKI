@@ -4,7 +4,7 @@ import { sortUnitsByRarityThenName, groupAndSortUnitsByRarity } from './sortUnit
 describe('sortUnitsByRarityThenName', () => {
   it('sorts by rarity ladder first, then A-Z', () => {
     // KrampusBall is a Transcendent wrongly sitting between Legendaries in
-    // raw stat-sheet order — the exact bug this function fixes.
+    // raw stat-sheet order, the exact bug this function fixes.
     const units = [
       { slug: 'a', name: 'Aurora', rarity: 'Legendaries' },
       { slug: 'krampusball', name: 'KrampusBall', rarity: 'Transcendents' },

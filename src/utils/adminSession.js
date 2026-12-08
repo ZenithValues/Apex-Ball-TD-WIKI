@@ -1,6 +1,6 @@
 // Editor credentials.
 //
-// rev 8 (operator): "add persistent admin login" — a signed editor used to be
+// rev 8 (operator): "add persistent admin login", a signed editor used to be
 // logged out the moment the tab closed, because the credentials lived in
 // sessionStorage. They now live in **localStorage** with a 30-day shift, so a
 // browser refresh, a new tab or a full browser restart keeps you signed in.
@@ -20,7 +20,7 @@ const TOKEN_EXPIRES_KEY = 'apex-admin-token-expires-v1';
 
 // One "shift" used to be 8h in a single tab. Persistent login = 30 days.
 const PERSIST_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-// ROLES MATRIX V2 (2026-12-07) — full set + legacy aliases (roles.js).
+// ROLES MATRIX V2 (2026-12-07), full set + legacy aliases (roles.js).
 const VALID_ROLES = new Set([
   'owner', 'admin', 'admin_plus',
   'lead_value_editor', 'lead_wiki_editor',
@@ -108,7 +108,7 @@ export function saveAdminSessionToken(token, expiresAt, email, role = null) {
   write(TOKEN_KEY, String(token || ''));
   write(TOKEN_EXPIRES_KEY, String(Number(expiresAt) || Date.now() + 8 * 60 * 60 * 1000));
   // The LOGIN itself keeps its own (30-day) shift, so an expiring token does
-  // not sign the editor out — see getAdminSessionToken().
+  // not sign the editor out, see getAdminSessionToken().
   if (!read(EXPIRES_KEY)) write(EXPIRES_KEY, String(Date.now() + PERSIST_TTL_MS));
   if (email) write(EMAIL_KEY, String(email).trim().toLowerCase());
   if (role) saveAdminRole(role);
@@ -150,7 +150,7 @@ export function getAdminExpiry() {
 }
 
 // ============================================================================
-// PERSISTENT LOGIN ACROSS TABS (rev 9, 2026-12-07) — the localStorage shift
+// PERSISTENT LOGIN ACROSS TABS (rev 9, 2026-12-07), the localStorage shift
 // above already survives new tabs; this adds LIVE cross-tab sync so every open
 // tab reacts instantly to a login/logout in another tab (storage event +
 // BroadcastChannel). Secrets are never included in the notification payload.

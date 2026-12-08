@@ -46,7 +46,7 @@ export default function EntityGrid({ entities, linkBase, renderMeta, emptyLabel,
       const isHighlighted = highlighted === e.slug;
       const targetUrl = `${linkBase}/${e.slug}`;
 
-      // Same rows, same order, same hairline as the value card — the WIKI card
+      // Same rows, same order, same hairline as the value card, the WIKI card
       // is a STAT pillow where the value card has a VALUE pillow (rev 7).
       const statRows = [
         stats?.damage != null && { term: 'damage', label: 'Damage', value: String(stats.damage) },
@@ -62,7 +62,7 @@ export default function EntityGrid({ entities, linkBase, renderMeta, emptyLabel,
         dpsInfo?.dps != null && {
           term: 'costPerDps',
           label: '$/DPS',
-          value: dpsInfo.costPerDps != null ? formatSiteNumber(dpsInfo.costPerDps) : '—',
+          value: dpsInfo.costPerDps != null ? formatSiteNumber(dpsInfo.costPerDps) : '·',
           title: 'Cost per point of DPS',
         },
       ].filter(Boolean);
@@ -83,7 +83,7 @@ export default function EntityGrid({ entities, linkBase, renderMeta, emptyLabel,
           <div className="unit-card-stripe" />
           {shiny && <span className="card-shiny-fx" aria-hidden="true" />}
 
-          {/* Centred head: artwork → name → rarity. No origin chip — the
+          {/* Centred head: artwork → name → rarity. No origin chip, the
               origin dividers already say it. */}
           <div className="unit-card-header uv-card-head">
             <div className="unit-card-icon-wrap">

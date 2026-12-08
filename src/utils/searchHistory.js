@@ -1,5 +1,5 @@
 /**
- * Search history — recent searches and suggestions
+ * Search history, recent searches and suggestions
  */
 
 import { localStatsAllowed } from './privacyChoices';

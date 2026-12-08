@@ -1,4 +1,4 @@
-/* ItemFamilyEditor.css — the Artifact / Gamepass / Consumable / Currency / Item
+/* ItemFamilyEditor.css, the Artifact / Gamepass / Consumable / Currency / Item
    editors. Layout reuses the admin's own two-pane classes; only the small
    family-specific bits live here. */
 
@@ -52,7 +52,7 @@
   border-color: color-mix(in srgb, var(--itf-accent, #59d1ff) 46%, transparent);
 }
 
-/* Artwork upload (rev 8) — the "Artwork URL" text box is gone; this is the same
+/* Artwork upload (rev 8), the "Artwork URL" text box is gone; this is the same
    drag-and-drop zone the unit / crate / map / skin editors use. */
 /* NOTE: .admin-upload-zone had no rule anywhere in the stylesheet, so in the
    other editors it collapses to an inline row. Here it is a real drop target. */

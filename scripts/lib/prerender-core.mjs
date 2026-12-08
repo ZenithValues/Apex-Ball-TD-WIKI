@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// STATIC PRE-RENDERER + SOCIAL CARD META — runs after `vite build`.
+// STATIC PRE-RENDERER + SOCIAL CARD META, runs after `vite build`.
 // Emits dist/<route>/index.html for every public route (clean URLs with
 // per-page title/OG/Twitter meta and social card images), a semantic content
 // summary for crawlers, plus sitemap.xml, robots.txt, 404.html and .nojekyll.
@@ -184,9 +184,9 @@ try {
 
 console.log(`[prerender] wrote ${written} pre-rendered pages (${routes.length} routes${fallbackOnly ? `, ${fallbackOnly} served via 404.html fallback` : ''})`);
 if (missingCards > 0) {
-  console.warn(`[prerender] WARNING: ${missingCards} routes reference social cards missing from dist/social — run "npm run cards" first.`);
+  console.warn(`[prerender] WARNING: ${missingCards} routes reference social cards missing from dist/social, run "npm run cards" first.`);
 } else if (missingCards === -1) {
-  console.warn('[prerender] WARNING: dist/social not found — run "npm run cards" to generate social cards.');
+  console.warn('[prerender] WARNING: dist/social not found, run "npm run cards" to generate social cards.');
 } else {
   console.log('[prerender] all social cards present ✓');
 }

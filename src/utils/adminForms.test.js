@@ -17,7 +17,7 @@ describe('errorMessage', () => {
 
   it('reads .status when message is empty', () => {
     // The original bug: `if (typeof error)` was always truthy and returned
-    // error.message even when empty — swallowing the real cause. This test
+    // error.message even when empty, swallowing the real cause. This test
     // guards the corrected fallthrough to the status branch.
     expect(errorMessage({ message: '', status: 500 })).toBe('Request failed (status 500).');
   });
@@ -83,7 +83,7 @@ describe('lines <-> object', () => {
   });
 });
 
-describe('normalizeValueForm — special markers', () => {
+describe('normalizeValueForm, special markers', () => {
   it('keeps O/C and N/A for Value, Gems and Coins and clears stale ranges', () => {
     const out = normalizeValueForm({
       baseValue: 'o/c', baseValueMax: 500,

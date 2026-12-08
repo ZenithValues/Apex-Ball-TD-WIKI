@@ -1,5 +1,5 @@
 /**
- * Active WIKI item sections — ONE source of truth shared by:
+ * Active WIKI item sections, ONE source of truth shared by:
  *   - AppRoutes (registers /wiki/<path> and /wiki/<path>/:slug)
  *   - TOP_NAV_LINKS / WikiHome (renders quick-browse cards)
  *   - Search (resolves admin-created items to their section URL)

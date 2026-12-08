@@ -15,19 +15,19 @@ import { useOCRanks } from '../../utils/ocRanks';
 import './Afford.css';
 
 const QUICK_BUDGETS = [100_000, 1_000_000, 10_000_000, 100_000_000, 300_000_000, 1_000_000_000];
-// "Trade value" was removed on operator request — budgets are now expressed
+// "Trade value" was removed on operator request, budgets are now expressed
 // in the two real in-game currencies only.
 const MODES = [
   { id: 'gems', label: 'Gems', icon: '🔷' },
   { id: 'coins', label: 'Coins', icon: '🪙' },
 ];
-// rev 8 (operator): results are sorted by RARITY by default — the "Best value
+// rev 8 (operator): results are sorted by RARITY by default, the "Best value
 // (closest to budget)" sort was removed entirely.
 const SORTS = [
   { id: 'rarity', label: 'Sort by rarity' },
   { id: 'high', label: 'Highest first' },
   { id: 'low', label: 'Lowest first' },
-  { id: 'name', label: 'Name A–Z' },
+  { id: 'name', label: 'Name A-Z' },
 ];
 
 // Rarity order = the site's own tier order (Normie → Shiny Normie → Odds → …),
@@ -79,7 +79,7 @@ export function priceOf(unit, mode) {
       min,
       max,
       hasRange,
-      label: hasRange ? `${formatSiteNumber(min)}–${formatSiteNumber(max)}` : formatSiteNumber(min),
+      label: hasRange ? `${formatSiteNumber(min)}-${formatSiteNumber(max)}` : formatSiteNumber(min),
       special: false,
       noPrice: false,
       note: '',
@@ -188,7 +188,7 @@ export default function Afford() {
 
   // The grid renders the first 120 results only. Sorting by rarity pushes the
   // highest tiers to the back, which used to hide the O/C and Shiny Omega rows
-  // entirely — they are always kept in the visible window (rev 8).
+  // entirely, they are always kept in the visible window (rev 8).
   const visible = useMemo(() => {
     const head = matches.slice(0, 120);
     if (matches.length <= 120) return head;
@@ -200,7 +200,7 @@ export default function Afford() {
   }, [matches]);
 
   const total = matches.reduce((sum, unit) => sum + (unit.noPrice ? 0 : unit.price), 0);
-  // "Top pick" = the single most valuable NON-SHINY unit you can afford —
+  // "Top pick" = the single most valuable NON-SHINY unit you can afford , 
   // shinies are so expensive they always won this slot and meant nothing
   // (rev 8: keep the pillow, never on a shiny). O/C and N/A rows are skipped
   // because they carry no real price.
@@ -218,7 +218,7 @@ export default function Afford() {
       <PageIntro
         eyebrow="REVERSE RESEARCH"
         title="What can I afford?"
-        description="Set a budget and see every unit within reach, ranked by how much of your budget it uses. The opposite of the trade calculator — research first, trade second."
+        description="Set a budget and see every unit within reach, ranked by how much of your budget it uses. The opposite of the trade calculator, research first, trade second."
       />
 
       <div style={{ marginTop: 18 }}>
@@ -294,7 +294,7 @@ export default function Afford() {
         <>
           <div className="afford-summary">
             <div><strong>{matches.length}</strong><span>units within {formatSiteNumber(budget)}</span></div>
-            <div><strong>{nearest?.label || '—'}</strong><span>top pick{nearest ? ` · ${nearest.name}` : ''}</span></div>
+            <div><strong>{nearest?.label || '·'}</strong><span>top pick{nearest ? ` · ${nearest.name}` : ''}</span></div>
             <div><strong>{formatSiteNumber(total)}</strong><span>combined value of results</span></div>
             {ocCount > 0 && <div><strong>{ocCount}</strong><span>O/C units · no fixed price</span></div>}
             {naCount > 0 && <div><strong>{naCount}</strong><span>N/A units · no fixed price</span></div>}
@@ -323,7 +323,7 @@ export default function Afford() {
                     {unit.noPrice
                       ? 'N/A% of your budget'
                       : (unit.hasRange
-                        ? `${Math.round((unit.shareMin || 0) * 100)}–${Math.round(unit.share * 100)}% of your budget`
+                        ? `${Math.round((unit.shareMin || 0) * 100)}-${Math.round(unit.share * 100)}% of your budget`
                         : `${Math.round(unit.share * 100)}% of your budget`)}
                     {unit.special && <span className="afford-card-note" data-afford-note={unit.note}>{unit.note}</span>}
                     {unit.pin !== null && unit.pin !== undefined && <span className="afford-card-pin">TOP PICK</span>}
@@ -343,7 +343,7 @@ export default function Afford() {
       )}
 
       <p className="afford-foot">
-        Values are community estimates, not official prices. Value ranges are shown as min–max;
+        Values are community estimates, not official prices. Value ranges are shown as min-max;
         the top of the range decides affordability. O/C units have no fixed price, so they show
         <strong>O/C</strong> and <strong>N/A</strong> units show their marker plus
         <strong> N/A%</strong> instead of an estimated number or percentage.

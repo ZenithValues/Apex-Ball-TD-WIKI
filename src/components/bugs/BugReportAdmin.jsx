@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { APEX_KV_URL, getAdminHeaders } from '../../utils/apexClient';
 import Dropdown from '../Dropdown';
 
-// BUG REPORTS — upgraded admin view: category + status filters, search,
+// BUG REPORTS, upgraded admin view: category + status filters, search,
 // duplicate-merge badges (worker folds identical reports), and bulk resolve.
 const CATEGORY_COLORS = {
   'Wrong Data': '#ff5c5c',
@@ -170,7 +170,7 @@ export default function BugReportAdmin() {
       {loading ? (
         <p className="bra-muted">Loading reports…</p>
       ) : filtered.length === 0 ? (
-        <p className="bra-muted">No reports match — inbox zero 🎉</p>
+        <p className="bra-muted">No reports match, inbox zero 🎉</p>
       ) : (
         <>
           {openCount > 1 && (

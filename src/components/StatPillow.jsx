@@ -4,12 +4,12 @@ import './ValuePillow.css';
 import './StatPillow.css';
 
 /**
- * StatPillow — the WIKI side of the one-pillow design.
+ * StatPillow, the WIKI side of the one-pillow design.
  *
  * Operator (2026-11-13, rev 7): "I also want a similar card design for the WIKI
  * cards too!" So the WIKI card uses the exact same panel as the value card:
  * one bordered pillow, one hairline between every pair, coloured label on the
- * left, number on the right — the stats just happen to be damage / cooldown /
+ * left, number on the right, the stats just happen to be damage / cooldown /
  * range instead of value / gems / coins.
  *
  * It deliberately renders through the SAME classes as ValuePillow

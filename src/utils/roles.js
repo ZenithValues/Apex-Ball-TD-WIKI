@@ -99,7 +99,7 @@ export function canControlBotDash(role) {
   return ['owner', 'admin'].includes(normalizeRole(role));
 }
 
-/** Head Moderator: moderation scope — sessions + logs of trade verification. */
+/** Head Moderator: moderation scope, sessions + logs of trade verification. */
 export function canModerateTrades(role) {
   return ['owner', 'admin', 'head_moderator'].includes(normalizeRole(role));
 }

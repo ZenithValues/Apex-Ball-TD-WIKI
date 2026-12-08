@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ============================================================================
-// SELF-FEEDBACK CYCLE (operator item 17) — runs the full gate chain and writes
+// SELF-FEEDBACK CYCLE (operator item 17), runs the full gate chain and writes
 // TEST-FEEDBACK.md, a machine-consumable report that FEEDS THE AGENT (not the
 // operator): failing test names + assertion diffs + lint findings + build
 // errors, each mapped to its source location so the agent can fix in a loop
@@ -44,9 +44,9 @@ const gates = [
 
 const failed = gates.filter((g) => !g.ok);
 const banner = failed.length === 0
-  ? '# TEST-FEEDBACK — ALL GATES GREEN ✅\n\nNo action items. Ship it.\n'
+  ? '# TEST-FEEDBACK, ALL GATES GREEN ✅\n\nNo action items. Ship it.\n'
   : [
-      '# TEST-FEEDBACK — ACTION REQUIRED 🛠️',
+      '# TEST-FEEDBACK, ACTION REQUIRED 🛠️',
       '',
       '> This file feeds the AGENT loop. Fix each block, re-run `node scripts/self-feedback.mjs`,',
       '> repeat until this file shows the ALL-GREEN banner.',

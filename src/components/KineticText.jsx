@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import './KineticText.css';
 
 /**
- * KineticText V2 (2026-12-07) — MEANING-AWARE kinetic typography.
+ * KineticText V2 (2026-12-07), MEANING-AWARE kinetic typography.
  *
  * Tokens are analyzed before animation so the headline SAYS what it means:
  *   • numbers with magnitude suffixes (25M, 1.2B, 2x, 15%) get kt-num
@@ -102,7 +102,7 @@ export default function KineticText({
               }
               // Prosody pause after sentence/clause punctuation.
               const endsSentence = /[.!?:]$/.test(part.trim());
-              const endsClause = /[,;—–]$/.test(part.trim());
+              const endsClause = /[,;, -]$/.test(part.trim());
               const token = (
                 <span
                   key={i}

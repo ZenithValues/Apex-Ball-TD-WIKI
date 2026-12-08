@@ -1,0 +1,52 @@
+/* Rewards Shop (Theme Editor tab) built on the site panel system */
+.shop-v2-head { align-items: flex-end; }
+.shop-v2-head .apx-title { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.shop-v2-balance { display: flex; align-items: center; gap: 10px; }
+.shop-v2-balance .apx-cell { min-width: 96px; }
+.shop-v2-note {
+  padding: 14px 24px 0;
+  color: var(--text-dim, #a1a1aa);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.shop-v2-msg {
+  padding: 8px 24px 0;
+  color: var(--success, #34d399);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.shop-v2-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+  padding: 18px 24px 24px;
+}
+.shop-v2-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+.shop-v2-card.owned {
+  border-color: color-mix(in srgb, var(--success, #34d399) 55%, rgba(255, 255, 255, 0.1));
+}
+.shop-v2-swatch {
+  height: 76px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.shop-v2-info { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.shop-v2-info h3 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.shop-v2-buy {
+  min-height: 38px !important;
+  padding: 8px 16px !important;
+  font-size: 0.7rem !important;
+}

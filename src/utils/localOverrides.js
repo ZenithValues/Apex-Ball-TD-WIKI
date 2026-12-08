@@ -1,4 +1,4 @@
-// Local draft storage — the editor's safety net.
+// Local draft storage, the editor's safety net.
 //
 // NEVER put picture bytes in here (2026-11-13). The browser gives a site ~5 MB
 // of localStorage; one 512px unit render is ~19 KB of base64 and the old code
@@ -92,7 +92,7 @@ export function writeLocalJson(key, value) {
         for (let keep = Math.max(1, Math.floor(entries.length / 2)); keep >= 1; keep = Math.floor(keep / 2)) {
           try {
             localStorage.setItem(key, JSON.stringify(withoutInlineImages(Object.fromEntries(entries.slice(-keep)))));
-            console.warn(`[APEX Storage] Device storage was full — kept the newest ${keep} draft(s) in "${key}".`);
+            console.warn(`[APEX Storage] Device storage was full, kept the newest ${keep} draft(s) in "${key}".`);
             return true;
           } catch { /* keep shrinking */ }
         }
@@ -320,7 +320,7 @@ export function clearLocalDeletedOverrides() {
 }
 
 // Site-wide deleted units (any unit, incl. built-ins)
-// A deleted unit disappears from Values, WIKI, search, counts — everywhere —
+// A deleted unit disappears from Values, WIKI, search, counts, everywhere , 
 // until restored. Local copy = instant effect + offline; the KV registry
 // (bundle.deletedUnits) makes it global.
 const DELETED_UNITS_KEY = 'apex-deleted-units-v1';
@@ -356,7 +356,7 @@ export function unmarkLocalUnitDeleted(slug) {
   } catch { /* ignore */ }
 }
 
-// MATERIALS — a completely separate system. Materials are NOT units: no shiny
+// MATERIALS, a completely separate system. Materials are NOT units: no shiny
 // variants, no unit pipeline, no wiki overrides. They have their own local
 // lane here and their own KV section ('materials') on the worker.
 export const LOCAL_MATERIAL_OVERRIDES_KEY = 'apex-local-material-overrides-v1';

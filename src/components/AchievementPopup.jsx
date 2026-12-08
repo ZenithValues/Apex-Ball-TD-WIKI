@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { playSfx } from '../utils/sfx';
 import './AchievementPopup.css';
 
-// ACHIEVEMENT POPUP V2 (2026-12-07) — new design: tier-colored glass slab,
+// ACHIEVEMENT POPUP V2 (2026-12-07), new design: tier-colored glass slab,
 // icon ring with sweep shine, progress bar to the next tier, confetti sparks,
 // manual dismiss + auto-dismiss, max 3 stacked (extras queue).
 

@@ -56,7 +56,7 @@ export const UNIT_CATEGORIES = ['Standard', 'Seasonal', 'Exclusive', 'Unobtainab
 // Items
 // Consumables were DELETED (operator, rev 8: "Delete Consumables"). The only
 // entries that were not really consumables were the two keys, which are
-// artifacts everywhere else on the site — they now live in ITEM_ARTIFACTS so the
+// artifacts everywhere else on the site, they now live in ITEM_ARTIFACTS so the
 // data survives the deletion. The potions / boosts / storage rows are gone.
 export const ITEM_ARTIFACTS = [
   'Frost Key',
@@ -177,7 +177,7 @@ export const SKIN_CATEGORIES = [
 ];
 
 // SKIN RARITY COLOURS (operator rev 8: "make each skin rarity have different
-// colors"). Skins are their own ladder — a skin rarity shares the NAME of a
+// colors"). Skins are their own ladder, a skin rarity shares the NAME of a
 // unit rarity but none of its colour, so a purple card always means Awesome.
 export const SKIN_RARITY_COLORS = {
   Normie: '#C0C0C0',     // silver
@@ -364,7 +364,7 @@ const RARITY_ALIAS = {
 };
 
 // SHINY COLOURS (operator, 2026-11-12 rev 3)
-// A shiny is not "its base rarity in a different wrapper" — every shiny rarity
+// A shiny is not "its base rarity in a different wrapper", every shiny rarity
 // gets its OWN colour, distinct from the base one, so a shiny card is
 // recognisable on colour alone. Shiny Omega / shiny ??? keep the reserved
 // magenta that the shiny system has always used.
@@ -404,7 +404,7 @@ function shinyPalette(glow) {
 
 /**
  * Base rarity key for both "Shiny Rares" and "Shiny Rare". "???" is kept as its
- * own key — only the shiny table has a white entry for it, while the plain
+ * own key, only the shiny table has a white entry for it, while the plain
  * (non-shiny) palette still falls back to Omega through RARITY_ALIAS.
  */
 export function baseRarityKey(rarityName) {
@@ -463,8 +463,8 @@ export function getCardGlow(entity) {
 
 // DEMAND / SCARCITY BAR COLORS
 // Demand runs dark red (Abysmal, worst) through the spectrum to purple
-// (Godly, best). Scarcity runs red (Flooded — lots of copies) to purple
-// (Rare — very few copies). Both power the filled progress bars on unit
+// (Godly, best). Scarcity runs red (Flooded, lots of copies) to purple
+// (Rare, very few copies). Both power the filled progress bars on unit
 // value cards.
 export const DEMAND_COLORS = {
   Abysmal: '#dc2626',

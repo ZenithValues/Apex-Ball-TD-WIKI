@@ -51,7 +51,7 @@ function obtainFacts(obtain) {
  * through the shared WikiEntryDetail layout.
  *
  * Per the operator (2026-11-12) a crate has NO description and NO specials /
- * bonuses — those fields do not exist in the game — so this page shows only the
+ * bonuses, those fields do not exist in the game, so this page shows only the
  * crate's name, artwork, where it comes from, its contents and its pity.
  */
 export default function WikiItemSectionDetail({ sectionPath = null }) {
@@ -102,7 +102,7 @@ export default function WikiItemSectionDetail({ sectionPath = null }) {
         type: 'kv',
         rows: pity.map((line) => {
           const [label, ...rest] = line.split(':');
-          return [label.trim(), rest.join(':').trim() || '—'];
+          return [label.trim(), rest.join(':').trim() || '·'];
         }),
       });
     }

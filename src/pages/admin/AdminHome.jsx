@@ -26,6 +26,7 @@ import AdminDashboard from '../../components/admin/AdminDashboard';
 import AdminCommandHeader from '../../components/admin/AdminCommandHeader';
 import AdminMaterialsSection from '../../components/admin/AdminMaterialsSection';
 import AdminLogsSection from '../../components/admin/AdminLogsSection';
+import LogsV2Panel from '../../components/admin/LogsV2Panel';
 import BlameLog from '../../components/admin/BlameLog';
 import SpreadsheetMode from '../../components/admin/SpreadsheetMode';
 import { makeSpreadsheetPatch, makeSpreadsheetInitialRow } from '../../utils/spreadsheetValues';
@@ -112,6 +113,10 @@ const ROLE_EMOJI = {
   lead_wiki_editor: '📖',
   value_editor: '💰',
   wiki_editor: '📖',
+  trial_value_editor: '🧪',
+  trial_wiki_editor: '🧪',
+  head_moderator: '🛡️',
+  moderator: '🛡️',
   fanart_editor: '🎨',
 };
 
@@ -156,7 +161,7 @@ export default function AdminHome() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [resetSaving, setResetSaving] = useState(false);
   // Members still on the DEFAULT passcode ('apex2026') are locked to the
-  // password-change screen until they set their own — no editing before.
+  // password-change screen until they set their own, no editing before.
   const [mustChangePassword, setMustChangePassword] = useState(() => {
     try {
       return getAdminCredentials().passcode === 'apex2026';
@@ -366,7 +371,7 @@ export default function AdminHome() {
     const res = await setMaintenance(turningOn, '');
     if (res.ok) {
       window.dispatchEvent(new CustomEvent('apex-maintenance-updated'));
-      setMessage(turningOn ? '🛠 Maintenance mode is ON — visitors now see the maintenance page.' : '✅ Maintenance mode is OFF — the site is open again.');
+      setMessage(turningOn ? '🛠 Maintenance mode is ON, visitors now see the maintenance page.' : '✅ Maintenance mode is OFF, the site is open again.');
       setMessageAction(null);
       await refreshMaintenance();
     } else {
@@ -426,7 +431,7 @@ export default function AdminHome() {
 
   // Baseline-snapshot dirty tracking. The old row-vs-form comparison was
   // wrong at rest (e.g. an empty crate form vs. CRATES[0] read as "dirty"
-  // with the user touching nothing — causing the false "Are you sure?"
+  // with the user touching nothing, causing the false "Are you sure?"
   // popup on EVERY view switch). A form is dirty only if it differs from
   // what it was when it was last seeded/saved/reset.
   const dirtyBaselinesRef = useRef({});
@@ -689,7 +694,7 @@ export default function AdminHome() {
     setMapRows(Object.values(mapMap));
     setCrateRows(Object.values(crateMap));
 
-    // Change logs are local-only now (logChange above) — the live database
+    // Change logs are local-only now (logChange above), the live database
     // is the Cloudflare KV bundle, which has no separate log tables.
     return;
   }
@@ -702,12 +707,12 @@ export default function AdminHome() {
       if (result.conflict) {
         // Someone else saved while we were editing: refetch their data,
         // re-merge our drafts on top, and try exactly once more.
-        setMessage('🔄 Database changed while saving — re-merging your edits…');
+        setMessage('🔄 Database changed while saving, re-merging your edits…');
         await refreshAdminData();
         bundle = await buildFullPublishBundle({ freshKV: true });
         result = await pushBundleToCloudflareKV(bundle, { isRestore, onStatus: setMessage });
         if (result.conflict) {
-          setMessage('⚠️ Still out of date after retry — your edits are saved locally. Try saving again in a moment.');
+          setMessage('⚠️ Still out of date after retry, your edits are saved locally. Try saving again in a moment.');
           setMessageAction({ label: '🔄 Publish again', run: () => { pushToCloudflareKV({ isRestore }); } });
           setSaving(false);
           return;
@@ -739,13 +744,13 @@ export default function AdminHome() {
   async function pushEntryToKV(section, slug, { silent = true, patch = null } = {}) {
     const draft = patch || localDraftFor(section, slug);
     if (!draft) {
-      // No local draft — fall back to a full publish.
+      // No local draft, fall back to a full publish.
       return pushToCloudflareKV();
     }
     const result = await pushKvEntry(section, slug, draft);
     if (result.ok) {
       if (typeof result.version === 'number') bundleVersionRef.current = result.version;
-      // We caused this version bump — the stale-form banner must not treat our
+      // We caused this version bump, the stale-form banner must not treat our
       // own publish as "the database moved under you".
       announceSelfPublish(result.version);
       unmarkLocalOverrideDeleted(section, slug);
@@ -764,7 +769,7 @@ export default function AdminHome() {
   // the cloud publish runs behind the UI. Serial + deduped, so 50 rapid saves
   // collapse into one publish per unit (latest state wins) and can never
   // clobber each other. Failures retry automatically, then surface a Retry
-  // button — local drafts are always safe either way.
+  // button, local drafts are always safe either way.
   const publishQueueRef = useRef(Promise.resolve());
   const pendingPublishRef = useRef(new Map());
 
@@ -782,14 +787,14 @@ export default function AdminHome() {
       if (typeof result.version === 'number') bundleVersionRef.current = result.version;
       noteWrites(result.writes ?? list.length * 4, { publishes: 1 });
       for (const entry of list) removePublish(entry.section, entry.slug);
-      if (label) setMessage(`✅ Published ${label} (${list.length} row${list.length === 1 ? '' : 's'})${typeof result.version === 'number' ? ` — v${result.version}` : ''}.`);
+      if (label) setMessage(`✅ Published ${label} (${list.length} row${list.length === 1 ? '' : 's'})${typeof result.version === 'number' ? `, v${result.version}` : ''}.`);
     } else if (isQuotaFailure(result)) {
       for (const entry of list) enqueuePublish({ section: entry.section, slug: entry.slug, row: entry.row, reason: 'kv_put_quota' });
-      setMessage(`⚠️ Saved on this device — Cloudflare's daily KV write limit is used up, so nothing was published. Everything is queued (${listPublishes().length} pending) and the allowance resets in ${formatResetIn()}.`);
+      setMessage(`⚠️ Saved on this device, Cloudflare's daily KV write limit is used up, so nothing was published. Everything is queued (${listPublishes().length} pending) and the allowance resets in ${formatResetIn()}.`);
       setMessageAction({ label: '🔄 Retry queued', run: () => flushOutbox() });
     } else {
       for (const entry of list) enqueuePublish({ section: entry.section, slug: entry.slug, row: entry.row, reason: result.error || 'publish failed' });
-      setMessage(`⚠️ Saved on this device — cloud publish failed: ${result.error || `HTTP ${result.status || 'network'}`}. Queued for retry.`);
+      setMessage(`⚠️ Saved on this device, cloud publish failed: ${result.error || `HTTP ${result.status || 'network'}`}. Queued for retry.`);
       setMessageAction({ label: '🔄 Retry queued', run: () => flushOutbox() });
     }
     return result;
@@ -799,7 +804,7 @@ export default function AdminHome() {
   async function flushOutbox() {
     const entries = asBatchEntries();
     if (!entries.length) {
-      setMessage('Nothing is queued — every edit is already published.');
+      setMessage('Nothing is queued, every edit is already published.');
       setMessageAction(null);
       return { ok: true, rows: 0 };
     }
@@ -810,7 +815,7 @@ export default function AdminHome() {
   }
 
   // A queued edit outlives the page, so it must be visible the moment the
-  // editor comes back — otherwise a reload silently hides the Retry button and
+  // editor comes back, otherwise a reload silently hides the Retry button and
   // the queue can only be flushed by a lucky later save.
   const outboxNoticeRef = useRef(false);
   useEffect(() => {
@@ -867,7 +872,7 @@ export default function AdminHome() {
             row: pending.patch || null,
             reason: quota ? 'kv_put_quota' : why,
           });
-          setMessage(`✅ Saved on this device — cloud publish failed for ${pending.slug}: ${why}. It stays queued (${listPublishes().length} pending) and will publish with one click once the worker accepts writes.`);
+          setMessage(`✅ Saved on this device, cloud publish failed for ${pending.slug}: ${why}. It stays queued (${listPublishes().length} pending) and will publish with one click once the worker accepts writes.`);
           setMessageAction({ label: '🔄 Retry queued', run: () => flushOutbox() });
         }
       })
@@ -1040,13 +1045,13 @@ export default function AdminHome() {
   useEffect(() => {
     if (!selectedContentItem) return;
     // Re-seed ONLY when the tool or the selected item actually changes.
-    // Row objects get new identities on every KV sync — reseeding on those
+    // Row objects get new identities on every KV sync, reseeding on those
     // wiped in-progress edits while typing (looked like saving was broken).
     const seedKey = `${activeTool}:${selectedContentItem.slug}`;
     if (contentSeedRef.current === seedKey) return;
     contentSeedRef.current = seedKey;
     // Maps expose ONLY the fields the game has (name, difficulty,
-    // description). Crates expose name, source, contents and pity — there is no
+    // description). Crates expose name, source, contents and pity, there is no
     // crate description and no per-crate special/bonus in the game, so those
     // fields are gone from the editor (operator, 2026-11-12).
     // Seed from the MERGED item (built-in + KV row + local override), not only
@@ -1093,7 +1098,7 @@ export default function AdminHome() {
       const matchesFilter = unitFilter === 'all' || (unitFilter === 'live' ? (activeTool === 'values' ? valueRows : wikiRows).some((row) => row.slug === unit.slug) : unit.rarity === unitFilter);
       return matchesText && matchesFilter;
     });
-    // Sort by rarity, lowest first — Normie → Shiny Normie → Odds → Shiny Odds
+    // Sort by rarity, lowest first, Normie → Shiny Normie → Odds → Shiny Odds
     // → … → Omegas → Shiny Omegas (operator, 2026-11-12). Alphabetic sorting
     // made the picker feel random.
     const rank = (unit) => {
@@ -1210,7 +1215,7 @@ export default function AdminHome() {
     const confirm = confirmPassword.trim();
 
     if (scorePasscode(nextPasscode).score < 3) {
-      setAuthMessage('⚠️ Passcode too weak — use at least 12 characters with a capital letter and a number (symbols help).');
+      setAuthMessage('⚠️ Passcode too weak, use at least 12 characters with a capital letter and a number (symbols help).');
       return;
     }
     if (nextPasscode.length < 12) {
@@ -1262,7 +1267,7 @@ export default function AdminHome() {
   }
 
   // Create a REAL unit (owner/editor tool): writes a WIKI row for a slug
-  // outside the static roster — the site picks it up as a genuine unit with
+  // outside the static roster, the site picks it up as a genuine unit with
   // its own page, shiny variant and Values entry.
   const existingSlugs = useMemo(() => new Set([...ALL_UNITS.map((u) => u.slug), ...(createdUnits || []).map((u) => u.slug)]), [createdUnits]);
   const materialSlugs = useMemo(() => new Set([...MATERIALS.map((m) => m.slug), ...(createdMaterials || []).map((m) => m.slug)]), [createdMaterials]);
@@ -1281,7 +1286,7 @@ export default function AdminHome() {
       }
     }
     logChange(payload.slug, 'wiki', `Created unit ${payload.name} (${payload.rarity})`);
-    setMessage(`✓ Created ${payload.name}! Now fill in its stat sheet below — Ctrl+S saves as you go.`);
+    setMessage(`✓ Created ${payload.name}! Now fill in its stat sheet below, Ctrl+S saves as you go.`);
     setMessageAction(null);
     setActiveTool('units');
     setSelectedSlug(payload.slug);
@@ -1301,12 +1306,12 @@ export default function AdminHome() {
     if (!wikiAllowed || !selectedUnit) return;
     if (!(await verifySession())) return;
     const baseSlug = selectedUnit.slug.replace(/^shiny-/, '');
-    if (!window.confirm(`Delete "${selectedUnit.name}" from the ENTIRE site?\n\nIt disappears from Values, the WIKI, search and counts — everywhere. You can restore it later from Logs & Info.`)) return;
+    if (!window.confirm(`Delete "${selectedUnit.name}" from the ENTIRE site?\n\nIt disappears from Values, the WIKI, search and counts, everywhere. You can restore it later from Logs & Info.`)) return;
     const name = selectedUnit.name;
     clearFormDraft('wiki', selectedUnit.slug);
     clearFormDraft('value', selectedUnit.slug);
     // IMPORTANT: the unit's wiki/value rows are KEPT (local + KV). The
-    // deleted-units registry is what hides it site-wide — and keeping the
+    // deleted-units registry is what hides it site-wide, and keeping the
     // rows is what makes restore possible. Deleting the rows here used to
     // destroy created units forever (they had no other copy of their data).
     markLocalUnitDeleted(baseSlug);
@@ -1319,10 +1324,10 @@ export default function AdminHome() {
     setDraftsVersion((v) => v + 1);
     try { await Promise.all([refreshAdminData(), refresh()]); } catch { /* ignore */ }
     // Global registry + leftover-row cleanup (idempotent; the registry
-    // endpoint rides the pending worker deploy — until then the local mark
+    // endpoint rides the pending worker deploy, until then the local mark
     // still hides the unit in this browser).
     const res = await addDeletedUnit(baseSlug);
-    if (!res.ok && res.status === 404) setMessage(`🗑️ Deleted "${name}" locally — syncs site-wide once the worker update is deployed.`);
+    if (!res.ok && res.status === 404) setMessage(`🗑️ Deleted "${name}" locally, syncs site-wide once the worker update is deployed.`);
   }
 
   async function handleRestoreUnit(slug) {
@@ -1330,12 +1335,12 @@ export default function AdminHome() {
     try {
       unmarkLocalUnitDeleted(slug);
       // HONEST RESTORE: the old code ignored the worker's answer and always
-      // claimed success — a rejected restore (expired login, old worker)
+      // claimed success, a rejected restore (expired login, old worker)
       // looked like it worked while the unit stayed hidden forever.
       const res = await restoreDeletedUnit(slug).catch(() => ({ ok: false, status: 0 }));
       if (!res.ok) {
         if (res.status === 401) {
-          setMessage(`⚠️ Could not restore "${slug}" — your login expired. Log in again, then press Restore once more.`);
+          setMessage(`⚠️ Could not restore "${slug}", your login expired. Log in again, then press Restore once more.`);
           setMessageAction(null);
           return;
         }
@@ -1352,8 +1357,8 @@ export default function AdminHome() {
       const revived = await resurrectUnitFromHistory(slug);
       await Promise.all([refreshAdminData(), refresh()]);
       setMessage(revived
-        ? `↩️ Restored "${slug}" — its data was rebuilt from edit history and it is live everywhere again.`
-        : `↩️ Restored "${slug}" — it is live everywhere again.`);
+        ? `↩️ Restored "${slug}", its data was rebuilt from edit history and it is live everywhere again.`
+        : `↩️ Restored "${slug}", it is live everywhere again.`);
       setMessageAction(null);
     } finally {
       setRestoringUnit(null);
@@ -1385,7 +1390,7 @@ export default function AdminHome() {
           await pushKvEntry(section, s, payload).catch(() => {});
           logChange(s, section, `Deep-restore: rebuilt ${section} row from edit history`);
           rebuilt = true;
-        } catch { /* history unavailable — skip */ }
+        } catch { /* history unavailable, skip */ }
       }
     }
     return rebuilt;
@@ -1398,7 +1403,7 @@ export default function AdminHome() {
   const [materialImageFile, setMaterialImageFile] = useState(null);
 
   const materialList = useMemo(() => {
-    // Static roster merged with the materials lane (own system — never wiki
+    // Static roster merged with the materials lane (own system, never wiki
     // rows, never units, never shiny variants).
     const base = MATERIALS.map((m) => {
       const row = materialRowMap?.[m.slug];
@@ -1497,7 +1502,7 @@ export default function AdminHome() {
   }
 
   // Lightweight credential probe (any admin-authed endpoint works). Only a
-  // definitive 401 counts as expired — offline/404 (worker not yet deployed)
+  // definitive 401 counts as expired, offline/404 (worker not yet deployed)
   // never blocks local editing. Result is cached for 60s.
   const sessionCheckRef = useRef({ at: 0, ok: true });
   async function verifySession() {
@@ -1507,7 +1512,7 @@ export default function AdminHome() {
       const res = await fetch(`${APEX_KV_URL}/changes`, { headers: getAdminHeaders() }).catch(() => null);
       const ok = !(res && res.status === 401);
       sessionCheckRef.current = { at: now, ok };
-      if (!ok) setMessage('⚠️ Your login expired — please log in again. Your unsaved edits are kept as a draft.');
+      if (!ok) setMessage('⚠️ Your login expired, please log in again. Your unsaved edits are kept as a draft.');
       return ok;
     } catch {
       return true; // network trouble is not a session problem
@@ -1515,9 +1520,9 @@ export default function AdminHome() {
   }
 
   // Log out everywhere (#22): rotates the passcode server-side and saves the
-  // new one here — every other device's saved login becomes invalid instantly.
+  // new one here, every other device's saved login becomes invalid instantly.
   async function handleLogoutEverywhere() {
-    if (!window.confirm('Log out ALL other devices? Your passcode will be rotated — only this browser stays signed in.')) return;
+    if (!window.confirm('Log out ALL other devices? Your passcode will be rotated, only this browser stays signed in.')) return;
     try {
       const result = await logoutEverywhere();
       if (result.ok && result.passcode) {
@@ -1645,7 +1650,7 @@ export default function AdminHome() {
       // burned ~4 KV writes per row and blew the free daily allowance).
       const result = await publishBatch(batchEntries, { label: 'the spreadsheet' });
       if (result.ok) {
-        setMessage(`✅ Saved and published ${validated.length} row${validated.length === 1 ? '' : 's'}${typeof result.version === 'number' ? ` — v${result.version}` : ''}${Number.isFinite(result.writes) ? ` · ${result.writes} KV writes` : ''}.`);
+        setMessage(`✅ Saved and published ${validated.length} row${validated.length === 1 ? '' : 's'}${typeof result.version === 'number' ? `, v${result.version}` : ''}${Number.isFinite(result.writes) ? ` · ${result.writes} KV writes` : ''}.`);
         setMessageAction(null);
       }
       return true;
@@ -1736,7 +1741,7 @@ export default function AdminHome() {
       });
       justSavedRef.current = true;
       logChange(target.slug, 'value', `Value: ${formatSiteNumber(next.baseValue)}${next.baseValueMax ? '-' + formatSiteNumber(next.baseValueMax) : ''} | Gems: ${formatSiteNumber(next.gems)} | Coins: ${formatSiteNumber(next.coins)} | ${next.demand} / ${next.scarcity}`);
-      setMessage(`✓ Saved! Value: ${formatSiteNumber(next.baseValue)}${next.baseValueMax ? '-' + formatSiteNumber(next.baseValueMax) : ''} | Gems: ${formatSiteNumber(next.gems)} | Coins: ${formatSiteNumber(next.coins)} — ☁️ publishing live…`);
+      setMessage(`✓ Saved! Value: ${formatSiteNumber(next.baseValue)}${next.baseValueMax ? '-' + formatSiteNumber(next.baseValueMax) : ''} | Gems: ${formatSiteNumber(next.gems)} | Coins: ${formatSiteNumber(next.coins)}, ☁️ publishing live…`);
       setMessageAction(null);
       baseline('value', valueForm); // the on-screen form IS what was saved
       clearFormDraft('value', target.slug);
@@ -1793,7 +1798,7 @@ export default function AdminHome() {
         imageUrl = stored.url;
         if (!stored.ok) {
           imageNote = stored.legacy
-            ? ' Image kept inline — deploy the 2026-11-03.2 worker to switch to the fast image store.'
+            ? ' Image kept inline, deploy the 2026-11-03.2 worker to switch to the fast image store.'
             : ` Image could not upload (${stored.error || 'unknown error'}) and is stored inline.`;
         }
       } else if (isInlineImage(imageUrl)) {
@@ -1818,7 +1823,7 @@ export default function AdminHome() {
         return [payload, ...filtered];
       });
       // Re-seed the form from the CANONICAL saved payload and clear the
-      // pending image file — otherwise `wikiDirty` stays true forever
+      // pending image file, otherwise `wikiDirty` stays true forever
       // (`|| !!wikiImageFile`) and the form appears unsaved/reverted.
       setWikiForm(wikiRowToForm(payload, selectedUnit));
       setWikiImageFile(null);
@@ -1837,7 +1842,7 @@ export default function AdminHome() {
       } catch {
         // ignore
       }
-      // Publish the payload we just built — NOT a re-read of localStorage.
+      // Publish the payload we just built, NOT a re-read of localStorage.
       // A full device store used to make this read return nothing, so the save
       // looked fine and nothing ever reached the database.
       queueCloudPublish('wiki', selectedUnit.slug, payload); // background: never blocks the button
@@ -1845,7 +1850,7 @@ export default function AdminHome() {
       pushRecentEdit({ slug: selectedUnit.slug, name: selectedUnit.name || selectedUnit.slug, kind: 'wiki' });
       setRecentEdits(loadRecentEdits());
       setDraftsVersion((v) => v + 1);
-      // The shiny auto-sync above wrote its own local draft — publish it too.
+      // The shiny auto-sync above wrote its own local draft, publish it too.
       const shinySlug = makeShinySlug(selectedUnit.slug);
       if (shinySlug !== selectedUnit.slug) {
         const shinyDraft = (loadLocalWikiOverrides() || {})[shinySlug] || null;
@@ -1896,7 +1901,7 @@ export default function AdminHome() {
       // Re-seed the form from the CANONICAL saved payload (mapping the
       // snake_case row fields back onto the camelCase form fields, with the
       // same fallbacks the init effect uses) and clear the pending image
-      // file — this is what makes the "● Unsaved Changes" pill disappear.
+      // file, this is what makes the "● Unsaved Changes" pill disappear.
       const savedContent = mapsMode
         ? {
             name: payload.name || selectedContentItem.name,
@@ -1992,7 +1997,7 @@ export default function AdminHome() {
         e.preventDefault();
         saveHotkeyRef.current?.();
       } else if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) {
-        // Only inside the admin panel, and never while typing in inputs —
+        // Only inside the admin panel, and never while typing in inputs , 
         // native text undo stays available there.
         const tag = String(e.target?.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) return;
@@ -2038,7 +2043,7 @@ export default function AdminHome() {
       <main className="admin-page">
         <AuthPanel title="Set Your Own Password First" message={authMessage}>
           <div className="admin-message" role="alert" style={{ marginBottom: 14 }}>
-            ⚠️ You are still using the <strong>default password</strong> — change it before you can edit the site. Pick something only you know.
+            ⚠️ You are still using the <strong>default password</strong>, change it before you can edit the site. Pick something only you know.
           </div>
           <form className="admin-auth-form" onSubmit={updatePassword}>
             <label>Your Email Address</label>
@@ -2131,13 +2136,13 @@ export default function AdminHome() {
 
   return (
     <main className="admin-page">
-      {/* Maintenance notice — the admin exception page: the panel keeps
+      {/* Maintenance notice, the admin exception page: the panel keeps
           working while the public site shows the maintenance screen. */}
       {maintenance?.on && (
         <div role="status" className="admin-maintenance-banner">
           <span className="admin-maintenance-icon" aria-hidden="true">🛠️</span>
           <span className="admin-maintenance-copy">
-            <strong>Maintenance mode is ON.</strong> Visitors are seeing the “We’re under maintenance” page — the admin panel stays open for the team.
+            <strong>Maintenance mode is ON.</strong> Visitors are seeing the “We’re under maintenance” page, the admin panel stays open for the team.
           </span>
           {canManageSite && (
             <button
@@ -2207,7 +2212,7 @@ export default function AdminHome() {
           )}
 
           {/* Editor Views - only show when corresponding sidebar is active */}
-          {/* Family switch — the only way into the non-unit editors now. */}
+          {/* Family switch, the only way into the non-unit editors now. */}
           {activeView === 'wiki' && wikiAllowed && (
             <div className="admin-family-bar admin-wiki-tabs" role="tablist" aria-label="WIKI editor family">
               {WIKI_TOOLS.map((tool) => (
@@ -2408,7 +2413,7 @@ export default function AdminHome() {
             </div>
           )}
 
-          {/* Artifacts / Gamepasses — the merged item families. */}
+          {/* Artifacts / Gamepasses, the merged item families. */}
           {activeView === 'wiki' && ['artifacts', 'gamepasses'].includes(activeTool) && wikiAllowed && (
             <ItemFamilyEditor
               session={session}
@@ -2459,6 +2464,7 @@ export default function AdminHome() {
               units={units}
             />
           )}
+          {activeView === 'logs' && <LogsV2Panel />}
         </motion.div>
       </div>
     </main>

@@ -1,5 +1,5 @@
 /**
- * Offline Mode — cache wiki/values data for offline browsing
+ * Offline Mode, cache wiki/values data for offline browsing
  */
 
 const CACHE_KEY = 'apex-offline-cache-v1';
@@ -41,13 +41,13 @@ export function setupOfflineSync(dataProvider) {
   if (typeof window === 'undefined') return;
 
   window.addEventListener('online', () => {
-    console.log('[APEX] Back online — syncing data');
+    console.log('[APEX] Back online, syncing data');
     if (dataProvider) {
       cacheForOffline(dataProvider());
     }
   });
 
   window.addEventListener('offline', () => {
-    console.log('[APEX] Gone offline — using cached data');
+    console.log('[APEX] Gone offline, using cached data');
   });
 }

@@ -23,7 +23,7 @@ export const SKINS_BY_CATEGORY = Object.fromEntries(
 );
 
 // SHINY SKINS WERE REMOVED (operator, 2026-11-12): there is one skins
-// catalogue. Shiny UNIT variants are untouched — this is only the skin system.
+// catalogue. Shiny UNIT variants are untouched, this is only the skin system.
 export const ALL_SKINS = Object.values(SKINS_BY_CATEGORY).flat();
 
 export function getSkinBySlug(slug) {

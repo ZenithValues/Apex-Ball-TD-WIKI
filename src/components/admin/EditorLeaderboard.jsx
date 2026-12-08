@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { fetchChangeLog } from '../../utils/apexClient';
 import { getTeamMember } from '../../utils/teamMembers';
 
-// EDITOR LEADERBOARD — reimagined contribution board computed from the LIVE
+// EDITOR LEADERBOARD, reimagined contribution board computed from the LIVE
 // change feed (real edits, real timestamps) instead of hardcoded counts.
 // Podium + per-editor breakdown + 14-day activity sparkline + period filter.
 

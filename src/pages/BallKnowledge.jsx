@@ -83,7 +83,7 @@ function hasEntries(obj) {
 }
 
 function formatEntries(obj) {
-  if (!hasEntries(obj)) return '—';
+  if (!hasEntries(obj)) return '·';
   return Object.entries(obj).map(([k, v]) => `${k}: ${v}`).join(' / ');
 }
 
@@ -137,7 +137,7 @@ function loadProgress(progressKey) {
     const raw = localStorage.getItem(`${STORAGE_PREFIX}:${progressKey}`);
     if (raw) {
       const saved = { ...defaultProgress(), ...JSON.parse(raw) };
-      // Older saves have no startTime — treat "first moment we see the
+      // Older saves have no startTime, treat "first moment we see the
       // puzzle today" as the start so Speed Demon stays earnable.
       if (!saved.startTime) saved.startTime = Date.now();
       return saved;
@@ -224,7 +224,7 @@ export default function BallKnowledge() {
   const modeConfig = MODES[mode] || MODES.normal;
   const [timeState, setTimeState] = useState({ status: 'loading', nowMs: null, source: null, error: null });
   const [dayKey, setDayKey] = useState(null);
-  const [countdown, setCountdown] = useState('—');
+  const [countdown, setCountdown] = useState('·');
   const [progress, setProgress] = useState(defaultProgress());
   const [stats, setStats] = useState(() => loadStats());
   const [shareMessage, setShareMessage] = useState('');
@@ -347,7 +347,7 @@ export default function BallKnowledge() {
   useEffect(() => { setUsedHints({}); }, [activePuzzle?.unit?.slug]);
   function applyHint(kind) {
     if (!activePuzzle || usedHints[kind]) return;
-    if (!spendHint()) { setMessage('No hints left — win dailies to earn more.'); return; }
+    if (!spendHint()) { setMessage('No hints left, win dailies to earn more.'); return; }
     setHintWallet(hintBalance());
     setUsedHints((prev) => ({ ...prev, [kind]: true }));
   }
@@ -407,7 +407,7 @@ export default function BallKnowledge() {
         saveBestLevel(reached);
         setStat('bk_endless_best', reached);
       }
-      setMessage(`Correct — level ${reached} cleared. The clues are thinning…`);
+      setMessage(`Correct, level ${reached} cleared. The clues are thinning…`);
       setEndless((prev) => ({ ...prev, round: { guesses: nextGuesses, won: true, lost: false } }));
       clearTimeout(endlessTimer.current);
       endlessTimer.current = setTimeout(() => {
@@ -475,7 +475,7 @@ export default function BallKnowledge() {
     }
     commitProgress(nextProgress);
     setGuess('');
-    setMessage(correct ? 'Correct — your Ball TD knowledge is verified.' : lost ? 'Out of guesses. The answer is revealed.' : 'Not that unit. New clue may have unlocked.');
+    setMessage(correct ? 'Correct, your Ball TD knowledge is verified.' : lost ? 'Out of guesses. The answer is revealed.' : 'Not that unit. New clue may have unlocked.');
   }
 
   function pickSuggestion(unitName) {
@@ -487,7 +487,7 @@ export default function BallKnowledge() {
     const wrong = Math.max(0, guessCount - 1);
     const blocks = progress.won ? `${'⬛'.repeat(wrong)}🟩` : `${'⬛'.repeat(guessCount)}🟥`;
     const text = [
-      `Ball Knowledge ${dayKey} — ${modeConfig.icon} ${modeConfig.label}`,
+      `Ball Knowledge ${dayKey}, ${modeConfig.icon} ${modeConfig.label}`,
       progress.won ? `Solved in ${guessCount} ${guessCount === 1 ? 'guess' : 'guesses'}` : 'Failed',
       blocks,
       `Streak: ${stats.currentStreak}`,
@@ -575,8 +575,8 @@ export default function BallKnowledge() {
 
           {endless?.over ? (
             <div className="bk-success bk-loss">
-              <div className="bk-result-label">Run Over — Reached Level {endless.level}</div>
-              <div className="bk-result-name">{endlessPuzzle ? endlessPuzzle.unit.name : '—'}</div>
+              <div className="bk-result-label">Run Over, Reached Level {endless.level}</div>
+              <div className="bk-result-name">{endlessPuzzle ? endlessPuzzle.unit.name : '·'}</div>
               <div className="bk-success-actions">
                 <button type="button" className="bk-link" onClick={restartEndless}>Restart Endless</button>
               </div>
@@ -683,7 +683,7 @@ export default function BallKnowledge() {
                 💡 Rarity{usedHints.rarity ? `: ${activePuzzle?.unit?.rarity ?? ''}` : ''}
               </button>
               <button type="button" className="bk-hint-btn" disabled={usedHints.type || !activePuzzle} onClick={() => applyHint('type')} title="Spend 1 hint: reveal the unit type">
-                💡 Type{usedHints.type ? `: ${activePuzzle?.unit?.type ?? '—'}` : ''}
+                💡 Type{usedHints.type ? `: ${activePuzzle?.unit?.type ?? '·'}` : ''}
               </button>
               <span className="bk-hints-wallet">💡 {hintWallet}</span>
             </div>

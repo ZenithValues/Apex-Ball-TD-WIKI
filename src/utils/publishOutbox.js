@@ -3,7 +3,7 @@
  *
  * When Cloudflare refuses a write (daily KV quota, offline, worker redeploy)
  * the edit is already safe in this browser, but until now the "Publish now"
- * retry lived only in React state — reload the tab and that intent was gone.
+ * retry lived only in React state, reload the tab and that intent was gone.
  *
  * The outbox keeps those pending publishes in localStorage so they survive a
  * reload, can be retried in one click, and can be flushed automatically once

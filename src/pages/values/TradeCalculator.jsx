@@ -29,7 +29,7 @@ const RECENT_KEY = 'apex-trade-recent-v1';
 const MAX_HISTORY = 12;
 const MAX_RECENT = 10;
 
-// Every row is LINKED to a real unit/item by slug — its baseValue/demand/
+// Every row is LINKED to a real unit/item by slug, its baseValue/demand/
 // scarcity always come live from the shared values data (src/data/values.js).
 // Custom manual entries have been removed entirely per current design.
 // Quantity caps live in src/data/currency.js: units 9,999, currencies none.
@@ -58,7 +58,7 @@ function saveStoredList(key, value) {
 function resolveEntry(entry, valueEntries) {
   // Currency rows (gems / coins): picked from the top of the add-picker like
   // any unit, amount entered via the quick-amount prompt. Converted with the
-  // market ratio curve, which scales by tier — cheap trades sit near 100
+  // market ratio curve, which scales by tier, cheap trades sit near 100
   // coins per gem, omega trades near 50.
   if (isCurrencySlug(entry.slug)) {
     const meta = CURRENCY_BY_SLUG[entry.slug];
@@ -342,7 +342,7 @@ export default function TradeCalculator() {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      // clipboard unavailable — silently ignore
+      // clipboard unavailable, silently ignore
     }
   }
 
@@ -441,8 +441,8 @@ function rangeLabel(min, max, specialMarkers = []) {
   const lo = Number(min) || 0;
   const hi = Number(max) || 0;
   const specialText = specialMarkers.length ? specialMarkers.join(' / ') : '';
-  if (!lo && !hi) return specialText || '—';
-  const numText = hi > lo ? `${formatCompactNumber(lo)}–${formatCompactNumber(hi)}` : formatCompactNumber(lo);
+  if (!lo && !hi) return specialText || '·';
+  const numText = hi > lo ? `${formatCompactNumber(lo)}-${formatCompactNumber(hi)}` : formatCompactNumber(lo);
   return specialText ? `${numText} + ${specialText}` : numText;
 }
 
@@ -477,7 +477,7 @@ function overpayLabel(result) {
   if (result.diff < 0) {
     return `YOU overpay by ${formatCompactNumber(Math.abs(result.diff))} (${result.percentDiff.toFixed(1)}%)`;
   }
-  return 'No overpay — perfectly even';
+  return 'No overpay, perfectly even';
 }
 
 function VerdictColumn({ result, balanceAmounts, onBalance, ranges, demandYou, demandThem }) {
@@ -509,7 +509,7 @@ function VerdictColumn({ result, balanceAmounts, onBalance, ranges, demandYou, d
       )}
       {hasSpecialSides && (
         <div className="calc-verdict-diff">
-          Includes {allSpecialMarkers.join(' / ')} items (no fixed numeric value) — check O/C rank &amp; demand manually.
+          Includes {allSpecialMarkers.join(' / ')} items (no fixed numeric value), check O/C rank &amp; demand manually.
         </div>
       )}
       <div className="calc-tug-wrap" aria-label="Offer balance bar">
@@ -777,7 +777,7 @@ function TradeSide({ side, label, entries, setEntries, computed, valueEntries, r
                   <span className="calc-entry-name">{resolved.name}</span>
                   {isCurrency ? (
                     <span className="calc-entry-meta">
-                      {formatFullNumber(resolved.amount)} — converted at market ratio
+                      {formatFullNumber(resolved.amount)}, converted at market ratio
                     </span>
                   ) : (
                     <>
@@ -785,7 +785,7 @@ function TradeSide({ side, label, entries, setEntries, computed, valueEntries, r
                     {resolved.rarity}
                   </span>
                   <span className="calc-entry-tiers">
-                    Demand: {resolved.demand || '—'} · Scarcity: {resolved.scarcity || '—'}
+                    Demand: {resolved.demand || '·'} · Scarcity: {resolved.scarcity || '·'}
                   </span>
                     </>
                   )}
@@ -824,11 +824,11 @@ function TradeSide({ side, label, entries, setEntries, computed, valueEntries, r
 
                 <div
                   className="calc-entry-value"
-                  title={resolved.specialValue ? `${resolved.specialValue} — no fixed numeric trade value` : `${formatFullNumber(resolved.tradeValue || 0)} exact`}
+                  title={resolved.specialValue ? `${resolved.specialValue}, no fixed numeric trade value` : `${formatFullNumber(resolved.tradeValue || 0)} exact`}
                 >
                   {resolved.specialValue || formatCompactNumber(resolved.tradeValue || 0)}
                   {!resolved.specialValue && resolved.tradeValueMax > resolved.tradeValue && (
-                    <small className="calc-entry-range">–{formatCompactNumber(resolved.tradeValueMax)}</small>
+                    <small className="calc-entry-range">-{formatCompactNumber(resolved.tradeValueMax)}</small>
                   )}
                 </div>
 
@@ -851,7 +851,7 @@ function TradeSide({ side, label, entries, setEntries, computed, valueEntries, r
   );
 }
 
-// Amount prompt for Gems / Coins — opens when a currency is picked from the
+// Amount prompt for Gems / Coins, opens when a currency is picked from the
 // top of the add-picker. Free-typed amount plus quick-size buttons; live
 // market-ratio preview; Enter adds, Escape closes.
 function CurrencyAmountModal({ sideLabel, currency, existingAmount = 0, onClose, onConfirm }) {
@@ -895,7 +895,7 @@ function CurrencyAmountModal({ sideLabel, currency, existingAmount = 0, onClose,
           className="cam-input"
           type="text"
           inputMode="text"
-          placeholder={`Amount of ${currency.name} — e.g. 20M`}
+          placeholder={`Amount of ${currency.name}, e.g. 20M`}
           value={raw}
           onChange={(e) => setRaw(e.target.value)}
           onKeyDown={(e) => {
@@ -924,13 +924,13 @@ function CurrencyAmountModal({ sideLabel, currency, existingAmount = 0, onClose,
             <>
               <span className="cam-preview-value">≈ {formatCompactNumber(preview)} value at market ratio</span>
               {existingAmount > 0 && (
-                <span className="cam-preview-sub">adds to your {formatFullNumber(existingAmount)} — total {formatFullNumber(existingAmount + amount)}</span>
+                <span className="cam-preview-sub">adds to your {formatFullNumber(existingAmount)}, total {formatFullNumber(existingAmount + amount)}</span>
               )}
             </>
           ) : (
             <span className="cam-preview-sub">
               Type an amount or tap a quick size
-              {existingAmount > 0 ? ` — you already have ${formatFullNumber(existingAmount)} ${currency.name} on this side` : ''}
+              {existingAmount > 0 ? `, you already have ${formatFullNumber(existingAmount)} ${currency.name} on this side` : ''}
             </span>
           )}
         </div>

@@ -152,7 +152,7 @@ describe('currency inverse (close-the-gap top-up)', () => {
 
   it('degenerate sub-value coin amounts invert to 0 (forward rounds to 0)', () => {
     // 1 coin is worth ~0.01 value, so valueFromCoins(1) rounds to 0 and the
-    // inverse correctly returns 0 — the UI hides the top-up button then.
+    // inverse correctly returns 0, the UI hides the top-up button then.
     expect(valueFromCoins(1)).toBe(0);
     expect(coinsFromValue(valueFromCoins(1))).toBe(0);
   });

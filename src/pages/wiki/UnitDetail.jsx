@@ -366,7 +366,7 @@ function UpgradeStatBlock({ name, stats, cooldown, range }) {
 function Stat({ label, value, suffix = '' }) {
   return (
     <div className="stat-box">
-      <div className="stat-value">{value !== undefined && value !== null ? `${value}${suffix}` : '—'}</div>
+      <div className="stat-value">{value !== undefined && value !== null ? `${value}${suffix}` : '·'}</div>
       <div className="stat-label">{label}</div>
     </div>
   );

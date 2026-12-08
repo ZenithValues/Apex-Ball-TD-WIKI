@@ -6,7 +6,7 @@ import { getMapBySlug } from '../../data/maps';
 import { useData } from '../../context/DataContext';
 
 /**
- * Map page. A map has a name, artwork, a difficulty tier and a description —
+ * Map page. A map has a name, artwork, a difficulty tier and a description , 
  * the old "Unlock Requirement" field was not a real in-game property and is no
  * longer shown (operator, 2026-11-12).
  */

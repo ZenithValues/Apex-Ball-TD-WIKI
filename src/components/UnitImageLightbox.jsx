@@ -31,7 +31,7 @@ export default function UnitImageLightbox() {
 
   if (!view) return null;
   return (
-    <div className="apex-img-lightbox" role="dialog" aria-modal="true" aria-label={`${view.name} — larger view`} onClick={() => setView(null)}>
+    <div className="apex-img-lightbox" role="dialog" aria-modal="true" aria-label={`${view.name}, larger view`} onClick={() => setView(null)}>
       <button type="button" className="apex-img-lightbox-close" onClick={() => setView(null)} aria-label="Close image">✕</button>
       <figure onClick={(event) => event.stopPropagation()}>
         <img src={view.src} alt={view.name} />

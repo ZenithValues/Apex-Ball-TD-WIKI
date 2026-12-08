@@ -20,7 +20,7 @@ const GROUP_ACCENT = {
 };
 
 /**
- * Legacy /wiki/items/:group/:slug page — same shared WikiEntryDetail layout as
+ * Legacy /wiki/items/:group/:slug page, same shared WikiEntryDetail layout as
  * every other WIKI entry. Crates show contents + pity and NEVER a description
  * or specials (those fields do not exist in the game).
  */
@@ -56,7 +56,7 @@ export default function ItemDetail() {
         type: 'kv',
         rows: String(item.pity).split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
           const [label, ...rest] = line.split(':');
-          return [label.trim(), rest.join(':').trim() || '—'];
+          return [label.trim(), rest.join(':').trim() || '·'];
         }),
       });
     }

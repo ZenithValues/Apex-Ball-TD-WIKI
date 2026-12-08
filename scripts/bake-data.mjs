@@ -49,7 +49,7 @@ function publicData(value) {
 // our serverless Cloudflare Worker + KV store and bakes it into
 // `public/overrides/staticOverrides.json`. The runtime app fetches the Worker
 // first and gracefully falls back to this baked file if the Worker is ever
-// offline — so the site always boots with a known-good snapshot and database
+// offline, so the site always boots with a known-good snapshot and database
 // egress stays at $0.00/month.
 const KV_WORKER_URL =
   process.env.APEX_KV_URL ||
@@ -71,7 +71,7 @@ async function fetchKVBundle() {
 // imageUrl, unlockRequirement) depending on which editor wrote them.
 //
 // IMPORTANT (2026-11-12): these used to be WHITELISTS, so any field an editor
-// saved that was not listed here silently disappeared from the baked snapshot —
+// saved that was not listed here silently disappeared from the baked snapshot , 
 // getsOverpays / getsUnderpays, crate pity, bylines and every itemOverride were
 // lost whenever the site fell back to the baked file. That is exactly what made
 // the live site disagree with the database ("OCO is right in the test realm,

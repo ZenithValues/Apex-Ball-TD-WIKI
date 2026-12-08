@@ -36,7 +36,7 @@ describe('local privacy choices', () => {
   });
 
   // rev 8 (operator): achievement progress is SITE STATE, not analytics, so it
-  // is written even when optional statistics are declined — it used to be
+  // is written even when optional statistics are declined, it used to be
   // silently dropped, which is why achievements never persisted. It still never
   // leaves the device: nothing here touches the network.
   it('keeps achievement progress persistent even without statistics consent', () => {

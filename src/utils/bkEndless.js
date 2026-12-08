@@ -1,4 +1,4 @@
-// BALL KNOWLEDGE ENDLESS — pure logic for the endless chain mode.
+// BALL KNOWLEDGE ENDLESS, pure logic for the endless chain mode.
 // Each level is a fresh puzzle; every few levels the game TRIMS details:
 // fewer guesses, clues lock earlier, then DPS / cost-per-DPS / level label
 // disappear, until only the upgrade name remains with a single guess.

@@ -19,7 +19,7 @@ export const REVEAL_SELECTOR = [
 
 const IGNORED_ANCESTORS = '.dd-menu, .term-tip-pop, .spot-layer, .cmd-overlay, .unit-lightbox-backdrop';
 
-// Lightweight IntersectionObserver reveal — avoids full-tree getBoundingClientRect()
+// Lightweight IntersectionObserver reveal, avoids full-tree getBoundingClientRect()
 // scans on unrelated DOM updates so huge grids stay silky at 2K.
 export default function ScrollReveal() {
   const { pathname } = useLocation();

@@ -1,4 +1,4 @@
-/* Strong theme tint — restored to the pre-Push-#300 look (two masked passes
+/* Strong theme tint, restored to the pre-Push-#300 look (two masked passes
    plus a tinted glow). A later performance pass had flattened this to a single
    0.42-opacity normal-blend layer, which made colored themes feel washed out.
    These blends are isolated to one small ornament; the FPS problem on mobile

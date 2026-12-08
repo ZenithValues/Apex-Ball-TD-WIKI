@@ -1,0 +1,244 @@
+/* ============================================================
+   SITE PANEL SYSTEM
+   Exact visual values lifted from the live design (UnitExplorer.css,
+   PageIntro.css, index.css hero-btn). Every custom page (Inventory,
+   Search, Trading Cards, Memory Match, Ballinionaire, Rewards Shop)
+   builds from these so nothing looks foreign.
+   ============================================================ */
+
+/* Panel shell: the vault container */
+.apx-panel {
+  border-radius: var(--radius-lg, 22px);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.01) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+/* Header strip inside a panel */
+.apx-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 24px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+/* Mono eyebrow, the tiny uppercase line above titles */
+.apx-kicker {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--text-faint, #72727e);
+  text-transform: uppercase;
+}
+
+/* Bold uppercase strip title */
+.apx-title {
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: var(--text, #ffffff);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Live dot before titles */
+.apx-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--success, #34d399);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--success, #34d399) 70%, transparent);
+  flex: none;
+}
+
+/* Recessed obsidian search input */
+.apx-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.apx-search input {
+  flex: 1;
+  min-width: 0;
+  border: none !important;
+  background: transparent !important;
+  padding: 2px 0 !important;
+  color: var(--text, #ffffff);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  outline: none !important;
+}
+.apx-search input::placeholder { color: var(--text-faint, #72727e); font-weight: 500; }
+.apx-search svg { flex: none; opacity: 0.6; }
+
+/* Telemetry stat cell (TRADE VALUE / DEMAND / SCARCITY boxes) */
+.apx-cell {
+  padding: 10px 12px;
+  border-radius: var(--radius, 14px);
+  background: rgba(0, 0, 0, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.apx-cell-label {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text-faint, #72727e);
+}
+.apx-cell-value {
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--text, #ffffff);
+  overflow-wrap: anywhere;
+}
+.apx-cell.accent {
+  border-color: color-mix(in srgb, var(--matrix-accent, #34d399) 55%, rgba(255, 255, 255, 0.1));
+  background: color-mix(in srgb, var(--matrix-accent, #34d399) 10%, rgba(0, 0, 0, 0.52));
+}
+
+/* Small status pill (rarity, role, tag) */
+.apx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pill-glow, #ffffff) 14%, rgba(255, 255, 255, 0.04));
+  border: 1px solid color-mix(in srgb, var(--pill-glow, #ffffff) 48%, rgba(255, 255, 255, 0.18));
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text, #ffffff);
+  white-space: nowrap;
+}
+
+/* Ghost tool button (AUTO CYCLE, ROLL RNG style) */
+.apx-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text, #ffffff);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 160ms var(--ease-out), transform 160ms var(--ease-out), background 160ms var(--ease-out);
+}
+.apx-tool-btn:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent, #ffffff) 55%, rgba(255, 255, 255, 0.18));
+  background: rgba(255, 255, 255, 0.06);
+}
+.apx-tool-btn.active {
+  border-color: color-mix(in srgb, var(--success, #34d399) 65%, transparent);
+  background: color-mix(in srgb, var(--success, #34d399) 12%, transparent);
+}
+
+/* Feature card (the big centered unit card with tint) */
+.apx-feature {
+  position: relative;
+  border-radius: var(--radius-lg, 22px);
+  padding: 26px 30px;
+  background:
+    radial-gradient(70% 95% at 18% 50%, color-mix(in srgb, var(--matrix-accent, #34d399) 15%, transparent), transparent 70%),
+    linear-gradient(155deg, rgba(18, 18, 28, 0.94) 0%, rgba(7, 7, 13, 0.98) 100%);
+  border: 1px solid color-mix(in srgb, var(--matrix-accent, #34d399) 26%, rgba(255, 255, 255, 0.08));
+}
+
+/* Dim side card (prev / next wings) */
+.apx-wing {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left;
+  padding: 18px;
+  border-radius: var(--radius-lg, 20px);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.01) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  opacity: 0.84;
+  transition: opacity 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+.apx-wing:hover { opacity: 1; transform: translateY(-2px); }
+
+/* Big glowing display name (feature titles) */
+.apx-display {
+  font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--text, #ffffff);
+  line-height: 1.05;
+}
+
+/* Section heading above grids (Browse Values by Rarity style) */
+.apx-heading {
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+  font-weight: 900;
+  letter-spacing: -0.015em;
+  color: var(--text, #ffffff);
+  text-shadow: 0 0 34px color-mix(in srgb, var(--accent, #ffffff) 22%, transparent);
+}
+
+/* Unit icon tile with glow ring (featured icon) */
+.apx-icon-tile {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid color-mix(in srgb, var(--matrix-accent, #34d399) 55%, rgba(255, 255, 255, 0.12));
+  box-shadow: 0 0 38px color-mix(in srgb, var(--matrix-accent, #34d399) 30%, transparent);
+  overflow: hidden;
+  flex: none;
+}
+
+/* Form field with mono label (control panels) */
+.apx-field { display: flex; flex-direction: column; gap: 6px; }
+.apx-field > span {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text-faint, #72727e);
+}
+.apx-field input,
+.apx-field select,
+.apx-field textarea {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text, #ffffff);
+  font: 700 0.82rem Montserrat, sans-serif;
+  outline: none;
+  transition: border-color 150ms var(--ease-out);
+}
+.apx-field input:focus,
+.apx-field select:focus,
+.apx-field textarea:focus {
+  border-color: color-mix(in srgb, var(--accent, #ffffff) 55%, rgba(255, 255, 255, 0.18));
+}

@@ -124,7 +124,7 @@ export default function UnitValueDetail() {
         </div>
       </motion.div>
 
-      {/* Seasonal / Exclusive / Limited / Unobtainable callout — the same
+      {/* Seasonal / Exclusive / Limited / Unobtainable callout, the same
           divider used in the unit lists, so the label means the same here. */}
       {hasOrigin && (
         <OriginDivider label={origin.label} color={origin.color} />
@@ -139,7 +139,7 @@ export default function UnitValueDetail() {
       ) : (
         <div className="vud-board">
           {/* Operator (2026-11-13): "remove the text on the detailed value page
-              — just put everything like the Value Pillows, and remove the
+             , just put everything like the Value Pillows, and remove the
               subtext on the right side." One pillow, no panel headings, no
               right-hand notes: exactly what the card shows. */}
           <section id="market-value" className="vud-panel vud-pillow-panel" aria-label="Market value">

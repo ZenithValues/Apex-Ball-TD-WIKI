@@ -249,7 +249,7 @@ export function UnitPicker({ units = [], total = 0, query = '', setQuery, filter
                 key={`${entry.kind}:${entry.slug}`}
                 className="admin-recent-pill"
                 onClick={() => onSelectRecent?.(entry)}
-                title={`${entry.kind === 'values' ? 'Value' : 'WIKI'} edit — ${entry.name}`}
+                title={`${entry.kind === 'values' ? 'Value' : 'WIKI'} edit, ${entry.name}`}
               >
                 {entry.kind === 'values' ? '💰' : '📖'} {entry.name}
               </button>
@@ -413,15 +413,15 @@ export function ValueEditor({ unit, meta = null, form = {}, tradeValue = 0, sele
       <EditorTitle unit={safeUnit} label="Editing Values" live={!!selectedRow} dirty={dirty} imageMap={imageMap} wikiRows={wikiRows} meta={meta} />
 
       <div className="admin-preview-value">
-        <span>Exact Live Outputs — numbers publish exactly as typed</span>
+        <span>Exact Live Outputs, numbers publish exactly as typed</span>
         <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', marginTop: 4 }}>
-          <strong style={{ color: 'var(--c-info)' }} title={valueSpecial ? `${valueSpecial} — no numeric value applies` : (tradeValueMax ? `${formatFullNumber(tradeValue)} - ${formatFullNumber(tradeValueMax)} exact` : `${formatFullNumber(tradeValue)} exact`)}>
+          <strong style={{ color: 'var(--c-info)' }} title={valueSpecial ? `${valueSpecial}, no numeric value applies` : (tradeValueMax ? `${formatFullNumber(tradeValue)} - ${formatFullNumber(tradeValueMax)} exact` : `${formatFullNumber(tradeValue)} exact`)}>
             Value: {valueSpecial || (tradeValueMax ? `${formatCompactNumber(tradeValue)}-${formatCompactNumber(tradeValueMax)}` : formatCompactNumber(tradeValue))}
           </strong>
-          <strong style={{ color: 'var(--c-purple)' }} title={gemsSpecial ? `${gemsSpecial} — no numeric value applies` : (gemsMax ? `${formatFullNumber(compGems)} - ${formatFullNumber(gemsMax)} exact` : `${formatFullNumber(compGems)} exact`)}>
+          <strong style={{ color: 'var(--c-purple)' }} title={gemsSpecial ? `${gemsSpecial}, no numeric value applies` : (gemsMax ? `${formatFullNumber(compGems)} - ${formatFullNumber(gemsMax)} exact` : `${formatFullNumber(compGems)} exact`)}>
             Gems: {gemsSpecial || (gemsMax ? `${formatCompactNumber(compGems)}-${formatCompactNumber(gemsMax)}` : formatCompactNumber(compGems))}
           </strong>
-          <strong style={{ color: 'var(--c-warning)' }} title={coinsSpecial ? `${coinsSpecial} — no numeric value applies` : (coinsMax ? `${formatFullNumber(compCoins)} - ${formatFullNumber(coinsMax)} exact` : `${formatFullNumber(compCoins)} exact`)}>
+          <strong style={{ color: 'var(--c-warning)' }} title={coinsSpecial ? `${coinsSpecial}, no numeric value applies` : (coinsMax ? `${formatFullNumber(compCoins)} - ${formatFullNumber(coinsMax)} exact` : `${formatFullNumber(compCoins)} exact`)}>
             Coins: {coinsSpecial || (coinsMax ? `${formatCompactNumber(compCoins)}-${formatCompactNumber(coinsMax)}` : formatCompactNumber(compCoins))}
           </strong>
         </div>
@@ -636,7 +636,7 @@ export function WikiEditor({ unit, form = {}, selectedRow, updateField, imageFil
 
               {/* AUTO DPS (v2): DPS and Cost/DPS are calculated automatically from
                   damage stats / cooldown / cost on save. The manual input boxes are
-                  hidden per operator spec — readout only. */}
+                  hidden per operator spec, readout only. */}
               <div className="admin-field full auto-dps-readout" data-testid={`auto-dps-${index}`}>
                 <span>Auto DPS</span>
                 <div className="auto-dps-chips">
@@ -645,11 +645,11 @@ export function WikiEditor({ unit, form = {}, selectedRow, updateField, imageFil
                     return computed.dps !== null ? (
                       <>
                         <span className="auto-chip">DPS: {formatAutoNumber(computed.dps)}</span>
-                        <span className="auto-chip">Cost/DPS: {formatAutoNumber(computed.costPerDps) ?? '—'}</span>
+                        <span className="auto-chip">Cost/DPS: {formatAutoNumber(computed.costPerDps) ?? '·'}</span>
                         <span className="auto-chip subtle">damage {formatAutoNumber(computed.damage)} ÷ {formatAutoNumber(computed.cooldown)}s · AUTO</span>
                       </>
                     ) : (
-                      <span className="auto-chip subtle">Add damage stats + cooldown to calculate — AUTO</span>
+                      <span className="auto-chip subtle">Add damage stats + cooldown to calculate, AUTO</span>
                     );
                   })()}
                 </div>
@@ -796,7 +796,7 @@ export function AdminLog({ activeTool: _activeTool, valueLog = [], wikiLog = [],
         serverLoading ? (
           <p className="admin-muted">Loading shared history from the live database…</p>
         ) : !serverChanges || serverChanges.length === 0 ? (
-          <p className="admin-muted">No shared changes yet. Every published edit from every editor appears here — permanently.</p>
+          <p className="admin-muted">No shared changes yet. Every published edit from every editor appears here, permanently.</p>
         ) : (
           <div className="admin-log-list" data-lenis-prevent>
             {serverChanges

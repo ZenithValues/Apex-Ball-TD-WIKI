@@ -1,4 +1,4 @@
-/* Landing quick calculator — mirrors the real /values/calculator silhouette
+/* Landing quick calculator, mirrors the real /values/calculator silhouette
    (two sides, live totals, outcome badge) without duplicating its feature set. */
 .landing-calc {
   --text: #f4f6fb;

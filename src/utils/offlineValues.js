@@ -2,7 +2,7 @@
  * OFFLINE Values mode.
  *
  * A visitor-switchable, persistent preference that makes the Values/WIKI data
- * layer serve the bundled snapshot and the browser's last cached bundle only —
+ * layer serve the bundled snapshot and the browser's last cached bundle only , 
  * no live KV bundle requests and no status polling. Useful on flaky networks,
  * metered connections, or when you want a reproducible set of numbers while
  * researching a trade. Editing/admin publishing is unaffected once the mode
@@ -25,7 +25,7 @@ export function setOfflineValuesMode(enabled) {
       if (enabled) localStorage.setItem(STORAGE_KEY, 'true');
       else localStorage.removeItem(STORAGE_KEY);
     }
-  } catch { /* storage may be blocked — in-memory state still works */ }
+  } catch { /* storage may be blocked, in-memory state still works */ }
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(OFFLINE_VALUES_EVENT, { detail: { enabled: !!enabled } }));
   }

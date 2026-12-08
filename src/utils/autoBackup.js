@@ -1,5 +1,5 @@
 /**
- * Automatic Daily Backups — saves all overrides to localStorage daily
+ * Automatic Daily Backups, saves all overrides to localStorage daily
  */
 
 const BACKUP_KEY = 'apex-daily-backup-v1';

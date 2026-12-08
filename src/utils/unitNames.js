@@ -1,7 +1,7 @@
 /**
  * Site-wide display-name corrections.
  *
- * Slugs, ids and database keys are intentionally untouched — only the human
+ * Slugs, ids and database keys are intentionally untouched, only the human
  * readable `name` changes. Keep this in the data layer so WIKI cards, value
  * cards, search, the palette, the calculator, pre-rendered titles and the
  * "What can I afford?" page all agree.

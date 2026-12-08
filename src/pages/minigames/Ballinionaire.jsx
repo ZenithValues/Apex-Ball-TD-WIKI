@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { BASE_UNITS } from '../../data/units';
 import { generateDailyQuestions } from '../../utils/ballinionaire';
 import { dailySeed, scoreStamp, claimAttempt, makeRng } from '../../utils/minigameAntiCheat';
 import { awardTips } from '../../utils/tips';
 import { playSfx } from '../../utils/sfx';
+import PageIntro from '../../components/PageIntro';
+import '../../styles/site-panels.css';
 import './Ballinionaire.css';
 
-// BALLIONAIRE'S SHOW — Rich Ball asks 10 random daily questions about random
+// BALLIONAIRE'S SHOW, Rich Ball asks 10 random daily questions about random
 // units' stats at specific upgrade levels. 4 very believable choices. One
-// daily run; tips are awarded (never endless — this is a fixed 10-question set).
+// daily run; tips are awarded (never endless, this is a fixed 10-question set).
 
 const TODAY = new Date().toISOString().slice(0, 10);
 
@@ -63,51 +66,73 @@ export default function Ballinionaire() {
 
   return (
     <main className="page-shell ballq-page">
-      <header className="ballq-head">
-        <div className="ballq-host" aria-hidden="true">💰</div>
-        <div>
-          <h1>Ballinionaire's Show</h1>
-          <p className="ballq-sub">Rich Ball asks 10 daily questions about real unit stats — pick the believable truth.</p>
-        </div>
-        <div className="ballq-score">Score {score} / {questions.length || 10}</div>
-      </header>
+      <PageIntro
+        eyebrow="Daily game show"
+        title="Ballinionaire's Show"
+        actions={<Link className="hero-btn secondary" to="/minigames">All minigames</Link>}
+      >
+        Rich Ball asks 10 daily questions about real unit stats at exact upgrade levels. Pick the believable truth.
+      </PageIntro>
 
-      {(done || finished) && (
-        <section className="card ballq-done">
-          <h2>Show's over!</h2>
-          <p>You scored <strong>{score}</strong> / {questions.length || 10}. Tips awarded (daily — come back tomorrow).</p>
-          <p className="ballq-next">New questions every day · anti-cheat daily seed</p>
-        </section>
-      )}
-
-      {!done && !finished && q && (
-        <section className="card ballq-card">
-          <div className="ballq-round">Question {qIndex + 1} / {questions.length} · {q.unitName}</div>
-          <h2 className="ballq-prompt">{q.prompt}</h2>
-          <div className="ballq-choices">
-            {q.choices.map((c, i) => (
-              <button
-                key={`${q.prompt}-${i}`}
-                type="button"
-                className={[
-                  'ballq-choice',
-                  picked === i && i === q.correctIndex ? 'correct' : '',
-                  picked === i && i !== q.correctIndex ? 'wrong' : '',
-                  picked !== null && i === q.correctIndex ? 'reveal' : '',
-                ].join(' ')}
-                onClick={() => choose(i)}
-                disabled={picked !== null}
-              >
-                {c}
-              </button>
-            ))}
+      <div className="ballq-stage-row">
+        <aside className="apx-wing ballq-host-card">
+          <div className="apx-icon-tile ballq-host" aria-hidden="true">💰</div>
+          <div>
+            <div className="apx-kicker">Your host</div>
+            <div className="apx-title">Rich Ball</div>
           </div>
-        </section>
-      )}
+          <div className="apx-cell accent" style={{ '--matrix-accent': '#fbbf24', width: '100%' }}>
+            <span className="apx-cell-label">Score</span>
+            <span className="apx-cell-value">{score} / {questions.length || 10}</span>
+          </div>
+        </aside>
 
-      {!done && !finished && !q && (
-        <section className="card ballq-done"><p>Question data unavailable — the unit roster failed to load.</p></section>
-      )}
+        {(done || finished) && (
+          <section className="apx-feature ballq-done" style={{ '--matrix-accent': '#fbbf24', flex: 1 }}>
+            <div className="apx-kicker">Show's over</div>
+            <h2 className="apx-display">You scored {score} / {questions.length || 10}</h2>
+            <p className="ballq-done-sub">Tips awarded. New questions every day, anti-cheat daily seed.</p>
+            <div className="ballq-done-actions">
+              <Link className="hero-btn primary" to="/minigames">Play more minigames</Link>
+              <Link className="hero-btn secondary" to="/theme-editor?tab=shop">Spend tips in the shop</Link>
+            </div>
+          </section>
+        )}
+
+        {!done && !finished && q && (
+          <section className="apx-feature ballq-card" style={{ '--matrix-accent': '#fbbf24', flex: 1 }}>
+            <div className="ballq-round">
+              <span className="apx-pill" style={{ '--pill-glow': '#fbbf24' }}>Question {qIndex + 1} / {questions.length}</span>
+              <span className="apx-pill" style={{ '--pill-glow': '#fb7185' }}>{q.unitName}</span>
+            </div>
+            <h2 className="apx-display ballq-prompt">{q.prompt}</h2>
+            <div className="ballq-choices">
+              {q.choices.map((c, i) => (
+                <button
+                  key={`${q.prompt}-${i}`}
+                  type="button"
+                  className={[
+                    'apx-cell ballq-choice',
+                    picked === i && i === q.correctIndex ? 'correct' : '',
+                    picked === i && i !== q.correctIndex ? 'wrong' : '',
+                    picked !== null && i === q.correctIndex ? 'reveal' : '',
+                  ].join(' ')}
+                  onClick={() => choose(i)}
+                  disabled={picked !== null}
+                >
+                  <span className="apx-cell-value">{c}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {!done && !finished && !q && (
+          <section className="apx-feature ballq-done" style={{ flex: 1 }}>
+            <p className="ballq-done-sub">Question data unavailable, the unit roster failed to load.</p>
+          </section>
+        )}
+      </div>
     </main>
   );
 }

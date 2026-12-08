@@ -1,5 +1,5 @@
 /* ============================================================
-   ADMIN PANEL — CONCEPT 1: DASHBOARD-FIRST LAYOUT
+   ADMIN PANEL, CONCEPT 1: DASHBOARD-FIRST LAYOUT
    ============================================================ */
 
 .admin-page {
@@ -533,9 +533,9 @@
 }
 
 @media (max-width: 768px) {
-  /* Mobile: the sidebar becomes a scrollable chip bar at the top — hiding it
+  /* Mobile: the sidebar becomes a scrollable chip bar at the top, hiding it
      used to trap phone admins on the dashboard with no way to navigate. */
-  /* Stack the chip bar ABOVE the content (the shell is a desktop flex ROW —
+  /* Stack the chip bar ABOVE the content (the shell is a desktop flex ROW , 
      left as-is, a full-width chip bar pushed the content off-screen). */
   .admin-layout-main { flex-direction: column; }
   .admin-sidebar {
@@ -576,7 +576,7 @@
 }
 
 /* ============================================================
-   ADMIN PANEL CLEANUP — Each section has its own space
+   ADMIN PANEL CLEANUP, Each section has its own space
    ============================================================ */
 
 /* Dashboard: ONLY stats + quick actions + activity */
@@ -826,7 +826,7 @@
 }
 
 /* ============================================================
-   EDITOR INTERIOR — the full themed style layer for the editing
+   EDITOR INTERIOR, the full themed style layer for the editing
    UI (picker sidebar, forms, pills, uploads, levels, logs).
    Editor sits LEFT; the unit search is a small sticky sidebar
    on the RIGHT. All colors run through the theme variables so
@@ -1586,7 +1586,7 @@
 }
 
 /* ============================================================
-   LOGS & INFO — reworked activity feed
+   LOGS & INFO, reworked activity feed
    ============================================================ */
 .log-stats {
   display: grid;
@@ -1700,7 +1700,7 @@
 }
 
 /* ============================================================
-   BUG REPORT ADMIN — breathing room ("pillow" padding)
+   BUG REPORT ADMIN, breathing room ("pillow" padding)
    ============================================================ */
 .admin-bug-reports {
   gap: 14px;
@@ -1720,7 +1720,7 @@
 }
 
 /* ============================================================
-   VALUE TREND — metric selector
+   VALUE TREND, metric selector
    ============================================================ */
 .vtg-metrics {
   display: flex;
@@ -1824,7 +1824,7 @@
   color: var(--c-warning);
 }
 
-/* Batch 1–3 quality additions */
+/* Batch 1-3 quality additions */
 
 /* Keyboard-highlighted row in the unit picker (↑/↓ navigation) */
 .admin-unit.kbd-active {
@@ -2234,7 +2234,7 @@
 .bra-status { font-size: 0.74rem; color: #42d392; }
 .bra-delete { margin-left: auto; }
 
-/* Wide monitors — the admin (incl. Spreadsheet Mode) uses the extra width. */
+/* Wide monitors, the admin (incl. Spreadsheet Mode) uses the extra width. */
 @media (min-width: 1920px) { .admin-page { max-width: 1900px; } }
 @media (min-width: 2400px) { .admin-page { max-width: 2240px; } }
 
@@ -2259,7 +2259,7 @@
 .admin-jump-menu .dd-button:hover { background: rgba(255, 255, 255, 0.1); }
 
 /* ========================================================================
-   REV 7 — admin search + value editor graphic pass
+   REV 7, admin search + value editor graphic pass
    Operator: "improved search design on the admin panel" and "improved
    graphic design for value editor". Everything below is additive; the old
    .admin-search rule still works for the map/crate filters.
@@ -2460,7 +2460,7 @@
   .admin-cat-tab { font-size: 0.62rem; padding: 4px 8px; }
 }
 
-/* WIKI editor family switch (rev 8) — Units + every other item/gear family, so
+/* WIKI editor family switch (rev 8), Units + every other item/gear family, so
    Artifacts / Gamepasses / Currencies / Items no longer need their own sidebar
    entries. */
 .admin-family-bar {
@@ -2502,7 +2502,7 @@
   box-shadow: 0 6px 18px -10px var(--pill-accent, #fff);
 }
 
-/* ================= ADMIN REDESIGN v2 — layout + interface =================
+/* ================= ADMIN REDESIGN v2, layout + interface =================
    Grid shell (rail 252px + content), designed rail nav, KPI tiles, unified
    tables/forms. Slow colour-only motion (no layout-shifting hovers). */
 .admin-layout-main {
@@ -2591,7 +2591,7 @@
 }
 .admin-content { min-width: 0; }
 
-/* Section heads — eyebrow row + hairline */
+/* Section heads, eyebrow row + hairline */
 .admin-section-head {
   display: flex;
   align-items: center;

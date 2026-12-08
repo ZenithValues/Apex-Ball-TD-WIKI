@@ -1,4 +1,4 @@
-/* Full-bleed resolution-adaptive hero — transparent stage over the theme
+/* Full-bleed resolution-adaptive hero, transparent stage over the theme
    backdrop with a localized contrast halo strictly around the hero lockup */
 .apex-hero {
   position: relative;
@@ -190,7 +190,7 @@ html[data-apex-theme="paper-editorial"] .apex-hero::before {
 }
 @keyframes apex-product-in { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
 
-/* Mini Rewind / Pause / Skip controls — bottom-right
+/* Mini Rewind / Pause / Skip controls, bottom-right
    Resting opacity: 0.05 (95% transparent)
    Hover / click opacity: 0.85 (15% transparent)
    Returns slowly over 5s back to 0.05 (95% transparent) */
@@ -262,7 +262,7 @@ html[data-apex-theme="paper-editorial"] .apex-hero::before {
   }
 }
 
-/* Kinetic typography — APEX rises letter by letter */
+/* Kinetic typography, APEX rises letter by letter */
 .apex-hero-display .kt-letter {
   display: inline-block;
   opacity: 0;

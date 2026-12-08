@@ -1,4 +1,4 @@
-// PUBLIC UPDATE BYLINE — "Updated by <display name> | <when>".
+// PUBLIC UPDATE BYLINE, "Updated by <display name> | <when>".
 // Rules: only ever show a public display name. Staff emails are private data
 // (worker strips updated_by / email; see PRIVATE_PUBLIC_KEYS), so an email is
 // mapped to the roster's display name when we recognise it and otherwise the

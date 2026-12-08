@@ -50,7 +50,7 @@ export default function FanArt() {
   }, [loadFanart]);
 
   // Live updates: approved/new fanart appears for everyone within a couple of
-  // minutes — no refresh needed — when an admin publishes from the panel.
+  // minutes, no refresh needed, when an admin publishes from the panel.
   useEffect(() => {
     const pollId = window.setInterval(() => {
       loadFanart({ silent: true });

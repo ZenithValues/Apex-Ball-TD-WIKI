@@ -1,5 +1,5 @@
 /* Quiet, self-hosted character cutouts used as section atmosphere.
-   Two per view maximum — no parallax, no scroll listener, no layout cost. */
+   Two per view maximum, no parallax, no scroll listener, no layout cost. */
 .apex-ambient {
   position: fixed;
   inset: 0;

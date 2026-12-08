@@ -1,5 +1,5 @@
 /**
- * Accessibility — color contrast checking, WCAG AA compliance
+ * Accessibility, color contrast checking, WCAG AA compliance
  */
 
 // Check if two colors meet WCAG AA contrast ratio (4.5:1 for normal text)

@@ -1,5 +1,5 @@
 // ============================================================================
-// LOGS V2 — dynamic change-log analytics: per-editor contribution (% of all
+// LOGS V2, dynamic change-log analytics: per-editor contribution (% of all
 // edits, % of total value movement), domain splits (VALUE vs WIKI), streaks
 // and activity timeline. Pure functions over a changelog array so the panel
 // and strict tests share one implementation.

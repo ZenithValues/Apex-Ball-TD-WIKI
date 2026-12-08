@@ -39,7 +39,7 @@ export default function Ballonomics() {
   const [mode, setMode] = useState('daily');
   const [timeState, setTimeState] = useState({ status: 'loading' });
   const [dayKey, setDayKey] = useState(null);
-  const [countdown, setCountdown] = useState('—');
+  const [countdown, setCountdown] = useState('·');
   const userSeed = useMemo(() => getUserSeed(USER_SEED_KEY), []);
 
   const pool = useMemo(() => eligiblePool(allValueEntries), [allValueEntries]);
@@ -58,7 +58,7 @@ export default function Ballonomics() {
 
   // endless run (in-memory; only the best is persisted)
   // Progressive: the next unit is drawn from a value band that tightens as
-  // the chain grows (endlessBand) — calls get harder the longer you survive.
+  // the chain grows (endlessBand), calls get harder the longer you survive.
   const [endlessSeed, setEndlessSeed] = useState(null);
   const [difficulty, setDifficulty] = useState(() => normalizeDifficulty(localStorage.getItem('apex-ballonomics-difficulty')));
   const [hints, setHints] = useState(() => hintBalance());
@@ -262,7 +262,7 @@ export default function Ballonomics() {
             title="Spend 1 hint to reveal both units' demand and scarcity"
             onClick={() => {
               if (spendHint()) { setHintUsed(true); setHints(hintBalance()); setHintNote(''); }
-              else setHintNote('No hints left — win dailies to earn more.');
+              else setHintNote('No hints left, win dailies to earn more.');
             }}
           >
             💡 Hint ({hints})
@@ -295,7 +295,7 @@ export default function Ballonomics() {
             <div className="ball-result-name">{daily.calls.filter(Boolean).length}/{CHAIN_LENGTH - 1}</div>
             <div className="ball-result-sub">
               {daily.calls.filter(Boolean).length >= WIN_THRESHOLD
-                ? `Market read — daily streak is now ${stats.currentStreak}.`
+                ? `Market read, daily streak is now ${stats.currentStreak}.`
                 : 'The market humbled you today. Back at 3PM EST.'}
             </div>
             <div className="ball-actions-row">
@@ -328,7 +328,7 @@ export default function Ballonomics() {
         {!isDaily && endlessSeed && finished && (
           <div className="ball-result">
             <div className="ball-result-name">{endless.calls.filter(Boolean).length}</div>
-            <div className="ball-result-sub">chain — best {stats.endlessBest}</div>
+            <div className="ball-result-sub">chain, best {stats.endlessBest}</div>
             <button type="button" className="ball-again" onClick={startEndless}>Run It Again</button>
           </div>
         )}
@@ -351,7 +351,7 @@ export default function Ballonomics() {
                   {formatCompactNumber(left.tradeValue)}
                 </span>
                 {mode === 'endless' && hintUsed && (left.demand || left.scarcity) && (
-                  <span className="bono-hint-info">Demand: {left.demand || '—'} · Scarcity: {left.scarcity || '—'}</span>
+                  <span className="bono-hint-info">Demand: {left.demand || '·'} · Scarcity: {left.scarcity || '·'}</span>
                 )}
               </div>
 
@@ -379,7 +379,7 @@ export default function Ballonomics() {
                   {reveal ? formatCompactNumber(right.tradeValue) : '?'}
                 </span>
                 {mode === 'endless' && hintUsed && !reveal && (right.demand || right.scarcity) && (
-                  <span className="bono-hint-info">Demand: {right.demand || '—'} · Scarcity: {right.scarcity || '—'}</span>
+                  <span className="bono-hint-info">Demand: {right.demand || '·'} · Scarcity: {right.scarcity || '·'}</span>
                 )}
               </div>
             </div>
@@ -394,12 +394,12 @@ export default function Ballonomics() {
             </div>
             {reveal && (
               <div className={reveal.correct ? 'mg-message success' : 'mg-message'} style={{ textAlign: 'center' }}>
-                {reveal.correct ? 'Called it.' : 'Missed — run over.'}
+                {reveal.correct ? 'Called it.' : 'Missed, run over.'}
               </div>
             )}
             {!isDaily && (
               <div className="mg-time-note" style={{ textAlign: 'center', marginTop: 10 }}>
-                Values now within {endlessBand(correctCount).toFixed(2)}× — the gap tightens as you chain
+                Values now within {endlessBand(correctCount).toFixed(2)}×, the gap tightens as you chain
               </div>
             )}
           </>

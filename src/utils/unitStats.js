@@ -83,7 +83,7 @@ export function getUnitDps(unit) {
 }
 
 // ============================================================================
-// AUTO DPS ENGINE v2 — DPS and Cost/DPS are ALWAYS derived from the upgrade's
+// AUTO DPS ENGINE v2, DPS and Cost/DPS are ALWAYS derived from the upgrade's
 // own stats (damage per cycle / cooldown, cost / dps). The admin DPS and
 // Cost/DPS inputs are hidden; nothing is typed by hand any more. Shiny
 // autosync and the WIKI detail page reuse these helpers so every surface
@@ -118,7 +118,7 @@ export function cycleDamage(upgrade) {
   const blocks = normalizeAttacks(upgrade.attacks);
   for (const block of blocks) walk(block?.stats, /damage|atk|attack/i);
   if (!found) {
-    // Support units (income/cash producers) have no attacks — their cycle
+    // Support units (income/cash producers) have no attacks, their cycle
     // output is their income/cash/amount stat. Tanks' Health is NOT output.
     walk(upgrade.stats, /damage|income|cash|amount/i);
   }

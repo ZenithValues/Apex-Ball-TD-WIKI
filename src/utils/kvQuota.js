@@ -2,7 +2,7 @@
  * KV WRITE BUDGET (client-side meter)
  *
  * Cloudflare's free plan gives the KV namespace 1,000 writes (puts) per day,
- * counted per key write — not per request. One published row costs ~4 puts
+ * counted per key write, not per request. One published row costs ~4 puts
  * (bundle, bundle metadata, change log, unit history), a full bundle publish
  * costs a couple more because it also refreshes the rollback copy.
  *
@@ -11,8 +11,8 @@
  * the admin panel shows publishes left today, and the reset time is always the
  * next midnight UTC.
  *
- * The counter is a LOCAL ESTIMATE kept in this browser — the worker cannot tell
- * us the account-wide number without spending a read on every request — so it
+ * The counter is a LOCAL ESTIMATE kept in this browser, the worker cannot tell
+ * us the account-wide number without spending a read on every request, so it
  * is deliberately labelled as an estimate and never blocks a save.
  */
 const STORAGE_KEY = 'apex-kv-writes-v1';
@@ -49,7 +49,7 @@ function readState() {
 function writeState(next) {
   try {
     if (typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  } catch { /* storage blocked — the meter just stops counting */ }
+  } catch { /* storage blocked, the meter just stops counting */ }
   return next;
 }
 
@@ -70,7 +70,7 @@ export function msUntilReset(now = new Date()) {
   return Math.max(0, quotaResetAt(now).getTime() - now.getTime());
 }
 
-/** "3h 12m" / "48m" / "less than a minute" — for banner copy. */
+/** "3h 12m" / "48m" / "less than a minute", for banner copy. */
 export function formatResetIn(now = new Date()) {
   const ms = msUntilReset(now);
   const minutes = Math.round(ms / 60000);

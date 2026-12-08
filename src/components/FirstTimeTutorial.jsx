@@ -11,7 +11,7 @@ const TOUR_STEPS = [
     id: 'welcome',
     kicker: 'STEP 1 OF 7 · WELCOME',
     title: "Hey! I'm Brain Ball!",
-    body: 'Welcome to APEX WIKI & Values — your complete guide for Ball Tower Defense. Let me walk you through the main tools so nothing gets missed.',
+    body: 'Welcome to APEX WIKI & Values, your complete guide for Ball Tower Defense. Let me walk you through the main tools so nothing gets missed.',
     targets: null,
     hint: 'Use Next to move through each area.',
   },
@@ -27,7 +27,7 @@ const TOUR_STEPS = [
     id: 'wiki',
     kicker: 'STEP 3 OF 7 · WIKI',
     title: 'Encyclopedia, Stats & Maps',
-    body: 'Open WIKI to explore every unit, upgrade cost, DPS tier, passive, trait, crate, and map breakdown — plus side-by-side unit comparisons.',
+    body: 'Open WIKI to explore every unit, upgrade cost, DPS tier, passive, trait, crate, and map breakdown, plus side-by-side unit comparisons.',
     targets: ['[data-tutorial-target="nav-wiki"]', '[data-tutorial-target="mobile-nav-wiki"]'],
   },
   {
@@ -41,7 +41,7 @@ const TOUR_STEPS = [
     id: 'calculator',
     kicker: 'STEP 5 OF 7 · TRADE CALCULATOR',
     title: 'Compare Trades Instantly',
-    body: 'Test offers side by side right here on the home page or in the full Trade Calculator — complete with value ranges, demand comparison, and W/F/L verdicts.',
+    body: 'Test offers side by side right here on the home page or in the full Trade Calculator, complete with value ranges, demand comparison, and W/F/L verdicts.',
     targets: ['[data-tutorial-target="home-trade-calc"]', '[data-tutorial-target="mobile-nav-calc"]'],
   },
   {
@@ -327,6 +327,7 @@ export default function FirstTimeTutorial() {
           <div className="apex-guide-head">
             <img src={brainBallMascot} alt="" className="apex-guide-inline-mascot" aria-hidden="true" draggable="false" />
             <div>
+              <span className="apex-guide-chip">Quick start</span>
               <span className="apex-guide-kicker">{step.kicker}</span>
               <h2>{step.title}</h2>
             </div>

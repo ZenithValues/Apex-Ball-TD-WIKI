@@ -20,10 +20,10 @@ import KineticText from '../../components/KineticText';
  * Unit Comparison V2.
  *
  * WIKI comparison arena:
- *   1. STAT CARD VS STAT CARD — true WIKI StatPillow cards side by side (no market value!),
+ *   1. STAT CARD VS STAT CARD, true WIKI StatPillow cards side by side (no market value!),
  *      highlighting stat winners when both units are chosen.
- *   2. MIN → MAX               — level-1 to maxed stat rails with winner indicators.
- *   3. UPGRADE PATH            — level-by-level upgrade ladder comparison.
+ *   2. MIN → MAX              , level-1 to maxed stat rails with winner indicators.
+ *   3. UPGRADE PATH           , level-by-level upgrade ladder comparison.
  */
 
 /* ---------- parsing ------------------------------------------------------- */
@@ -247,7 +247,7 @@ function CardVersus({ unit, other, side }) {
 }
 
 function MinMaxRail({ range, other, lowerIsBetter, side }) {
-  if (!range) return <span className="cmp-rail-empty">—</span>;
+  if (!range) return <span className="cmp-rail-empty">, </span>;
   const best = lowerIsBetter ? range.max <= other.max : range.max >= other.max;
   const min = range.min;
   const max = range.max;
@@ -283,9 +283,9 @@ function UpgradeLadder({ unit, other, side }) {
           <li key={`${unit.slug}-lvl-${level.level ?? index}`} className={ahead ? 'cmp-level ahead' : 'cmp-level'}>
             <span className="cmp-level-tag">L{level.level ?? index + 1}</span>
             <span className="cmp-level-name">{level.label || `Upgrade ${index}`}</span>
-            <span className="cmp-level-cost">{level.costRaw || (level.cost != null ? formatCompactNumber(level.cost) : '—')}</span>
+            <span className="cmp-level-cost">{level.costRaw || (level.cost != null ? formatCompactNumber(level.cost) : '·')}</span>
             <span className="cmp-level-dps" title="DPS at this level">
-              {dps != null ? formatCompactNumber(dps) : (level.dps?.DPS || '—')}
+              {dps != null ? formatCompactNumber(dps) : (level.dps?.DPS || '·')}
             </span>
           </li>
         );
@@ -445,7 +445,7 @@ export default function UnitCompareV2() {
                   const aWins = aNum != null && bNum != null && (row.lower ? aNum < bNum : aNum > bNum);
                   const bWins = aNum != null && bNum != null && (row.lower ? bNum < aNum : bNum > aNum);
                   const fmt = (value) => {
-                    if (value == null || value === '') return '—';
+                    if (value == null || value === '') return '·';
                     if (typeof value === 'number') return formatCompactNumber(value);
                     return String(value);
                   };
@@ -511,7 +511,7 @@ export default function UnitCompareV2() {
             >
               <header className="cmp-panel-head">
                 <h2><span className="cmp-panel-num" aria-hidden="true">03</span><KineticText text="Upgrade path" step={0.07} /></h2>
-                <span>Level, price and DPS — the highlighted levels are where this unit pulls ahead</span>
+                <span>Level, price and DPS, the highlighted levels are where this unit pulls ahead</span>
               </header>
               <div className="cmp-ladders">
                 <div className="cmp-ladder-col">
@@ -529,7 +529,7 @@ export default function UnitCompareV2() {
 
         {!both && (
           <p className="cmp-hint">
-            Pick two units above — the comparison fills in as soon as both slots are set.
+            Pick two units above, the comparison fills in as soon as both slots are set.
           </p>
         )}
       </div>

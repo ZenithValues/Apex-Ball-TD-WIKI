@@ -1,5 +1,5 @@
 // ============================================================================
-// ADMIN LOGIN HARDENING — client-side rate limiting + lockout on the login
+// ADMIN LOGIN HARDENING, client-side rate limiting + lockout on the login
 // form (the shared worker enforces server-side limits too; this layer makes
 // brute-force visibly useless and never leaks whether an account exists).
 //   * max 5 attempts / 5 minutes per account (localStorage, per browser)

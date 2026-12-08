@@ -235,3 +235,21 @@ html[data-motion="off"] .apex-guide-mascot {
   animation: none;
   transition: none;
 }
+
+/* Quick start chip (feature branding, image-3 design) */
+.apex-guide-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  margin: 0 8px 4px 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-dim, #a1a1aa);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}

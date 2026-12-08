@@ -73,7 +73,7 @@ try {
     items: [],
   };
 
-  // Items: best-effort from src/data/itemGroups (config) — safe to be empty.
+  // Items: best-effort from src/data/itemGroups (config), safe to be empty.
   try {
     const groupsEntry = join(root, 'src', 'data', 'itemGroups.js');
     if (existsSync(groupsEntry)) {

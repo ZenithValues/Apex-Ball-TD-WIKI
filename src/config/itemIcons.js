@@ -1,5 +1,5 @@
 /**
- * itemIcons.js — ONE icon per non-unit entity type.
+ * itemIcons.js, ONE icon per non-unit entity type.
  *
  * Operator (rev 8): "add icons to the other things like artifacts, gamepasses,
  * etc…". Every place that lists a non-unit type (WIKI browse tiles, section

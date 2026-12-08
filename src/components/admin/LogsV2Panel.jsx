@@ -5,7 +5,7 @@ import { useAdminStatus } from '../../hooks/useAdminStatus';
 import { canViewLogs, canViewValueLogs, canViewWikiLogs } from '../../utils/roles';
 import './LogsV2Panel.css';
 
-// LOGS V2 — dynamic contribution analytics: % contribution per editor, domain
+// LOGS V2, dynamic contribution analytics: % contribution per editor, domain
 // splits (VALUE / WIKI), activity timeline. Visibility follows the roles matrix.
 
 export default function LogsV2Panel() {
@@ -83,7 +83,7 @@ export default function LogsV2Panel() {
               </td>
               <td>{c.activeDays}</td>
               <td>{c.uniqueSlugs}</td>
-              <td>{c.lastActive ? new Date(c.lastActive).toLocaleDateString() : '—'}</td>
+              <td>{c.lastActive ? new Date(c.lastActive).toLocaleDateString() : '·'}</td>
             </tr>
           ))}
           {summary.contributors.length === 0 && (

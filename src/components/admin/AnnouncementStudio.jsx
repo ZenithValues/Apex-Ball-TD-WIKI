@@ -13,7 +13,7 @@ import {
 } from '../../utils/apexClient';
 import './AnnouncementStudio.css';
 
-// ANNOUNCEMENT STUDIO — broadcast live site banners, publish plain-English
+// ANNOUNCEMENT STUDIO, broadcast live site banners, publish plain-English
 // Player Update Logs (/changelog + Discord), and configure the 4 server-side
 // Discord webhooks (Owner only).
 const ANN_TYPES = [
@@ -142,7 +142,7 @@ function AnnouncementStudio({ role, onStatus }) {
         onStatus('📢 Announcement removed for everyone.');
         await fetchCurrent();
       } else {
-        onStatus('⚠️ Remove failed — could not reach the database.');
+        onStatus('⚠️ Remove failed, could not reach the database.');
       }
     } finally {
       setSending(false);
@@ -161,7 +161,7 @@ function AnnouncementStudio({ role, onStatus }) {
         onStatus('📢 All announcements cleared for everyone.');
         await fetchCurrent();
       } else {
-        onStatus('⚠️ Clear failed — could not reach the database.');
+        onStatus('⚠️ Clear failed, could not reach the database.');
       }
     } finally {
       setSending(false);
@@ -275,7 +275,7 @@ function AnnouncementStudio({ role, onStatus }) {
           <h2>📢 Announcement Studio</h2>
           <span className="admin-count-badge">{current.length}/5 live</span>
         </div>
-        <p className="admin-muted">Broadcasts appear as banners at the top of the site for <strong>every visitor</strong> — no deploy needed. Up to 5 can be live at once.</p>
+        <p className="admin-muted">Broadcasts appear as banners at the top of the site for <strong>every visitor</strong>, no deploy needed. Up to 5 can be live at once.</p>
 
         <div className="ann-grid">
           <div className="ann-composer">
@@ -296,7 +296,7 @@ function AnnouncementStudio({ role, onStatus }) {
                 value={text}
                 maxLength={200}
                 onChange={(e) => setText(e.target.value)}
-                placeholder="Example: New units added to the Values list — check the WIKI!"
+                placeholder="Example: New units added to the Values list, check the WIKI!"
                 rows={3}
               />
             </label>

@@ -8,11 +8,11 @@ import { parseCompactValue, formatSiteNumber, isSpecialBaseValue } from '../../u
 import { collectImageCandidates } from '../../utils/localAssets';
 import { getPublicUnitIcon, getUnitIcon } from '../../data/unitIcons';
 
-// SPREADSHEET MODE — bulk value editing (v3, 2026-11-12).
+// SPREADSHEET MODE, bulk value editing (v3, 2026-11-12).
 //   * EVERYTHING is visible by default. Columns can still be hidden, but the
-//     sheet opens complete — no more "where is the rest?" toggle hunt.
+//     sheet opens complete, no more "where is the rest?" toggle hunt.
 //   * Value, Gems and Coins are ONE column each holding min AND max
-//     ("1.2K – 1.5K"), instead of a separate "Max" column per stat.
+//     ("1.2K, 1.5K"), instead of a separate "Max" column per stat.
 //   * Calm, modern table: sticky header + unit column, rarity-tinted avatars,
 //     monospaced figures, edited rows flagged on the left edge.
 //   * Mobile keeps the vertical card list.
@@ -80,7 +80,7 @@ function ChipSelect({ value, options, colors = {}, onChange, title, disabled }) 
       className="sms-chip-dropdown"
       value={value ?? ''}
       onChange={onChange}
-      options={[{ value: '', label: '— none' }, ...options.map((v) => ({ value: v, label: v }))]}
+      options={[{ value: '', label: ',  none' }, ...options.map((v) => ({ value: v, label: v }))]}
       accent={colors[value]}
       ariaLabel={title}
       disabled={disabled}
@@ -110,7 +110,7 @@ function NumCell({ rowIdx, col, value, disabled, onChange, onKey }) {
       }}
       onKeyDown={(e) => onKey(e, rowIdx, col.key)}
       aria-label={col.label}
-      title={special ? `${special} — no numeric value applies` : (numeric ? `${formatSiteNumber(parseCompactValue(value), { full: true })} — K/M/B/T accepted` : undefined)}
+      title={special ? `${special}, no numeric value applies` : (numeric ? `${formatSiteNumber(parseCompactValue(value), { full: true })}, K/M/B/T accepted` : undefined)}
     />
   );
 }
@@ -222,7 +222,7 @@ export default function SpreadsheetMode({ units, valueRows, onSaveRows, saving, 
     <div className="sms-pair" style={{ '--pair-accent': column.accent }}>
       <NumCell rowIdx={rowIdx} col={column.min} value={cellValue(row, column.min.key)} disabled={!canEdit || saving || committing}
         onChange={(k, v) => setCell(row.slug, k, v)} onKey={handleKey} />
-      <span className="sms-pair-dash" aria-hidden="true">–</span>
+      <span className="sms-pair-dash" aria-hidden="true">-</span>
       <NumCell rowIdx={rowIdx} col={column.max} value={cellValue(row, column.max.key)} disabled={!canEdit || saving || committing}
         onChange={(k, v) => setCell(row.slug, k, v)} onKey={handleKey} />
     </div>
@@ -238,8 +238,8 @@ export default function SpreadsheetMode({ units, valueRows, onSaveRows, saving, 
           <h2>Spreadsheet mode</h2>
           <p className="sms-hint">
             {dirtyCount > 0
-              ? `${dirtyCount} unit${dirtyCount > 1 ? 's' : ''} modified — Save All publishes just those.`
-              : `All ${visibleCount} columns visible · min – max per stat · Tab / Enter / ↑↓ to move`}
+              ? `${dirtyCount} unit${dirtyCount > 1 ? 's' : ''} modified, Save All publishes just those.`
+              : `All ${visibleCount} columns visible · min, max per stat · Tab / Enter / ↑↓ to move`}
           </p>
         </div>
 
@@ -303,7 +303,7 @@ export default function SpreadsheetMode({ units, valueRows, onSaveRows, saving, 
               <div className="sms-card-grid">
                 {columns.filter((c) => c.type === 'pair').map((c) => (
                   <div key={c.key} className="sms-card-field sms-card-pair" style={{ '--pair-accent': c.accent }}>
-                    <span>{c.label} <em>min – max</em></span>
+                    <span>{c.label} <em>min, max</em></span>
                     <div className="sms-pair">
                       <input
                         className="sms-input"
@@ -312,7 +312,7 @@ export default function SpreadsheetMode({ units, valueRows, onSaveRows, saving, 
                         onChange={(e) => setCell(row.slug, c.min.key, e.target.value)}
                         aria-label={`${c.min.label} for ${row.name}`}
                       />
-                      <span className="sms-pair-dash" aria-hidden="true">–</span>
+                      <span className="sms-pair-dash" aria-hidden="true">-</span>
                       <input
                         className="sms-input"
                         value={cellValue(row, c.max.key) ?? ''}
@@ -348,7 +348,7 @@ export default function SpreadsheetMode({ units, valueRows, onSaveRows, saving, 
                       <span className="sms-th-pair-label">
                         <span className="sms-th-dot" aria-hidden="true" />
                         {c.label}
-                        <em>min – max</em>
+                        <em>min, max</em>
                       </span>
                     ) : c.label}
                   </th>

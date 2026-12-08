@@ -1,5 +1,5 @@
 // ============================================================================
-// STRICT SUITE — SEARCH MENU V2 (operator item 9): fuzzy index + typo corpus.
+// STRICT SUITE, SEARCH MENU V2 (operator item 9): fuzzy index + typo corpus.
 // ============================================================================
 import { describe, it, expect } from 'vitest';
 import {
@@ -68,7 +68,7 @@ describe('fuzzyScore', () => {
   });
 });
 
-describe('index + query — every product surface is reachable', () => {
+describe('index + query, every product surface is reachable', () => {
   const units = [
     { slug: 'templeball', name: 'TempleBall', rarity: 'Omegas' },
     { slug: 'cube', name: 'Cube', rarity: 'Normie' },
@@ -79,7 +79,7 @@ describe('index + query — every product surface is reachable', () => {
 
   it('covers tools, editors, games and both data domains', () => {
     const targets = SEARCH_TARGETS.map((t) => t.to);
-    for (const must of ['/values/calculator', '/values/afford', '/values/inventory', '/values/card', '/shop',
+    for (const must of ['/values/calculator', '/values/afford', '/values/inventory', '/values/card', '/theme-editor?tab=shop',
       '/minigames/ballinionaire', '/minigames/memory-match', '/admin', '/search', '/wiki/compare']) {
       expect(targets).toContain(must);
     }

@@ -1,5 +1,5 @@
 // ============================================================================
-// TIPS ECONOMY + COSMETIC REWARDS — tips are earned in every minigame EXCEPT
+// TIPS ECONOMY + COSMETIC REWARDS, tips are earned in every minigame EXCEPT
 // its endless variant (operator rule). Tips buy themes, effects and special
 // effects in the Cosmetic Rewards Shop. Pure localStorage state.
 // ============================================================================
@@ -7,7 +7,7 @@
 export const TIPS_KEY = 'apex-tips-v1';
 export const COSMETICS_KEY = 'apex-cosmetics-v1';
 
-// Catalog — id, label, price, kind, preview hint.
+// Catalog, id, label, price, kind, preview hint.
 export const COSMETIC_CATALOG = [
   { id: 'theme-rose-neon', label: 'Rose Neon Theme', price: 25, kind: 'theme', accent: '#fb7185' },
   { id: 'theme-abyss', label: 'Abyss Purple Theme', price: 25, kind: 'theme', accent: '#a855f7' },
@@ -38,7 +38,7 @@ export function saveTips(amount) {
 }
 
 /**
- * Award tips for a minigame result. `variant` must NOT be endless — the
+ * Award tips for a minigame result. `variant` must NOT be endless, the
  * operator rule grants tips in every minigame except its endless variant.
  * Returns the new balance (unchanged for endless).
  */

@@ -28,7 +28,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('editor credentials', () => {
-  // rev 8 (operator): "add persistent admin login" — a refresh, a new tab or a
+  // rev 8 (operator): "add persistent admin login", a refresh, a new tab or a
   // browser restart must NOT sign the editor out, so the credentials are kept
   // in localStorage (30-day shift) and mirrored to sessionStorage.
   it('persists the editor login across browser restarts', () => {

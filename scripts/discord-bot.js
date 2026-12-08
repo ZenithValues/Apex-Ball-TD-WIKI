@@ -1,4 +1,4 @@
-// APEX TESTING — DISCORD BOT (Legacy HTTP-Interactions Slash Worker)
+// APEX TESTING, DISCORD BOT (Legacy HTTP-Interactions Slash Worker)
 // NOTE: For the full 24/7 Gateway bot (automatic honeypot with DM-before-kick,
 // automod, live apex-db + FAQ auto-answer, auto-reactions, and /admin Bot
 // Dashboard sync), use the `discord-bot-gateway/` Node.js package.
@@ -148,7 +148,7 @@ async function handleRequest(request, env, ctx) {
     });
   }
 
-  // Discord interactions endpoint — requires Ed25519 signature verification
+  // Discord interactions endpoint, requires Ed25519 signature verification
   if (path === '/interactions' && request.method === 'POST') {
     const signature = request.headers.get('X-Signature-Ed25519');
     const timestamp = request.headers.get('X-Signature-Timestamp');
@@ -164,7 +164,7 @@ async function handleRequest(request, env, ctx) {
 
     const payload = JSON.parse(body);
 
-    // Discord verification PING — must respond with PONG
+    // Discord verification PING, must respond with PONG
     if (payload.type === 1) {
       return new Response(JSON.stringify({ type: 1 }), {
         headers: { 'Content-Type': 'application/json' },
@@ -286,7 +286,7 @@ async function loadValues(env) {
   }
 }
 
-// Hardcoded units data (name|rarity|type) — 149 units
+// Hardcoded units data (name|rarity|type), 149 units
 const _UNIT_DATA = {"ball":"Ball|Normie|DPS","eletricball":"EletricBall|Normie|DPS","fireball":"FireBall|Normie|DPS","iceball":"IceBall|Normie|DPS","poisonball":"PoisonBall|Normie|DPS","babyball":"BabyBall|Odds|DPS","ball-2-0":"Ball 2.0|Odds|DPS","grug":"Grug|Odds|DPS","policeball":"PoliceBall|Odds|DPS","survivorball":"SurvivorBall|Odds|DPS","wormball":"WormBall|Odds|DPS","backpacker":"Backpacker|Rares|DPS","boxerball":"BoxerBall|Rares|DPS","buildersclubball":"BuildersClubBall|Rares|DPS","chickball":"ChickBall|Rares|DPS","chocolateball":"ChocolateBall|Rares|DPS","coalball":"CoalBall|Rares|DPS","coinball":"CoinBall|Rares|Economy","dagrungy":"DaGrungy|Rares|Summoner","flameball":"FlameBall|Rares|DPS","frozenball":"FrozenBall|Rares|DPS","grassman":"GrassMan|Rares|DPS","heprobot":"HepRobot|Rares|Summoner","jewelryball":"JewelryBall|Rares|Economy","monkey":"Monkey|Rares|DPS","militaryball":"MilitaryBall|Rares|DPS","noob":"Noob|Rares|DPS","peasantball":"PeasantBall|Rares|Economy","raregrug":"RareGrug|Rares|DPS","rockball":"RockBall|Rares|DPS","soulball":"SoulBall|Rares|DPS","slinger":"Slinger|Rares|DPS","sniperball":"SniperBall|Rares|DPS","snowball":"SnowBall|Rares|DPS","adball":"AdBall|Awesome|Economy","bombball":"BombBall|Awesome|DPS","bubbleball":"BubbleBall|Awesome|DPS","celticball":"CelticBall|Awesome|DPS","cloverball":"CloverBall|Awesome|DPS","demonball":"DemonBall|Awesome|DPS","fancyball":"FancyBall|Awesome|Economy","fossilball":"FossilBall|Awesome|DPS","frostyball":"FrostyBall|Awesome|DPS","holoball":"HoloBall|Awesome|DPS","knight":"Knight|Awesome|DPS","laserball":"LaserBall|Awesome|DPS","minerball":"MinerBall|Awesome|DPS","presentball":"PresentBall|Awesome|Economy","skateboarder":"Skateboarder|Awesome|DPS","tartarusball":"TartarusBall|Awesome|DPS","vampireball":"VampireBall|Awesome|DPS","venomousball":"VenomousBall|Awesome|DPS","heartball":"HeartBall|Awesome|DPS","roseball":"RoseBall|Awesome|DPS","angelball":"AngelBall|Legendaries|DPS","chef":"Chef|Legendaries|Economy","crusherball":"CrusherBall|Legendaries|DPS","cryptoball":"CryptoBall|Legendaries|Economy","dartmonkey":"DartMonkey|Legendaries|DPS","druidball":"DruidBall|Legendaries|DPS","elfcommander":"ElfCommander|Legendaries|Summoner","crusher":"Crusher|Legendaries|DPS","piercer":"Piercer|Legendaries|DPS","slicer":"Slicer|Legendaries|DPS","krampusball":"KrampusBall|Transcendents|DPS","giantball":"GiantBall|Legendaries|DPS","miniballer":"MiniBaller|Legendaries|DPS","hephaestusball":"HephaestusBall|Legendaries|Summoner","paintballer":"PaintBaller|Legendaries|DPS","potogoldballs":"PotOGoldBalls|Legendaries|Summoner","princessball":"PrincessBall|Legendaries|Economy","cupidball":"CupidBall|Legendaries|DPS","mutantball":"MutantBall|Legendaries|DPS","scarecrowball":"ScarecrowBall|Awesome|DPS","awesomegrug":"AwesomeGrug|Awesome|DPS","fireworkball":"FireworkBall|Legendaries|DPS","bunnyball":"BunnyBall|Legendaries|DPS","legendary-grug":"Legendary Grug|Legendaries|DPS","railgunball":"RailgunBall|Legendaries|DPS","rainball":"RainBall|Legendaries|Summoner","reindeerball":"ReindeerBall|Legendaries|Summoner","roboball":"RoboBall|Legendaries|DPS","shaolinmonkey":"ShaolinMonkey|Legendaries|DPS","sleepyball":"SleepyBall|Legendaries|DPS","statueball":"StatueBall|Legendaries|Summoner","subzeroball":"SubZeroBall|Legendaries|DPS","turkeyball":"TurkeyBall|Legendaries|Summoner","sunball":"SunBall|Legendaries|DPS","athena":"Athena|Mythics|Support","boulder":"Boulder|Mythics|DPS","brainball":"BrainBall|Mythics|Summoner","bloxxerball":"BloxxerBall|Mythics|Economy","baller":"Baller|Mythics|DPS","cyborgball":"CyborgBall|Mythics|DPS","eastermobile":"EasterMobile|Mythics|DPS","easterballny":"EasterBallny|Mythics|DPS","fortuneball":"FortuneBall|Mythics|DPS","frostangel":"FrostAngel|Mythics|DPS","autumnball":"AutumnBall|Mythics|Summoner","hackerball":"HackerBall|Mythics|DPS","geodeball":"GeodeBall|Mythics|DPS","goldenmonkey":"GoldenMonkey|Mythics|Economy","leprechaunball":"LeprechaunBall|Mythics|DPS","kingball":"KingBall|Mythics|DPS","magicianball":"MagicianBall|Mythics|Summoner","mafiamonkey":"MafiaMonkey|Mythics|Summoner","natureball":"NatureBall|Mythics|DPS","scroogeball":"ScroogeBall|Mythics|Support","snowballer":"SnowBaller|Mythics|DPS","mythicgrug":"MythicGrug|Mythics|DPS","santaball":"SantaBall|Mythics|Summoner","snowmanbuilder":"SnowmanBuilder|Mythics|Summoner","richball":"RichBall|Mythics|Economy","robosanta":"RoboSanta|Transcendents|DPS","virusball":"VirusBall|Mythics|DPS","tangoball":"TangoBall|Mythics|DPS","powerarmorball":"PowerArmorBall|Awesome|DPS","partyman":"PartyMan|Legendaries|Support","oldball":"OldBall|Odds|DPS","beachball":"BeachBall|Odds|DPS","skeleball":"SkeleBall|Rares|DPS","forestball":"ForestBall|Omegas|Summoner","drillerball":"DrillerBall|Transcendents|DPS","mechaball":"MechaBall|Omegas|DPS","jesterball":"JesterBall|Transcendents|DPS","meteor":"Meteor|Transcendents|DPS","plasmaball":"PlasmaBall|Transcendents|DPS","reaper":"Reaper|Mythics|DPS","droneball":"DroneBall|Transcendents|DPS","overclockedoverlord-oco":"OverclockedOverlord (OCO)|Omegas|DPS","laserminigunner-lmg":"LaserMiniGunner (LMG)|Transcendents|DPS","zeusball":"ZeusBall|Omegas|DPS","poseidonball":"PoseidonBall|Transcendents|Summoner","golemball":"GolemBall|Omegas|DPS","blizzardball":"BlizzardBall|Transcendents|Summoner","mothball":"MothBall|Transcendents|Support","tabletmonkey":"TabletMonkey|Transcendents|Summoner","wukongball":"WukongBall|Omegas|Summoner","templeball":"TempleBall|Omegas|DPS","thefrozenone-tfo":"TheFrozenOne (TFO)|Omegas|DPS","voidball":"VoidBall|Omegas|DPS","heartwormball":"HeartwormBall|Mythics|Summoner","shadowball":"ShadowBall|Rares|DPS","zomball":"ZomBall|Rares|DPS","grimreaper":"GrimReaper|Mythics|DPS","shadowprince":"ShadowPrince|Omegas|DPS","omegaknight-omk":"OmegaKnight (OMK)|Omegas|Summoner","showmanball":"ShowmanBall|Transcendents|DPS","mummyball":"MummyBall|Transcendents|DPS"};
 
 function fetchUnitsLookup() {
@@ -378,7 +378,7 @@ async function handleValue(options, env) {
   const tradeValue = computeTradeValue(baseVal, demand, scarcity);
   const tradeValueMax = baseValMax ? computeTradeValue(baseValMax, demand, scarcity) : null;
 
-  const valueStr = tradeValueMax ? `💎 ${formatCompact(tradeValue)} — ${formatCompact(tradeValueMax)}` : `💎 ${formatCompact(tradeValue)}`;
+  const valueStr = tradeValueMax ? `💎 ${formatCompact(tradeValue)}, ${formatCompact(tradeValueMax)}` : `💎 ${formatCompact(tradeValue)}`;
   const gems = unit.gems ?? 0;
   const coins = unit.coins ?? 0;
 
@@ -387,7 +387,7 @@ async function handleValue(options, env) {
 
   return {
     embeds: [{
-      author: { name: 'APEX Testing — Values Database',  },
+      author: { name: 'APEX Testing, Values Database',  },
       title: `${unit.name || unit.slug}`,
       description: `> ${unit.rarity || 'Unknown'} · ${unit.type || 'Unit'}`,
       color: 5814783,
@@ -436,13 +436,13 @@ async function handleSearch(options, env) {
 
   const lines = top.map((m, i) => {
     const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `**${i + 1}.**`;
-    return `${medal} ${m.name} — \`${m.rarity}\` — **${formatCompact(m.tradeValue)}**`;
+    return `${medal} ${m.name}, \`${m.rarity}\`, **${formatCompact(m.tradeValue)}**`;
   });
   const extra = matches.length > 15 ? `\n\n*...and ${matches.length - 15} more results*` : '';
 
   return {
     embeds: [{
-      author: { name: 'APEX Testing — Unit Search',  },
+      author: { name: 'APEX Testing, Unit Search',  },
       title: `🔍 Search: "${query}"`,
       description: lines.join('\n') + extra,
       color: 5814783,
@@ -486,12 +486,12 @@ async function handleTrade(options, env) {
   else if (diff > 0) { verdict = percentDiff > 10 ? 'Big Win' : 'Slight Win'; verdictEmoji = '✅'; color = 3066993; }
   else { verdict = percentDiff > 10 ? 'Big Loss' : 'Slight Loss'; verdictEmoji = '❌'; color = 16711680; }
 
-  const youLines = youSide.map(e => `• **${e.qty}×** ${e.name} — \`${formatCompact(e.total)}\``);
-  const themLines = themSide.map(e => `• **${e.qty}×** ${e.name} — \`${formatCompact(e.total)}\``);
+  const youLines = youSide.map(e => `• **${e.qty}×** ${e.name}, \`${formatCompact(e.total)}\``);
+  const themLines = themSide.map(e => `• **${e.qty}×** ${e.name}, \`${formatCompact(e.total)}\``);
 
   return {
     embeds: [{
-      author: { name: 'APEX Testing — Trade Calculator',  },
+      author: { name: 'APEX Testing, Trade Calculator',  },
       title: `${verdictEmoji} Trade Result: ${verdict}`,
       color,
       fields: [
@@ -521,13 +521,13 @@ async function handleTop(options, env) {
 
   const lines = units.map((u, i) => {
     const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `**${i + 1}.**`;
-    return `${medal} ${u.name} — \`${u.rarity}\` — **${formatCompact(u.tradeValue)}**`;
+    return `${medal} ${u.name}, \`${u.rarity}\`, **${formatCompact(u.tradeValue)}**`;
   });
 
   return {
     embeds: [{
-      author: { name: 'APEX Testing — Top Valued Units',  },
-      title: `🏆 Leaderboard — Top ${count}`,
+      author: { name: 'APEX Testing, Top Valued Units',  },
+      title: `🏆 Leaderboard, Top ${count}`,
       color: 16766720,
       description: lines.join('\n'),
       footer: { text: 'Ranked by trade value' },
@@ -553,7 +553,7 @@ async function handleDemand(env) {
 
   return {
     embeds: [{
-      author: { name: 'APEX Testing — Market Analytics',  },
+      author: { name: 'APEX Testing, Market Analytics',  },
       title: '📊 Demand Distribution',
       color: 5814783,
       description: lines.join('\n'),

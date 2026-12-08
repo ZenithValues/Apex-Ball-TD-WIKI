@@ -183,7 +183,7 @@ export default function ThemeEditor({ open, onClose }) {
           <div className="theme-preview-orb" />
           <div>
             <strong>{theme.name || 'Custom Theme'}</strong>
-            <span>Local only — shared trades use the viewer&apos;s own theme.</span>
+            <span>Local only, shared trades use the viewer&apos;s own theme.</span>
             <div className="theme-preview-swatches">
               {['accent', 'bgCard', 'borderStrong', 'youColor', 'themColor'].map((key) => (
                 <i key={key} style={{ background: theme.colors[key] }} />

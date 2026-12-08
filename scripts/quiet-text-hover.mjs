@@ -18,7 +18,7 @@ const affectsText = /^(?:color|opacity|filter|transform|translate|scale|rotate|a
 const background = /^(?:background|background-color|background-image)$/i;
 
 // Operator (2026-11-19): "make important text invert its colour when you
-// hover over it" — these invert-on-hover rules are explicitly allowed through
+// hover over it", these invert-on-hover rules are explicitly allowed through
 // instead of being quieted like ordinary link-text hover colour changes.
 const ALLOW_TEXT_HOVER = /(^|[\s>+~])h[1-6]:hover$|\.nav-item:hover$|\.wiki-portal-tile:hover\s+\.wiki-portal-text\s+strong$/;
 

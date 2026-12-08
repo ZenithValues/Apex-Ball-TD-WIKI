@@ -1,4 +1,4 @@
-/* AUTO DPS readout (admin) — replaces the hidden DPS / Cost-DPS inputs. */
+/* AUTO DPS readout (admin), replaces the hidden DPS / Cost-DPS inputs. */
 .auto-dps-readout {
   border: 1px solid var(--border, #191920);
   border-radius: 12px;

@@ -36,9 +36,9 @@ export default function ValueEntryPicker({ onPick, onPickCurrency = null, curren
     const item = option.item;
     const glow = getRarityGlow(item.rarity);
     const valueDisplay = item.specialValue
-      || (item.hasValue && item.tradeValue != null && item.tradeValue > 0 ? formatCompactNumber(item.tradeValue) : '—');
+      || (item.hasValue && item.tradeValue != null && item.tradeValue > 0 ? formatCompactNumber(item.tradeValue) : '·');
     const valueTitle = item.specialValue
-      ? `${item.specialValue} — no fixed numeric trade value`
+      ? `${item.specialValue}, no fixed numeric trade value`
       : (item.tradeValue != null && item.tradeValue > 0 ? `${formatFullNumber(item.tradeValue)} exact` : 'Unpriced');
     return <>
       {option.kind === 'currency' ? <img className="dd-option-icon" src={item.icon} alt="" /> : item.kind === 'unit' ? (

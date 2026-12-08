@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 
-// SHINY TOGGLE — the reimagined Base ↔ Shiny switch on unit pages. A real,
+// SHINY TOGGLE, the reimagined Base ↔ Shiny switch on unit pages. A real,
 // visible segmented control instead of the old hidden star button. Renders
 // nothing when the unit has no shiny counterpart.
 export default function ShinyToggle({ isShiny, counterpartLink, basePath = '/wiki' }) {

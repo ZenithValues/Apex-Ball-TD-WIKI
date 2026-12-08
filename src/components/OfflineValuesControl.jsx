@@ -13,7 +13,7 @@ export default function OfflineValuesControl() {
   const location = useLocation();
   const [expanded, setExpanded] = useState(false);
   const forcedOffline = offlineMode || !browserOnline;
-  // Three honest states instead of two (operator, 2026-11-12 — "databases still
+  // Three honest states instead of two (operator, 2026-11-12, "databases still
   // disagree, the site says LIVE while it shows stale numbers"):
   //   live  → the worker bundle on screen is current
   //   cache → online, but the live database could not be reached, so the page
@@ -23,10 +23,10 @@ export default function OfflineValuesControl() {
   const chipState = forcedOffline ? 'offline' : stale ? 'cache' : 'live';
   const chipLabel = forcedOffline ? 'OFFLINE' : stale ? 'CACHED' : 'LIVE';
   const chipTitle = forcedOffline
-    ? 'OFFLINE Values mode is on — manage'
+    ? 'OFFLINE Values mode is on, manage'
     : stale
-      ? 'Live database unreachable — showing the bundled snapshot. Click for details.'
-      : 'Live values — manage offline mode';
+      ? 'Live database unreachable, showing the bundled snapshot. Click for details.'
+      : 'Live values, manage offline mode';
 
   useEffect(() => { setExpanded(false); }, [location.pathname]);
 
@@ -68,7 +68,7 @@ export default function OfflineValuesControl() {
               : !browserOnline
                 ? 'Your browser is offline. The site is showing cached values until the connection returns.'
                 : stale
-                  ? 'The live database could not be reached, so every page is showing the bundled snapshot. Nothing here is invented — it is the last snapshot shipped with the site, and it converges the moment the worker answers again.'
+                  ? 'The live database could not be reached, so every page is showing the bundled snapshot. Nothing here is invented, it is the last snapshot shipped with the site, and it converges the moment the worker answers again.'
                   : 'Live values are being synced from the APEX worker.'}
           </p>
           <div className="apex-offline-source">
@@ -106,7 +106,7 @@ export function OfflineValuesBanner() {
   return (
     <div className="apex-offline-banner" role="status" data-apex-offline-badge="on">
       <span>📴 OFFLINE VALUES</span>
-      <small>{offlineMode ? 'Showing the baked snapshot + cache' : 'No connection — showing cached data'}</small>
+      <small>{offlineMode ? 'Showing the baked snapshot + cache' : 'No connection, showing cached data'}</small>
       <button type="button" onClick={() => setOfflineMode(false)} disabled={!browserOnline}>
         {browserOnline ? 'Go live' : 'Waiting for connection'}
       </button>

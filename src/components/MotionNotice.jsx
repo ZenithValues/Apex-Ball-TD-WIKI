@@ -6,7 +6,7 @@ const DISMISS_KEY = 'apex-motion-notice-dismissed';
 
 /**
  * Desktop browsers that inherit an OS "reduce animation" accessibility flag
- * make every CSS animation collapse to 0.001ms — chopped hero slides, buttons
+ * make every CSS animation collapse to 0.001ms, chopped hero slides, buttons
  * that jump, no smooth scrolling. Rather than silently overriding an
  * accessibility preference, we surface a small, explicit opt-in.
  */

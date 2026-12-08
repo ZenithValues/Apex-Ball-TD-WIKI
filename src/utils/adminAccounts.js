@@ -1,4 +1,4 @@
-// Admin account API — the single front-end surface for the panel's auth
+// Admin account API, the single front-end surface for the panel's auth
 // backend (invites-v3). Everything credential-related goes through here so
 // the UI never hand-rolls fetch headers or stores a secret by accident.
 import { APEX_KV_URL, getAdminHeaders } from './apexClient';
@@ -30,7 +30,7 @@ export function listAdminAccounts() {
 
 /**
  * Owner/admin only. Creates a single-use invite link for a roster member.
- * Returns { token, claimPath, expiresAt } — share the link, never the token
+ * Returns { token, claimPath, expiresAt }, share the link, never the token
  * in a public channel.
  */
 export function createAdminInvite(email, ttlMinutes = 60) {
@@ -76,7 +76,7 @@ export async function probeAdminLogin(email, passcode) {
   };
 }
 
-/** Owner only. Create / remove / rename / re-role an account — no deploy. */
+/** Owner only. Create / remove / rename / re-role an account, no deploy. */
 export function mutateAdminRoster(action, email, extra = {}) {
   return request('/admin/roster', { method: 'POST', body: { action, email, ...extra } });
 }
