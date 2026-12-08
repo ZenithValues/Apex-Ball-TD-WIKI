@@ -12,6 +12,8 @@ const ALL_PAGES = [
   '/', '/wiki', '/wiki/units/Normie', '/wiki/compare',
   '/values', '/values/units/Normie', '/values/calculator',
   '/minigames', '/minigames/ball-knowledge', '/minigames/ballonomics', '/minigames/balling',
+  '/minigames/ballinionaire', '/minigames/memory-match',
+  '/values/inventory', '/values/card', '/shop', '/search',
   '/achievements', '/credits',
 ];
 
@@ -24,6 +26,13 @@ export const TIER_CHAINS = {
   'bk-endless': { name: 'Endless Endurance', icon: '♾️', category: 'Ball Knowledge', stat: 'bk_endless_best' },
   'bono-calls': { name: 'Market Analyst', icon: '📈', category: 'Ballonomics', stat: 'bono_correct' },
   'balling-solves': { name: 'Pixel Decoder', icon: '👁️', category: 'Balling', stat: 'balling_solved' },
+  // ACHIEVEMENTS V2 — deep progression chains (2026-12-07)
+  'memory-pairs': { name: 'Perfect Recall', icon: '🃏', category: 'Memory Match', stat: 'memory_matches' },
+  'ballq-wins': { name: 'Ballionaire Contender', icon: '💰', category: "Ballinionaire's Show", stat: 'ballq_correct' },
+  'inv-collector': { name: 'Collection Curator', icon: '📦', category: 'Inventory', stat: 'inv_units_added' },
+  'tips-earned': { name: 'Tip Magnet', icon: '🪙', category: 'Cosmetics', stat: 'tips_earned' },
+  'cards-made': { name: 'Card Artist', icon: '🃏', category: 'Trading Cards', stat: 'cards_generated' },
+  'search-savvy': { name: 'Pathfinder', icon: '🔍', category: 'Search', stat: 'searches_made' },
 };
 
 // Achievement definitions
@@ -73,6 +82,60 @@ export const ACHIEVEMENTS = [
   { id: 'gen-veteran', name: 'Veteran', desc: 'Use the site for 30+ days', icon: '🏅', category: 'General', goal: 30, stat: 'days_active' },
   { id: 'gen-devotee', name: 'Daily Devotee', desc: 'Visit 7 days in a row', icon: '📅', category: 'General', goal: 7, stat: 'daily_streak' },
   { id: 'gen-completionist', name: 'Completionist', desc: 'Unlock all achievements to earn Golden Completionist', icon: '🏆', category: 'General', goal: 0, stat: 'achievements_unlocked' },
+
+  // ================= ACHIEVEMENTS V2 (2026-12-07) =================
+  // Memory Match — deep progression chain
+  { id: 'mm-first', name: 'First Flip', desc: 'Match your first Memory Match pair', icon: '🃏', category: 'Memory Match', goal: 1, stat: 'memory_matches', chainId: 'memory-pairs', tier: 1, tierLabel: 'Bronze' },
+  { id: 'mm-ten', name: 'Mind Palace', desc: 'Match 10 pairs across Memory Match runs', icon: '🃏', category: 'Memory Match', goal: 10, stat: 'memory_matches', chainId: 'memory-pairs', tier: 2, tierLabel: 'Silver' },
+  { id: 'mm-thirty', name: 'Total Recall', desc: 'Match 30 pairs across Memory Match runs', icon: '🧠', category: 'Memory Match', goal: 30, stat: 'memory_matches', chainId: 'memory-pairs', tier: 3, tierLabel: 'Gold' },
+  { id: 'mm-sixty', name: 'Steel Memory', desc: 'Match 60 pairs across Memory Match runs', icon: '🛡️', category: 'Memory Match', goal: 60, stat: 'memory_matches', chainId: 'memory-pairs', tier: 4, tierLabel: 'Platinum' },
+  { id: 'mm-120', name: 'Memory Master', desc: 'Match 120 pairs across Memory Match runs', icon: '💎', category: 'Memory Match', goal: 120, stat: 'memory_matches', chainId: 'memory-pairs', tier: 5, tierLabel: 'Diamond' },
+  { id: 'mm-250', name: 'Elephant Mind', desc: 'Match 250 pairs across Memory Match runs', icon: '🐘', category: 'Memory Match', goal: 250, stat: 'memory_matches', chainId: 'memory-pairs', tier: 6, tierLabel: 'Master' },
+  { id: 'mm-500', name: 'Living Archive', desc: 'Match 500 pairs across Memory Match runs', icon: '🏛️', category: 'Memory Match', goal: 500, stat: 'memory_matches', chainId: 'memory-pairs', tier: 7, tierLabel: 'Apex' },
+  { id: 'mm-perfect', name: 'Clean Sweep', desc: 'Finish a Memory Match board in under 20 moves', icon: '⚡', category: 'Memory Match', goal: 1, stat: 'memory_perfect' },
+
+  // Ballinionaire's Show — deep progression chain
+  { id: 'bq-first', name: 'Contestant', desc: 'Answer your first Ballinionaire question correctly', icon: '💰', category: "Ballinionaire's Show", goal: 1, stat: 'ballq_correct', chainId: 'ballq-wins', tier: 1, tierLabel: 'Bronze' },
+  { id: 'bq-ten', name: 'Warm-Up Act', desc: 'Get 10 Ballinionaire answers right', icon: '🎤', category: "Ballinionaire's Show", goal: 10, stat: 'ballq_correct', chainId: 'ballq-wins', tier: 2, tierLabel: 'Silver' },
+  { id: 'bq-thirty', name: 'Crowd Favorite', desc: 'Get 30 Ballinionaire answers right', icon: '🌟', category: "Ballinionaire's Show", goal: 30, stat: 'ballq_correct', chainId: 'ballq-wins', tier: 3, tierLabel: 'Gold' },
+  { id: 'bq-seventy', name: 'Trivia Baron', desc: 'Get 70 Ballinionaire answers right', icon: '🎩', category: "Ballinionaire's Show", goal: 70, stat: 'ballq_correct', chainId: 'ballq-wins', tier: 4, tierLabel: 'Platinum' },
+  { id: 'bq-150', name: 'Stat Savant', desc: 'Get 150 Ballinionaire answers right', icon: '📊', category: "Ballinionaire's Show", goal: 150, stat: 'ballq_correct', chainId: 'ballq-wins', tier: 5, tierLabel: 'Diamond' },
+  { id: 'bq-300', name: 'Showstopper', desc: 'Get 300 Ballinionaire answers right', icon: '🏆', category: "Ballinionaire's Show", goal: 300, stat: 'ballq_correct', chainId: 'ballq-wins', tier: 6, tierLabel: 'Master' },
+  { id: 'bq-600', name: 'The Ballionaire', desc: 'Get 600 Ballinionaire answers right', icon: '👑', category: "Ballinionaire's Show", goal: 600, stat: 'ballq_correct', chainId: 'ballq-wins', tier: 7, tierLabel: 'Apex' },
+  { id: 'bq-perfect-show', name: 'Perfect Show', desc: 'Score 10/10 in a single Ballinionaire show', icon: '🎭', category: "Ballinionaire's Show", goal: 1, stat: 'ballq_perfect' },
+
+  // Inventory Manager chain
+  { id: 'inv-first', name: 'New Arrival', desc: 'Add your first unit to the Inventory Manager', icon: '📦', category: 'Inventory', goal: 1, stat: 'inv_units_added', chainId: 'inv-collector', tier: 1, tierLabel: 'Bronze' },
+  { id: 'inv-ten', name: 'Shelf Starter', desc: 'Add 10 units to your inventory', icon: '📦', category: 'Inventory', goal: 10, stat: 'inv_units_added', chainId: 'inv-collector', tier: 2, tierLabel: 'Silver' },
+  { id: 'inv-thirty', name: 'Stocked Up', desc: 'Add 30 units to your inventory', icon: '📦', category: 'Inventory', goal: 30, stat: 'inv_units_added', chainId: 'inv-collector', tier: 3, tierLabel: 'Gold' },
+  { id: 'inv-seventy', name: 'Warehouse', desc: 'Add 70 units to your inventory', icon: '🏭', category: 'Inventory', goal: 70, stat: 'inv_units_added', chainId: 'inv-collector', tier: 4, tierLabel: 'Platinum' },
+  { id: 'inv-150', name: 'Vault Keeper', desc: 'Add 150 units to your inventory', icon: '🏦', category: 'Inventory', goal: 150, stat: 'inv_units_added', chainId: 'inv-collector', tier: 5, tierLabel: 'Diamond' },
+  { id: 'inv-export', name: 'Backup Brain', desc: 'Export your inventory as JSON', icon: '💾', category: 'Inventory', goal: 1, stat: 'inv_exported' },
+
+  // Tips / Cosmetics chain
+  { id: 'tips-first', name: 'First Tip', desc: 'Earn your first tips', icon: '🪙', category: 'Cosmetics', goal: 1, stat: 'tips_earned', chainId: 'tips-earned', tier: 1, tierLabel: 'Bronze' },
+  { id: 'tips-50', name: 'Pocket Change', desc: 'Earn 50 tips', icon: '🪙', category: 'Cosmetics', goal: 50, stat: 'tips_earned', chainId: 'tips-earned', tier: 2, tierLabel: 'Silver' },
+  { id: 'tips-150', name: 'Tip Jar', desc: 'Earn 150 tips', icon: '💰', category: 'Cosmetics', goal: 150, stat: 'tips_earned', chainId: 'tips-earned', tier: 3, tierLabel: 'Gold' },
+  { id: 'tips-400', name: 'Rainmaker', desc: 'Earn 400 tips', icon: '🌧️', category: 'Cosmetics', goal: 400, stat: 'tips_earned', chainId: 'tips-earned', tier: 4, tierLabel: 'Platinum' },
+  { id: 'tips-1000', name: 'Tip Tycoon', desc: 'Earn 1,000 tips', icon: '🏆', category: 'Cosmetics', goal: 1000, stat: 'tips_earned', chainId: 'tips-earned', tier: 5, tierLabel: 'Diamond' },
+  { id: 'shop-first', name: 'Treat Yourself', desc: 'Unlock your first cosmetic', icon: '🎁', category: 'Cosmetics', goal: 1, stat: 'cosmetics_owned' },
+  { id: 'shop-all', name: 'Full Collection', desc: 'Own every cosmetic in the shop', icon: '🌈', category: 'Cosmetics', goal: 12, stat: 'cosmetics_owned' },
+
+  // Trading Card Generator chain
+  { id: 'card-first', name: 'Rookie Printer', desc: 'Generate your first trading card', icon: '🃏', category: 'Trading Cards', goal: 1, stat: 'cards_generated', chainId: 'cards-made', tier: 1, tierLabel: 'Bronze' },
+  { id: 'card-five', name: 'Card Shark', desc: 'Generate 5 trading cards', icon: '🦈', category: 'Trading Cards', goal: 5, stat: 'cards_generated', chainId: 'cards-made', tier: 2, tierLabel: 'Silver' },
+  { id: 'card-fifteen', name: 'Print Press', desc: 'Generate 15 trading cards', icon: '🖨️', category: 'Trading Cards', goal: 15, stat: 'cards_generated', chainId: 'cards-made', tier: 3, tierLabel: 'Gold' },
+  { id: 'card-forty', name: 'Master Illustrator', desc: 'Generate 40 trading cards', icon: '🎨', category: 'Trading Cards', goal: 40, stat: 'cards_generated', chainId: 'cards-made', tier: 4, tierLabel: 'Platinum' },
+  { id: 'card-foil', name: 'Foil Finish', desc: 'Generate a foil trading card', icon: '✨', category: 'Trading Cards', goal: 1, stat: 'cards_foil' },
+
+  // Search V2 chain
+  { id: 'search-first', name: 'Curious', desc: 'Use the unified search menu', icon: '🔍', category: 'Search', goal: 1, stat: 'searches_made', chainId: 'search-savvy', tier: 1, tierLabel: 'Bronze' },
+  { id: 'search-25', name: 'Regular', desc: 'Run 25 searches', icon: '🔍', category: 'Search', goal: 25, stat: 'searches_made', chainId: 'search-savvy', tier: 2, tierLabel: 'Silver' },
+  { id: 'search-100', name: 'Power User', desc: 'Run 100 searches', icon: '⚡', category: 'Search', goal: 100, stat: 'searches_made', chainId: 'search-savvy', tier: 3, tierLabel: 'Gold' },
+  { id: 'search-typo', name: 'Typo Whisperer', desc: 'Find a result through a misspelled query', icon: '🪄', category: 'Search', goal: 1, stat: 'search_typo_used' },
+
+  // SFX / sound
+  { id: 'sfx-on', name: 'Sound On', desc: 'Turn on SFX', icon: '🔊', category: 'Sound', goal: 1, stat: 'sfx_enabled' },
 ];
 
 // Completionist must always track "every OTHER achievement".

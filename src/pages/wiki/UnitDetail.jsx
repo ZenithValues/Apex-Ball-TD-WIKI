@@ -12,6 +12,7 @@ import ShinyToggle from '../../components/ShinyToggle';
 import UnitIcon from '../../components/UnitIcon';
 import ThemeCutout, { getCutoutForRarity } from '../../components/ThemeCutout';
 import { mergeWikiOverride, useWikiUnitOverride } from '../../hooks/useWikiUnitOverride';
+import { repairShinyUnit } from '../../utils/shinySync';
 import { decodeRouteParam } from '../../utils/routeParams';
 import { attackKey, hasAttacks, labelAttacks } from '../../utils/attacks';
 import { slugify } from '../../utils/slug';
@@ -118,9 +119,22 @@ export default function UnitDetail() {
   const createdUnit = useMemo(() => createdUnits?.find((entry) => entry.slug === slug), [createdUnits, slug]);
   const baseUnit = !isUnitDeleted(slug) ? (getUnitBySlug(slug) || createdUnit) : null;
   const { override, error: wikiOverrideError } = useWikiUnitOverride(baseUnit?.slug);
-  const unit = mergeWikiOverride(baseUnit, override);
+  const mergedUnit = mergeWikiOverride(baseUnit, override);
 
-  const isShiny = Boolean(unit && (unit.shiny || isShinyRarity(unit.rarity)));
+  const isShiny = Boolean(mergedUnit && (mergedUnit.shiny || isShinyRarity(mergedUnit.rarity)));
+  // FIX (shiny display v2): shiny pages used to render the normal unit's stats
+  // whenever the shiny row still held an unscaled clone (autosync bug). Repair
+  // the payload live so shiny stats are ALWAYS right; curated shiny data is
+  // respected untouched inside repairShinyUnit.
+  const normalCounterpart = useMemo(() => {
+    if (!mergedUnit || !isShiny) return null;
+    const baseSlug = mergedUnit.slug.replace(/^shiny-/, '');
+    return getUnitBySlug(baseSlug) || createdUnits?.find((entry) => entry.slug === baseSlug) || null;
+  }, [mergedUnit, isShiny, createdUnits]);
+  const unit = useMemo(
+    () => (isShiny ? repairShinyUnit(mergedUnit, normalCounterpart) : mergedUnit),
+    [mergedUnit, isShiny, normalCounterpart]
+  );
   const counterpartLink = useMemo(() => {
     if (!unit) return null;
     const findUnit = (candidateSlug) => getUnitBySlug(candidateSlug)

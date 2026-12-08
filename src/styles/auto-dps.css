@@ -1,0 +1,35 @@
+/* AUTO DPS readout (admin) — replaces the hidden DPS / Cost-DPS inputs. */
+.auto-dps-readout {
+  border: 1px solid var(--border, #191920);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: var(--bg-elevated, #08080b);
+}
+.auto-dps-readout > span {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted, #8b8b96);
+  margin-bottom: 6px;
+}
+.auto-dps-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.auto-chip {
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(251, 113, 133, 0.12);
+  color: var(--them-color-theme, #fb7185);
+  border: 1px solid rgba(251, 113, 133, 0.35);
+}
+.auto-chip.subtle {
+  background: transparent;
+  color: var(--muted, #8b8b96);
+  border-color: var(--border, #191920);
+  font-weight: 500;
+}

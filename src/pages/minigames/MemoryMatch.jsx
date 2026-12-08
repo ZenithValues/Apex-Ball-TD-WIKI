@@ -1,0 +1,115 @@
+import { useMemo, useState } from 'react';
+import { BASE_UNITS } from '../../data/units';
+import { dailySeed, seededSample, seededShuffle, scoreStamp, claimAttempt } from '../../utils/minigameAntiCheat';
+import { awardTips } from '../../utils/tips';
+import { playSfx } from '../../utils/sfx';
+import UnitIcon from '../../components/UnitIcon';
+import './MemoryMatch.css';
+
+// MEMORY MATCH — daily: 16 unit-art pairs (32 cards), fresh shuffle every day.
+// One daily run; tips awarded (never endless). Anti-cheat: deterministic daily
+// seed + attempt claim + timing-checked score stamp.
+
+const TODAY = new Date().toISOString().slice(0, 10);
+const PAIRS = 16;
+
+export default function MemoryMatch() {
+  const deck = useMemo(() => {
+    const pool = BASE_UNITS.filter((u) => u.slug && u.name);
+    const picked = seededSample(pool, PAIRS, dailySeed('memory-match', TODAY));
+    const cards = picked.flatMap((u, idx) => ([
+      { key: `${u.slug}-a`, pair: idx, unit: u },
+      { key: `${u.slug}-b`, pair: idx, unit: u },
+    ]));
+    return seededShuffle(cards, dailySeed('memory-match-shuffle', TODAY));
+  }, []);
+
+  const [flipped, setFlipped] = useState([]); // indices
+  const [matched, setMatched] = useState([]); // pair ids
+  const [moves, setMoves] = useState(0);
+  const [lock, setLock] = useState(false);
+  const [finished, setFinished] = useState(() => {
+    try { return typeof localStorage !== 'undefined' && localStorage.getItem(`apex-memory-${TODAY}`) === 'done'; } catch { return false; }
+  });
+  const startTime = useMemo(() => Date.now(), []);
+
+  function flip(i) {
+    if (lock || finished || flipped.includes(i) || matched.includes(deck[i].pair)) return;
+    playSfx('flip');
+    const next = [...flipped, i];
+    setFlipped(next);
+    if (next.length === 2) {
+      setMoves((m) => m + 1);
+      setLock(true);
+      const [a, b] = next;
+      if (deck[a].pair === deck[b].pair) {
+        playSfx('coin');
+        const nextMatched = [...matched, deck[a].pair];
+        setMatched(nextMatched);
+        setFlipped([]);
+        setLock(false);
+        import('../../utils/achievements').then((m) => {
+          m.incrementStat?.('memory_matches', 1);
+          m.checkUnlocks?.();
+        }).catch(() => {});
+        if (nextMatched.length === PAIRS) {
+          const ms = Date.now() - startTime;
+          const stamp = scoreStamp('memory-match', TODAY, Math.max(1, 120 - moves), [{ ms: ms / Math.max(1, moves), correct: true }]);
+          if (claimAttempt('memory-match', TODAY) && stamp.integrity) {
+            awardTips(Math.max(10, 60 - moves), { endless: false });
+          }
+          if (moves < 20) {
+            import('../../utils/achievements').then((m) => { m.incrementStat?.('memory_perfect', 1); m.checkUnlocks?.(); }).catch(() => {});
+          }
+          try { localStorage.setItem(`apex-memory-${TODAY}`, 'done'); } catch { /* ignore */ }
+          setFinished(true);
+          playSfx('achievement');
+        }
+      } else {
+        setTimeout(() => { setFlipped([]); setLock(false); }, 750);
+      }
+    }
+  }
+
+  return (
+    <main className="page-shell mm-page">
+      <header className="mm-head">
+        <h1>Memory Match</h1>
+        <p className="mm-sub">16 unit-art pairs · fresh every day. Match them all in as few moves as you can.</p>
+        <div className="mm-stats">
+          <span>Moves <strong>{moves}</strong></span>
+          <span>Pairs <strong>{matched.length}</strong> / {PAIRS}</span>
+          {finished && <span className="mm-done-tag">Daily complete ✓</span>}
+        </div>
+      </header>
+
+      <section className="mm-grid" aria-label="Memory board">
+        {deck.map((card, i) => {
+          const isUp = flipped.includes(i) || matched.includes(card.pair);
+          return (
+            <button
+              key={card.key}
+              type="button"
+              className={`mm-card ${isUp ? 'up' : ''} ${matched.includes(card.pair) ? 'matched' : ''}`}
+              onClick={() => flip(i)}
+              aria-label={isUp ? card.unit.name : 'Hidden card'}
+            >
+              {isUp ? (
+                <>
+                  <UnitIcon unit={card.unit} size={56} />
+                  <span className="mm-name">{card.unit.name}</span>
+                </>
+              ) : (
+                <span className="mm-back">?</span>
+              )}
+            </button>
+          );
+        })}
+      </section>
+
+      {finished && (
+        <p className="mm-notice">Daily board complete — tips awarded. Come back tomorrow for a new shuffle!</p>
+      )}
+    </main>
+  );
+}

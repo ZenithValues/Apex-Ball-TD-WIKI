@@ -1,6 +1,7 @@
 import { VALUE_OVERRIDES } from '../data/values';
 import { GENERATED_VALUE_OVERRIDES } from '../data/generated/units.generated';
 import { attacksToLines, linesToAttacks } from './attacks';
+import { enrichUpgradeDps } from './unitStats';
 import { parseCompactValue, isSpecialBaseValue } from './formatNumber';
 
 // Canonical definition lives with the number parsers so every input surface
@@ -142,7 +143,7 @@ export function upgradeToForm(upgrade = {}, index = 0) {
 }
 
 export function formToUpgrade(form = {}, index = 0) {
-  return {
+  const base = {
     level: index + 1,
     label: form.label || (index === 0 ? 'Placement' : `Upgrade ${index}`),
     isMax: /max/i.test(form.label || ''),
@@ -153,9 +154,16 @@ export function formToUpgrade(form = {}, index = 0) {
     range: form.range || null,
     stats: linesToObject(form.statsText),
     attacks: linesToAttacks(form.attacksText),
-    dps: linesToObject(form.dpsText),
-    costPerDps: form.costPerDps || null,
   };
+  // AUTO DPS: DPS and Cost/DPS are computed from stats/cooldown/cost on save.
+  // The manual inputs are hidden in the admin UI (see AdminParts); legacy
+  // form values are kept only when the auto engine has no data to work with.
+  const enriched = enrichUpgradeDps(base);
+  if (!enriched.autoDps) {
+    enriched.dps = linesToObject(form.dpsText);
+    enriched.costPerDps = form.costPerDps || null;
+  }
+  return enriched;
 }
 
 export function formatObtainText(obtain) {

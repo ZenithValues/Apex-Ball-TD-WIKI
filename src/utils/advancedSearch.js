@@ -61,7 +61,7 @@ export function advancedFilter(units, filters) {
 export const FILTER_OPTIONS = {
   rarities: ['all', 'Normie', 'Shiny Normie', 'Odds', 'Shiny Odds', 'Rares', 'Shiny Rares', 'Awesome', 'Shiny Awesome', 'Legendaries', 'Shiny Legendaries', 'Mythics', 'Shiny Mythics', 'Transcendents', 'Shiny Transcendents', 'Omegas', 'Shiny Omegas'],
   demands: ['all', 'Abysmal', 'Extremely Low', 'Very Low', 'Low', 'Below Average', 'Slightly Below Average', 'Normal', 'Slightly Above Average', 'Above Average', 'High', 'Very High', 'Extremely High', 'Godly'],
-  scarcities: ['all', 'Flooded', 'Common', 'Standard', 'Limited', 'Rare'],
+  scarcities: ['all', 'Flooded', 'Very Common', 'Standard', 'Limited', 'Rare', 'Exotic', 'Extremely Rare', '1/1', 'N/A'],
   types: ['all', 'DPS', 'Economy', 'Support', 'Summoner'],
   sortOptions: [
     { value: 'value-desc', label: 'Value (High → Low)' },

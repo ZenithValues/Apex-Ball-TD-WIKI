@@ -45,6 +45,12 @@ const Changelog = lazyWithRetry(() => import('./pages/Changelog'));
 const About = lazyWithRetry(() => import('./pages/About'));
 const Contact = lazyWithRetry(() => import('./pages/Contact'));
 const ThemeStudio = lazyWithRetry(() => import('./pages/ThemeStudio'));
+const InventoryManager = lazyWithRetry(() => import('./pages/values/InventoryManager'));
+const TradeCardGenerator = lazyWithRetry(() => import('./pages/values/TradeCardGenerator'));
+const Shop = lazyWithRetry(() => import('./pages/Shop'));
+const Ballinionaire = lazyWithRetry(() => import('./pages/minigames/Ballinionaire'));
+const MemoryMatch = lazyWithRetry(() => import('./pages/minigames/MemoryMatch'));
+const SearchPage = lazyWithRetry(() => import('./pages/SearchPage'));
 
 const WikiHome = lazyWithRetry(() => import('./pages/wiki/WikiHome'));
 const UnitsList = lazyWithRetry(() => import('./pages/wiki/UnitList'));
@@ -95,6 +101,12 @@ export default function AppRoutes() {
       <Route path="/minigames/ball-knowledge" element={page(<BallKnowledge />)} />
       <Route path="/minigames/ballonomics" element={page(<Ballonomics />)} />
       <Route path="/minigames/balling" element={page(<Balling />)} />
+      <Route path="/minigames/ballinionaire" element={page(<Ballinionaire />)} />
+      <Route path="/minigames/memory-match" element={page(<MemoryMatch />)} />
+      <Route path="/values/inventory" element={page(<InventoryManager />)} />
+      <Route path="/values/card" element={page(<TradeCardGenerator />)} />
+      <Route path="/shop" element={page(<Shop />)} />
+      <Route path="/search" element={page(<SearchPage />)} />
       <Route path="/ball-knowledge" element={<Navigate to="/minigames/ball-knowledge" replace />} />
       <Route path="/invite" element={page(<InviteClaim />)} />
       <Route path="/values/afford" element={page(<Afford />)} />

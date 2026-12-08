@@ -1738,6 +1738,64 @@ async function handleRequest(request, env, ctx) {
     );
   }
 
+  // ============================================================
+  // WIKI API v2 (operator request 2026-12-07): structured data per page for
+  // external consumers (the operator's Discord bot). Sources: the baked
+  // dataset uploaded at build time (PUT /admin/api-dataset, owner-authed)
+  // merged with LIVE overrides, so the API never serves stale values.
+  //   GET /api/wiki/overview         -> sections index + counts
+  //   GET /api/wiki/units            -> compact unit list
+  //   GET /api/wiki/units/:slug      -> full structured unit page
+  //   GET /api/wiki/values/:slug     -> value page (estimates/demand/scarcity)
+  //   GET /api/wiki/items/:group/:slug -> item page (artifacts/crates/gamepasses)
+  //   GET /api/wiki/search?q=        -> fuzzy search (typo tolerant)
+  // Public + read-only; CORS open for bot use.
+  // ============================================================
+  if (path.startsWith('/api/wiki')) {
+    return wikiApiRoute(request, env, path);
+  }
+
+  // ============================================================
+  // INVENTORY (operator request 2026-12-07): per-IP saved unit collections.
+  // Keyed server-side by caller IP — no login, no PII stored beyond the IP
+  // hash used as the KV key. Rate-limited like other writes.
+  //   GET /inventory      -> { items: [...] } for the caller IP
+  //   PUT /inventory      -> { items: [...] } save for the caller IP
+  // ============================================================
+  if (path === '/inventory') {
+    return inventoryRoute(request, env);
+  }
+
+  // ============================================================
+  // WIKI API DATASET UPLOAD — owner/admin uploads the baked structured
+  // dataset (scripts/generate-wiki-api-dataset.mjs --upload). Served merged
+  // with live overrides by /api/wiki/*.
+  // ============================================================
+  if (path === '/admin/api-dataset') {
+    if (request.method === 'PUT') {
+      const admin = await requireAdminRole(['owner', 'admin']);
+      if (!admin) return denyAdmin('forbidden', 403);
+      let body;
+      try { body = await request.json(); } catch { return jsonRes({ error: 'invalid json' }, 400); }
+      if (!body || !Array.isArray(body.units)) return jsonRes({ error: 'units[] required' }, 400);
+      try {
+        await env.APEX_OVERRIDES.put('wikiApiDataset', JSON.stringify({
+          api: 'apex-wiki-v2',
+          generatedAt: body.generatedAt || new Date().toISOString(),
+          dataset: 'full',
+          units: body.units.slice(0, 5000),
+          items: Array.isArray(body.items) ? body.items.slice(0, 5000) : [],
+          uploadedBy: admin.email,
+          uploadedAt: new Date().toISOString(),
+        }));
+        return jsonRes({ ok: true, units: body.units.length, items: (body.items || []).length });
+      } catch {
+        return jsonRes({ error: 'kv write failed' }, 503);
+      }
+    }
+    return jsonRes({ error: 'method not allowed' }, 405);
+  }
+
   // Deployment health check. Verify the KV binding is actually attached and
   // that the session secret is configured before trusting this worker with
   // editor writes. Read-only; safe to call from anywhere.
@@ -4087,4 +4145,223 @@ function addCorsHeaders(request, response) {
   newResponse.headers.set('X-Content-Type-Options', 'nosniff');
   newResponse.headers.set('Referrer-Policy', 'no-referrer');
   return newResponse;
+}
+
+// ============================================================================
+// WIKI API v2 + INVENTORY handlers (2026-12-07)
+// ============================================================================
+
+function jsonRes(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extraHeaders },
+  });
+}
+
+// --- tiny fuzzy engine (mirror of src/utils/unifiedSearch.js, worker-safe) ---
+function apiEditDistance(a, b, max = 3) {
+  const s = String(a || '').toLowerCase();
+  const t = String(b || '').toLowerCase();
+  if (s === t) return 0;
+  if (Math.abs(s.length - t.length) > max) return max + 1;
+  const prev = Array.from({ length: t.length + 1 }, (_, j) => j);
+  const cur = new Array(t.length + 1);
+  for (let i = 1; i <= s.length; i += 1) {
+    cur[0] = i;
+    let rowMin = i;
+    for (let j = 1; j <= t.length; j += 1) {
+      const cost = s[i - 1] === t[j - 1] ? 0 : 1;
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      if (i > 1 && j > 1 && s[i - 1] === t[j - 2] && s[i - 2] === t[j - 1]) cur[j] = Math.min(cur[j], prev[j - 2] + 1);
+      if (cur[j] < rowMin) rowMin = cur[j];
+    }
+    if (rowMin > max) return max + 1;
+    for (let j = 0; j <= t.length; j += 1) prev[j] = cur[j];
+  }
+  return prev[t.length];
+}
+
+const API_TYPO_CORPUS = {
+  templebal: 'templeball', templebll: 'templeball', korupt: 'corrupt',
+  malwere: 'malware', overclcoked: 'overclocked', wukon: 'wukong',
+  kyng: 'king', lasergun: 'laserminigunner', golen: 'golem', valeus: 'values',
+};
+
+function apiNormalize(q) {
+  const s = String(q || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  return s.split(' ').map((w) => API_TYPO_CORPUS[w] || w).join(' ');
+}
+
+function apiFuzzyScore(query, text) {
+  const q = apiNormalize(query);
+  const t = String(text || '').toLowerCase();
+  if (!q || !t) return 0;
+  if (t === q) return 100;
+  if (t.startsWith(q)) return 92;
+  if (t.includes(q)) return 80;
+  let best = 0;
+  for (const w of t.split(/[\s\-_/'’(),]+/).filter(Boolean)) {
+    const d = apiEditDistance(q, w, 2);
+    if (d === 0) best = Math.max(best, 88);
+    else if (d === 1) best = Math.max(best, 66);
+    else if (d === 2) best = Math.max(best, 44);
+  }
+  return best;
+}
+
+async function readWikiDataset(env) {
+  // Baked snapshot uploaded by the site build (scripts/generate-wiki-api-dataset).
+  try {
+    const raw = await env.APEX_OVERRIDES.get('wikiApiDataset');
+    if (raw) return JSON.parse(raw);
+  } catch { /* fall through */ }
+  return { units: [], items: [], dataset: 'partial' };
+}
+
+async function readLiveOverrides(env) {
+  try {
+    const raw = await env.APEX_OVERRIDES.get('overrides');
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function mergeUnit(unit, overrides) {
+  const o = overrides?.units?.[unit.slug];
+  return o ? { ...unit, ...o, live: true } : unit;
+}
+
+async function wikiApiRoute(request, env, path) {
+  const url = new URL(request.url);
+  const seg = path.split('/').filter(Boolean); // ['api','wiki',...]
+  const dataset = await readWikiDataset(env);
+  const overrides = await readLiveOverrides(env);
+
+  // GET /api/wiki/overview
+  if (seg[2] === 'overview' || !seg[2]) {
+    return jsonRes({
+      ok: true,
+      api: 'apex-wiki-v2',
+      dataset: dataset.dataset || 'full',
+      counts: { units: (dataset.units || []).length, items: (dataset.items || []).length },
+      endpoints: ['/api/wiki/units', '/api/wiki/units/:slug', '/api/wiki/values/:slug', '/api/wiki/items/:group/:slug', '/api/wiki/search?q='],
+    }, 200, { 'Access-Control-Allow-Origin': '*' });
+  }
+
+  // GET /api/wiki/search?q=
+  if (seg[2] === 'search') {
+    const q = url.searchParams.get('q') || '';
+    const pool = [
+      ...(dataset.units || []).map((u) => ({ kind: 'unit', slug: u.slug, title: u.name || u.slug, rarity: u.rarity || '', to: `/wiki/units/${u.rarity}/${u.slug}` })),
+      ...(dataset.items || []).map((it) => ({ kind: 'item', slug: it.slug, title: it.name || it.slug, group: it.group || '', to: `/wiki/items/${it.group}/${it.slug}` })),
+    ];
+    const scored = pool
+      .map((e) => ({ ...e, score: Math.max(apiFuzzyScore(q, e.title), apiFuzzyScore(q, e.slug)) }))
+      .filter((e) => e.score >= 30)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 15);
+    return jsonRes({ ok: true, query: q, results: scored }, 200, { 'Access-Control-Allow-Origin': '*' });
+  }
+
+  // GET /api/wiki/units
+  if (seg[2] === 'units' && !seg[3]) {
+    const units = (dataset.units || []).map((u) => mergeUnit(u, overrides));
+    return jsonRes({
+      ok: true,
+      count: units.length,
+      units: units.map((u) => ({ slug: u.slug, name: u.name, rarity: u.rarity, type: u.type, released: u.released, shiny: u.shiny || false })),
+    }, 200, { 'Access-Control-Allow-Origin': '*' });
+  }
+
+  // GET /api/wiki/units/:slug
+  if (seg[2] === 'units' && seg[3]) {
+    const slug = decodeURIComponent(seg[3]);
+    const base = (dataset.units || []).find((u) => u.slug === slug);
+    const live = overrides?.units?.[slug];
+    const unit = live ? { ...(base || {}), ...live, live: true } : base;
+    if (!unit) return jsonRes({ ok: false, error: 'unit not found' }, 404, { 'Access-Control-Allow-Origin': '*' });
+    return jsonRes({ ok: true, unit }, 200, { 'Access-Control-Allow-Origin': '*' });
+  }
+
+  // GET /api/wiki/values/:slug
+  if (seg[2] === 'values' && seg[3]) {
+    const slug = decodeURIComponent(seg[3]);
+    const unit = (dataset.units || []).find((u) => u.slug === slug) || {};
+    const live = overrides?.units?.[slug] || {};
+    return jsonRes({
+      ok: true,
+      slug,
+      name: live.name || unit.name || slug,
+      rarity: live.rarity || unit.rarity || null,
+      value: live.value ?? unit.value ?? null,
+      demand: live.demand ?? unit.demand ?? null,
+      scarcity: live.scarcity ?? unit.scarcity ?? null,
+      min_max_stats: live.min_max_stats || unit.min_max_stats || null,
+      shiny: live.shiny || unit.shiny || null,
+      live: Boolean(overrides?.units?.[slug]),
+    }, 200, { 'Access-Control-Allow-Origin': '*' });
+  }
+
+  // GET /api/wiki/items/:group/:slug
+  if (seg[2] === 'items' && seg[3] && seg[4]) {
+    const group = decodeURIComponent(seg[3]);
+    const slug = decodeURIComponent(seg[4]);
+    const base = (dataset.items || []).find((it) => it.slug === slug && (!it.group || it.group === group));
+    const live = overrides?.items?.[slug];
+    const item = live ? { ...(base || {}), ...live, live: true } : base;
+    if (!item) return jsonRes({ ok: false, error: 'item not found' }, 404, { 'Access-Control-Allow-Origin': '*' });
+    return jsonRes({ ok: true, item }, 200, { 'Access-Control-Allow-Origin': '*' });
+  }
+
+  return jsonRes({ ok: false, error: 'unknown wiki api route' }, 404, { 'Access-Control-Allow-Origin': '*' });
+}
+
+async function inventoryRoute(request, env) {
+  const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || 'unknown';
+  const key = `inv:${await hashIp(ip)}`;
+
+  if (request.method === 'GET') {
+    try {
+      const raw = await env.APEX_OVERRIDES.get(key);
+      return jsonRes(raw ? JSON.parse(raw) : { items: [] });
+    } catch {
+      return jsonRes({ items: [] });
+    }
+  }
+
+  if (request.method === 'PUT') {
+    if (!originAllowed(request)) return jsonRes({ error: 'Origin not allowed' }, 403);
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return jsonRes({ error: 'invalid json' }, 400);
+    }
+    if (!body || !Array.isArray(body.items)) return jsonRes({ error: 'items[] required' }, 400);
+    const safeItems = body.items.slice(0, 500).map((it) => ({
+      slug: String(it.slug || '').slice(0, 120),
+      name: String(it.name || '').slice(0, 120),
+      rarity: String(it.rarity || '').slice(0, 60),
+      count: Math.max(1, Math.min(9999, Number(it.count) || 1)),
+      imageUrl: it.imageUrl ? String(it.imageUrl).slice(0, 300) : null,
+    }));
+    try {
+      await env.APEX_OVERRIDES.put(key, JSON.stringify({ items: safeItems, savedAt: new Date().toISOString() }));
+      return jsonRes({ ok: true, count: safeItems.length });
+    } catch {
+      return jsonRes({ error: 'storage unavailable' }, 503);
+    }
+  }
+
+  return jsonRes({ error: 'method not allowed' }, 405);
+}
+
+async function hashIp(ip) {
+  try {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`apex-inv|${ip}`));
+    return [...new Uint8Array(digest)].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return 'anon';
+  }
 }

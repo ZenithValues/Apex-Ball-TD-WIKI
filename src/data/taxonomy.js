@@ -291,13 +291,33 @@ export const DEMAND = {
   Godly: 1.06,
 };
 
+// Scarcity tiers (values side). Operator-defined ladder, 2026-12-07:
+//   Flooded -> Very Common -> Standard -> Limited -> Rare -> Exotic
+//     -> Extremely Rare -> 1/1 -> N/A
+// NOTE: "Exotic" is not in the operator's chain sentence; placed between Rare
+// and Extremely Rare as the stated delivery assumption (flagged in notes).
+// "Common" stays as a LEGACY ALIAS of "Very Common" so pre-existing data and
+// saved values keep resolving (normalizeScarcity).
 export const SCARCITY = {
   Flooded: 0.98,
-  Common: 0.99,
+  'Very Common': 0.985,
   Standard: 1.0,
   Limited: 1.01,
   Rare: 1.02,
+  Exotic: 1.03,
+  'Extremely Rare': 1.04,
+  '1/1': 1.05,
+  'N/A': 1.0,
 };
+
+export const SCARCITY_ALIASES = {
+  Common: 'Very Common',
+};
+
+export function normalizeScarcity(label) {
+  if (!label) return label;
+  return SCARCITY_ALIASES[label] || label;
+}
 
 export const DEMAND_LABELS = Object.keys(DEMAND);
 export const SCARCITY_LABELS = Object.keys(SCARCITY);
@@ -464,10 +484,14 @@ export const DEMAND_COLORS = {
 
 export const SCARCITY_COLORS = {
   Flooded: '#ef4444',
-  Common: '#f97316',
+  'Very Common': '#f97316',
   Standard: '#eab308',
   Limited: '#22c55e',
-  Rare: '#a855f7',
+  Rare: '#3b82f6',
+  Exotic: '#a855f7',
+  'Extremely Rare': '#d946ef',
+  '1/1': '#fbbf24',
+  'N/A': '#6b7280',
 };
 
 // Percent fill (0-100) for each tier, used to size the progress bar fill.

@@ -1,0 +1,41 @@
+/* First Time Tutorial V2 — per-page speech balloon */
+.pl-root {
+  position: fixed; left: 18px; bottom: 24px; z-index: 930;
+  display: flex; align-items: flex-end; gap: 10px; max-width: min(460px, 92vw);
+}
+.pl-avatar {
+  width: 52px; height: 52px; flex: none; border-radius: 999px; display: grid; place-items: center;
+  font-size: 25px; background: linear-gradient(135deg, rgba(251, 113, 133, 0.25), rgba(168, 85, 247, 0.22));
+  border: 2px solid rgba(251, 113, 133, 0.5);
+  box-shadow: 0 10px 32px rgba(251, 113, 133, 0.25);
+}
+.pl-balloon {
+  position: relative; padding: 13px 16px;
+  background: var(--bg-elevated, #08080b);
+  border: 1px solid rgba(251, 113, 133, 0.4);
+  border-radius: 16px; font-size: 13.5px; line-height: 1.55;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+}
+.pl-balloon::after {
+  content: ''; position: absolute; left: -7px; bottom: 18px; width: 12px; height: 12px;
+  background: inherit; border-left: 1px solid rgba(251, 113, 133, 0.4);
+  border-bottom: 1px solid rgba(251, 113, 133, 0.4);
+  transform: rotate(45deg);
+}
+.pl-kicker {
+  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--them-color-theme, #fb7185); font-weight: 700; margin-bottom: 5px;
+}
+.pl-actions { display: flex; gap: 8px; margin-top: 11px; flex-wrap: wrap; }
+.pl-primary {
+  padding: 7px 16px; border-radius: 999px; border: none; cursor: pointer; font-weight: 700;
+  background: var(--them-color-theme, #fb7185); color: #170507; font-size: 12.5px;
+}
+.pl-secondary {
+  padding: 7px 13px; border-radius: 999px; cursor: pointer; font-size: 12px;
+  background: transparent; border: 1px solid var(--border, #191920); color: var(--muted, #8b8b96);
+}
+.pl-secondary:hover { color: #fff; }
+@media (max-width: 560px) {
+  .pl-root { left: 10px; right: 10px; bottom: 10px; max-width: none; }
+}

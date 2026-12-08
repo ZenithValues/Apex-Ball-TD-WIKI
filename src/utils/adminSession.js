@@ -20,7 +20,14 @@ const TOKEN_EXPIRES_KEY = 'apex-admin-token-expires-v1';
 
 // One "shift" used to be 8h in a single tab. Persistent login = 30 days.
 const PERSIST_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-const VALID_ROLES = new Set(['owner', 'admin', 'editor']);
+// ROLES MATRIX V2 (2026-12-07) — full set + legacy aliases (roles.js).
+const VALID_ROLES = new Set([
+  'owner', 'admin', 'admin_plus',
+  'lead_value_editor', 'lead_wiki_editor',
+  'value_editor', 'wiki_editor', 'editor',
+  'trial_value_editor', 'trial_wiki_editor',
+  'head_moderator', 'moderator',
+]);
 
 function local() {
   try { return typeof localStorage === 'undefined' ? null : localStorage; }
@@ -140,4 +147,74 @@ export function hasAdminAuth() {
 /** When the current shift ends (ms epoch), or 0 when signed out. */
 export function getAdminExpiry() {
   return Number(read(EXPIRES_KEY) || 0);
+}
+
+// ============================================================================
+// PERSISTENT LOGIN ACROSS TABS (rev 9, 2026-12-07) — the localStorage shift
+// above already survives new tabs; this adds LIVE cross-tab sync so every open
+// tab reacts instantly to a login/logout in another tab (storage event +
+// BroadcastChannel). Secrets are never included in the notification payload.
+// ============================================================================
+
+const ADMIN_SYNC_CHANNEL = 'apex-admin-session-sync';
+const ADMIN_SYNC_KEYS = new Set([EMAIL_KEY, PASSCODE_KEY, TOKEN_KEY, ROLE_KEY, TOKEN_EXPIRES_KEY, EXPIRES_KEY]);
+
+function broadcastAdminSession(kind) {
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      const ch = new BroadcastChannel(ADMIN_SYNC_CHANNEL);
+      ch.postMessage({ kind });
+      ch.close();
+    }
+    if (typeof window !== 'undefined' && typeof CustomEvent !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('apex-admin-session-change', { detail: { kind } }));
+    }
+  } catch { /* notifications are best-effort */ }
+}
+
+// Patch points: every credential write/clear notifies other tabs.
+const _save = saveAdminCredentials;
+saveAdminCredentials = function saveAdminCredentialsSynced(...args) {
+  const out = _save.apply(this, args);
+  broadcastAdminSession('login');
+  return out;
+};
+const _clear = clearAdminCredentials;
+clearAdminCredentials = function clearAdminCredentialsSynced(...args) {
+  const out = _clear.apply(this, args);
+  broadcastAdminSession('logout');
+  return out;
+};
+
+/**
+ * Subscribe to cross-tab auth changes. `handler(hasAuth, email)` is called on
+ * every change event. Returns an unsubscribe function.
+ */
+export function onAdminSessionChange(handler) {
+  const fire = () => {
+    try { handler(hasAdminAuth(), getAdminEmail()); } catch { /* user handler */ }
+  };
+  const onStorage = (e) => {
+    if (e && e.key && !ADMIN_SYNC_KEYS.has(e.key)) return;
+    fire();
+  };
+  const onLocal = () => fire();
+  let ch = null;
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      ch = new BroadcastChannel(ADMIN_SYNC_CHANNEL);
+      ch.onmessage = fire;
+    }
+  } catch { /* optional */ }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('apex-admin-session-change', onLocal);
+  }
+  return () => {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('apex-admin-session-change', onLocal);
+    }
+    try { ch?.close(); } catch { /* ignore */ }
+  };
 }

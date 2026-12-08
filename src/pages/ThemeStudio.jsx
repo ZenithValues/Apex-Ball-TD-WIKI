@@ -20,6 +20,7 @@ import {
 import PageShell from '../components/PageShell';
 import KineticText from '../components/KineticText';
 import DepthScene from '../components/DepthScene';
+import SectionPalettes from '../components/SectionPalettes';
 import { useData } from '../context/DataContext';
 import UnitValueCard from '../components/UnitValueCard';
 import { formatCompactNumber } from '../utils/formatNumber';
@@ -88,6 +89,7 @@ const PRESET_CATEGORIES = [
 const SECTION_TABS = [
   { id: 'colors', label: '🎨 Colors & Palette' },
   { id: 'surfaces', label: '🖼️ Surfaces & Chrome' },
+  { id: 'palettes', label: '🎯 Section Palettes' },
   { id: 'motion', label: '✨ Motion & FX' },
   { id: 'access', label: '♿ Accessibility' },
   { id: 'advanced', label: '🏆 Rewards & FX' },
@@ -656,6 +658,10 @@ export default function ThemeStudio() {
         <div className="theme-studio-grid">
           {/* LEFT: CONTROLS */}
           <div className="theme-studio-controls" data-section={activeSection}>
+            {/* ---- SECTION: PER-SECTION PALETTES (V2) ---- */}
+            <div className="theme-section-card theme-section-palettes">
+              <SectionPalettes />
+            </div>
             {/* ---- SECTION 01: COLORS & PALETTE ---- */}
             <div className="theme-section-card theme-section-colors">
               <h2><KineticText text="Quick accent & generator" step={0.06} /></h2>

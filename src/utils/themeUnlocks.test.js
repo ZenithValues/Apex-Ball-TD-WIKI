@@ -51,7 +51,10 @@ describe('reward theme unlocks', () => {
     expect(uPartial.completionist).toBe(false);
     expect(isRewardAllowed('completionist', uPartial)).toBe(false);
 
-    const complete = [...missingSocial, ...TH, ...SOC];
+    // Strict + future-proof: "everything" is derived from the live achievement
+    // registry, so new achievement batches (V2 chains) can never silently break
+    // the completionist invariant.
+    const complete = ACHIEVEMENTS.map((a) => a.id).filter((id) => id !== 'gen-completionist');
     const uFull = computeUnlocks({ unlockedIds: complete, adminEmail: null });
     expect(uFull.completionist).toBe(true);
     expect(isRewardAllowed('completionist', uFull)).toBe(true);

@@ -15,7 +15,10 @@ import MobileBottomNav from './components/MobileBottomNav';
 import GlobalAnnouncement from './components/GlobalAnnouncement';
 import BackToTop from './components/BackToTop';
 import BugReportButton from './components/BugReportButton';
-import CommandPalette from './components/CommandPalette';
+import SearchMenuV2, { useSearchHotkey } from './components/SearchMenuV2';
+import BrainBallAssistant from './components/BrainBallAssistant';
+import PageLessons from './components/PageLessons';
+import { startBackgroundSync } from './utils/editOptimizer';
 import { OfflineValuesBanner } from './components/OfflineValuesControl';
 import ShortcutHelp from './components/ShortcutHelp';
 import RouteEffects from './components/RouteEffects';
@@ -54,9 +57,15 @@ export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const [shortcutOpen, setShortcutOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [maintenance, setMaintenance] = useState({ on: false, message: '', loading: true });
   const [animSpeed, setAnimSpeed] = useState(() => Number(loadUXSettings().animSpeed ?? 1));
   const motionAllowed = useMotionPreference();
+
+  // Search V2 hotkey (Ctrl/Cmd+K) + background sync scheduler (offline and
+  // limit-reached edits flush automatically — operator items 13/14).
+  useSearchHotkey(() => setSearchOpen(true));
+  useEffect(() => startBackgroundSync(), []);
 
   // Maintenance is delivered by the SAME consolidated /status poll that
   // drives the shared database — no second 60s timer. A legacy worker (or a
@@ -241,10 +250,14 @@ export default function App() {
       <MobileBottomNav />
       <ShortcutHelp open={shortcutOpen} onClose={() => setShortcutOpen(false)} isAdmin={isAdmin} />
       <BugReportButton />
-      <CommandPalette />
+      {/* SEARCH MENU V2 — unified fuzzy/typo-tolerant engine replaces the
+          legacy command palette as the Ctrl+K surface (operator spec). */}
+      {searchOpen && <SearchMenuV2 onClose={() => setSearchOpen(false)} />}
       <OfflineValuesBanner />
       <BackToTop />
       {!location.pathname.startsWith('/admin') && <FirstTimeTutorial />}
+      {!location.pathname.startsWith('/admin') && <PageLessons />}
+      <BrainBallAssistant />
       <AchievementPopup />
       <UnitImageLightbox />
       <ErrorBoundary>

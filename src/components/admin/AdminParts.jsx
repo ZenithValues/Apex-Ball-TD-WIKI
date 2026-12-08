@@ -8,7 +8,9 @@ import KineticText from '../KineticText';
 import Dropdown from '../Dropdown';
 import ValueTrendGraph from '../ValueTrendGraph';
 import { DEMAND_LABELS, SCARCITY_LABELS, DEMAND_COLORS, SCARCITY_COLORS, getRarityGlow, isShinyRarity, UNIT_RARITIES } from '../../data/taxonomy';
-import { upgradeToForm, ensureArray, linesToObject, objectToLines } from '../../utils/adminForms';
+import { upgradeToForm, ensureArray, linesToObject, objectToLines, linesToAttacks } from '../../utils/adminForms';
+import { computeUpgradeDps, formatAutoNumber } from '../../utils/unitStats';
+import '../../styles/auto-dps.css';
 import { computeTradeValue } from '../../utils/calculator';
 import { parseCompactRange, formatRangeForInput, formatSiteNumber, isSpecialBaseValue } from '../../utils/formatNumber';
 import { getDisplayName } from '../../utils/teamMembers';
@@ -626,14 +628,32 @@ export function WikiEditor({ unit, form = {}, selectedRow, updateField, imageFil
               <AdminInput label="Upgrade Cost" value={upgrade?.costRaw} onChange={(value) => updateUpgrade(index, 'costRaw', value)} />
               <AdminInput label="Attack Cooldown (s)" value={upgrade?.cooldown} onChange={(value) => updateUpgrade(index, 'cooldown', value)} />
               <AdminInput label="Attack Range" value={upgrade?.range} onChange={(value) => updateUpgrade(index, 'range', value)} />
-              <AdminInput label="Cost/DPS" value={upgrade?.costPerDps} onChange={(value) => updateUpgrade(index, 'costPerDps', value)} />
 
               <label className="admin-field full">
                 <span>Level Notes &amp; Description</span>
                 <textarea className="admin-textarea" value={upgrade?.description || ''} onChange={(event) => updateUpgrade(index, 'description', event.target.value)} />
               </label>
 
-              <label className="admin-field"><span>DPS Metrics</span><textarea className="admin-textarea" value={upgrade?.dpsText || ''} onChange={(event) => updateUpgrade(index, 'dpsText', event.target.value)} placeholder="DPS: 100" /></label>
+              {/* AUTO DPS (v2): DPS and Cost/DPS are calculated automatically from
+                  damage stats / cooldown / cost on save. The manual input boxes are
+                  hidden per operator spec — readout only. */}
+              <div className="admin-field full auto-dps-readout" data-testid={`auto-dps-${index}`}>
+                <span>Auto DPS</span>
+                <div className="auto-dps-chips">
+                  {(() => {
+                    const computed = computeUpgradeDps({ ...upgrade, stats: linesToObject(upgrade?.statsText), attacks: linesToAttacks(upgrade?.attacksText) });
+                    return computed.dps !== null ? (
+                      <>
+                        <span className="auto-chip">DPS: {formatAutoNumber(computed.dps)}</span>
+                        <span className="auto-chip">Cost/DPS: {formatAutoNumber(computed.costPerDps) ?? '—'}</span>
+                        <span className="auto-chip subtle">damage {formatAutoNumber(computed.damage)} ÷ {formatAutoNumber(computed.cooldown)}s · AUTO</span>
+                      </>
+                    ) : (
+                      <span className="auto-chip subtle">Add damage stats + cooldown to calculate — AUTO</span>
+                    );
+                  })()}
+                </div>
+              </div>
               <label className="admin-field"><span>Extra Stat Lines</span><textarea className="admin-textarea" value={upgrade?.statsText || ''} onChange={(event) => updateUpgrade(index, 'statsText', event.target.value)} placeholder="Health: 500" /></label>
               <label className="admin-field"><span>Attack Stat Lines</span><textarea className="admin-textarea" value={upgrade?.attacksText || ''} onChange={(event) => updateUpgrade(index, 'attacksText', event.target.value)} placeholder="Melee / Damage: 25" /></label>
             </div>

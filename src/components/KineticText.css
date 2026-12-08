@@ -23,3 +23,27 @@ html[data-anim-speed="none"] .kt-unit {
     transform: none;
   }
 }
+
+/* ---- Kinetic V2: meaning-aware emphasis (2026-12-07) ---- */
+.kt .kt-unit.kt-num {
+  color: var(--them-color-theme, #fb7185);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.kt.kt-in .kt-unit.kt-num {
+  animation-name: kt-pop;
+}
+@keyframes kt-pop {
+  from { opacity: 0.92; transform: translateY(0.28em) scale(0.9); }
+  60%  { transform: translateY(-0.02em) scale(1.06); }
+  to   { opacity: 1; transform: none; }
+}
+.kt .kt-unit.kt-em {
+  font-weight: 800;
+  letter-spacing: -0.012em;
+  text-shadow: 0 0 26px color-mix(in srgb, var(--them-color-theme, #fb7185) 34%, transparent);
+}
+html[data-motion="off"] .kt-unit.kt-num,
+html[data-reduced-motion="true"] .kt-unit.kt-num {
+  animation: none !important;
+}

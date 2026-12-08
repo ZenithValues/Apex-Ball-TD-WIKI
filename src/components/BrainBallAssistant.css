@@ -1,0 +1,66 @@
+/* Brain Ball — always-online assistant + speech balloon */
+.bba-root { position: fixed; right: 18px; bottom: 92px; z-index: 940; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.bba-fab {
+  width: 58px; height: 58px; border-radius: 999px; cursor: pointer; font-size: 26px;
+  border: 2px solid rgba(251, 113, 133, 0.55);
+  background: linear-gradient(135deg, rgba(251, 113, 133, 0.22), rgba(168, 85, 247, 0.22));
+  box-shadow: 0 12px 40px rgba(251, 113, 133, 0.3);
+  transition: transform 0.18s ease;
+}
+.bba-fab:hover { transform: translateY(-3px) scale(1.05); }
+.bba-root.pulse .bba-fab { animation: bba-pulse 1.6s ease-in-out infinite; }
+@keyframes bba-pulse {
+  0%, 100% { box-shadow: 0 12px 40px rgba(251, 113, 133, 0.3); }
+  50% { box-shadow: 0 12px 58px rgba(251, 113, 133, 0.55); }
+}
+.bba-panel {
+  width: min(360px, 92vw); height: min(520px, 70vh);
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--bg-elevated, #08080b); border: 1px solid var(--border, #191920);
+  border-radius: 18px; box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+}
+.bba-head {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+  border-bottom: 1px solid var(--border, #191920);
+}
+.bba-avatar {
+  width: 38px; height: 38px; border-radius: 999px; display: grid; place-items: center; font-size: 19px;
+  background: rgba(251, 113, 133, 0.16); border: 1px solid rgba(251, 113, 133, 0.4);
+}
+.bba-head strong { display: block; font-size: 14px; }
+.bba-status {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10.5px; color: var(--success, #34d399); text-transform: uppercase; letter-spacing: 0.08em;
+}
+.bba-status::before { content: ''; width: 6px; height: 6px; border-radius: 999px; background: var(--success, #34d399); }
+.bba-close {
+  margin-left: auto; width: 28px; height: 28px; border-radius: 999px;
+  border: none; background: transparent; color: var(--muted, #8b8b96); font-size: 18px; cursor: pointer;
+}
+.bba-speech {
+  position: relative; margin: 10px 14px 0; padding: 10px 14px;
+  background: rgba(251, 113, 133, 0.1); border: 1px solid rgba(251, 113, 133, 0.35);
+  border-radius: 14px; font-size: 12.5px; line-height: 1.5;
+}
+.bba-speech::after {
+  content: ''; position: absolute; left: 18px; bottom: -7px; width: 12px; height: 12px;
+  background: inherit; border-right: 1px solid rgba(251, 113, 133, 0.35);
+  border-bottom: 1px solid rgba(251, 113, 133, 0.35);
+  transform: rotate(45deg);
+}
+.bba-log { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.bba-msg {
+  max-width: 85%; padding: 9px 12px; border-radius: 13px; font-size: 12.5px; line-height: 1.5;
+  white-space: pre-line;
+}
+.bba-msg.bot { align-self: flex-start; background: var(--bg-card-hover, #0c0c10); border: 1px solid var(--border, #191920); }
+.bba-msg.user { align-self: flex-end; background: rgba(251, 113, 133, 0.16); border: 1px solid rgba(251, 113, 133, 0.3); }
+.bba-inputrow { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border, #191920); }
+.bba-inputrow input {
+  flex: 1; padding: 9px 13px; border-radius: 999px; border: 1px solid var(--border, #191920);
+  background: var(--bg-card-hover, #0c0c10); color: #fff; outline: none; font: 500 13px Montserrat, sans-serif;
+}
+.bba-inputrow button {
+  padding: 9px 16px; border-radius: 999px; border: none; cursor: pointer; font-weight: 700;
+  background: var(--them-color-theme, #fb7185); color: #170507;
+}
