@@ -26,7 +26,7 @@
 
 .sms-kicker {
   display: block;
-  font-size: 0.62rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -114,7 +114,7 @@
 
 .sms-cols-count {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   padding: 1px 6px;
   border-radius: 999px;
@@ -191,7 +191,7 @@
   z-index: 3;
   background: linear-gradient(180deg, #0c0c13, #08080d);
   color: var(--text-dim);
-  font-size: 0.64rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.09em;
@@ -218,7 +218,7 @@
 
 .sms-th-pair-label em {
   font-style: normal;
-  font-size: 0.58rem;
+  font-size: max(11px, 0.72rem);
   letter-spacing: 0.06em;
   color: var(--text-faint);
   font-weight: 700;
@@ -281,7 +281,7 @@
 
 .sms-unit-rarity {
   display: block;
-  font-size: 0.62rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -364,14 +364,14 @@
 .sms-card-rarity { font-size: 0.7rem; font-weight: 800; text-align: right; }
 .sms-card-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .sms-card-field { display: flex; flex-direction: column; gap: 4px; }
-.sms-card-field > span { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); font-weight: 800; }
+.sms-card-field > span { font-size: max(11px, 0.72rem); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); font-weight: 800; }
 .sms-card-field > span em { font-style: normal; text-transform: none; letter-spacing: 0; opacity: 0.7; }
 .sms-card-field .sms-input { border-color: var(--border); background: var(--bg-elevated); font-size: 16px; } /* 16px stops iOS zoom */
 .sms-card-pair .sms-pair { background: rgba(255, 255, 255, 0.02); }
 .sms-card-chips { display: flex; flex-wrap: wrap; gap: 10px 14px; }
 .sms-card-chip-slot { display: flex; align-items: center; gap: 6px; flex: 1 1 140px; }
 .sms-card-chip-slot .dd-root { flex: 1; }
-.sms-card-chip-slot > small { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint); font-weight: 800; }
+.sms-card-chip-slot > small { font-size: max(11px, 0.72rem); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint); font-weight: 800; }
 
 /* mobile sticky save bar (above the bottom nav) */
 .sms-mobile-save {
@@ -409,7 +409,7 @@
 @media (min-width: 1920px) {
   .sms-wrap { padding: 22px; gap: 15px; }
   .sms-table { font-size: 0.92rem; }
-  .sms-table thead th { padding: 13px 14px; font-size: 0.68rem; }
+  .sms-table thead th { padding: 13px 14px; font-size: max(11px, 0.72rem); }
   .sms-table td { padding: 7px 11px; }
   .sms-td-name { min-width: 290px; }
   .sms-unit-img { width: 42px; height: 42px; }

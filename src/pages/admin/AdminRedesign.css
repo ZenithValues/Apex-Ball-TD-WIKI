@@ -324,7 +324,7 @@ html[data-theme-polarity="light"] .admin-page {
 }
 
 .admin-sidebar-eyebrow small {
-  font-size: 0.58rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   letter-spacing: 0.24em;
   text-transform: uppercase;
@@ -341,7 +341,7 @@ html[data-theme-polarity="light"] .admin-page {
 .admin-nav-kicker {
   display: block;
   padding: 8px 10px 3px;
-  font-size: 0.56rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -382,7 +382,7 @@ html[data-theme-polarity="light"] .admin-page {
 }
 
 .admin-nav-group-count {
-  font-size: 0.62rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   padding: 1px 6px;
   border-radius: 999px;
@@ -988,7 +988,7 @@ html[data-theme-polarity="light"] .admin-page {
 .admin-recent-item:hover { background: var(--adm-surface-2); }
 .admin-recent-name { flex: 1; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-recent-kind {
-  font-size: 0.64rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;

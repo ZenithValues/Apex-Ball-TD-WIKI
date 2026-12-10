@@ -17,7 +17,7 @@ import ShinyToggle from '../../components/ShinyToggle';
 import ThemeCutout, { getCutoutForRarity } from '../../components/ThemeCutout';
 import OriginDivider from '../../components/OriginDivider';
 import { originTag } from '../../utils/originTag';
-import { formatCompactNumber, formatFullNumber, formatRelativeTime } from '../../utils/formatNumber';
+import { formatRelativeTime, formatSiteDate } from '../../utils/formatNumber';
 import '../wiki/UnitDetail.css';
 import './UnitValueDetail.css';
 import { TermTip } from '../../components/StatMeta';
@@ -155,7 +155,7 @@ export default function UnitValueDetail() {
               <Link to="/values/calculator">Trade calculator</Link>
             </div>
             {unit.updatedAt && (
-              <p className="vud-updated" title={new Date(unit.updatedAt).toLocaleString()}>
+              <p className="vud-updated" title={formatSiteDate(unit.updatedAt)}>
                 {updatedByline(unit, unit.updatedAt, formatRelativeTime(unit.updatedAt), { prefix: '🕒 ' })}
               </p>
             )}

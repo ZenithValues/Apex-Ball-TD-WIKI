@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ALL_UNITS, BASE_UNITS } from '../data/units';
+import { BASE_UNITS } from '../data/units';
+import { useData } from '../context/DataContext';
 import { buildSearchIndex, searchIndex, normalizeQuery } from '../utils/unifiedSearch';
 import { playSfx } from '../utils/sfx';
 import '../styles/site-panels.css';
@@ -34,7 +35,14 @@ export default function SearchMenuV2({ embedded = false, onClose }) {
   const [cursor, setCursor] = useState(0);
   const inputRef = useRef(null);
 
-  const index = useMemo(() => buildSearchIndex({ units: BASE_UNITS, values: BASE_UNITS, items: [] }), []);
+  // Same roster the unit search pages see (live overrides included), so the
+  // Ctrl+K menu and /search can never disagree about what exists.
+  const { unitValues = [], itemValueEntries = [] } = useData();
+  const units = unitValues.length ? unitValues : BASE_UNITS;
+  const index = useMemo(
+    () => buildSearchIndex({ units, values: units, items: itemValueEntries || [] }),
+    [units, itemValueEntries],
+  );
   const results = useMemo(() => searchIndex(index, query, 14), [index, query]);
 
   useEffect(() => { inputRef.current?.focus(); }, []);

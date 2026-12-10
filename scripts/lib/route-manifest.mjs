@@ -83,6 +83,12 @@ export function buildRouteManifest() {
   addRoute('/minigames/ball-knowledge', { title: 'Ball Knowledge, daily reset tracker', priority: '0.5' });
   addRoute('/minigames/ballonomics', { title: 'Ballonomics, higher or lower values game', priority: '0.5' });
   addRoute('/minigames/balling', { title: 'Balling, pixel reveal guessing game', priority: '0.5' });
+  // Two games and the unified search page shipped without manifest entries:
+  // GitHub Pages serves 404.html for any path that has no file, so a shared
+  // link to them was "Page not found" and their embeds reused default.png.
+  addRoute('/minigames/ballinionaire', { title: "Ballinionaire's Show, daily trivia game", priority: '0.5' });
+  addRoute('/minigames/memory-match', { title: 'Memory Match, daily pair game', priority: '0.5' });
+  addRoute('/search', { title: 'Search everything, Apex WIKI & Values', description: 'One fuzzy, typo-tolerant search across units, values, items, tools and editors.', priority: '0.4' });
   addRoute('/about', { title: 'About, Apex WIKI & Values', description: 'Who runs Apex WIKI & Values, what the site contains, how it handles data, and how to contact the operator.', priority: '0.5' });
   addRoute('/contact', { title: 'Contact, Apex WIKI & Values', description: 'Contact the operator of Apex WIKI & Values for privacy, parental, copyright, removal and correction requests.', priority: '0.5' });
   addRoute('/credits', { title: 'Credits', priority: '0.3' });

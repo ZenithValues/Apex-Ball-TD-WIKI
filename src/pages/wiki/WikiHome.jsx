@@ -9,6 +9,7 @@ import { WIKI_NAV } from '../../config/navigation';
 import { useData } from '../../context/DataContext';
 import { buildRarityBrowse } from '../../utils/rarityBrowse';
 import { itemIconFor } from '../../config/itemIcons';
+import CoolIcon from '../../components/CoolIcon';
 import { WIKI_ITEM_SECTIONS } from '../../config/wikiSections';
 // Decorative site icons only; unit records keep their existing artwork.
 import { WIKI_PORTAL_ART, sectionArtFor } from '../../config/sectionArt';
@@ -63,7 +64,7 @@ export default function WikiHome() {
             <Link key={link.to} to={link.to} className="wiki-portal-tile wiki-browse-tile">
               {link.art
                 ? <ThemeCutout as="span" src={link.art} className="wiki-section-art" />
-                : <span className="wiki-section-icon" aria-hidden="true">{itemIconFor(link.label)}</span>}
+                : <span className="wiki-section-icon" aria-hidden="true"><CoolIcon name={itemIconFor(link.label, 'box')} size={20} /></span>}
               <div className="wiki-portal-text">
                 <strong>{link.label}</strong>
                 <span>{link.sub}</span>

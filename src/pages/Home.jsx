@@ -50,7 +50,7 @@ export default function Home() {
 
   return (
     <div className="home-layout-wrapper">
-      <main className="home">
+      <main id="main-content" className="home">
         <HeroShowcase />
 
         <div className="landing-surface">

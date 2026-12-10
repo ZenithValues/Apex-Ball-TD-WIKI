@@ -65,7 +65,12 @@ const routes = buildRouteManifest();
 
 // HTML template rewriting
 
-const template = readFileSync(join(DIST, 'index.html'), 'utf8');
+// dist/index.html doubles as the template, so re-running prerender without a
+// fresh `vite build` would read a page that ALREADY contains a static body and
+// keep it forever (that is how a stale id survived a dozen rebuilds). Strip it
+// back to the bare SPA shell first: prerender is now idempotent.
+const rawTemplate = readFileSync(join(DIST, 'index.html'), 'utf8');
+const template = rawTemplate.replace(/<div id="root">[\s\S]*?<\/main>\s*<\/div>/, '<div id="root"></div>');
 
 function buildHeadBlock(route) {
   const url = absoluteUrl(route.path);
@@ -131,6 +136,11 @@ for (const route of routes) {
   }
   const target = route.path === '/' ? join(DIST, 'index.html') : toFsPath(route.path);
   mkdirSync(dirname(target), { recursive: true });
+  // Guard: the static body must carry the skip-link target. A silent mismatch
+  // here (see the id drift this caught) is invisible in a browser.
+  if (!html.includes('id="main-content"')) {
+    throw new Error(`[prerender] ${route.path} has no #main-content skip target`);
+  }
   writeFileSync(target, html);
   written += 1;
 }

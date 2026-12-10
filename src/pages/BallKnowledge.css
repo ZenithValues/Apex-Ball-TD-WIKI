@@ -19,7 +19,7 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
   margin: 0 0 12px;
   color: var(--text-dim);
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -181,7 +181,7 @@
   top: calc(100% + 6px);
   left: 0;
   right: 0;
-  z-index: 250;
+  z-index: var(--z-popover, 200);
   max-height: 224px;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -229,7 +229,7 @@
 .bk-suggestion-option small {
   flex-shrink: 0;
   color: var(--text-faint);
-  font-size: 0.66rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -432,7 +432,7 @@
 .bk-stat-tile span {
   margin-top: 6px;
   color: var(--text-faint);
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -649,7 +649,7 @@
 }
 
 .bk-guess-form .bk-suggestion-menu {
-  z-index: 999;
+  z-index: var(--z-menu, 300);
 }
 
 

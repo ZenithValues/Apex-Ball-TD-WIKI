@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { getCardGlow, getRarityPalette, unitIsShiny } from '../data/taxonomy';
 import UnitIcon from './UnitIcon';
 import { fetchUnitHistory } from '../utils/apexClient';
-import { formatRelativeTime } from '../utils/formatNumber';
+import { formatRelativeTime, formatSiteDate } from '../utils/formatNumber';
 import { updatedByline } from '../utils/publicName';
 import './EntityGrid.css';
 import ValuePillow from './ValuePillow';
@@ -68,7 +68,7 @@ function UnitValueCard({ unit, linkBase, highlighted }) {
           <div className="uv-card-foot">
             <div className="uv-card-foot-rule" aria-hidden="true" />
             <div className="uv-card-foot-row">
-              <span className="uv-updated" title={new Date(unit.updatedAt).toLocaleString()}>
+              <span className="uv-updated" title={formatSiteDate(unit.updatedAt)}>
                 {updatedByline(unit, unit.updatedAt, formatRelativeTime(unit.updatedAt))}
               </span>
             </div>

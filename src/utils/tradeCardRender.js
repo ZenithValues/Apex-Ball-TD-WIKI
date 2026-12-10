@@ -8,6 +8,7 @@ import { getRarityGlow, isShinyRarity } from '../data/taxonomy';
 import { getUnitIcon } from '../data/unitIcons';
 import { formatCompactNumber } from './formatNumber';
 import tradeLogo from '../assets/apex-values-wiki-logo.png';
+import { formatSiteDate } from './formatNumber';
 
 // The WIKI ships a handful of full unit renders in assets/units/provided/.
 // getUnitIcon() only knows about 9 legacy icons, so without this the exported
@@ -331,7 +332,7 @@ function drawFooter(ctx, theme) {
   ctx.textAlign = 'center';
   ctx.fillText('Values are community estimates · verify before trading', W / 2, H - 46);
   ctx.textAlign = 'right';
-  ctx.fillText(new Date().toLocaleString(), W - 88, H - 46);
+  ctx.fillText(formatSiteDate(Date.now(), 'date'), W - 88, H - 46);
   ctx.textAlign = 'left';
 }
 

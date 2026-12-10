@@ -105,7 +105,7 @@ export default function BugReport() {
   if (submitted) {
     return (
       <PageShell sidebarTitle="" navTree={[]} showAds={false}>
-        <main className="bug-report-page">
+        <main id="main-content" className="bug-report-page">
           <PageIntro title="Report received" cutoutVariant="drone"><p>Thanks for helping improve the site.</p></PageIntro>
           <div className="card bug-report-success">
             <p>Your structured bug report and context were sent to the team. No personal or contact details were sent.</p>
@@ -121,7 +121,7 @@ export default function BugReport() {
 
   return (
     <PageShell sidebarTitle="" navTree={[]} showAds={false}>
-      <main className="bug-report-page">
+      <main id="main-content" className="bug-report-page">
         <PageIntro title="Report a bug" cutoutVariant="drone">
           <p>Select what happened, where you saw it, and optionally add brief reproduction steps without any personal info.</p>
         </PageIntro>

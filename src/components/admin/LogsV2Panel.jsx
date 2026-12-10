@@ -4,6 +4,7 @@ import { fetchChangeLog } from '../../utils/apexClient';
 import { useAdminStatus } from '../../hooks/useAdminStatus';
 import { canViewLogs, canViewValueLogs, canViewWikiLogs } from '../../utils/roles';
 import './LogsV2Panel.css';
+import { formatSiteNumber } from '../../utils/formatNumber';
 
 // LOGS V2, dynamic contribution analytics: % contribution per editor, domain
 // splits (VALUE / WIKI), activity timeline. Visibility follows the roles matrix.
@@ -77,7 +78,7 @@ export default function LogsV2Panel() {
               <td>
                 <div className="lv2-pct"><span style={{ width: `${Math.min(100, c.editSharePct)}%` }} />{c.editSharePct}%</div>
               </td>
-              <td>{c.valueMovement.toLocaleString()}</td>
+              <td>{formatSiteNumber(c.valueMovement, { full: true })}</td>
               <td>
                 <div className="lv2-pct"><span style={{ width: `${Math.min(100, c.valueSharePct)}%` }} />{c.valueSharePct}%</div>
               </td>

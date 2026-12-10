@@ -37,7 +37,7 @@
 .vtg-labels {
   display: flex;
   justify-content: space-between;
-  font-size: 0.62rem;
+  font-size: max(11px, 0.72rem);
   color: var(--text-faint);
   margin-top: 4px;
   font-weight: 700;
@@ -59,7 +59,7 @@
 }
 
 .vtg-shared {
-  font-size: 0.62rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   color: var(--text-faint);
   padding: 4px 8px;

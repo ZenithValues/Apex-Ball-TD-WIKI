@@ -33,7 +33,7 @@
 
 .ma-stat-label {
   display: block;
-  font-size: 0.66rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -152,6 +152,6 @@
   }
   .ma-bar-label {
     width: 80px;
-    font-size: 0.62rem;
+    font-size: max(11px, 0.72rem);
   }
 }

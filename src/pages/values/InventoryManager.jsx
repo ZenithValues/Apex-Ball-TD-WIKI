@@ -95,7 +95,7 @@ export default function InventoryManager() {
   }
 
   return (
-    <main className="page-shell inv-page">
+    <main id="main-content" className="mg-page inv-page">
       <PageIntro
         eyebrow="Collection vault"
         title="Inventory Manager"

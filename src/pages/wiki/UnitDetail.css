@@ -195,7 +195,7 @@
 
 .stat-label {
   color: var(--text-faint);
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -422,7 +422,7 @@
 }
 
 .attack-block-name {
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-faint);

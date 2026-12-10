@@ -502,13 +502,13 @@ export default function BallKnowledge() {
   }
 
   if (mode !== 'endless' && timeState.status === 'loading') {
-    return <main className="bk-page"><div className="bk-panel card"><KineticText as="h1" text="Ball Knowledge" /><p>Verifying global time…</p></div></main>;
+    return <main id="main-content" className="bk-page"><div className="bk-panel card"><KineticText as="h1" text="Ball Knowledge" /><p>Verifying global time…</p></div></main>;
   }
   if (mode !== 'endless' && timeState.status === 'error') {
-    return <main className="bk-page"><div className="bk-panel card"><KineticText as="h1" text="Ball Knowledge" /><p className="bk-error">Couldn&apos;t verify global time, so today&apos;s puzzle is locked. This game does not use your PC clock. Check your connection and reload.</p></div></main>;
+    return <main id="main-content" className="bk-page"><div className="bk-panel card"><KineticText as="h1" text="Ball Knowledge" /><p className="bk-error">Couldn&apos;t verify global time, so today&apos;s puzzle is locked. This game does not use your PC clock. Check your connection and reload.</p></div></main>;
   }
   if (mode !== 'endless' && !puzzle) {
-    return <main className="bk-page"><div className="bk-panel card"><KineticText as="h1" text="Ball Knowledge" /><p>No eligible upgrade clues found.</p></div></main>;
+    return <main id="main-content" className="bk-page"><div className="bk-panel card"><KineticText as="h1" text="Ball Knowledge" /><p>No eligible upgrade clues found.</p></div></main>;
   }
 
   if (mode === 'endless') {
@@ -526,7 +526,7 @@ export default function BallKnowledge() {
     const eTitle = endlessPuzzle ? (endlessPuzzle.upgrade.description || endlessPuzzle.upgrade.label) : '';
 
     return (
-      <main className="bk-page">
+      <main id="main-content" className="bk-page">
         <motion.section className="bk-hero" variants={fadeUp} initial="initial" animate="animate">
           <p className="bk-kicker">Endless Chain</p>
           <KineticText as="h1" text="Ball Knowledge" />
@@ -611,7 +611,7 @@ export default function BallKnowledge() {
   const locked = progress.won || progress.lost;
 
   return (
-    <main className="bk-page">
+    <main id="main-content" className="bk-page">
       <motion.section className="bk-hero" variants={fadeUp} initial="initial" animate="animate">
         <p className="bk-kicker">Daily Unit Guess</p>
         <KineticText as="h1" text="Ball Knowledge" />

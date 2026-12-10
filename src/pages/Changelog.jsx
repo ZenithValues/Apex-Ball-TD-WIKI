@@ -40,7 +40,7 @@ export default function Changelog() {
   }, [liveEntries]);
 
   return (
-    <main className="changelog-page">
+    <main id="main-content" className="changelog-page">
       <motion.section className="changelog-hero" variants={fadeUp} initial="initial" animate="animate">
         <p className="crumb">APEX / CHANGELOG</p>
         <KineticText as="h1" text="What's new on APEX" />

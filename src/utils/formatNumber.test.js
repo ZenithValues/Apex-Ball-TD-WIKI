@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  parseCompactValue, parseCompactRange, hasCompactSuffix,
-  formatRangeForInput, formatSiteNumber, formatCompactNumber,
-  isSpecialBaseValue,
-} from './formatNumber';
+import { parseCompactValue, parseCompactRange, hasCompactSuffix, formatRangeForInput, formatSiteNumber, formatCompactNumber, isSpecialBaseValue, formatGroupedNumber, formatSiteDate } from './formatNumber';
 
 describe('compact K/M/B/T numbers', () => {
   it('parses suffixes case-insensitively', () => {
@@ -72,5 +68,24 @@ describe('special market markers (O/C, N/A)', () => {
     expect(formatRangeForInput('N/A', null)).toBe('N/A');
     expect(formatSiteNumber('O/C')).toBe('O/C');
     expect(formatSiteNumber('N/A')).toBe('N/A');
+  });
+});
+
+describe('locale-independent presentation', () => {
+  it('groups thousands in en-US no matter the host locale', () => {
+    expect(formatGroupedNumber(1234567)).toBe('1,234,567');
+    expect(formatCompactNumber(999)).toBe('999');
+    expect(formatSiteNumber(999, { full: true })).toBe('999');
+  });
+
+  it('formats dates in one unambiguous form for UI and exports', () => {
+    const iso = '2026-12-10T17:04:00.000Z';
+    // en-US medium date + short time, timezone of the viewer is intentionally
+    // allowed to vary, so assert on the pieces we control.
+    expect(formatSiteDate(iso)).toMatch(/Dec 1[0-1], 2026/);
+    expect(formatSiteDate(iso, 'date')).toMatch(/^[A-Z][a-z]{2} \d{1,2}, 2026$/);
+    expect(formatSiteDate(iso, 'time')).toMatch(/\d{1,2}:\d{2}\s?(AM|PM)/);
+    expect(formatSiteDate(null)).toBe('');
+    expect(formatSiteDate('not-a-date')).toBe('');
   });
 });

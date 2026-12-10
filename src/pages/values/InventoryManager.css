@@ -1,5 +1,5 @@
 /* Inventory Manager, built on the site panel system (site-panels.css) */
-.inv-page { max-width: var(--container-wide, 1720px); margin: 0 auto; padding: 28px 22px 64px; }
+/* Page frame comes from .mg-page in Minigames.css, do not re-declare. */
 
 .inv-vault { margin-top: 26px; }
 

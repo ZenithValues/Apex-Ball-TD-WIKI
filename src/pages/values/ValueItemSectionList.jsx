@@ -9,9 +9,10 @@ import { wikiSectionByPath } from '../../config/wikiSections';
 import { sectionArtFor } from '../../config/sectionArt';
 import { ALL_ITEMS, CRATES } from '../../data/items';
 import { itemIconFor } from '../../config/itemIcons';
+import CoolIcon from '../../components/CoolIcon';
 import { useData } from '../../context/DataContext';
 import { collectImageCandidates } from '../../utils/localAssets';
-import { formatRelativeTime } from '../../utils/formatNumber';
+import { formatRelativeTime, formatSiteDate } from '../../utils/formatNumber';
 import { publicDisplayName, updatedByline } from '../../utils/publicName';
 import '../../components/UnitValueCard.css';
 import './ValueItemSectionList.css';
@@ -29,7 +30,7 @@ function ValueItemArt({ item, fallbackLabel }) {
       {src ? (
         <img key={src} src={src} alt="" loading="lazy" onError={() => setIdx((i) => i + 1)} />
       ) : (
-        <span className="value-item-glyph">{itemIconFor(item.group || fallbackLabel)}</span>
+        <span className="value-item-glyph"><CoolIcon name={itemIconFor(item.group || fallbackLabel, 'box')} size={26} /></span>
       )}
     </div>
   );
@@ -154,7 +155,7 @@ export default function ValueItemSectionList({ sectionPath = null, section: sect
                   <div className="uv-card-foot">
                     <div className="uv-card-foot-rule" aria-hidden="true" />
                     <div className="uv-card-foot-row">
-                      <span className="uv-updated" title={new Date(updatedAt).toLocaleString()}>
+                      <span className="uv-updated" title={formatSiteDate(updatedAt)}>
                         {bylineText}
                       </span>
                     </div>

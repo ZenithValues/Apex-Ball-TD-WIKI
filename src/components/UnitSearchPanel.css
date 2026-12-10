@@ -159,7 +159,7 @@
 }
 
 .usp-group-count {
-  font-size: 0.65rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   color: var(--text-faint);
   background: rgba(255, 255, 255, 0.05);
@@ -215,14 +215,14 @@
 }
 
 .usp-card-rarity {
-  font-size: 0.58rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 .usp-card-value {
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   color: var(--text-dim);
   font-family: var(--font-mono);
@@ -276,7 +276,7 @@
 }
 
 .usp-row-meta {
-  font-size: 0.66rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -310,7 +310,7 @@
   gap: 16px;
   padding: 10px;
   border-top: 1px solid rgba(255, 255, 255, 0.07);
-  font-size: 0.64rem;
+  font-size: max(11px, 0.72rem);
   color: var(--text-faint);
   font-weight: 700;
 }

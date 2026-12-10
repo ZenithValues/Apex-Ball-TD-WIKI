@@ -4,6 +4,7 @@ import { useData } from '../../context/DataContext';
 import { isEntryDocumented } from '../../utils/documented';
 import './CreateItemForm.css';
 
+import Dropdown from '../Dropdown';
 export const ITEM_GROUPS = [
   'Gamepass', 'Artifact', 'Key', 'Crate', 'Material',
 ];
@@ -88,9 +89,12 @@ export default function CreateItemForm() {
           <label key={key} className="cif-field">
             <span>{label}</span>
             {key === 'rarity' ? (
-              <select value={form[key]} onChange={(e) => set(key, e.target.value)}>
-                {RARITIES.map((r) => <option key={r} value={r}>{r || ',  none , '}</option>)}
-              </select>
+              <Dropdown
+                ariaLabel="Rarity"
+                value={form[key]}
+                onChange={(v) => set(key, v)}
+                options={RARITIES.map((r) => ({ value: r, label: r || '(none)' }))}
+              />
             ) : key === 'description' || key === 'effect' ? (
               <textarea value={form[key]} onChange={(e) => set(key, e.target.value)} rows={2} />
             ) : (
@@ -100,9 +104,12 @@ export default function CreateItemForm() {
         ))}
         <label className="cif-field">
           <span>Type</span>
-          <select value={form.group} onChange={(e) => set('group', e.target.value)}>
-            {ITEM_GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}
-          </select>
+          <Dropdown
+            ariaLabel="Item type"
+            value={form.group}
+            onChange={(v) => set('group', v)}
+            options={ITEM_GROUPS.map((g) => ({ value: g, label: g }))}
+          />
         </label>
         <div className="cif-actions">
           <button type="button" className="filled" onClick={save} disabled={busy}>{busy ? 'Saving…' : editing ? '💾 Save changes' : '➕ Create item'}</button>

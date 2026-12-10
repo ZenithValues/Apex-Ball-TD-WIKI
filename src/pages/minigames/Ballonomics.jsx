@@ -202,14 +202,14 @@ export default function Ballonomics() {
 
   if (timeState.status === 'loading') {
     return (
-      <main className="mg-page">
+      <main id="main-content" className="mg-page">
         <div className="mg-panel"><KineticText as="h1" text="Ballonomics" /><p>Verifying global time…</p></div>
       </main>
     );
   }
   if (timeState.status === 'error') {
     return (
-      <main className="mg-page">
+      <main id="main-content" className="mg-page">
         <div className="mg-panel">
           <KineticText as="h1" text="Ballonomics" />
           <p className="mg-error">Couldn&apos;t verify global time, so today&apos;s puzzle is locked. This game does not use your PC clock. Check your connection and reload.</p>
@@ -218,7 +218,7 @@ export default function Ballonomics() {
     );
   }
   return (
-    <main className="mg-page">
+    <main id="main-content" className="mg-page">
       <header className="mg-hero">
         <Link className="mg-backlink" to="/minigames">← Minigames</Link>
         <p className="mg-kicker">Higher or Lower</p>

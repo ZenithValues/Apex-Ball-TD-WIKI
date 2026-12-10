@@ -15,7 +15,7 @@ import ThemeCutout from '../../components/ThemeCutout';
 import KineticText from '../../components/KineticText';
 import ValueEntryPicker from '../../components/ValueEntryPicker';
 import { CURRENCIES, CURRENCY_BY_SLUG, clampQuantity, isCurrencySlug } from '../../data/currency';
-import { formatCompactNumber, formatFullNumber, parseCompactValue } from '../../utils/formatNumber';
+import { formatCompactNumber, formatFullNumber, parseCompactValue, formatSiteDate } from '../../utils/formatNumber';
 import { incrementStat } from '../../utils/achievements';
 import { renderTradeCard, canvasToBlob, downloadCanvas } from '../../utils/tradeCardRender';
 import calculatorDecoration from '../../assets/units/provided/hephaestusball.png';
@@ -594,7 +594,7 @@ function TradeHistory({ history, onLoad, onDelete }) {
         {history.map((entry) => (
           <div key={entry.id} className="calc-history-card">
             <div className="calc-history-head">
-              <span>{new Date(entry.savedAt).toLocaleString()}</span>
+              <span>{formatSiteDate(entry.savedAt)}</span>
               <b>{entry.result?.verdict || 'Trade'}</b>
             </div>
             <div className="calc-history-sides">

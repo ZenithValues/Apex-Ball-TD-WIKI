@@ -44,6 +44,7 @@ import './styles/ux-enhancements.css';
 import './styles/motion-refresh.css';
 import './styles/light-polarity.css';
 import { initHeaderSpotlight } from './utils/spotlight.js';
+import { isSfxEnabled, setSfxEnabled } from './utils/sfx';
 
 initHeaderSpotlight();
 
@@ -57,6 +58,7 @@ export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const [shortcutOpen, setShortcutOpen] = useState(false);
+  const [sfxOn, setSfxOn] = useState(() => isSfxEnabled());
   const [searchOpen, setSearchOpen] = useState(false);
   const [maintenance, setMaintenance] = useState({ on: false, message: '', loading: true });
   const [animSpeed, setAnimSpeed] = useState(() => Number(loadUXSettings().animSpeed ?? 1));
@@ -140,9 +142,24 @@ export default function App() {
       return undefined;
     }
     let settled = false;
+
+    // Read the page heading WITHOUT trusting raw textContent.
+    //
+    // Most headings here are <KineticText>, which renders one <span> per word
+    // with `display: inline-block`. `textContent` concatenates those spans with
+    // no whitespace, so Theme Studio's h1 ("Theme" + "editor.") became the page
+    // title "Themeeditor.". `innerText` is layout-aware and inserts the line
+    // breaks the browser actually paints, so we normalise that instead.
+    const readHeading = (h1) => {
+      if (!h1) return '';
+      const explicit = h1.getAttribute('data-page-title');
+      if (explicit) return explicit.trim();
+      const raw = (typeof h1.innerText === 'string' && h1.innerText) || h1.textContent || '';
+      return raw.replace(/\s+/g, ' ').trim();
+    };
+
     const syncTitle = () => {
-      const h1 = document.querySelector('h1');
-      const heading = h1?.textContent?.trim();
+      const heading = readHeading(document.querySelector('h1'));
       if (heading) {
         document.title = `${heading} | Apex WIKI & Values`;
         settled = true;
@@ -246,6 +263,22 @@ export default function App() {
           🛠️ Maintenance mode is ON, visitors see the maintenance page. Manage it in the admin dashboard.
         </div>
       )}
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(e) => {
+          // Focus, not just scroll: a skipped-to main must receive the
+          // keyboard, otherwise the next Tab is back in the header.
+          const target = document.getElementById('main-content');
+          if (!target) return;
+          e.preventDefault();
+          target.setAttribute('tabindex', '-1');
+          target.focus();
+          target.scrollIntoView({ block: 'start' });
+        }}
+      >
+        Skip to main content
+      </a>
       <Header />
       <MobileBottomNav />
       <ShortcutHelp open={shortcutOpen} onClose={() => setShortcutOpen(false)} isAdmin={isAdmin} />
@@ -285,6 +318,16 @@ export default function App() {
           <Link to="/credits">Credits</Link>
           <span aria-hidden="true">·</span>
           <button type="button" className="footer-privacy-button" onClick={openApexGuide}>Quick start</button>
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            className="footer-privacy-button"
+            aria-pressed={sfxOn}
+            title={sfxOn ? 'Sound effects are on' : 'Sound effects are off (default)'}
+            onClick={() => { const next = !sfxOn; setSfxEnabled(next); setSfxOn(next); }}
+          >
+            Sound: {sfxOn ? 'on' : 'off'}
+          </button>
         </span>
       </footer>
       <PrivacyChoices />

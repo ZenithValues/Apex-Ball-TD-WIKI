@@ -21,8 +21,8 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.025);
 }
-.landing-calc-label { font-size: .62rem; font-weight: 800; letter-spacing: .16em; }
-.landing-calc-live { display: inline-flex; align-items: center; gap: 6px; font-size: .6rem; font-weight: 700; color: #8de8a4; letter-spacing: .1em; }
+.landing-calc-label { font-size: max(11px, 0.72rem); font-weight: 800; letter-spacing: .16em; }
+.landing-calc-live { display: inline-flex; align-items: center; gap: 6px; font-size: max(11px, 0.72rem); font-weight: 700; color: #8de8a4; letter-spacing: .1em; }
 .landing-calc-live i { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
 
 .landing-calc-grid {
@@ -50,37 +50,27 @@
 .landing-calc-row .unit-icon { width: 34px !important; height: 34px !important; }
 .landing-calc-row .unit-icon-glow { display: none; }
 .landing-calc-row .unit-icon-squircle { border: 0; border-radius: var(--radius-xs, 7px); background: rgba(255,255,255,.06); }
-.landing-calc-row-name { font-size: .68rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.landing-calc-row-value { font-size: .65rem; font-weight: 800; color: var(--text-dim, #a0a0ac); white-space: nowrap; }
-.landing-calc-row button { border: 0; background: none; color: #8b8b98; cursor: pointer; font-size: .65rem; padding: 3px; line-height: 1; }
+.landing-calc-row-name { font-size: max(11px, 0.72rem); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.landing-calc-row-value { font-size: max(11px, 0.72rem); font-weight: 800; color: var(--text-dim, #a0a0ac); white-space: nowrap; }
+.landing-calc-row button { border: 0; background: none; color: #8b8b98; cursor: pointer; font-size: max(11px, 0.72rem); padding: 3px; line-height: 1; }
 .landing-calc-row button:hover { color: #ff8080; }
-.landing-calc-empty { margin: 0; padding: 12px 2px; font-size: .68rem; color: var(--text-dim, #a0a0ac); }
+.landing-calc-empty { margin: 0; padding: 12px 2px; font-size: max(11px, 0.72rem); color: var(--text-dim, #a0a0ac); }
 
 .landing-calc-add {
   width: 100%; min-height: 32px; border-radius: var(--radius-xs, 8px);
   border: 1px dashed rgba(255,255,255,.2); background: transparent;
-  color: var(--text-dim, #a0a0ac); font-size: .66rem; font-weight: 700; cursor: pointer;
+  color: var(--text-dim, #a0a0ac); font-size: max(11px, 0.72rem); font-weight: 700; cursor: pointer;
   font-family: inherit;
 }
 .landing-calc-add:hover { border-color: var(--accent, #fff); color: var(--text, #fff); }
 .landing-calc-picker-wrap { display: flex; align-items: center; gap: 6px; width: 100%; }
 .landing-calc-picker { flex: 1 1 auto; width: 100%; }
 .landing-calc-picker.dd-root { width: 100%; }
-.landing-calc-picker .dd-button {
-  width: 100%;
-  min-height: 34px;
-  border-radius: var(--radius-sm, 9px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-style: solid;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
-  color: #fff;
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 0 9px;
-  cursor: pointer;
-  font-family: inherit;
-}
-.landing-calc-picker .dd-button:hover { border-color: rgba(255, 255, 255, 0.32); }
+/* Width only: the picker inherits the shared dropdown look (Dropdown.css).
+   It previously re-declared height, radius, gradient, border and font, which is
+   how this one control ended up looking unlike every other dropdown on the
+   site. The `compact` prop supplies the smaller size. */
+.landing-calc-picker .dd-button { width: 100%; }
 .landing-calc-picker .dd-placeholder { color: var(--text-dim, #a0a0ac); }
 .landing-calc-cancel {
   flex: 0 0 auto;
@@ -105,11 +95,11 @@
 
 .landing-calc-verdict { padding: 0 18px 16px; }
 .landing-calc-verdict-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; }
-.landing-calc-badge { padding: 5px 11px; border-radius: 999px; font-size: .68rem; font-weight: 900; letter-spacing: .02em; }
+.landing-calc-badge { padding: 5px 11px; border-radius: 999px; font-size: max(11px, 0.72rem); font-weight: 900; letter-spacing: .02em; }
 .landing-calc-badge.fair { background: rgba(255,255,255,.12); color: #fff; }
 .landing-calc-badge.win { background: rgba(74, 222, 128, .16); color: #86efac; border: 1px solid rgba(74,222,128,.35); }
 .landing-calc-badge.loss { background: rgba(248, 113, 113, .14); color: #fca5a5; border: 1px solid rgba(248,113,113,.32); }
-.landing-calc-diff { font-size: .68rem; font-weight: 700; color: var(--text-dim, #a0a0ac); }
+.landing-calc-diff { font-size: max(11px, 0.72rem); font-weight: 700; color: var(--text-dim, #a0a0ac); }
 .landing-calc-bars { display: grid; gap: 6px; }
 .landing-calc-bar-track { height: 5px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
 .landing-calc-bar { height: 100%; border-radius: 999px; transition: width 520ms cubic-bezier(.2,.7,.2,1); }
@@ -120,7 +110,7 @@
   display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   padding: 12px 18px; border-top: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.02);
 }
-.landing-calc-foot > span { font-size: .62rem; color: #7f7f8c; }
+.landing-calc-foot > span { font-size: max(11px, 0.72rem); color: #7f7f8c; }
 .landing-calc-open { display: inline-flex; align-items: center; gap: 8px; font-size: .7rem; font-weight: 800; color: var(--text, #fff); text-decoration: none; }
 .landing-calc-open:hover { color: var(--accent, #fff); }
 .landing-calc-open .cool-icon { transition: transform 220ms var(--ease-out); }

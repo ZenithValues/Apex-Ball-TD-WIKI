@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ALL_UNITS } from '../../data/units';
 import { CARD_THEMES, FRAME_STYLES, drawTradeCard, exportCardPng } from '../../utils/tradeCard';
 import { playSfx } from '../../utils/sfx';
+import Dropdown from '../../components/Dropdown';
 import PageIntro from '../../components/PageIntro';
 import '../../styles/site-panels.css';
 import './TradeCardGenerator.css';
@@ -78,7 +79,7 @@ export default function TradeCardGenerator() {
   }
 
   return (
-    <main className="page-shell tcg-page">
+    <main id="main-content" className="mg-page tcg-page">
       <PageIntro
         eyebrow="Trading card studio"
         title="Trading Card Generator"
@@ -104,18 +105,24 @@ export default function TradeCardGenerator() {
           </div>
 
           <div className="tcg-fields">
-            <label className="apx-field">
+            <div className="apx-field">
               <span>Theme</span>
-              <select value={themeKey} onChange={(e) => setThemeKey(e.target.value)}>
-                {Object.entries(CARD_THEMES).map(([k, v]) => <option key={k} value={k}>{v.name}</option>)}
-              </select>
-            </label>
-            <label className="apx-field">
+              <Dropdown
+                ariaLabel="Card theme"
+                value={themeKey}
+                onChange={setThemeKey}
+                options={Object.entries(CARD_THEMES).map(([k, v]) => ({ value: k, label: v.name }))}
+              />
+            </div>
+            <div className="apx-field">
               <span>Frame style</span>
-              <select value={frameStyle} onChange={(e) => setFrameStyle(e.target.value)}>
-                {FRAME_STYLES.map((f) => <option key={f} value={f}>{f}</option>)}
-              </select>
-            </label>
+              <Dropdown
+                ariaLabel="Frame style"
+                value={frameStyle}
+                onChange={setFrameStyle}
+                options={FRAME_STYLES.map((f) => ({ value: f, label: f }))}
+              />
+            </div>
             <label className="apx-field tcg-unit-field">
               <span>Unit</span>
               <input value={unitQuery} onChange={(e) => setUnitQuery(e.target.value)} placeholder="Search roster" />

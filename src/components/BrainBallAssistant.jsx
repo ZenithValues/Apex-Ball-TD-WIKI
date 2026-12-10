@@ -5,6 +5,7 @@ import { BASE_UNITS } from '../data/units';
 import { playSfx } from '../utils/sfx';
 import KineticText from './KineticText';
 import './BrainBallAssistant.css';
+import CoolIcon from './CoolIcon';
 
 // ============================================================================
 // APEX ASSISTANT (Brain Ball), ALWAYS ONLINE (2026-12-07).
@@ -47,7 +48,9 @@ export default function BrainBallAssistant() {
     }
   });
   const [input, setInput] = useState('');
-  const [pulse, setPulse] = useState(true);
+  // No autonomous pulse any more: a control that animates itself forever is
+  // an attention tax. One pulse only when the tab regains focus after 60s.
+  const [pulse, setPulse] = useState(false);
   const nav = useNavigate();
   const location = useLocation();
   const listRef = useRef(null);
@@ -58,10 +61,21 @@ export default function BrainBallAssistant() {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, open]);
 
-  // Never shuts down: gentle idle pulse so it's discoverable; stops after first open.
+  // Discoverability comes from the labelled launcher, not a looping animation.
+  // One pulse when the visitor returns to the tab after being away a while.
+  useEffect(() => {
+    let hiddenAt = 0;
+    function onVisibility() {
+      if (document.hidden) { hiddenAt = Date.now(); return; }
+      if (hiddenAt && Date.now() - hiddenAt > 60000) setPulse(true);
+    }
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
   useEffect(() => {
     if (!pulse) return undefined;
-    const t = setTimeout(() => setPulse(false), 25000);
+    const t = setTimeout(() => setPulse(false), 6000);
     return () => clearTimeout(t);
   }, [pulse]);
 
@@ -107,7 +121,7 @@ export default function BrainBallAssistant() {
       {open && (
         <div className="bba-panel" role="dialog" aria-label="Brain Ball assistant">
           <header className="bba-head">
-            <div className="bba-avatar" aria-hidden="true">🧠</div>
+            <div className="bba-avatar" aria-hidden="true"><CoolIcon name="bulb" size={20} /></div>
             <div>
               <strong>Brain Ball</strong>
               <span className="bba-status">always online</span>

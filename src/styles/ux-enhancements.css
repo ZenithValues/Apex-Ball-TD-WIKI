@@ -411,4 +411,4 @@ textarea,
 }
 .admin-restore-btn:hover:not(:disabled) { background: rgba(255, 196, 107, .16); }
 .admin-restore-btn:disabled { opacity: .55; cursor: wait; }
-.admin-restore-note { font-size: 10px; color: #ffc46b; }
+.admin-restore-note { font-size: max(11px, 0.72rem); color: #ffc46b; }

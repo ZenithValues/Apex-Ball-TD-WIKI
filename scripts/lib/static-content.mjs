@@ -207,7 +207,7 @@ export function buildStaticBody(route, ctx) {
 
   const nav = `<nav aria-label="Site sections"><h2>Site sections</h2><ul>${NAV.map(([p, label]) => `<li>${link(p, e(label))}</li>`).join('')}</ul></nav>`;
   const note = `<p class="apex-static-note">This is the text version of the page. The interactive WIKI, live values and tools load with JavaScript. Apex WIKI &amp; Values is free, unofficial, and has no accounts. Operator: ${e(OP.name)}, ${link('/contact', 'Contact')} · ${link('/privacy', 'Privacy policy')}.</p>`;
-  return `<main class="apex-static" id="apex-static-content">\n      ${core}\n      ${nav}\n      ${note}\n    </main>`;
+  return `<main class="apex-static" id="main-content" data-static="1">\n      ${core}\n      ${nav}\n      ${note}\n    </main>`;
 }
 
 export function staticNavLinkList() { return NAV.map(([p]) => p); }

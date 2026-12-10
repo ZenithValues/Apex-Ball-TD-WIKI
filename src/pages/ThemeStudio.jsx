@@ -17,6 +17,7 @@ import {
   SHADOW_DEPTHS,
   THEME_PRESETS,
 } from '../config/theme';
+import { hsvToHex, contrastBadge } from '../utils/themeColor';
 import PageShell from '../components/PageShell';
 import KineticText from '../components/KineticText';
 import DepthScene from '../components/DepthScene';
@@ -102,32 +103,6 @@ const PREVIEW_TABS = [
   { id: 'calculator', label: 'Calculator' },
   { id: 'contrast', label: 'Contrast' },
 ];
-
-function hsvToHex(h, s, v) {
-  let r; let g; let b;
-  const i = Math.floor(h * 6);
-  const f = h * 6 - i;
-  const p = v * (1 - s);
-  const q = v * (1 - f * s);
-  const t = v * (1 - (1 - f) * s);
-  switch (i % 6) {
-    case 0: r = v; g = t; b = p; break;
-    case 1: r = q; g = v; b = p; break;
-    case 2: r = p; g = v; b = t; break;
-    case 3: r = p; g = q; b = v; break;
-    case 4: r = t; g = p; b = v; break;
-    default: r = v; g = p; b = q; break;
-  }
-  const toHex = (n) => Math.round(n * 255).toString(16).padStart(2, '0');
-  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
-}
-
-function contrastBadge(ratio) {
-  if (ratio >= 7) return { grade: 'AAA', cls: 'good' };
-  if (ratio >= 4.5) return { grade: 'AA', cls: 'ok' };
-  if (ratio >= 3) return { grade: 'AA Large', cls: 'warn' };
-  return { grade: 'Low', cls: 'bad' };
-}
 
 export default function ThemeStudio() {
   const [searchParams] = useSearchParams();
@@ -593,7 +568,11 @@ export default function ThemeStudio() {
         <DepthScene className="ts-hero-depth" />
         <div className="ts-hero-copy">
           <p className="ts-kicker">APPEARANCE LAB, STUDIO PRO</p>
-          <h1 className="ts-hero-title"><KineticText text={'Theme\neditor.'} /></h1>
+          {/* data-page-title drives document.title (App.jsx) so the split-line
+              kinetic heading cannot produce "Themeeditor." in the tab. */}
+          <h1 className="ts-hero-title" data-page-title="Theme Studio">
+            <KineticText text={'Theme\neditor.'} />
+          </h1>
           <p className="ts-sub">
             Sculpt colors, top bar style, glass materials, backdrop patterns, cursor aura,
             motion physics, and personal vault themes, all live sitewide.
@@ -1425,7 +1404,7 @@ export default function ThemeStudio() {
               </div>
               <div className="theme-import-box">
                 <textarea
-                  placeholder="Paste exported Base64 or JSON theme string here to import..."
+                  placeholder="Paste exported Base64 or JSON theme string here to import…"
                   value={importText}
                   onChange={(e) => setImportText(e.target.value)}
                 />

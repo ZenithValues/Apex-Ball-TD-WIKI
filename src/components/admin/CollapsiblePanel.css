@@ -34,7 +34,7 @@
 .admin-collapse-text small { font-size: 0.7rem; font-weight: 600; color: var(--text-faint, #8b90a0); }
 
 .admin-collapse-badge {
-  font-size: 0.64rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   padding: 2px 7px;
   border-radius: 999px;

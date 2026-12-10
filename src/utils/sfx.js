@@ -10,13 +10,16 @@ export const SFX_PREF_KEY = 'apex-sfx-v1';
 let ctx = null;
 let enabled = null;
 
+// Opt-in, never opt-out. WebAudio noise on first load is hostile: nobody
+// came to a reference wiki for sound. Sound plays only after the visitor
+// switches it on (footer toggle or the Shop toggle) and the choice persists.
+
 function isEnabled() {
   if (enabled !== null) return enabled;
   try {
-    const raw = localStorage.getItem(SFX_PREF_KEY);
-    enabled = raw === null ? true : raw === '1';
+    enabled = localStorage.getItem(SFX_PREF_KEY) === '1';
   } catch {
-    enabled = true;
+    enabled = false;
   }
   return enabled;
 }

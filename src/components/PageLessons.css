@@ -1,6 +1,6 @@
 /* First Time Tutorial V2, per-page speech balloon */
 .pl-root {
-  position: fixed; left: 18px; bottom: 24px; z-index: 930;
+  position: fixed; left: 18px; bottom: 24px; z-index: var(--z-coach, 420);
   display: flex; align-items: flex-end; gap: 10px; max-width: min(460px, 92vw);
 }
 .pl-avatar {
@@ -23,7 +23,7 @@
   transform: rotate(45deg);
 }
 .pl-kicker {
-  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  font-size: max(11px, 0.72rem); letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--them-color-theme, #fb7185); font-weight: 700; margin-bottom: 5px;
 }
 .pl-actions { display: flex; gap: 8px; margin-top: 11px; flex-wrap: wrap; }

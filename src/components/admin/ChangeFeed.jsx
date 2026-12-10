@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { fetchChangeLog } from '../../utils/apexClient';
+import { formatSiteDate } from '../../utils/formatNumber';
 
 // CHANGE FEED, the shared live database history: every publish, delete,
 // announcement and maintenance switch recorded by the worker, with who did
@@ -98,7 +99,7 @@ export default function ChangeFeed() {
         <div className="change-feed-list" style={{ maxHeight: '380px', overflowY: 'auto' }}>
           {visible.slice(0, 60).map((e) => (
             <div key={e.id || `${e.at}-${e.detail}`} className="change-feed-row" style={{ display: 'flex', gap: '10px', alignItems: 'baseline', padding: '7px 4px', borderBottom: '1px solid rgba(255,255,255,0.06)', fontSize: '13px' }}>
-              <span title={e.at ? new Date(e.at).toLocaleString() : ''} style={{ whiteSpace: 'nowrap', color: 'rgba(255,255,255,0.45)', minWidth: '72px' }}>{timeAgo(e.at)}</span>
+              <span title={formatSiteDate(e.at)} style={{ whiteSpace: 'nowrap', color: 'rgba(255,255,255,0.45)', minWidth: '72px' }}>{timeAgo(e.at)}</span>
               <span>{KIND_ICONS[e.kind] || '•'}</span>
               <span style={{ flex: 1 }}>
                 {e.detail || `${e.kind || 'change'}${e.section ? ` · ${e.section}` : ''}${e.slug ? ` · ${e.slug}` : ''}`}

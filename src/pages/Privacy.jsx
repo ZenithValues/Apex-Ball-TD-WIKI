@@ -18,7 +18,7 @@ export default function Privacy() {
   }
 
   return (
-    <main className="legal-page">
+    <main id="main-content" className="legal-page">
       <header className="legal-header">
         <p className="legal-kicker">APEX WIKI &amp; VALUES</p>
         <KineticText as="h1" text="Privacy policy" />

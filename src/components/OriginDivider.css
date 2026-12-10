@@ -57,7 +57,7 @@
 }
 
 .origin-divider-count {
-  font-size: 0.62rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.06em;
   padding: 1px 6px;
@@ -67,5 +67,5 @@
 }
 
 @media (max-width: 560px) {
-  .origin-divider-label { letter-spacing: 0.1em; font-size: 0.64rem; padding: 4px 9px; }
+  .origin-divider-label { letter-spacing: 0.1em; font-size: max(11px, 0.72rem); padding: 4px 9px; }
 }

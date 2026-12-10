@@ -1,5 +1,5 @@
 /* Ballinionaire's Show, site panel system look */
-.ballq-page { max-width: var(--container-wide, 1720px); margin: 0 auto; padding: 28px 22px 64px; }
+/* Page frame comes from .mg-page in Minigames.css, do not re-declare. */
 
 .ballq-stage-row {
   display: flex;

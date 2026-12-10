@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BASE_UNITS } from '../../data/units';
 import { generateDailyQuestions } from '../../utils/ballinionaire';
-import { dailySeed, scoreStamp, claimAttempt, makeRng } from '../../utils/minigameAntiCheat';
+import { scoreStamp, claimAttempt } from '../../utils/minigameAntiCheat';
 import { awardTips } from '../../utils/tips';
 import { playSfx } from '../../utils/sfx';
+import useDailyClock from '../../hooks/useDailyClock';
 import PageIntro from '../../components/PageIntro';
 import '../../styles/site-panels.css';
 import './Ballinionaire.css';
@@ -13,19 +14,31 @@ import './Ballinionaire.css';
 // units' stats at specific upgrade levels. 4 very believable choices. One
 // daily run; tips are awarded (never endless, this is a fixed 10-question set).
 
-const TODAY = new Date().toISOString().slice(0, 10);
+const ROUNDS = 10;
 
 export default function Ballinionaire() {
-  const questions = useMemo(() => generateDailyQuestions(BASE_UNITS, TODAY, 10), []);
+  // Day key comes from the shared EST-aware clock (server-verified when the
+  // worker answers), NOT from the device's UTC date. See hooks/useDailyClock.
+  const { dayKey: TODAY } = useDailyClock();
+  const questions = useMemo(
+    () => (TODAY ? generateDailyQuestions(BASE_UNITS, TODAY, ROUNDS) : []),
+    [TODAY]
+  );
   const [qIndex, setQIndex] = useState(0);
   const [picked, setPicked] = useState(null);
   const [score, setScore] = useState(0);
   const [done, setDone] = useState(false);
   const [log, setLog] = useState([]);
   const answerStart = useRef(Date.now());
-  const [finished, setFinished] = useState(() => {
-    try { return typeof localStorage !== 'undefined' && localStorage.getItem(`apex-ballq-${TODAY}`) === 'done'; } catch { return false; }
-  });
+  const [finished, setFinished] = useState(false);
+
+  // Re-check "already played today" whenever the day key resolves or rolls over.
+  useEffect(() => {
+    if (!TODAY) return;
+    try {
+      setFinished(localStorage.getItem(`apex-ballq-${TODAY}`) === 'done');
+    } catch { /* ignore */ }
+  }, [TODAY]);
 
   useEffect(() => { answerStart.current = Date.now(); }, [qIndex]);
 
@@ -64,8 +77,28 @@ export default function Ballinionaire() {
 
   const q = questions[qIndex];
 
+  // The day key now resolves asynchronously (server-verified clock), so the
+  // question set can be empty for a frame or two. Never render an undefined
+  // question — that was a crash waiting to happen.
+  if (!TODAY || !questions.length || !q) {
+    return (
+      <main id="main-content" className="mg-page ballq-page">
+        <PageIntro
+          eyebrow="Daily game show"
+          title="Ballinionaire's Show"
+          actions={<Link className="hero-btn secondary" to="/minigames">All minigames</Link>}
+        >
+          Rich Ball asks 10 daily questions about real unit stats at exact upgrade levels. Pick the believable truth.
+        </PageIntro>
+        <section className="apx-panel" style={{ padding: '28px', textAlign: 'center' }}>
+          <p style={{ margin: 0 }}>Loading today&rsquo;s show…</p>
+        </section>
+      </main>
+    );
+  }
+
   return (
-    <main className="page-shell ballq-page">
+    <main id="main-content" className="mg-page ballq-page">
       <PageIntro
         eyebrow="Daily game show"
         title="Ballinionaire's Show"

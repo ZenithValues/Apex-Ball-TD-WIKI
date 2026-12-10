@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import BlameLog from './BlameLog';
 import { AdminMessage, DeletedUnitsPanel } from './AdminParts';
 import MarketAnalytics from '../MarketAnalytics';
+import { formatSiteDate } from '../../utils/formatNumber';
 
 function LocalDraftLog({ entries }) {
   const recent = useMemo(() => [...(Array.isArray(entries) ? entries : [])]
@@ -18,7 +19,7 @@ function LocalDraftLog({ entries }) {
             const validTime = Number.isFinite(time.getTime());
             return <div className="activity-local-row" key={entry.id ?? i}>
               <div><strong>{entry.detail || 'Local action'}</strong><span>{entry.slug || 'Unit not recorded'} · {entry.kind || 'Section not recorded'}</span></div>
-              <time dateTime={validTime ? entry.changed_at : undefined}>{validTime ? time.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : 'Time not recorded'}</time>
+              <time dateTime={validTime ? entry.changed_at : undefined}>{validTime ? formatSiteDate(time) : 'Time not recorded'}</time>
             </div>;
           })}
         </div>

@@ -41,7 +41,7 @@ export default function InviteClaim() {
   }
 
   return (
-    <main className="invite-page">
+    <main id="main-content" className="invite-page">
       <div className="invite-card">
         <div className="invite-badge">APEX TEAM ACCESS</div>
 

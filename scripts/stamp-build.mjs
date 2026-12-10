@@ -35,6 +35,9 @@ function walk(dir, out = []) {
       if (entry === 'social') continue; // 85 MB of generated PNGs, not identity
       walk(full, out);
     } else if (/\.(jsx?|mjs|css|json|html|md|txt|svg|webmanifest)$/.test(entry)) {
+      // Generated identity files must not feed the hash that generates them,
+      // otherwise every run produces a new id and the build is never stable.
+      if (entry === 'buildStamp.js' || entry === 'BUILD_ID.txt' || entry === 'build.json') continue;
       out.push(full);
     }
   }
@@ -91,11 +94,16 @@ writeFileSync(join(root, 'public', 'build.json'), `${JSON.stringify({
 writeFileSync(join(root, 'public', 'BUILD_ID.txt'), `${id}\n`);
 
 // ---- public/sw.js cache rotation -----------------------------------------
+// Only touch sw.js when the cache name would actually change. Writing it every
+// build made `npm run build` dirty the tree for comment-only edits and buried
+// real diffs in noise.
 const swPath = join(root, 'public', 'sw.js');
-let sw = readFileSync(swPath, 'utf8');
+const sw = readFileSync(swPath, 'utf8');
 const cacheBefore = sw.match(/const CACHE_NAME = '([^']+)';/)?.[1] || null;
-sw = sw.replace(/const CACHE_NAME = '[^']+';/, `const CACHE_NAME = 'apex-values-offline-${shortHash}';`);
-writeFileSync(swPath, sw);
+const cacheNext = `apex-values-offline-${shortHash}`;
+const swNext = sw.replace(/const CACHE_NAME = '[^']+';/, `const CACHE_NAME = '${cacheNext}';`);
+if (swNext !== sw) writeFileSync(swPath, swNext);
 
 console.log(`[stamp] build ${id} (${files.length} source files hashed)` +
-  (cacheBefore ? ` · offline cache ${cacheBefore} → apex-values-offline-${shortHash}` : ''));
+  (cacheBefore === cacheNext ? ` · offline cache unchanged (${cacheNext})`
+    : cacheBefore ? ` · offline cache ${cacheBefore} → ${cacheNext}` : ''));

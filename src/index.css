@@ -353,6 +353,50 @@ textarea:focus-visible,
   outline-offset: 2px;
 }
 
+/* Skip link: first tab stop on every page. Off-canvas until focused, then it
+   sits over the header instead of pushing layout. */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translate(-50%, -200%);
+  z-index: var(--z-tooltip, 1200);
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--text, #fff);
+  color: var(--accent-inverse, #000);
+  font-weight: 800;
+  font-size: var(--fs-mini);
+  text-decoration: none;
+  transition: transform 160ms var(--ease-out, ease-out);
+}
+.skip-link:focus-visible,
+.skip-link:focus {
+  transform: translate(-50%, 0);
+  outline: 2px solid var(--accent, #4d9dff);
+  outline-offset: 3px;
+}
+
+/* Every interactive control in the fixed chrome owns at least a 44px hit
+   area even when its glyph is 17-18px. */
+.global-bug-report-button,
+.back-to-top,
+.mbn-link,
+.mg-chip,
+.dd-button,
+.apx-pill {
+  min-height: var(--tap-target, 44px);
+}
+.mbn-link { min-width: var(--tap-target, 44px); }
+
+/* Legibility floor (P2). A sweep found 429 declarations between 8.3px and
+   11.9px, including 11px uppercase labels and 8.96px micro-type. Below 11px
+   is not a style choice on a data-heavy reference site, it is a bug. */
+:where(.site-footer, .nav-dropdown-sub, .uv-updated, .mg-time-note,
+  .apx-kicker, .dd-group-label, .badge) {
+  font-size: max(11px, 0.72rem);
+}
+
 @media (hover: none) {
   .card:hover,
   .unit-card:hover {
@@ -639,7 +683,7 @@ html[data-anim-speed="none"] .card-shiny-fx::before { opacity: 0; }
 
 .unit-card-rarity {
   font-family: var(--font);
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -788,7 +832,7 @@ html[data-anim-speed="none"] .card-shiny-fx::before { opacity: 0; }
   align-items: center;
   gap: 6px;
   color: var(--tip-accent);
-  font-size: 0.66rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 0.09em;
@@ -947,7 +991,7 @@ html[data-anim-speed="none"] .term-tip-pop-fixed { animation: none; }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 0.62rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1045,14 +1089,14 @@ html[data-anim-speed="none"] .term-tip-pop-fixed { animation: none; }
 }
 
 .usp-suggest-rarity {
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   color: var(--text-dim);
   margin-left: auto;
   white-space: nowrap;
 }
 
 .usp-suggest-typo {
-  font-size: 0.62rem;
+  font-size: max(11px, 0.72rem);
   color: #fbbf24;
   border: 1px solid rgba(251, 191, 36, 0.4);
   border-radius: 999px;
@@ -1343,9 +1387,9 @@ html[data-surface-style="glass"][data-glass-zero="true"] .rarity-list-header {
   backdrop-filter: none !important;
 }
 /* Keep open dropdowns above sibling glass/backdrop-filtered layers */
-.dd-root.is-open { position: relative; z-index: var(--z-dropdown, 60); }
-.theme-section-card:has(.dd-root.is-open),
-.calc-side:has(.dd-root.is-open) { position: relative; z-index: 40; overflow: visible; }
+.dd-root.open { position: relative; z-index: var(--z-dropdown, 60); }
+.theme-section-card:has(.dd-root.open),
+.calc-side:has(.dd-root.open) { position: relative; z-index: 40; overflow: visible; }
 .cool-icon { display: inline-block; flex: 0 0 auto; vertical-align: middle; }
 @keyframes apex-content-reveal { from { opacity: .82; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
 /* No forwards fill: hover, focus and active transforms work normally afterwards. */

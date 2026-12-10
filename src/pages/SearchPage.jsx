@@ -10,7 +10,7 @@ import '../styles/site-panels.css';
 export default function SearchPage() {
   return (
     <PageShell>
-      <main className="page-shell" style={{ maxWidth: 920, margin: '0 auto', padding: '28px 16px 80px' }}>
+      <div className="search-page-main">
         <PageIntro
           eyebrow="Unified search"
           title="Search everything"
@@ -19,7 +19,7 @@ export default function SearchPage() {
           Units, values, tools and editors in one fuzzy engine with a typo corpus. Misspellings welcome.
         </PageIntro>
         <SearchMenuV2 embedded />
-      </main>
+      </div>
     </PageShell>
   );
 }

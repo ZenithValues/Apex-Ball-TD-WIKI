@@ -37,7 +37,7 @@
 
 .analytics-stat-label {
   display: block;
-  font-size: 0.65rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   color: var(--text-faint);
   text-transform: uppercase;

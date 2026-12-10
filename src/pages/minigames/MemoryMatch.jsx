@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BASE_UNITS } from '../../data/units';
 import { dailySeed, seededSample, seededShuffle, scoreStamp, claimAttempt } from '../../utils/minigameAntiCheat';
 import { awardTips } from '../../utils/tips';
 import { playSfx } from '../../utils/sfx';
 import UnitIcon from '../../components/UnitIcon';
+import useDailyClock from '../../hooks/useDailyClock';
 import PageIntro from '../../components/PageIntro';
 import '../../styles/site-panels.css';
 import './MemoryMatch.css';
@@ -13,11 +14,14 @@ import './MemoryMatch.css';
 // One daily run; tips awarded (never endless). Anti-cheat: deterministic daily
 // seed + attempt claim + timing-checked score stamp.
 
-const TODAY = new Date().toISOString().slice(0, 10);
 const PAIRS = 16;
 
 export default function MemoryMatch() {
+  // Day key comes from the shared EST-aware clock (server-verified when the
+  // worker answers), NOT from the device's UTC date. See hooks/useDailyClock.
+  const { dayKey: TODAY } = useDailyClock();
   const deck = useMemo(() => {
+    if (!TODAY) return [];
     const pool = BASE_UNITS.filter((u) => u.slug && u.name);
     const picked = seededSample(pool, PAIRS, dailySeed('memory-match', TODAY));
     const cards = picked.flatMap((u, idx) => ([
@@ -25,15 +29,21 @@ export default function MemoryMatch() {
       { key: `${u.slug}-b`, pair: idx, unit: u },
     ]));
     return seededShuffle(cards, dailySeed('memory-match-shuffle', TODAY));
-  }, []);
+  }, [TODAY]);
 
   const [flipped, setFlipped] = useState([]); // indices
   const [matched, setMatched] = useState([]); // pair ids
   const [moves, setMoves] = useState(0);
   const [lock, setLock] = useState(false);
-  const [finished, setFinished] = useState(() => {
-    try { return typeof localStorage !== 'undefined' && localStorage.getItem(`apex-memory-${TODAY}`) === 'done'; } catch { return false; }
-  });
+  const [finished, setFinished] = useState(false);
+
+  // Re-check "already played today" whenever the day key resolves or rolls over.
+  useEffect(() => {
+    if (!TODAY) return;
+    try {
+      setFinished(localStorage.getItem(`apex-memory-${TODAY}`) === 'done');
+    } catch { /* ignore */ }
+  }, [TODAY]);
   const startTime = useMemo(() => Date.now(), []);
 
   function flip(i) {
@@ -75,7 +85,7 @@ export default function MemoryMatch() {
   }
 
   return (
-    <main className="page-shell mm-page">
+    <main id="main-content" className="mg-page mm-page">
       <PageIntro
         eyebrow="Memory arcade"
         title="Memory Match"
@@ -88,7 +98,7 @@ export default function MemoryMatch() {
         <div className="apx-panel-head">
           <div>
             <div className="apx-kicker">Daily board</div>
-            <div className="apx-title"><span className="apx-dot" />Memory match · {TODAY}</div>
+            <div className="apx-title"><span className="apx-dot" />Memory match · {TODAY || "today"}</div>
           </div>
           <div className="mm-stats">
             <div className="apx-cell"><span className="apx-cell-label">Moves</span><span className="apx-cell-value">{moves}</span></div>

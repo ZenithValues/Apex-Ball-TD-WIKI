@@ -5,7 +5,9 @@ import {
   fetchDiscordBotState,
   saveDiscordBotConfig,
 } from '../../utils/apexClient';
+import Dropdown from '../Dropdown';
 import './DiscordBotStudio.css';
+import { formatSiteDate } from '../../utils/formatNumber';
 
 const SNOWFLAKE_RE = /^\d{17,22}$/;
 
@@ -119,14 +121,21 @@ function ChannelPicker({ label, value, onChange, channels = [], placeholder = 'D
     <div className="bot-field">
       <label>{label}</label>
       {channels.length > 0 && (
-        <select value={channels.some((c) => c.id === value) ? value : ''} onChange={(e) => onChange(e.target.value)}>
-          <option value="">,  Select synced channel or paste ID below , </option>
-          {channels.map((ch) => (
-            <option key={ch.id} value={ch.id}>
-              #{ch.name}{ch.parentName ? ` (${ch.parentName})` : ''}
-            </option>
-          ))}
-        </select>
+        <Dropdown
+          ariaLabel="Synced channel"
+          value={channels.some((c) => c.id === value) ? value : ''}
+          onChange={(v) => onChange(v)}
+          placeholder="Select synced channel or paste ID below"
+          searchable
+          searchPlaceholder="Search channels…"
+          options={[
+            { value: '', label: '— none —' },
+            ...channels.map((ch) => ({
+              value: ch.id,
+              label: `#${ch.name}${ch.parentName ? ` (${ch.parentName})` : ''}`,
+            })),
+          ]}
+        />
       )}
       <input
         type="text"
@@ -156,22 +165,20 @@ function SnowflakeChipsField({ label, ids = [], onChange, items = [], itemPrefix
       <span>{label}</span>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {items.length > 0 && (
-          <select
-            value={picked}
-            onChange={(e) => {
-              const val = e.target.value;
-              setPicked(val);
-              if (val) addId(val);
-            }}
-            style={{ flex: '1 1 200px' }}
-          >
-            <option value="">+ Add from synced server list…</option>
-            {items.filter((i) => !ids.includes(i.id)).map((item) => (
-              <option key={item.id} value={item.id}>
-                {itemPrefix}{item.name}
-              </option>
-            ))}
-          </select>
+          <div style={{ flex: '1 1 200px' }}>
+            <Dropdown
+              ariaLabel="Add from synced server list"
+              value={picked}
+              onChange={(val) => { setPicked(val); if (val) addId(val); }}
+              placeholder="+ Add from synced server list…"
+              searchable
+              searchPlaceholder="Search server items…"
+              options={[
+                { value: '', label: '— none —' },
+                ...items.map((it) => ({ value: it.id, label: it.name || it.id })),
+              ]}
+            />
+          </div>
         )}
         <input
           type="text"
@@ -310,7 +317,7 @@ export default function DiscordBotStudio({ onStatus }) {
           <small className="admin-muted">
             {botState.state?.botTag ? `Connected as ${botState.state.botTag} · ` : ''}
             {updatedMeta.updatedAt
-              ? `Last config save: ${new Date(updatedMeta.updatedAt).toLocaleString()}${updatedMeta.updatedByName ? ` by ${updatedMeta.updatedByName}` : ''}`
+              ? `Last config save: ${formatSiteDate(updatedMeta.updatedAt)}${updatedMeta.updatedByName ? ` by ${updatedMeta.updatedByName}` : ''}`
               : 'No saved config override yet, using safe defaults'}
           </small>
         </div>
@@ -435,12 +442,17 @@ export default function DiscordBotStudio({ onStatus }) {
             />
             <div className="bot-field">
               <label>Enforcement Mode</label>
-              <select value={form.honeypot.mode} onChange={(e) => updateSection('honeypot', { mode: e.target.value })}>
-                <option value="kick_dm">Delete + Send Security DM → Kick Account (Recommended Default)</option>
-                <option value="timeout_dm">Delete + Send Security DM → 1-Hour Timeout</option>
-                <option value="ban_dm">Delete + Send Security DM → Soft/Hard Ban</option>
-                <option value="log_only">Log Only (no kick/ban/timeout; deletion follows the checkbox)</option>
-              </select>
+              <Dropdown
+                ariaLabel="Enforcement mode"
+                value={form.honeypot.mode}
+                onChange={(v) => updateSection('honeypot', { mode: v })}
+                options={[
+                  { value: 'kick_dm', label: 'Delete + Security DM → Kick account' },
+                  { value: 'timeout_dm', label: 'Delete + Security DM → 1-hour timeout' },
+                  { value: 'ban_dm', label: 'Delete + Security DM → Soft/hard ban' },
+                  { value: 'log_only', label: 'Log only (no kick/ban/timeout)' },
+                ]}
+              />
             </div>
           </div>
 
@@ -793,18 +805,20 @@ export default function DiscordBotStudio({ onStatus }) {
                 </div>
                 <div className="bot-field">
                   <label>Match Mode</label>
-                  <select
+                  <Dropdown
+                    ariaLabel="Match mode"
                     value={rule.matchMode || 'any'}
-                    onChange={(e) => {
+                    onChange={(v) => {
                       const next = [...form.autoAnswer.faqRules];
-                      next[idx] = { ...rule, matchMode: e.target.value };
+                      next[idx] = { ...rule, matchMode: v };
                       updateSection('autoAnswer', { faqRules: next });
                     }}
-                  >
-                    <option value="any">Match ANY keyword</option>
-                    <option value="all">Match ALL keywords</option>
-                    <option value="exact">Exact message match</option>
-                  </select>
+                    options={[
+                      { value: 'any', label: 'Match ANY keyword' },
+                      { value: 'all', label: 'Match ALL keywords' },
+                      { value: 'exact', label: 'Exact message match' },
+                    ]}
+                  />
                 </div>
                 <div className="bot-field">
                   <label>Trigger Keywords (comma-separated)</label>
@@ -1170,7 +1184,7 @@ export default function DiscordBotStudio({ onStatus }) {
                     {typeof entry.dmSent === 'boolean' && (
                       <span>· {entry.dmSent ? 'DM sent' : 'DM closed'}</span>
                     )}
-                    <span>· {entry.at ? new Date(entry.at).toLocaleString() : ''}</span>
+                    <span>· {formatSiteDate(entry.at)}</span>
                   </div>
                   {entry.detail && <div>{entry.detail}</div>}
                 </div>

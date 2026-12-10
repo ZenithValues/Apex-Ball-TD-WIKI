@@ -6,7 +6,7 @@ import KineticText from '../components/KineticText';
 
 export default function Cookies() {
   return (
-    <main className="legal-page">
+    <main id="main-content" className="legal-page">
       <header className="legal-header">
         <p className="legal-kicker">APEX WIKI &amp; VALUES</p>
         <KineticText as="h1" text="Cookie & storage notice" />
@@ -27,7 +27,7 @@ export default function Cookies() {
 
       <section className="legal-section">
         <h2>3. Optional storage (consent required)</h2>
-        <p>Optional on-device visit and search statistics are <strong>off by default</strong> and are only written after you opt in. Nothing optional is written to your device before a choice is made.</p>
+        <p>Optional on-device visit and search statistics are <strong>off by default</strong> and are only written after you opt in with “Accept optional statistics”. Nothing optional is written to your device before a choice is made.</p>
         <div className="legal-actions"><button type="button" onClick={openPrivacyChoices}>Change privacy choices</button></div>
       </section>
 

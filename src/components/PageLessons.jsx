@@ -120,6 +120,12 @@ export default function PageLessons() {
 
   useEffect(() => {
     if (disabled || !lessons) { setVisible(false); return; }
+    // Precedence: the first-run spotlight guide owns the screen. Page lessons only
+    // auto-open once that guide has been seen, so two coach-marks never stack.
+    if (typeof localStorage !== 'undefined' && localStorage.getItem('apex-tutorial-seen-v3') !== '1') {
+      setVisible(false);
+      return;
+    }
     const key = location.pathname;
     if (learned.has(key) || shownFor.current === key) return;
     shownFor.current = key;

@@ -148,7 +148,7 @@
   border: 1px solid rgba(251, 191, 36, 0.4);
   background: rgba(251, 191, 36, 0.12);
   color: #fde68a;
-  font-size: 0.66rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -169,7 +169,7 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.025);
   color: var(--text-faint);
-  font-size: 0.66rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 700;
 }
 
@@ -281,7 +281,7 @@
   background: #fbbf24;
   color: #000;
   border-radius: 50%;
-  font-size: 0.6rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   display: flex;
   align-items: center;
@@ -304,7 +304,7 @@
 }
 
 .ach-pct-pill {
-  font-size: 0.64rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: var(--text-dim);
@@ -360,7 +360,7 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: 0.58rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: var(--text);
@@ -369,7 +369,7 @@
 }
 
 .ach-unlocked-date {
-  font-size: 0.64rem;
+  font-size: max(11px, 0.72rem);
   color: #fbbf24;
   font-weight: 700;
   margin-top: 2px;

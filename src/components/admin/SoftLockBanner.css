@@ -12,14 +12,14 @@
 .softlock-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
 .softlock-actions button {
   cursor: pointer; padding: 7px 11px; border-radius: var(--radius-xs, 8px); font-family: inherit;
-  font-size: 10.5px; font-weight: 900; color: #241a02; background: #fbbf24; border: 1px solid #fbbf24;
+  font-size: max(11px, 0.72rem); font-weight: 900; color: #241a02; background: #fbbf24; border: 1px solid #fbbf24;
 }
 .softlock-actions button.ghost { color: #cfc9b9; background: transparent; border-color: rgba(255,255,255,.18); }
 /* Drafts pill + panel, was previously unstyled. */
 .admin-drafts-wrap { position: relative; }
 .admin-drafts-pill {
   cursor: pointer; padding: 7px 12px; border-radius: 999px; font-family: inherit;
-  font-size: 10.5px; font-weight: 900; color: #7dd3fc;
+  font-size: max(11px, 0.72rem); font-weight: 900; color: #7dd3fc;
   background: rgba(125, 211, 252, .1); border: 1px solid rgba(125, 211, 252, .4);
 }
 .admin-drafts-pill:hover { background: rgba(125, 211, 252, .2); }
@@ -33,6 +33,6 @@
 .admin-drafts-list { display: grid; gap: 6px; max-height: 280px; overflow-y: auto; }
 .admin-drafts-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: var(--radius-sm, 9px); background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); font-size: 11px; }
 .admin-drafts-row strong { font-weight: 800; }
-.admin-drafts-row small { display: block; color: #8f8f9e; font-size: 9.5px; margin-top: 2px; }
+.admin-drafts-row small { display: block; color: #8f8f9e; font-size: max(11px, 0.72rem); margin-top: 2px; }
 .admin-drafts-row-actions { display: inline-flex; gap: 4px; }
-.admin-drafts-row-actions button { cursor: pointer; padding: 4px 8px; border-radius: var(--radius-xs, 7px); font-family: inherit; font-size: 10px; color: #fff; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.15); }
+.admin-drafts-row-actions button { cursor: pointer; padding: 4px 8px; border-radius: var(--radius-xs, 7px); font-family: inherit; font-size: max(11px, 0.72rem); color: #fff; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.15); }

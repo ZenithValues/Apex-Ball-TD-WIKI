@@ -256,7 +256,7 @@ html[data-reward='retro'][data-retro-font='on'] .nav-item,
 html[data-reward='retro'][data-retro-font='on'] button,
 html[data-reward='retro'][data-retro-font='on'] input,
 html[data-reward='retro'][data-retro-font='on'] select {
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
 }
 html[data-reward='retro'][data-retro-font='on'] .unit-card-stat-label,
 html[data-reward='retro'][data-retro-font='on'] .uv-stat-label,
@@ -264,7 +264,7 @@ html[data-reward='retro'][data-retro-font='on'] .home-card-desc,
 html[data-reward='retro'][data-retro-font='on'] .home-card-note,
 html[data-reward='retro'][data-retro-font='on'] .ach-desc,
 html[data-reward='retro'][data-retro-font='on'] .mbn-label {
-  font-size: 0.6rem;
+  font-size: max(11px, 0.72rem);
 }
 
 /* --- Motion safety --------------------------------------------------------- */

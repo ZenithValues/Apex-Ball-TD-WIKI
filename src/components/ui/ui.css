@@ -145,7 +145,7 @@
 /* Standardized Typography roles */
 .ui-text-eyebrow {
   margin: 0;
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -200,12 +200,5 @@
   font-weight: 800;
 }
 
-/* Standardized Dropdown menu variants */
-.ui-dropdown-pill .dd-button {
-  border-radius: var(--radius-pill, 999px);
-}
-
-.ui-dropdown-elevated .dd-button {
-  background: var(--bg-elevated, #0d1018);
-  border-color: rgba(255, 255, 255, 0.16);
-}
+/* (removed) .ui-dropdown-pill / .ui-dropdown-elevated had zero consumers and
+   offered a second way to restyle the shared dropdown component. */

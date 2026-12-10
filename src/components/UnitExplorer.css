@@ -59,7 +59,7 @@
 
 .ue-kicker {
   font-family: var(--font-mono, monospace);
-  font-size: 0.6rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.14em;
   color: var(--text-faint, #72727e);
@@ -146,7 +146,7 @@
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: var(--text-dim, #b8b8c2);
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.08em;
 }
@@ -224,7 +224,7 @@
 
 .ue-wing-dir {
   font-family: var(--font-mono, monospace);
-  font-size: 0.62rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.12em;
   color: var(--text-faint, #72727e);
@@ -248,7 +248,7 @@
 }
 
 .ue-wing-meta small {
-  font-size: 0.64rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -351,7 +351,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--pill-glow, #ffffff) 14%, rgba(255, 255, 255, 0.04));
   border: 1px solid color-mix(in srgb, var(--pill-glow, #ffffff) 48%, rgba(255, 255, 255, 0.18));
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -369,7 +369,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 0.66rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 700;
   color: var(--text-dim, #b8b8c2);
   text-transform: uppercase;
@@ -409,7 +409,7 @@
 
 .ue-telemetry-cell small {
   font-family: var(--font-mono, monospace);
-  font-size: 0.58rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.1em;
   color: var(--text-faint, #72727e);

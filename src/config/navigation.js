@@ -5,9 +5,11 @@ import { encodeRouteParam } from '../utils/routeParams';
 export const TOP_NAV_LINKS = [
   {
     to: '/wiki',
-    label: 'WIKI',
+    label: 'Wiki',
+    // Rendered uppercase by .nav-trigger-label; the source stays sentence
+    // case so screen readers say the word (copy conventions rule 3).
     children: [
-      { to: '/wiki', label: 'WIKI Hub', desc: 'Overview & all rarity tiers', icon: 'hub' },
+      { to: '/wiki', label: 'Wiki hub', desc: 'Overview & all rarity tiers', icon: 'hub' },
       { to: '/wiki/units/search', label: 'Search Units', desc: 'Find any unit across all rarities', icon: 'search' },
       { to: '/wiki/units/Normie', label: 'Units (Normie → Secrets)', desc: 'Stats, upgrades & rarity tiers', icon: 'units' },
       { to: '/wiki/units/Omegas', label: 'Omega Units', desc: 'Endgame stat sheets & scaling', icon: 'units' },
@@ -20,7 +22,7 @@ export const TOP_NAV_LINKS = [
   },
   {
     to: '/values',
-    label: 'VALUES',
+    label: 'Values',
     matchPaths: ['/values'],
     children: [
       { to: '/values', label: 'Values Hub', desc: 'Overview & all rarity tiers', icon: 'hub' },
@@ -39,7 +41,7 @@ export const TOP_NAV_LINKS = [
   },
   {
     to: '/minigames',
-    label: 'MINIGAMES & AWARDS',
+    label: 'Minigames & awards',
     matchPaths: ['/minigames', '/achievements'],
     children: [
       { to: '/minigames', label: 'All Minigames', desc: 'Daily puzzles & Arcade hub', icon: 'minigames' },
@@ -53,7 +55,7 @@ export const TOP_NAV_LINKS = [
   },
   {
     to: '/theme-editor',
-    label: 'THEME',
+    label: 'Theme',
     children: [
       { to: '/theme-editor', label: 'Theme Studio', desc: 'Full appearance customizer', icon: 'studio' },
       { to: '/theme-editor?tab=colors', label: 'Colors & Palette', desc: 'Presets, accents & harmony', icon: 'colors' },

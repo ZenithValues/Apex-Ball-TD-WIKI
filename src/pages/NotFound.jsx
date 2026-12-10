@@ -6,7 +6,7 @@ import KineticText from '../components/KineticText';
 export default function NotFound() {
   const typedPath = typeof window !== 'undefined' ? window.location.pathname : '';
   return (
-    <main className="page-shell" style={{ textAlign: 'center', padding: 'clamp(46px, 9vw, 110px) 18px' }}>
+    <main id="main-content" className="page-shell notfound-main">
       <div style={{ fontSize: 64, lineHeight: 1, marginBottom: 10 }} aria-hidden="true">🧭</div>
       <KineticText as="h1" text="Page not found" />
       <p style={{ margin: '0 auto 22px', maxWidth: 480, color: 'var(--text-dim, rgba(255,255,255,0.6))' }}>

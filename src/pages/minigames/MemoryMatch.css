@@ -1,5 +1,5 @@
 /* Memory Match, site panel system look */
-.mm-page { max-width: var(--container-wide, 1720px); margin: 0 auto; padding: 28px 22px 64px; }
+/* Page frame comes from .mg-page in Minigames.css, do not re-declare. */
 .mm-vault { margin-top: 26px; }
 
 .mm-stats { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -54,7 +54,7 @@
 }
 .mm-name {
   max-width: 100%;
-  font-size: 0.62rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.02em;
   color: var(--text, #fff);

@@ -8,7 +8,7 @@
     linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.012));
 }
 .admin-guide-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
-.admin-guide-kicker { font-size: 10px; font-weight: 900; letter-spacing: .16em; color: var(--accent, #fff); }
+.admin-guide-kicker { font-size: max(11px, 0.72rem); font-weight: 900; letter-spacing: .16em; color: var(--accent, #fff); }
 .admin-guide h2 { margin: 4px 0 6px; font-size: 20px; font-weight: 900; letter-spacing: -.03em; }
 .admin-guide-head p { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--text-dim, #a5a5b2); }
 .admin-guide-close {

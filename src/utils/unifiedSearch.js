@@ -81,7 +81,14 @@ export function fuzzyScore(query, text) {
     }
   }
   if (best === 0 && q.length >= 4) {
-    const d = editDistance(q, t.slice(0, q.length + 2), 2);
+    // Prefix window. Unit names in Ball TD are concatenated ("krampusball",
+    // "templeball"), so a typo in the last letter of the root leaves the whole
+    // name 4 edits away and the query scores nothing. Compare the query with
+    // the SAME-LENGTH prefix of the text. One trailing extra character is
+    // forgiven ("krampus1" -> "krampus") because the name continues past the
+    // root; two are not ("krampuss" is a real typo, not a prefix).
+    const window = t.slice(0, Math.min(t.length, q.length + 1));
+    const d = editDistance(q, window, 2);
     if (d <= 2) best = 55 - d * 8;
   }
   return best;
@@ -122,33 +129,9 @@ export function buildSearchIndex({ units = [], values = [], items = [] } = {}) {
   for (const t of SEARCH_TARGETS) {
     idx.push({ id: `target:${t.to}`, title: t.label, subtitle: t.kind, to: t.to, haystack: `${t.label} ${t.keywords}` });
   }
-  for (const u of units) {
-    idx.push({
-      id: `unit:${u.slug}`,
-      title: u.name || u.slug,
-      subtitle: `WIKI · ${u.rarity || ''}`,
-      to: `/wiki/units/${encodeURIComponent(u.rarity || 'Normie')}/${u.slug}`,
-      haystack: `${u.name || ''} ${u.slug || ''} ${u.rarity || ''} wiki unit stats upgrades`,
-    });
-  }
-  for (const v of values) {
-    idx.push({
-      id: `value:${v.slug}`,
-      title: v.name || v.slug,
-      subtitle: `VALUES · ${v.rarity || ''}`,
-      to: `/values/units/${encodeURIComponent(v.rarity || 'Normie')}/${v.slug}`,
-      haystack: `${v.name || ''} ${v.slug || ''} ${v.rarity || ''} values demand scarcity trade`,
-    });
-  }
-  for (const it of items) {
-    idx.push({
-      id: `item:${it.slug}`,
-      title: it.name || it.slug,
-      subtitle: `ITEM · ${it.group || it.section || 'item'}`,
-      to: `/wiki/items/${encodeURIComponent(it.group || 'artifacts')}/${it.slug}`,
-      haystack: `${it.name || ''} ${it.slug || ''} ${it.group || ''} item artifact crate gamepass`,
-    });
-  }
+  for (const u of units) idx.push(unitToEntry(u, 'wiki'));
+  for (const v of values) idx.push(unitToEntry(v, 'values'));
+  for (const it of items) idx.push(itemToEntry(it));
   return idx;
 }
 
@@ -161,4 +144,40 @@ export function searchIndex(index, query, limit = 12) {
   }
   scored.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title));
   return scored.slice(0, limit);
+}
+
+// ---------------------------------------------------------------------------
+// Canonical entry mappers.
+//
+// ONE place that knows how a data row becomes a searchable entry. SearchMenuV2,
+// UnitSearchPanel, the values/wiki /search pages and anything added later all
+// build their index through these, so a unit cannot be labelled "WIKI" in one
+// surface and "VALUES" in another, and cannot rank differently per surface.
+// ---------------------------------------------------------------------------
+
+/** Map a unit row (wiki or values domain) to an index entry. */
+export function unitToEntry(u, domain = 'wiki') {
+  const rarity = u?.rarity || 'Normie';
+  const label = domain === 'values' ? 'VALUES' : 'WIKI';
+  return {
+    id: `${domain}:${u?.slug}`,
+    kind: domain === 'values' ? 'value' : 'unit',
+    title: u?.name || u?.slug || 'Unknown unit',
+    subtitle: `${label} · ${rarity}`,
+    to: `/${domain}/units/${encodeURIComponent(rarity)}/${u?.slug}`,
+    haystack: `${u?.name || ''} ${u?.slug || ''} ${rarity} ${domain === 'wiki' ? 'wiki unit stats upgrades dps' : 'values price trade demand scarcity'}`,
+  };
+}
+
+/** Map a non-unit entity (artifact / crate / gamepass / material row). */
+export function itemToEntry(it, group = null) {
+  const grp = group || it?.group || it?.section || 'artifacts';
+  return {
+    id: `item:${grp}:${it?.slug}`,
+    kind: 'item',
+    title: it?.name || it?.slug || 'Unknown item',
+    subtitle: `ITEM · ${grp}`,
+    to: `/wiki/items/${encodeURIComponent(grp)}/${it?.slug}`,
+    haystack: `${it?.name || ''} ${it?.slug || ''} ${grp} item artifact crate gamepass`,
+  };
 }

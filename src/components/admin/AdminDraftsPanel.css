@@ -47,7 +47,7 @@
   border-radius: 999px;
   padding: 3px 10px;
   font-family: inherit;
-  font-size: 0.64rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   cursor: pointer;
 }
@@ -88,7 +88,7 @@
 }
 
 .admin-drafts-row small {
-  font-size: 0.62rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 700;
   color: var(--text-faint);
 }

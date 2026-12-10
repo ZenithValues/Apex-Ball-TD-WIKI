@@ -17,7 +17,7 @@
   font-family: var(--font, 'Montserrat', system-ui, sans-serif);
   font-size: 0.88rem;
   font-weight: 700;
-  z-index: 9990;
+  z-index: var(--z-palette, 900);
   text-align: center;
   justify-content: center;
 }

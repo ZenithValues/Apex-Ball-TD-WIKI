@@ -9,6 +9,8 @@ import ballingDecoration from '../../assets/units/provided/plasmaball.png';
 import partyManDecoration from '../../assets/units/provided/partyman.png';
 import kingBallDecoration from '../../assets/units/provided/kingball.png';
 import elfCommanderDecoration from '../../assets/units/provided/elfcommander.png';
+import showmanDecoration from '../../assets/units/provided/showmanball.png';
+import mummyDecoration from '../../assets/units/provided/mummyball.png';
 import './Minigames.css';
 import KineticText from '../../components/KineticText';
 import AdSlot from '../../components/AdSlot';
@@ -40,6 +42,9 @@ export default function MinigamesHome() {
   const bkEndlessBest = readJson('apex-achievement-progress-v1', {}).bk_endless_best || 0;
   const bono = loadBonoStats(BONO_STATS_KEY);
   const balling = loadBallStats(BALLING_STATS_KEY);
+  const achievements = readJson('apex-achievement-progress-v1', {});
+  const ballq = { correct: achievements.ballq_correct, perfect: achievements.ballq_perfect };
+  const memory = { pairs: achievements.memory_matches, perfect: achievements.memory_perfect };
 
   const games = [
     {
@@ -69,19 +74,37 @@ export default function MinigamesHome() {
       blurb: 'Guess the pixelated unit image. Every wrong guess makes the image clearer.',
       chips: [`Solves ${balling.solved ?? 0}`, `Best ${balling.bestPoints ?? 0} pts`, `Streak ${balling.currentStreak ?? 0}`],
     },
+    {
+      to: '/minigames/ballinionaire',
+      icon: showmanDecoration,
+      cutout: 'partyman',
+      cutoutSource: partyManDecoration,
+      name: "Ballinionaire's Show",
+      blurb: 'Ten questions about real unit stats at exact upgrade levels. Pick the believable truth.',
+      chips: ['Daily 10 questions', `Correct ${ballq.correct ?? 0}`, `Perfect shows ${ballq.perfect ?? 0}`],
+    },
+    {
+      to: '/minigames/memory-match',
+      icon: mummyDecoration,
+      cutout: 'elfcommander',
+      cutoutSource: elfCommanderDecoration,
+      name: 'Memory Match',
+      blurb: 'Sixteen unit-art pairs, reshuffled every day. Clear the board in as few moves as you can.',
+      chips: ['Daily 16 pairs', `Pairs matched ${memory.pairs ?? 0}`, `Clean sweeps ${memory.perfect ?? 0}`],
+    },
   ];
 
   return (
-    <main className="mg-page">
+    <main id="main-content" className="mg-page">
       <motion.section className="mg-hero" variants={fadeUp} initial="initial" animate="animate">
-        <KineticText as="h1" text="MINIGAMES" />
-        <p className="mg-tagline">Three daily games built on Ball TD unit stats, values, and icons.</p>
+        <KineticText as="h1" text="Minigames" />
+        <p className="mg-tagline">Five daily games built on Ball TD unit stats, values, and icons.</p>
         <p className="mg-time-note">Daily puzzles reset at 3PM EST.</p>
       </motion.section>
 
       <AdSlot placement="banner" />
 
-      <motion.div className="mg-grid" variants={fadeUp} initial="initial" animate="animate" custom={0.08}>
+      <motion.div className="mg-grid" data-count={games.length} variants={fadeUp} initial="initial" animate="animate" custom={0.08}>
         {games.map((game) => (
           <Link key={game.to} to={game.to} className="mg-card">
             <ThemeCutout variant={game.cutout} src={game.cutoutSource} className="mg-card-cutout" />

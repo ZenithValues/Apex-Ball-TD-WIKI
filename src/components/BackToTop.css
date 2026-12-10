@@ -1,7 +1,8 @@
 .back-to-top {
   position: fixed;
-  right: 18px;
-  bottom: calc(env(safe-area-inset-bottom) + 66px);
+  right: var(--rail-inset, 18px);
+  /* slot 2 of the corner rail */
+  bottom: calc(env(safe-area-inset-bottom) + 18px + 48px + var(--rail-gap, 12px));
   z-index: var(--z-fab, 88);
   width: 42px;
   height: 42px;
@@ -38,6 +39,7 @@
 @media (max-width: 760px) {
   .back-to-top {
     right: 14px;
-    bottom: calc(env(safe-area-inset-bottom) + 130px);
+    /* above the mobile bottom nav AND the rail */
+    bottom: calc(env(safe-area-inset-bottom) + 132px);
   }
 }

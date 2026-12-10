@@ -17,11 +17,12 @@
   --z-overlay: 120;
   --z-popover: 200;
   --z-menu: 300;
+  --z-coach: 420;
   --z-spotlight: 450;
   --z-modal: 600;
   --z-lightbox: 800;
   --z-palette: 900;
-  --z-privacy: 950;
+  --z-privacy: 1050;   /* consent must sit above transient toasts, never below */
   --z-toast: 1000;
   --z-tooltip: 1200;
 
@@ -55,6 +56,24 @@
   --container-max: 1580px;
   --container-wide: 1720px;
   --container-detail: 1280px;
+  /* Page gutter: one axis for every top-level page surface. Pages must use
+     these three tokens (or .page-content) instead of inventing their own. */
+  --page-gutter-y: 26px;
+  --page-gutter-x: 24px;
+  --page-gutter-b: 72px;
+
+  /* Minimum legible type. Nothing in the product may sit below this, so the
+     smallest label is 11px at every viewport >= 360px and grows with the
+     body scale at 2K. Micro-labels that "felt" deliberate at 8.96px were
+     unreadable on a phone. */
+  /* Floating corner rail: every fixed control shares one slot grid so two
+     widgets can never overlap (audit found Bug report / Brain Ball /
+     achievements / back-to-top stacked in the same 5,549px2). */
+  --rail-gap: 12px;
+  --rail-inset: 18px;   /* 11.5px */
+  --fs-mini: 0.78rem;    /* 12.5px */
+  --fs-small: 0.84rem;   /* 13.4px */
+
   --card-min-unit: 345px;
   --card-min-entity: 288px;
 
@@ -68,6 +87,9 @@
     --container-max: 1740px;
     --container-wide: 1920px;
     --container-detail: 1400px;
+    --page-gutter-y: 40px;
+    --page-gutter-x: 48px;
+    --page-gutter-b: 104px;
     --card-min-unit: 368px;
     --card-min-entity: 310px;
   }

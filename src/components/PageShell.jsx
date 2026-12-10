@@ -6,7 +6,7 @@ import './PageShell.css';
 export default function PageShell({ showAds = true, children }) {
   return (
     <div className="page-shell page-shell-no-sidebar">
-      <main className="page-content">
+      <main className="page-content" id="main-content">
         {showAds && <AdSlot placement="banner" className="apex-ad-shell-banner" />}
         {children}
         {showAds && <AdSlot placement="banner300x250" className="apex-ad-shell-mid" />}

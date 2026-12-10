@@ -1,7 +1,8 @@
 .global-bug-report {
   position: fixed;
-  right: 18px;
-  bottom: calc(env(safe-area-inset-bottom) + 18px);
+  right: var(--rail-inset, 18px);
+  /* slot 1 (lowest) of the corner rail */
+  bottom: calc(env(safe-area-inset-bottom) + var(--rail-inset, 18px));
   z-index: var(--z-drawer, 95);
   min-height: 38px;
   display: inline-flex;
@@ -13,7 +14,7 @@
   background: rgba(8, 8, 12, 0.95);
   color: #fca5a5;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -50,7 +51,7 @@
   border-radius: 50%;
   background: var(--danger, #f87171);
   color: #000000;
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   line-height: 1;
 }
@@ -69,10 +70,10 @@
 
 @media (max-width: 960px) {
   .global-bug-report {
-    right: 12px;
-    bottom: 14px;
+    right: var(--rail-inset, 12px);
+    bottom: calc(env(safe-area-inset-bottom) + 14px);
     padding: 7px 11px;
-    font-size: 0.64rem;
+    font-size: max(11px, 0.72rem);
     min-height: 34px;
   }
 }

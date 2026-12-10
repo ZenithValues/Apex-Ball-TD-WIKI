@@ -152,7 +152,7 @@
     box-shadow 0.4s cubic-bezier(0.4, 0, 0.15, 1);
 }
 .ts-tab-num {
-  font-size: 0.62rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   letter-spacing: 0.22em;
   color: var(--accent, #fff);
@@ -236,7 +236,7 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
 }
 .theme-section-card h2::before {
   content: counter(ts-card, decimal-leading-zero) " /";
-  font-size: 0.66rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   letter-spacing: 0.2em;
   color: var(--accent, #fff);
@@ -358,7 +358,7 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
   margin-left: 0;
 }
 .preset-chip .reward-lock {
-  font-size: 0.62rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   color: var(--text-faint, #6b7280);
   background: rgba(255, 255, 255, 0.07);
@@ -501,7 +501,7 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
   display: flex;
   justify-content: space-between;
   margin-top: 2px;
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   color: var(--text-faint, #6b7280);
   letter-spacing: 0.04em;
@@ -719,7 +719,7 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
   border-radius: 14px;
   background: var(--bg-elevated, #0f131d);
   border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.16));
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
 }
 .ts-mini-header.style-sleek,
@@ -731,7 +731,7 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
 .ts-mini-nav span { padding: 3px 7px; border-radius: 999px; }
 .ts-mini-nav span.active { background: var(--accent); color: var(--accent-inverse); }
 .ts-mini-utils { display: inline-flex; align-items: center; gap: 6px; }
-.ts-mini-btn { padding: 2px 6px; border-radius: 6px; border: 1px solid var(--border); color: var(--text-dim); font-size: 0.6rem; }
+.ts-mini-btn { padding: 2px 6px; border-radius: 6px; border: 1px solid var(--border); color: var(--text-dim); font-size: max(11px, 0.72rem); }
 .ts-mini-orb { width: 11px; height: 11px; border-radius: 50%; border: 1px solid #fff; }
 
 /* Contrast Matrix Preview */
@@ -749,7 +749,7 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
   border-radius: var(--radius-sm, 10px);
   border: 1px solid rgba(255, 255, 255, 0.14);
 }
-.ts-contrast-card small { display: block; font-size: 0.66rem; opacity: 0.78; font-weight: 700; }
+.ts-contrast-card small { display: block; font-size: max(11px, 0.72rem); opacity: 0.78; font-weight: 700; }
 .ts-contrast-card strong { font-size: 0.85rem; }
 
 /* ---- Responsive ---------------------------------------------------------- */
@@ -789,5 +789,5 @@ html[data-motion="off"] .theme-studio-tabs button { transition: none; }
   .theme-section-card::after { left: 16px; right: 16px; top: 50px; }
   .theme-colors-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 145px), 1fr)); }
   .theme-presets-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); }
-  .ts-preview-tabs button { font-size: 0.65rem; }
+  .ts-preview-tabs button { font-size: max(11px, 0.72rem); }
 }

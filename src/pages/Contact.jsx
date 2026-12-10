@@ -9,7 +9,7 @@ import KineticText from '../components/KineticText';
 // same one already published in the Privacy policy, Terms and Disclaimer.
 export default function Contact() {
   return (
-    <main className="legal-page">
+    <main id="main-content" className="legal-page">
       <header className="legal-header">
         <p className="legal-kicker">APEX WIKI &amp; VALUES</p>
         <KineticText as="h1" text="Contact" />

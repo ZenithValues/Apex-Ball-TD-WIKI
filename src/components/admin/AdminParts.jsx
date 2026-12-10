@@ -12,7 +12,7 @@ import { upgradeToForm, ensureArray, linesToObject, objectToLines, linesToAttack
 import { computeUpgradeDps, formatAutoNumber } from '../../utils/unitStats';
 import '../../styles/auto-dps.css';
 import { computeTradeValue } from '../../utils/calculator';
-import { parseCompactRange, formatRangeForInput, formatSiteNumber, isSpecialBaseValue } from '../../utils/formatNumber';
+import { parseCompactRange, formatRangeForInput, formatSiteNumber, isSpecialBaseValue, formatSiteDate } from '../../utils/formatNumber';
 import { getDisplayName } from '../../utils/teamMembers';
 import { OVERPAY_OPTIONS, UNDERPAY_OPTIONS, OVERPAY_COLORS, UNDERPAY_COLORS } from '../../utils/overpayOptions';
 import EditorLeaderboard from './EditorLeaderboard';
@@ -817,7 +817,7 @@ export function AdminLog({ activeTool: _activeTool, valueLog = [], wikiLog = [],
                         </span>
                         <strong>{entry?.slug || 'database'}</strong>
                       </span>
-                      <span title={entry?.at ? new Date(entry.at).toLocaleString() : ''}>
+                      <span title={formatSiteDate(entry?.at)}>
                         {timeAgo(entry?.at)}{entry?.by ? ` · ${getDisplayName(entry.by)}` : ''}
                       </span>
                     </div>
@@ -864,7 +864,7 @@ export function AdminLog({ activeTool: _activeTool, valueLog = [], wikiLog = [],
                       </span>
                       <strong>{entry?.slug || 'unit'}</strong>
                     </span>
-                    <span title={entry?.changed_at ? new Date(entry.changed_at).toLocaleString() : ''}>
+                    <span title={formatSiteDate(entry?.changed_at)}>
                       {timeAgo(entry?.changed_at)}{entry?.changed_by_email ? ` · ${getDisplayName(entry.changed_by_email)}` : ''}
                     </span>
                   </div>

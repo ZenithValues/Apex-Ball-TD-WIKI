@@ -1,12 +1,31 @@
 /* ============================================================================
-   MINIGAMES, hub + Ballonomics + Balling (shared page chrome)
+   MINIGAMES, one visual language for all five games.
+   Shared page chrome (.mg-page) + shared surface tokens. A game page may
+   restyle its playfield, but the page frame, heading scale, kicker, chip and
+   card radius/surface must come from here so the arcade reads as one product.
    ========================================================================== */
 
-.mg-page {
-  min-height: 100vh;
-  padding: 36px 28px 88px;
-  max-width: 1460px;
+.mg-page,
+.mg-page.ballq-page,
+.mg-page.mm-page,
+.mg-page.inv-page,
+.mg-page.tcg-page {
+  /* Natural flow. The browser's own viewport-stretch (see #root) already fills
+     a short page; forcing 100vh here produced a ~300px dead band. */
+  min-height: 0;
+  padding: var(--page-gutter-y) var(--page-gutter-x) var(--page-gutter-b);
+  max-width: var(--container-wide, 1720px);
   margin: 0 auto;
+}
+
+/* Shared arcade surface: one radius, one border, one fill. */
+.mg-card,
+.mg-panel,
+.ballq-card,
+.mm-card {
+  border-radius: var(--radius-lg, 18px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #08080c;
 }
 
 .mg-hero {
@@ -22,7 +41,7 @@
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 0.66rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -53,8 +72,15 @@
 /* Hub cards */
 .mg-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  /* Five games now. A fixed 3-up grid reads as deliberate (3 + 2) instead of
+     auto-fit leaving one lonely card on the last row at some widths. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
+  align-items: stretch;
+}
+
+@media (max-width: 1000px) {
+  .mg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .mg-card {
@@ -151,6 +177,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  /* Pushes the CTA to the bottom of every card so the five "Play" rows line
+     up across a row even when one card has fewer chips. */
+  margin-bottom: auto;
 }
 
 .mg-chip {
@@ -158,12 +187,16 @@
   background: rgba(255, 255, 255, 0.025);
   border-radius: 999px;
   padding: 4px 10px;
-  font-size: 0.66rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-dim);
+}
+
+.mg-chip {
+  font-variant-numeric: tabular-nums;
 }
 
 .mg-card-cta {
@@ -262,7 +295,7 @@
 }
 
 .mg-stat-tile span {
-  font-size: 0.64rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -353,7 +386,7 @@
 }
 
 .bono-card-label {
-  font-size: 0.62rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -366,7 +399,7 @@
 }
 
 .bono-card-rarity {
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -445,7 +478,7 @@
   border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
   border-radius: 999px;
   padding: 4px 10px;
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   color: var(--text-faint, #7a7a7a);
 }
@@ -687,7 +720,7 @@
 }
 
 @media (max-width: 640px) {
-  .mg-page { padding: 24px 14px 72px; }
+  .mg-page { padding: 22px 14px 56px; }
   .mg-grid { grid-template-columns: minmax(0, 1fr); }
 }
 

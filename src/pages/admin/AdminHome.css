@@ -76,7 +76,7 @@
 
 .admin-kv-pill {
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.1em;
   padding: 3px 8px;
@@ -100,7 +100,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 0.62rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -356,7 +356,7 @@
 }
 
 .admin-stat-label {
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   color: var(--text-faint);
   text-transform: uppercase;
@@ -461,7 +461,7 @@
 }
 
 .admin-activity-time {
-  font-size: 0.65rem;
+  font-size: max(11px, 0.72rem);
   color: var(--text-faint);
   font-weight: 700;
   flex-shrink: 0;
@@ -720,7 +720,7 @@
 }
 
 .admin-activity-time {
-  font-size: 0.65rem;
+  font-size: max(11px, 0.72rem);
   color: var(--text-faint);
   font-weight: 700;
   flex-shrink: 0;
@@ -982,7 +982,7 @@
 }
 
 .unit-rarity-sub {
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -992,7 +992,7 @@
 .unit-prvw-badge,
 .unit-live-badge {
   flex-shrink: 0;
-  font-size: 0.62rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   padding: 2px 7px;
   border-radius: 999px;
@@ -1044,7 +1044,7 @@
 }
 
 .admin-kicker {
-  font-size: 0.66rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1066,7 +1066,7 @@
 
 .admin-dirty-pill,
 .admin-local-pill {
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   padding: 4px 10px;
   border-radius: 999px;
@@ -1525,7 +1525,7 @@
 }
 
 .ann-side-title {
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1544,7 +1544,7 @@
 
 .ann-preview-tag {
   flex-shrink: 0;
-  font-size: 0.62rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   letter-spacing: 0.1em;
 }
@@ -1613,7 +1613,7 @@
 }
 
 .log-stat span {
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1664,7 +1664,7 @@
 
 .log-tab em {
   font-style: normal;
-  font-size: 0.64rem;
+  font-size: max(11px, 0.72rem);
   padding: 1px 7px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--accent) 18%, transparent);
@@ -1684,7 +1684,7 @@
 
 .log-kind {
   flex-shrink: 0;
-  font-size: 0.62rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1734,7 +1734,7 @@
   background: var(--bg-elevated);
   color: var(--text-dim);
   font-family: inherit;
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   cursor: pointer;
   transition: transform 0.15s, opacity 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, filter 0.15s;
@@ -1772,7 +1772,7 @@
   top: 0;
   z-index: 1;
   margin: 14px 0 8px;
-  font-size: 0.66rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1813,7 +1813,7 @@
   background: transparent;
   color: var(--text-dim);
   font-family: inherit;
-  font-size: 0.66rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   cursor: pointer;
   transition: transform 0.15s, opacity 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, filter 0.15s;
@@ -1841,7 +1841,7 @@
   padding: 6px 0 2px;
 }
 .admin-recent-label {
-  font-size: 0.6rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1859,7 +1859,7 @@
   background: transparent;
   color: var(--text-dim);
   font-family: inherit;
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.15s, opacity 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, filter 0.15s;
@@ -1882,7 +1882,7 @@
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--text);
   font-family: inherit;
-  font-size: 0.66rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   cursor: pointer;
   flex-shrink: 0;
@@ -1920,7 +1920,7 @@
   border-radius: 999px;
   padding: 3px 10px;
   font-family: inherit;
-  font-size: 0.64rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   cursor: pointer;
 }
@@ -1975,7 +1975,7 @@
 .pass-strength.s-3 .pass-bars span.on,
 .pass-strength.s-4 .pass-bars span.on { background: var(--c-success, #4ade80); }
 .pass-strength small {
-  font-size: 0.66rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   color: var(--text-faint);
 }
@@ -2062,7 +2062,7 @@
 
 /* Create Unit page: small hints under fields (theme-driven) */
 .admin-field-hint {
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 700;
   color: var(--text-faint);
   overflow-wrap: anywhere;
@@ -2118,7 +2118,7 @@
 .blame-row-head:hover:not(:disabled) { background: color-mix(in srgb, var(--bg-elevated) 70%, transparent); }
 .blame-icon { flex-shrink: 0; }
 .blame-detail { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.blame-section-tag { flex-shrink: 0; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; }
+.blame-section-tag { flex-shrink: 0; font-size: max(11px, 0.72rem); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; }
 .blame-who { flex-shrink: 0; font-size: 0.76rem; color: var(--text-dim); }
 .blame-time { flex-shrink: 0; font-size: 0.72rem; color: var(--text-faint); width: 74px; text-align: right; }
 .blame-chev { color: var(--text-faint); }
@@ -2158,7 +2158,7 @@
 .elb-bars { display: flex; align-items: flex-end; gap: 2px; height: 26px; flex: 1; }
 .elb-bar { width: 7px; background: var(--accent, #4d9dff); border-radius: 2px; min-height: 3px; }
 .elb-sect { display: flex; gap: 4px; flex-wrap: wrap; }
-.elb-tag { font-size: 0.64rem; border: 1px solid; border-radius: 999px; padding: 1px 7px; text-transform: uppercase; letter-spacing: 0.04em; }
+.elb-tag { font-size: max(11px, 0.72rem); border: 1px solid; border-radius: 999px; padding: 1px 7px; text-transform: uppercase; letter-spacing: 0.04em; }
 .elb-total { flex-shrink: 0; color: var(--text-dim); }
 .elb-total strong { color: var(--text); }
 
@@ -2224,9 +2224,9 @@
 .bra-row { border: 1px solid var(--border); border-radius: var(--radius-sm, 12px); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
 .bra-row.resolved { opacity: 0.62; }
 .bra-row-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.bra-cat { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 800; border: 1px solid; border-radius: 999px; padding: 2px 8px; }
+.bra-cat { font-size: max(11px, 0.72rem); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 800; border: 1px solid; border-radius: 999px; padding: 2px 8px; }
 .bra-title { font-size: 0.92rem; }
-.bra-dupes { font-size: 0.66rem; color: #ffb63e; border: 1px solid rgba(255,186,66,0.4); border-radius: 999px; padding: 1px 7px; }
+.bra-dupes { font-size: max(11px, 0.72rem); color: #ffb63e; border: 1px solid rgba(255,186,66,0.4); border-radius: 999px; padding: 1px 7px; }
 .bra-time { margin-left: auto; font-size: 0.7rem; color: var(--text-faint); }
 .bra-desc { margin: 0; font-size: 0.82rem; color: var(--text-dim); }
 .bra-row-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -2240,7 +2240,7 @@
 
 /* Compact K/M/B/T suffix helper under admin numeric fields. */
 .admin-compact-hint {
-  display: block; margin-top: 4px; font-size: 10.5px; line-height: 1.4;
+  display: block; margin-top: 4px; font-size: max(11px, 0.72rem); line-height: 1.4;
   color: var(--text-faint, #7f7f8c); font-weight: 600;
 }
 .admin-text-input[aria-invalid="true"] { border-color: var(--c-danger, #e5484d) !important; }
@@ -2307,7 +2307,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   color: var(--text-dim);
-  font-size: 0.6rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   cursor: pointer;
 }
@@ -2318,7 +2318,7 @@
   position: absolute;
   right: 10px;
   font-family: var(--font-mono);
-  font-size: 0.56rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.04em;
   color: var(--text-faint);
@@ -2347,7 +2347,7 @@
   background: transparent;
   color: var(--text-faint);
   font-family: inherit;
-  font-size: 0.66rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.02em;
   cursor: pointer;
@@ -2399,7 +2399,7 @@
 }
 
 .admin-preview-value > span {
-  font-size: 0.6rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -2415,7 +2415,7 @@
 
 /* Form fields inside the editor get the same soft panel language. */
 .admin-editor .admin-field > span {
-  font-size: 0.6rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -2457,7 +2457,7 @@
 
 @media (max-width: 700px) {
   .admin-editor { padding: 16px 14px 18px; }
-  .admin-cat-tab { font-size: 0.62rem; padding: 4px 8px; }
+  .admin-cat-tab { font-size: max(11px, 0.72rem); padding: 4px 8px; }
 }
 
 /* WIKI editor family switch (rev 8), Units + every other item/gear family, so
@@ -2533,7 +2533,7 @@
   border-bottom: 1px solid color-mix(in srgb, var(--accent, #7f5af0) 18%, transparent);
 }
 .admin-sidebar-eyebrow small {
-  font-size: .6rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: .22em;
   text-transform: uppercase;
@@ -2628,7 +2628,7 @@
     var(--bg-card, #050507);
   border: 1px solid color-mix(in srgb, var(--accent, #7f5af0) 30%, var(--border, #1c1c22));
 }
-.admin-kicker { letter-spacing: .22em; font-size: .62rem; font-weight: 900; }
+.admin-kicker { letter-spacing: .22em; font-size: max(11px, 0.72rem); font-weight: 900; }
 .admin-quick-actions { display: flex; flex-wrap: wrap; gap: 9px; }
 .admin-quick-btn {
   border-radius: 999px;
@@ -2666,7 +2666,7 @@
 }
 .admin-stat-icon { font-size: 1.15rem; margin-bottom: 8px; }
 .admin-stat-value { font-size: 1.85rem; font-weight: 900; letter-spacing: -.01em; line-height: 1.05; font-variant-numeric: tabular-nums; }
-.admin-stat-label { font-size: .64rem; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; color: var(--text-faint, #6b6b78); margin-top: 5px; }
+.admin-stat-label { font-size: max(11px, 0.72rem); font-weight: 850; letter-spacing: .14em; text-transform: uppercase; color: var(--text-faint, #6b6b78); margin-top: 5px; }
 
 /* Value editor: picker rail sticky beside the form */
 .admin-content-layout { display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); gap: 18px; align-items: start; }
@@ -2702,7 +2702,7 @@
 .admin-table thead th {
   text-transform: uppercase;
   letter-spacing: .1em;
-  font-size: .64rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 850;
   color: var(--text-faint, #6b6b78);
   background: rgba(255, 255, 255, .05);

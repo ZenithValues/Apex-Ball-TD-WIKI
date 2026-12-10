@@ -30,7 +30,7 @@
 /* Mono eyebrow, the tiny uppercase line above titles */
 .apx-kicker {
   font-family: var(--font-mono, monospace);
-  font-size: 0.6rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.14em;
   color: var(--text-faint, #72727e);
@@ -94,7 +94,7 @@
 }
 .apx-cell-label {
   font-family: var(--font-mono, monospace);
-  font-size: 0.58rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -120,7 +120,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--pill-glow, #ffffff) 14%, rgba(255, 255, 255, 0.04));
   border: 1px solid color-mix(in srgb, var(--pill-glow, #ffffff) 48%, rgba(255, 255, 255, 0.18));
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -219,7 +219,7 @@
 .apx-field { display: flex; flex-direction: column; gap: 6px; }
 .apx-field > span {
   font-family: var(--font-mono, monospace);
-  font-size: 0.58rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.13em;
   text-transform: uppercase;

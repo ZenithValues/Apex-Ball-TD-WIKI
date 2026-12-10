@@ -120,7 +120,7 @@
 
 .apex-guide-kicker {
   display: block;
-  font-size: 10px;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.14em;
   color: var(--accent, #7cc4ff);
@@ -247,7 +247,7 @@ html[data-motion="off"] .apex-guide-mascot {
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: var(--text-dim, #a1a1aa);
   font-family: var(--font-mono, monospace);
-  font-size: 0.58rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.13em;
   text-transform: uppercase;

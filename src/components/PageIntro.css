@@ -76,7 +76,7 @@
   background: color-mix(in srgb, var(--accent, #ffffff) 10%, rgba(255, 255, 255, 0.04));
   border: 1px solid color-mix(in srgb, var(--accent, #ffffff) 28%, rgba(255, 255, 255, 0.1));
   color: var(--text);
-  font-size: 0.66rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;

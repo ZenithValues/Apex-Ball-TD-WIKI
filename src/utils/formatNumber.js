@@ -19,14 +19,14 @@ export function formatCompactNumber(val, decimals = 2) {
   if (abs >= 1e3) {
     return `${sign}${cleanDecimals(abs / 1e3)}K`;
   }
-  return `${sign}${num.toLocaleString()}`;
+  return `${sign}${num.toLocaleString('en-US')}`;
 }
 
 export function formatFullNumber(val) {
   if (val === null || val === undefined || val === '') return '0';
   const num = Number(val);
   if (isNaN(num)) return '0';
-  return num.toLocaleString();
+  return formatGroupedNumber(num);
 }
 
 export function formatRelativeTime(input) {
@@ -136,7 +136,41 @@ export function formatSiteNumber(value, { full = false, decimals = 2 } = {}) {
   if (value === null || value === undefined || value === '') return '0';
   const num = Number(value);
   if (!Number.isFinite(num)) return String(value);
-  if (full) return num.toLocaleString();
+  if (full) return formatGroupedNumber(num);
   if (Math.abs(num) >= 1000) return formatCompactNumber(num, decimals);
-  return num.toLocaleString();
+  return formatGroupedNumber(num);
+}
+
+// ---------------------------------------------------------------------------
+// Canonical numeric presentation.
+//
+// Values are ALWAYS rendered in en-US grouping (1,234,567) regardless of the
+// visitor's locale: the wiki is an international reference and a value that
+// reads "1.234.567" in Brazil and "1,234,567" in the US is a data bug, not a
+// preference. `toLocaleString()` with no argument must never be used for
+// on-screen money/statistics, this module and the date helper below are the
+// only allowed call sites.
+// ---------------------------------------------------------------------------
+
+/** Group-separated integer/decimal string, locale-independent (en-US). */
+export function formatGroupedNumber(value, options = {}) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return String(value ?? '');
+  return num.toLocaleString('en-US', options);
+}
+
+/**
+ * Date/time for UI: short absolute by default ("Dec 10, 2026, 2:04 PM").
+ * Pinned to en-US like numbers, so a screenshot or a support report is
+ * unambiguous. `variant: 'full'` adds weekday; `variant: 'time'` is time only.
+ */
+export function formatSiteDate(input, variant = 'short') {
+  if (input === null || input === undefined || input === '') return '';
+  const d = input instanceof Date ? input : new Date(input);
+  if (Number.isNaN(d.getTime())) return '';
+  const base = { dateStyle: 'medium', timeStyle: 'short' };
+  if (variant === 'date') return d.toLocaleString('en-US', { dateStyle: 'medium' });
+  if (variant === 'time') return d.toLocaleString('en-US', { timeStyle: 'short' });
+  if (variant === 'full') return d.toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short' });
+  return d.toLocaleString('en-US', base);
 }

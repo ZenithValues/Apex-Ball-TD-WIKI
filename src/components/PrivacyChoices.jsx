@@ -74,13 +74,15 @@ export default function PrivacyChoices() {
         <Link to="/contact" onClick={() => setOpen(false)}>Contact</Link>
       </div>
       <div className="privacy-choice-actions">
-        <button type="button" onClick={() => choose(false)}>Reject optional</button>
+        {/* Wording contract: the same three verbs appear in this panel, the
+            Cookie notice and the Privacy policy. Do not rename one alone. */}
+        <button type="button" onClick={() => choose(false)}>Reject optional statistics</button>
         {customize ? (
           <button type="button" onClick={() => choose(localStats)}>Save choices</button>
         ) : (
           <button type="button" onClick={() => setCustomize(true)}>Customize</button>
         )}
-        <button type="button" onClick={() => choose(true)}>Accept all</button>
+        <button type="button" onClick={() => choose(true)}>Accept optional statistics</button>
       </div>
     </section>,
     document.body

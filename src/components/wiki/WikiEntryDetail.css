@@ -70,7 +70,7 @@
 }
 
 .wxd-kicker {
-  font-size: 0.62rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -102,7 +102,7 @@
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.04);
   color: var(--text-dim, #c9cdd6);
-  font-size: 0.64rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -147,7 +147,7 @@
 }
 
 .wxd-panel-title {
-  font-size: 0.66rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 900;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -155,7 +155,7 @@
 }
 
 .wxd-panel-note {
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   color: var(--text-faint, #8b90a0);
   font-weight: 600;
 }
@@ -180,7 +180,7 @@
 .wxd-fact:last-child { border-bottom: none; }
 
 .wxd-fact dt {
-  font-size: 0.68rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.07em;
   text-transform: uppercase;

@@ -862,7 +862,7 @@ export default function AdminHome() {
         } else {
           const quota = isQuotaFailure(result);
           const why = quota
-            ? `Cloudflare's free plan allows ${quotaState().limit.toLocaleString()} KV writes per day and today's allowance is used up (resets in ${formatResetIn()})`
+            ? `Cloudflare's free plan allows ${formatSiteNumber(quotaState().limit, { full: true })} KV writes per day and today's allowance is used up (resets in ${formatResetIn()})`
             : (result && result.error) ? result.error : `HTTP ${result && result.status ? result.status : 'network error'}`;
           // Keep the edit in the persistent outbox so a reload cannot lose the
           // intent to publish it.
@@ -2036,11 +2036,11 @@ export default function AdminHome() {
     setMessage('🗑️ Cleared all local PRVW overrides (units, values, maps & crates) across the entire site! All items restored to clean live Cloudflare KV data.');
   }
 
-  if (authLoading) return <main className="admin-page"><div className="admin-editor card">Loading admin…</div></main>;
+  if (authLoading) return <main id="main-content" className="admin-page"><div className="admin-editor card">Loading admin…</div></main>;
 
   if (mustChangePassword && session) {
     return (
-      <main className="admin-page">
+      <main id="main-content" className="admin-page">
         <AuthPanel title="Set Your Own Password First" message={authMessage}>
           <div className="admin-message" role="alert" style={{ marginBottom: 14 }}>
             ⚠️ You are still using the <strong>default password</strong>, change it before you can edit the site. Pick something only you know.
@@ -2072,7 +2072,7 @@ export default function AdminHome() {
 
   if (resetMode) {
     return (
-      <main className="admin-page">
+      <main id="main-content" className="admin-page">
         <AuthPanel title="Change Personal Password" message={authMessage}>
           <form className="admin-auth-form" onSubmit={updatePassword}>
             <p className="admin-muted">Change your personal admin password dynamically. Initial default password is "apex2026".</p>
@@ -2105,7 +2105,7 @@ export default function AdminHome() {
 
   if (!session) {
     return (
-      <main className="admin-page">
+      <main id="main-content" className="admin-page">
         <AuthPanel title="Testing Admin Login" message={authMessage}>
           <form className="admin-auth-form" onSubmit={signIn}>
             <label>Email</label>
@@ -2120,11 +2120,11 @@ export default function AdminHome() {
     );
   }
 
-  if (adminLoading) return <main className="admin-page"><div className="admin-editor card">Checking permissions…</div></main>;
+  if (adminLoading) return <main id="main-content" className="admin-page"><div className="admin-editor card">Checking permissions…</div></main>;
 
   if (!anyAllowed) {
     return (
-      <main className="admin-page">
+      <main id="main-content" className="admin-page">
         <AuthPanel title="Access Denied" message={authMessage || `Logged in as ${session.user.email}, but this account does not have admin permissions.`}>
           <button type="button" className="admin-denied-button" onClick={signOut}>Logout</button>
         </AuthPanel>
@@ -2135,7 +2135,7 @@ export default function AdminHome() {
   const canManageSite = role === 'owner' || role === 'admin';
 
   return (
-    <main className="admin-page">
+    <main id="main-content" className="admin-page">
       {/* Maintenance notice, the admin exception page: the panel keeps
           working while the public site shows the maintenance screen. */}
       {maintenance?.on && (

@@ -1,3 +1,16 @@
+/* The consent bar is the one overlay that must never look like an accident.
+   It owns a soft scrim behind it (page stays readable, nothing else competes
+   for the same corner) and it sits above every transient toast. */
+.privacy-choice::before {
+  content: '';
+  position: fixed;
+  inset: auto 0 0 0;
+  height: min(46vh, 340px);
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(4, 5, 7, 0.92), rgba(4, 5, 7, 0.72) 55%, rgba(4, 5, 7, 0));
+}
+
 .privacy-choice {
   position: fixed;
   z-index: var(--z-privacy, 950);

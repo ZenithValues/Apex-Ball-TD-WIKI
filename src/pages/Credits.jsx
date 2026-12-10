@@ -33,7 +33,7 @@ const credits = [
 
 export default function Credits() {
   return (
-    <main className="credits-page">
+    <main id="main-content" className="credits-page">
       <motion.section className="credits-hero" variants={fadeUp} initial="initial" animate="animate">
         <KineticText as="h1" text="Credits" />
         <p>

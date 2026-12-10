@@ -14,7 +14,7 @@
 }
 
 .apex-ad-label {
-  font-size: 0.65rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;

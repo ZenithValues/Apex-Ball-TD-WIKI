@@ -71,9 +71,9 @@ const TradeCalculator = lazyWithRetry(() => import('./pages/values/TradeCalculat
 
 function LoadingFallback() {
   return (
-    <main className="page-shell" aria-live="polite" aria-busy="true">
+    <main className="page-shell" id="main-content" aria-live="polite" aria-busy="true" data-page-title="Loading">
       <div className="card" style={{ padding: '1.25rem', textAlign: 'center' }}>
-        Loading...
+        Loading…
       </div>
     </main>
   );

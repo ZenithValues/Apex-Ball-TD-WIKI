@@ -22,7 +22,7 @@
   background: rgba(255, 255, 255, 0.05);
   color: var(--text, #ffffff);
   font-family: var(--font, 'Montserrat', system-ui, sans-serif);
-  font-size: 0.66rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;

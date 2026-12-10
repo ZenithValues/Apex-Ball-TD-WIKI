@@ -6,6 +6,7 @@ import { getTeamMember } from '../../utils/teamMembers';
 import { displayAuditValue, historyChanges, matchHistoryRecord } from '../../utils/auditLog';
 import Dropdown from '../Dropdown';
 import './ActivityLog.css';
+import { formatSiteDate } from '../../utils/formatNumber';
 
 const SECTION_LABELS = { value: 'Values', wiki: 'Wiki', map: 'Maps', crate: 'Crates', materials: 'Materials', announcement: 'Announcements', announcements: 'Announcements', maintenance: 'Maintenance', bundle: 'Database' };
 const HISTORY_SECTIONS = new Set(['value', 'wiki', 'map', 'crate', 'materials']);
@@ -19,7 +20,7 @@ function editorName(by, byName = null) {
 function formatTime(value) {
   const date = new Date(value || '');
   if (!Number.isFinite(date.getTime())) return 'Time not recorded';
-  return date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  return formatSiteDate(date);
 }
 
 function EventDetail({ entry, onRevert }) {

@@ -2,7 +2,7 @@
 .sv2-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 120;
+  z-index: var(--z-palette, 900);
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -50,7 +50,7 @@
 .sv2-sub { font-size: 0.72rem; font-weight: 500; color: var(--text-dim, #a1a1aa); overflow-wrap: anywhere; }
 .sv2-score {
   font-family: var(--font-mono, monospace);
-  font-size: 0.62rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 700;
   color: var(--text-faint, #72727e);
 }

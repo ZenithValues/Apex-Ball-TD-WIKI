@@ -39,7 +39,9 @@ try {
 
   const mod = await import(pathToFileURL(tmpBundle).href);
   const units = mod.ALL_UNITS || mod.BASE_UNITS || [];
-  const shiny = mod.SHINY_UNITS || [];
+  // ALL_UNITS already contains the shiny roster (BASE + SHINY). Appending
+  // SHINY_UNITS on top produced 161 duplicate slug rows in every build.
+  const shiny = mod.ALL_UNITS ? [] : (mod.SHINY_UNITS || []);
 
   const pick = (u) => ({
     slug: u.slug,
@@ -65,32 +67,59 @@ try {
     scarcity: u.scarcity ?? null,
   });
 
+  // De-duplicate by slug defensively and keep a stable order, so the snapshot
+  // diff between two builds shows real changes only.
+  const seen = new Set();
+  const uniqueUnits = [...units, ...shiny]
+    .filter((u) => {
+      if (!u?.slug || seen.has(u.slug)) return false;
+      seen.add(u.slug);
+      return true;
+    })
+    .sort((a, b) => String(a.slug).localeCompare(String(b.slug)));
+
   const dataset = {
     api: 'apex-wiki-v2',
     generatedAt: new Date().toISOString(),
     dataset: 'full',
-    units: [...units, ...shiny].map(pick),
+    units: uniqueUnits.map(pick),
     items: [],
   };
 
-  // Items: best-effort from src/data/itemGroups (config), safe to be empty.
+  // Items: every non-unit entity the WIKI publishes (artifacts, materials,
+  // currencies, crates). The previous version looked for src/data/itemGroups,
+  // a module that does not exist, so `items` shipped as [] on every build and
+  // the API could not answer for anything that was not a unit.
   try {
-    const groupsEntry = join(root, 'src', 'data', 'itemGroups.js');
-    if (existsSync(groupsEntry)) {
-      execFileSync(esbuild, [groupsEntry, '--bundle', '--format=esm', '--platform=node', `--outfile=${join(tmpDir, 'wiki-api-items-bundle.mjs')}`], { stdio: 'pipe' });
+    const itemsEntry = join(root, 'src', 'data', 'items.js');
+    if (existsSync(itemsEntry)) {
+      execFileSync(esbuild, [itemsEntry, '--bundle', '--format=esm', '--platform=node', `--outfile=${join(tmpDir, 'wiki-api-items-bundle.mjs')}`], { stdio: 'pipe' });
       const itemsMod = await import(pathToFileURL(join(tmpDir, 'wiki-api-items-bundle.mjs')).href);
+      const groups = itemsMod.ITEM_GROUPS || {};
       const flat = [];
-      const collect = (v) => {
-        if (Array.isArray(v)) v.forEach(collect);
-        else if (v && typeof v === 'object') {
-          if (v.slug && (v.name || v.title)) flat.push({ slug: v.slug, name: v.name || v.title, group: v.group || v.section || null, rarity: v.rarity || null, value: v.value ?? null, description: v.description || null });
-          else Object.values(v).forEach(collect);
+      for (const [group, list] of Object.entries(groups)) {
+        for (const it of list || []) {
+          if (!it?.slug) continue;
+          flat.push({
+            slug: it.slug,
+            name: it.name || it.title || it.slug,
+            group,
+            rarity: it.rarity || null,
+            value: it.value ?? it.baseValue ?? null,
+            description: it.description || null,
+            obtain: it.obtain || null,
+            effect: it.effect || null,
+          });
         }
-      };
-      collect(itemsMod);
-      dataset.items = flat.slice(0, 2000);
+      }
+      // Deterministic order: group, then name. A JSON snapshot that reshuffles
+      // between builds is a diff nobody can review.
+      flat.sort((a, b) => (a.group || '').localeCompare(b.group || '') || a.name.localeCompare(b.name));
+      dataset.items = flat;
     }
-  } catch { /* items optional */ }
+  } catch (err) {
+    console.warn(`[wiki-api-dataset] items skipped: ${err?.message || err}`);
+  }
 
   const distDir = join(root, 'dist');
   mkdirSync(distDir, { recursive: true });

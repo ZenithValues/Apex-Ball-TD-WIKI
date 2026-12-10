@@ -12,6 +12,7 @@ import {
   testDiscordWebhook,
 } from '../../utils/apexClient';
 import './AnnouncementStudio.css';
+import { formatSiteDate } from '../../utils/formatNumber';
 
 // ANNOUNCEMENT STUDIO, broadcast live site banners, publish plain-English
 // Player Update Logs (/changelog + Discord), and configure the 4 server-side
@@ -378,7 +379,7 @@ function AnnouncementStudio({ role, onStatus }) {
                     </p>
                     <button type="button" className="ann-trash" onClick={() => removeOne(a.id)} disabled={sending} title="Delete this announcement for everyone" aria-label="Delete live announcement">🗑️</button>
                     <span className="ann-current-meta">
-                      {a.type || 'info'} · sent {a.sentAt ? new Date(a.sentAt).toLocaleString() : 'recently'} · expires in {expiresIn(a)} min{a.sentBy ? ` · by ${a.sentBy}` : ''}
+                      {a.type || 'info'} · sent {a.sentAt ? formatSiteDate(a.sentAt) : 'recently'} · expires in {expiresIn(a)} min{a.sentBy ? ` · by ${a.sentBy}` : ''}
                     </span>
                   </div>
                 ))}

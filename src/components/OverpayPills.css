@@ -20,7 +20,7 @@
 .uv-status-word {
   color: var(--text-dim, #c9cdd6);
   text-transform: uppercase;
-  font-size: 0.62rem;
+  font-size: max(11px, 0.72rem);
   letter-spacing: 0.05em;
 }
 

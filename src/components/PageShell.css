@@ -47,3 +47,31 @@
     padding: 48px 56px 116px;
   }
 }
+
+/* Search page: same gutter axis as every other page surface, only the
+   reading measure is capped (forms are unreadable at 1720px). */
+.search-page-main {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: var(--page-gutter-y) var(--page-gutter-x) var(--page-gutter-b);
+}
+
+/* 404: centred, but on the shared gutter axis instead of its own clamp. */
+.notfound-main {
+  text-align: center;
+  padding: clamp(46px, 9vw, 110px) var(--page-gutter-x) var(--page-gutter-b);
+}
+
+/* Icon alignment: any inline glyph-sized SVG sitting next to a label keeps
+   its optical centre. Applies to CoolIcon and the ad-hoc inline SVGs. */
+.cool-icon {
+  flex: 0 0 auto;
+  vertical-align: -0.15em;
+}
+.heh-portal-link,
+.heh-portal-link .cool-icon,
+.bba-avatar .cool-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}

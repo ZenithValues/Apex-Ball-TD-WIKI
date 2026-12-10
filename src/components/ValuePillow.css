@@ -118,7 +118,7 @@
 .uv-signal-value strong {
   min-width: 0;
   font-family: var(--font);
-  font-size: 0.67rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -137,7 +137,7 @@
   .uv-stat-rows.uv-pillow { padding: 4px 11px; }
   .uv-stat-row { column-gap: 8px; }
   .uv-signal-bar { flex: 0 0 24px; width: 24px; }
-  .uv-signal-value strong { font-size: 0.63rem; }
+  .uv-signal-value strong { font-size: max(11px, 0.72rem); }
 }
 
 @container (max-width: 240px) {

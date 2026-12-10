@@ -10,6 +10,7 @@ import CollapsiblePanel from './CollapsiblePanel';
 import { BUILD_STAMP } from '../../generated/buildStamp.js';
 import { quotaState } from '../../utils/kvQuota';
 import { listPublishes } from '../../utils/publishOutbox';
+import { formatSiteDate, formatSiteNumber } from '../../utils/formatNumber';
 
 const EDIT_ICONS = { values: '💰', wiki: '📖', map: '🗺️', crate: '📦', material: '🧪', skin: '🎨', system: '⚙️' };
 
@@ -199,7 +200,7 @@ export default function AdminDashboard({
               <strong>🧱 Front-end build (this page)</strong>
               <p className="admin-muted admin-status-copy">
                 {BUILD_STAMP.label} · built{' '}
-                {new Date(BUILD_STAMP.builtAt).toLocaleString()} · id <code>{BUILD_STAMP.id}</code>
+                {formatSiteDate(BUILD_STAMP.builtAt, 'full')} · id <code>{BUILD_STAMP.id}</code>
                 <br />
                 Nothing here updates the live site: GitHub Pages only changes after the ZIP is
                 pushed. After a deploy, open <code>/build.json</code> on the site, if its id
@@ -214,7 +215,7 @@ export default function AdminDashboard({
             <div>
               <strong>✍️ Cloudflare write budget (free plan)</strong>
               <p className="admin-muted admin-status-copy">
-                ~{budget.used.toLocaleString()} / {budget.limit.toLocaleString()} KV writes used today
+                ~{formatSiteNumber(budget.used, { full: true })} / {formatSiteNumber(budget.limit, { full: true })} KV writes used today
                 (estimate from this browser) · resets in {budget.resetIn} (00:00 UTC).
                 {queued > 0 ? ` ${queued} edit${queued === 1 ? '' : 's'} queued locally, they publish on the next retry.` : ''}
                 {' '}Bulk saves go out as ONE commit, so a 40-row spreadsheet save costs ~4 writes instead of ~160.
@@ -236,7 +237,7 @@ export default function AdminDashboard({
                 budget.level === 'exhausted' ? 'is-danger' : budget.level === 'warning' ? 'is-warn' : 'is-ok'
               }`}
             >
-              {budget.level === 'exhausted' ? '⚠ Limit reached' : `${budget.remaining.toLocaleString()} left`}
+              {budget.level === 'exhausted' ? '⚠ Limit reached' : `${formatSiteNumber(budget.remaining, { full: true })} left`}
             </span>
           </div>
           <div className="admin-status-row">

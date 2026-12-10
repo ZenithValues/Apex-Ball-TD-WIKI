@@ -114,3 +114,18 @@ describe('index + query, every product surface is reachable', () => {
     expect(tos).toContain('/wiki/units/Normie/cube');
   });
 });
+
+describe('typos on the tail of a concatenated unit name', () => {
+  // Ball TD names run the root into a suffix ("KrampusBall"), so a typo in the
+  // last letter of the root leaves the full name several edits away. These are
+  // the queries players actually type.
+  it('still surfaces the unit', () => {
+    expect(fuzzyScore('krampuss', 'KrampusBall')).toBeGreaterThanOrEqual(30);
+    expect(fuzzyScore('krampuss', 'TempleBall')).toBeLessThan(30);
+    expect(fuzzyScore('templebals', 'TempleBall')).toBeGreaterThanOrEqual(30);
+  });
+
+  it('keeps obvious non-matches at zero', () => {
+    expect(fuzzyScore('zzzqqq', 'TempleBall')).toBe(0);
+  });
+});

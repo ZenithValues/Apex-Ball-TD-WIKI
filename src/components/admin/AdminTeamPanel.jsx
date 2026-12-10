@@ -7,6 +7,7 @@ import { allRoleRows, PERMISSION_KEYS } from '../../utils/rolesResolution';
 import OCRankEditor from './OCRankEditor';
 import './AdminTeamPanel.css';
 
+import Dropdown from '../Dropdown';
 // Full role list (the 10-role matrix plus the plain Editor default).
 const ROLE_OPTIONS = [
   ['owner', 'Owner'],
@@ -150,9 +151,14 @@ export default function AdminTeamPanel({ role }) {
         <div className="admin-team-create">
           <input type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="neweditor@email.com" aria-label="New account email" />
           <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Display name" aria-label="Display name" />
-          <select value={newRole} onChange={(e) => setNewRole(e.target.value)} aria-label="New account role">
-            {ROLE_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
+          <div style={{ minWidth: 150 }}>
+            <Dropdown
+              ariaLabel="New account role"
+              value={newRole}
+              onChange={setNewRole}
+              options={ROLE_OPTIONS.map(([value, label]) => ({ value, label }))}
+            />
+          </div>
           <button type="button" className="filled" onClick={create} disabled={busy === 'create' || !newEmail.trim()}>
             {busy === 'create' ? 'Working…' : '➕ Create account'}
           </button>
@@ -183,17 +189,18 @@ export default function AdminTeamPanel({ role }) {
                   onBlur={(e) => { if (e.target.value !== account.name) mutate('name', account.email, { name: e.target.value }); }}
                   onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); }}
                 />
-                <select
-                  value={account.role}
-                  aria-label={`Role for ${account.email}`}
-                  disabled={account.role === 'owner'}
-                  onChange={(e) => changeRole(account, e.target.value)}
-                >
-                  <option value="owner">Owner</option>
-                  {ROLE_OPTIONS.filter(([v]) => v !== 'owner').map(([value, label]) => (
-                    <option key={value} value={value}>{label}</option>
-                  ))}
-                </select>
+                <div style={{ width: 132 }}>
+                  <Dropdown
+                    ariaLabel={`Role for ${account.email}`}
+                    value={account.role}
+                    disabled={account.role === 'owner'}
+                    onChange={(value) => changeRole(account, value)}
+                    options={[
+                      { value: 'owner', label: 'Owner' },
+                      ...ROLE_OPTIONS.filter(([v]) => v !== 'owner').map(([value, label]) => ({ value, label })),
+                    ]}
+                  />
+                </div>
               </div>
             )}
             <div className="admin-team-actions">

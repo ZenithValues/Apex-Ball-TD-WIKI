@@ -10,18 +10,21 @@
  * human label ("Gamepasses") and the admin group name ("Key", "Crate").
  */
 
+// Rendered as icons, not emoji: an emoji here inherits the OS emoji font, so
+// the same artifact looked like four different glyphs across platforms and
+// never matched the CoolIcon line set used everywhere else.
 export const ITEM_TYPE_ICONS = {
-  artifact: '🗝️',
-  key: '🗝️',
-  gamepass: '🎟️',
-  crate: '📦',
-  material: '🪨',
-  currency: '💎',
-  item: '🎒',
-  skin: '🎨',
-  map: '🗺️',
-  trait: '🧬',
-  unit: '🗿',
+  artifact: 'key',
+  key: 'key',
+  gamepass: 'ticket',
+  crate: 'box',
+  material: 'stone',
+  currency: 'gem',
+  item: 'bag',
+  skin: 'palette',
+  map: 'map',
+  trait: 'dna',
+  unit: 'ball',
 };
 
 const ALIASES = {

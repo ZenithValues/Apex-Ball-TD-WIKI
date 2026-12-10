@@ -8,7 +8,7 @@ import KineticText from '../components/KineticText';
 // without enabling JavaScript or signing in to anything.
 export default function About() {
   return (
-    <main className="legal-page">
+    <main id="main-content" className="legal-page">
       <header className="legal-header">
         <p className="legal-kicker">APEX WIKI &amp; VALUES</p>
         <KineticText as="h1" text="About this site" />

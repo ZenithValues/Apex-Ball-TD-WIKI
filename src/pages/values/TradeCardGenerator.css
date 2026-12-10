@@ -1,5 +1,5 @@
 /* Trading Card Generator, site panel system look */
-.tcg-page { max-width: var(--container-wide, 1720px); margin: 0 auto; padding: 28px 22px 64px; }
+/* Page frame comes from .mg-page in Minigames.css, do not re-declare. */
 
 .tcg-layout {
   display: grid;
@@ -54,7 +54,7 @@
 .tcg-lines legend {
   padding: 0 8px;
   font-family: var(--font-mono, monospace);
-  font-size: 0.58rem;
+  font-size: max(11px, 0.72rem);
   font-weight: 800;
   letter-spacing: 0.13em;
   text-transform: uppercase;

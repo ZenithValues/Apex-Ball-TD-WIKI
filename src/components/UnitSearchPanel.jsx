@@ -5,7 +5,7 @@ import { sortUnitsByRarityThenName } from '../utils/sortUnits';
 import { formatCompactNumber } from '../utils/formatNumber';
 import UnitIcon from './UnitIcon';
 import { useData } from '../context/DataContext';
-import { fuzzySuggest } from '../utils/fuzzySearch';
+import { fuzzyScore, normalizeQuery } from '../utils/unifiedSearch';
 import './UnitSearchPanel.css';
 
 export default function UnitSearchPanel({ basePath, autoFocus = true, units: propUnits = null }) {
@@ -31,8 +31,17 @@ export default function UnitSearchPanel({ basePath, autoFocus = true, units: pro
     return sortUnitsByRarityThenName(pool);
   }, [query, units]);
 
-  // Typo-tolerant quick suggestions (top 8), "krampuss" still finds KrampusBall
-  const suggestions = useMemo(() => fuzzySuggest(query, units, 8), [query, units]);
+  // Typo-tolerant quick suggestions (top 8). Same scorer as Ctrl+K, so
+  // "krampuss" ranks identically on /values/units/search and in the palette.
+  const suggestions = useMemo(() => {
+    if (!normalizeQuery(query)) return [];
+    return units
+      .map((u) => ({ u, score: fuzzyScore(query, `${u.name || ''} ${u.slug || ''} ${u.rarity || ''}`) }))
+      .filter((r) => r.score >= 44)
+      .sort((a, b) => b.score - a.score || String(a.u.name).localeCompare(String(b.u.name)))
+      .slice(0, 8)
+      .map((r) => ({ ...r.u, _matchedByTypo: r.score < 88 }));
+  }, [query, units]);
   const showSuggest = query.trim().length > 0 && suggestions.length > 0;
 
   // Grouped by rarity for display
