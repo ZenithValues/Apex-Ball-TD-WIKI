@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { iconText as __iconText } from "../components/IconText";import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { claimAdminInvite } from '../utils/adminAccounts';
 import './InviteClaim.css';
@@ -37,7 +37,7 @@ export default function InviteClaim() {
       await navigator.clipboard.writeText(state.passcode);
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
-    } catch { /* clipboard blocked, the text is selectable below */ }
+    } catch {/* clipboard blocked, the text is selectable below */}
   }
 
   return (
@@ -45,30 +45,30 @@ export default function InviteClaim() {
       <div className="invite-card">
         <div className="invite-badge">APEX TEAM ACCESS</div>
 
-        {state.phase === 'idle' || state.phase === 'busy' ? (
-          <>
+        {state.phase === 'idle' || state.phase === 'busy' ?
+        <>
             <KineticText as="h1" text="Setting up your account…" />
             <p className="invite-muted">Generating a unique passcode for you. This takes a moment.</p>
-          </>
-        ) : null}
+          </> :
+        null}
 
-        {state.phase === 'missing' ? (
-          <>
+        {state.phase === 'missing' ?
+        <>
             <KineticText as="h1" text="Invite link incomplete" />
             <p className="invite-muted">This link is missing its invite token. Ask an owner or admin to send you the full link again.</p>
-          </>
-        ) : null}
+          </> :
+        null}
 
-        {state.phase === 'error' ? (
-          <>
+        {state.phase === 'error' ?
+        <>
             <KineticText as="h1" text="We couldn't use this link" />
             <p className="invite-error" role="alert">{state.error}</p>
             <p className="invite-muted">Invite links work once and expire. Ask an owner for a fresh one.</p>
-          </>
-        ) : null}
+          </> :
+        null}
 
-        {state.phase === 'done' ? (
-          <>
+        {__iconText(state.phase === 'done' ?
+        <>
             <KineticText as="h1" text="You're on the team 🎉" />
             <p className="invite-muted">
               Signed in as <strong>{state.email}</strong>. Save this passcode now, it will not be shown again.
@@ -84,13 +84,13 @@ export default function InviteClaim() {
               <li>If you lose it, ask an owner for a reset, nobody can read it back.</li>
             </ol>
             <Link to="/admin" className="invite-cta">Go to the admin panel →</Link>
-          </>
-        ) : null}
+          </> :
+        null)}
 
-        {(state.phase === 'error' || state.phase === 'missing') && (
-          <Link to="/" className="invite-secondary">Back to the site</Link>
-        )}
+        {(state.phase === 'error' || state.phase === 'missing') &&
+        <Link to="/" className="invite-secondary">Back to the site</Link>
+        }
       </div>
-    </main>
-  );
+    </main>);
+
 }

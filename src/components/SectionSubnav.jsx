@@ -1,35 +1,35 @@
-import { Link } from 'react-router-dom';
+import { iconText as __iconText } from "./IconText";import { Link } from 'react-router-dom';
 import { getRarityGlow, isShinyRarity } from '../data/taxonomy';
 import { encodeRouteParam } from '../utils/routeParams';
 import './SectionSubnav.css';
 
 const WIKI_TABS = [
-  { id: 'hub', label: 'WIKI Hub', to: '/wiki' },
-  { id: 'units', label: 'Units', to: '/wiki/units/Normie' },
-  { id: 'search', label: 'Search', to: '/wiki/units/search' },
-  { id: 'compare', label: 'Compare', to: '/wiki/compare' },
-  { id: 'artifacts', label: 'Artifacts', to: '/wiki/artifacts' },
-  { id: 'gamepasses', label: 'Gamepasses', to: '/wiki/gamepasses' },
-  { id: 'materials', label: 'Materials', to: '/wiki/materials' },
-  { id: 'crates', label: 'Crates', to: '/wiki/crates' },
-];
+{ id: 'hub', label: 'WIKI Hub', to: '/wiki' },
+{ id: 'units', label: 'Units', to: '/wiki/units/Normie' },
+{ id: 'search', label: 'Search', to: '/wiki/units/search' },
+{ id: 'compare', label: 'Compare', to: '/wiki/compare' },
+{ id: 'artifacts', label: 'Artifacts', to: '/wiki/artifacts' },
+{ id: 'gamepasses', label: 'Gamepasses', to: '/wiki/gamepasses' },
+{ id: 'materials', label: 'Materials', to: '/wiki/materials' },
+{ id: 'crates', label: 'Crates', to: '/wiki/crates' }];
+
 
 const VALUES_TABS = [
-  { id: 'hub', label: 'Values Hub', to: '/values' },
-  { id: 'units', label: 'Units', to: '/values/units/Normie' },
-  { id: 'search', label: 'Search', to: '/values/units/search' },
-  { id: 'calculator', label: 'Calculator', to: '/values/calculator' },
-  { id: 'afford', label: 'What Can I Afford?', to: '/values/afford' },
-  { id: 'artifacts', label: 'Artifacts', to: '/values/artifacts' },
-  { id: 'gamepasses', label: 'Gamepasses', to: '/values/gamepasses' },
-  { id: 'crates', label: 'Crates', to: '/values/crates' },
-];
+{ id: 'hub', label: 'Values Hub', to: '/values' },
+{ id: 'units', label: 'Units', to: '/values/units/Normie' },
+{ id: 'search', label: 'Search', to: '/values/units/search' },
+{ id: 'calculator', label: 'Calculator', to: '/values/calculator' },
+{ id: 'afford', label: 'What Can I Afford?', to: '/values/afford' },
+{ id: 'artifacts', label: 'Artifacts', to: '/values/artifacts' },
+{ id: 'gamepasses', label: 'Gamepasses', to: '/values/gamepasses' },
+{ id: 'crates', label: 'Crates', to: '/values/crates' }];
+
 
 export default function SectionSubnav({
   mode = 'wiki',
   activeSection = '',
   activeRarity = '',
-  rarities = null,
+  rarities = null
 }) {
   const isValues = mode === 'values';
   const tabs = isValues ? VALUES_TABS : WIKI_TABS;
@@ -41,11 +41,11 @@ export default function SectionSubnav({
   const baseRarities = rarityList.filter((r) => !isShinyRarity(r));
   const shinySet = new Set(rarityList.filter((r) => isShinyRarity(r)));
 
-  const currentCounterpart = activeBase
-    ? (activeIsShiny ? activeBase : `Shiny ${activeBase}`)
-    : '';
+  const currentCounterpart = activeBase ?
+  activeIsShiny ? activeBase : `Shiny ${activeBase}` :
+  '';
   const canToggleCurrentShiny = Boolean(
-    activeBase && (activeIsShiny ? baseRarities.includes(activeBase) : shinySet.has(`Shiny ${activeBase}`)),
+    activeBase && (activeIsShiny ? baseRarities.includes(activeBase) : shinySet.has(`Shiny ${activeBase}`))
   );
 
   return (
@@ -60,9 +60,9 @@ export default function SectionSubnav({
               className={`sec-subnav-tab${active ? ' active' : ''}`}
               aria-current={active ? 'page' : undefined}
             >
-              {tab.label}
-            </Link>
-          );
+              {__iconText(tab.label)}
+            </Link>);
+
         })}
         <Link
           to={isValues ? '/wiki' : '/values'}
@@ -72,37 +72,37 @@ export default function SectionSubnav({
         </Link>
       </div>
 
-      {baseRarities.length > 0 && (
-        <div className="sec-subnav-row sec-subnav-rarities" aria-label="Unit rarity tiers">
+      {__iconText(baseRarities.length > 0 &&
+      <div className="sec-subnav-row sec-subnav-rarities" aria-label="Unit rarity tiers">
           {baseRarities.map((rarity) => {
-            const targetRarity = activeIsShiny && shinySet.has(`Shiny ${rarity}`)
-              ? `Shiny ${rarity}`
-              : rarity;
-            const active = activeBase === rarity;
-            const glow = getRarityGlow(targetRarity);
-            return (
-              <Link
-                key={rarity}
-                to={`${basePath}/${encodeRouteParam(targetRarity)}`}
-                className={`sec-subnav-pill${active ? ' active' : ''}`}
-                style={{ '--pill-accent': glow }}
-                aria-current={active ? 'page' : undefined}
-              >
+          const targetRarity = activeIsShiny && shinySet.has(`Shiny ${rarity}`) ?
+          `Shiny ${rarity}` :
+          rarity;
+          const active = activeBase === rarity;
+          const glow = getRarityGlow(targetRarity);
+          return (
+            <Link
+              key={rarity}
+              to={`${basePath}/${encodeRouteParam(targetRarity)}`}
+              className={`sec-subnav-pill${active ? ' active' : ''}`}
+              style={{ '--pill-accent': glow }}
+              aria-current={active ? 'page' : undefined}
+            >
                 <span className="sec-subnav-dot" aria-hidden="true" />
                 <span>{targetRarity}</span>
-              </Link>
-            );
-          })}
-          {canToggleCurrentShiny && (
-            <Link
-              to={`${basePath}/${encodeRouteParam(currentCounterpart)}`}
-              className={`sec-subnav-pill sec-subnav-shiny${activeIsShiny ? ' active' : ''}`}
-            >
-              {activeIsShiny ? `Base ${activeBase}` : '✨ Shiny View'}
+              </Link>);
+
+        })}
+          {canToggleCurrentShiny &&
+        <Link
+          to={`${basePath}/${encodeRouteParam(currentCounterpart)}`}
+          className={`sec-subnav-pill sec-subnav-shiny${activeIsShiny ? ' active' : ''}`}
+        >
+              {__iconText(activeIsShiny ? `Base ${activeBase}` : '✨ Shiny View')}
             </Link>
-          )}
-        </div>
-      )}
-    </nav>
-  );
+        }
+        </div>)
+      }
+    </nav>);
+
 }

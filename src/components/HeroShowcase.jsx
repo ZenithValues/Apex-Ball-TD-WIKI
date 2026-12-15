@@ -1,3 +1,4 @@
+import CoolIcon from './CoolIcon';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { HERO_ARTWORK } from '../data/heroArtwork';
 import useMotionPreference from '../hooks/useMotionPreference';
@@ -316,9 +317,7 @@ export default function HeroShowcase() {
           title="Previous artwork"
           onClick={() => { pulseEngagement(); changeUnit(-1, true); }}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
-            <path d="M11 18V6l-8.5 6L11 18zm1-6l8.5 6V6L12 12z" />
-          </svg>
+          <CoolIcon name="arrow-left" size={18} />
         </button>
         <button
           type="button"
@@ -329,13 +328,9 @@ export default function HeroShowcase() {
           onClick={togglePaused}
         >
           {userPaused ? (
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
-              <path d="M8 5.5v13l11-6.5z" />
-            </svg>
+            <CoolIcon name="play" size={18} />
           ) : (
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
-              <path d="M7 5.5h3.5v13H7zm6.5 0H17v13h-3.5z" />
-            </svg>
+            <CoolIcon name="pause" size={18} />
           )}
         </button>
         <button
@@ -345,9 +340,7 @@ export default function HeroShowcase() {
           title="Next artwork"
           onClick={() => { pulseEngagement(); changeUnit(1, true); }}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
-            <path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z" />
-          </svg>
+          <CoolIcon name="arrow-right" size={18} />
         </button>
       </div>
 

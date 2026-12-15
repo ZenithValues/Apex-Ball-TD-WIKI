@@ -1,0 +1,659 @@
+/* ============================================================================
+   ADMIN DESIGN SYSTEM  ·  one file, one set of tokens
+   ----------------------------------------------------------------------------
+   Replaces the two competing sheets (AdminHome.css 2,738 lines +
+   AdminRedesign.css 1,649 lines) that were both loaded on every /admin render.
+   They disagreed on panel radius, field height, focus ring colour and button
+   weight, which is why the 33 editor components looked like they came from
+   different products.
+
+   Everything here is derived from four tokens: --ad-gap, --ad-radius,
+   --ad-surface and --ad-line. Change those and the whole panel moves together.
+   ========================================================================== */
+
+.admin-shell {
+  /* ---- tokens ------------------------------------------------------------ */
+  --ad-gap: 14px;
+  --ad-radius-sm: 10px;
+  --ad-radius: 14px;
+  --ad-radius-lg: 20px;
+  --ad-line: rgba(255, 255, 255, 0.09);
+  --ad-line-strong: rgba(255, 255, 255, 0.17);
+  --ad-surface: var(--bg-card, #07070a);
+  --ad-surface-2: rgba(255, 255, 255, 0.028);
+  --ad-surface-3: rgba(255, 255, 255, 0.055);
+  --ad-text: var(--text, #f4f4f7);
+  --ad-dim: var(--text-dim, #a9a9b4);
+  --ad-faint: var(--text-faint, #75757f);
+  --ad-accent: var(--accent, #4d9dff);
+  --ad-good: var(--success, #34d399);
+  --ad-warn: var(--warning, #fbbf24);
+  --ad-bad: var(--danger, #f87171);
+  --ad-rail: 244px;
+
+  display: grid;
+  grid-template-columns: var(--ad-rail) minmax(0, 1fr);
+  gap: var(--ad-gap);
+  align-items: start;
+  width: 100%;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 18px var(--page-gutter-wide, 24px) 72px;
+  color: var(--ad-text);
+}
+
+/* ============================ LEFT RAIL ================================== */
+.admin-rail {
+  position: sticky;
+  top: 88px;
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border-radius: var(--ad-radius-lg);
+  border: 1px solid var(--ad-line);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 42%), var(--ad-surface);
+}
+.admin-rail-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 6px 12px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--ad-line);
+}
+.admin-rail-brand strong { font-size: 0.92rem; letter-spacing: 0.14em; text-transform: uppercase; }
+.admin-rail-live {
+  width: 8px; height: 8px; border-radius: 999px; background: var(--ad-good);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ad-good) 22%, transparent);
+}
+.admin-rail-group { display: flex; flex-direction: column; gap: 2px; }
+.admin-rail-kicker {
+  padding: 12px 8px 5px;
+  font-size: max(11px, 0.68rem);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ad-faint);
+}
+.admin-rail-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--ad-radius-sm);
+  background: transparent;
+  color: var(--ad-dim);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--motion-fast, 140ms) var(--ease-out), color var(--motion-fast, 140ms) var(--ease-out), border-color var(--motion-fast, 140ms) var(--ease-out);
+}
+.admin-rail-item:hover { background: var(--ad-surface-3); color: var(--ad-text); }
+.admin-rail-item.active {
+  background: color-mix(in srgb, var(--ad-accent) 15%, transparent);
+  border-color: color-mix(in srgb, var(--ad-accent) 42%, transparent);
+  color: var(--ad-text);
+  font-weight: 800;
+}
+.admin-rail-item .admin-rail-icon { width: 18px; text-align: center; flex: none; }
+.admin-rail-item .admin-count-badge { margin-left: auto; }
+.admin-rail-foot {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ad-line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ============================ MAIN COLUMN ================================ */
+.admin-main { display: flex; flex-direction: column; gap: var(--ad-gap); min-width: 0; }
+
+/* Top bar: identity + live status on the left, actions on the right. */
+.admin-topbar {
+  /* Two deliberate rows: identity + session actions, then the view pills.
+     Everything in one flex row used to wrap unpredictably at 1280–1440px. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  border-radius: var(--ad-radius-lg);
+  border: 1px solid var(--ad-line);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 55%), var(--ad-surface);
+}
+.admin-topbar-left { grid-area: 1 / 1; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.admin-topbar-title { font-size: 0.8rem; font-weight: 850; letter-spacing: 0.14em; text-transform: uppercase; }
+.admin-topbar-user { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.admin-user-name { font-size: 0.86rem; font-weight: 700; color: var(--ad-text); }
+.admin-role-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--ad-line-strong);
+  background: var(--ad-surface-3);
+  font-size: max(11px, 0.7rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ad-dim);
+}
+.admin-live-dot {
+  width: 8px; height: 8px; border-radius: 999px; flex: none;
+  background: var(--ad-good);
+  animation: admin-live 2.4s ease-in-out infinite;
+}
+@keyframes admin-live { 50% { opacity: 0.35; } }
+
+.admin-topbar-actions { grid-area: 1 / 2; display: flex; align-items: center; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
+/* ============================ BUTTONS =================================== */
+.admin-topbar-btn,
+.admin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: var(--ad-radius-sm);
+  border: 1px solid var(--ad-line-strong);
+  background: var(--ad-surface-3);
+  color: var(--ad-text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--motion-fast, 140ms) var(--ease-out), border-color var(--motion-fast, 140ms) var(--ease-out), transform var(--motion-fast, 140ms) var(--ease-out);
+}
+.admin-topbar-btn:hover,
+.admin-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.3); }
+.admin-topbar-btn:active, .admin-btn:active { transform: translateY(1px); }
+.admin-topbar-btn.danger, .admin-btn.danger {
+  border-color: color-mix(in srgb, var(--ad-bad) 45%, transparent);
+  color: color-mix(in srgb, var(--ad-bad) 88%, white);
+  background: color-mix(in srgb, var(--ad-bad) 12%, transparent);
+}
+.admin-btn.primary, .admin-quick-btn.primary {
+  background: var(--ad-text);
+  border-color: var(--ad-text);
+  color: #07070a;
+  font-weight: 850;
+}
+.admin-btn.primary:hover { background: #fff; }
+.admin-btn:disabled, .admin-topbar-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.admin-btn-ghost {
+  min-height: 32px; padding: 0 10px;
+  border: 1px solid var(--ad-line); background: transparent; color: var(--ad-dim);
+  border-radius: var(--ad-radius-sm); font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+}
+.admin-btn-ghost:hover { color: var(--ad-text); border-color: var(--ad-line-strong); }
+
+/* ======================= DASHBOARD / MISSION CONTROL ===================== */
+.admin-dashboard-shell,
+.admin-guide-shell { display: flex; flex-direction: column; gap: var(--ad-gap); }
+.admin-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.admin-page-head h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 2.8vw, 2.3rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.admin-page-head p { margin: 6px 0 0; color: var(--ad-dim); font-size: 0.88rem; max-width: 62ch; }
+.admin-kicker {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--ad-line-strong);
+  background: var(--ad-surface-3);
+  color: var(--ad-faint);
+  font-size: max(11px, 0.68rem);
+  font-weight: 850;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Metric grid: one tile shape for every number on the dashboard. */
+.admin-metrics {
+  display: grid;
+  /* 3 → 2 → 1 across breakpoints. auto-fit was leaving an orphan tile on the
+     second row whenever the column count did not divide the six metrics. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 1180px) { .admin-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .admin-metrics { grid-template-columns: minmax(0, 1fr); } }
+.admin-metric {
+  position: relative;
+  min-height: 104px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 15px 16px;
+  border-radius: var(--ad-radius);
+  border: 1px solid var(--ad-line);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 70%), var(--ad-surface);
+  overflow: hidden;
+}
+.admin-metric::after {
+  content: '';
+  position: absolute; inset: auto 0 0 0; height: 2px;
+  background: var(--ad-metric-tone, var(--ad-accent));
+  opacity: 0.75;
+}
+.admin-metric-label {
+  font-size: max(11px, 0.7rem);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ad-faint);
+}
+.admin-metric-value {
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.admin-metric-note { font-size: 0.76rem; color: var(--ad-dim); line-height: 1.4; }
+.admin-metric-icon { position: absolute; top: 12px; right: 14px; font-size: 1.05rem; opacity: 0.55; }
+
+/* Quick action launcher: the primary thing you do, first. */
+.admin-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 1180px) { .admin-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .admin-quick-grid { grid-template-columns: minmax(0, 1fr); } }
+.admin-quick-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 15px;
+  border-radius: var(--ad-radius);
+  border: 1px solid var(--ad-line-strong);
+  background: var(--ad-surface-2);
+  color: var(--ad-text);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 750;
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--motion-fast, 140ms) var(--ease-out), border-color var(--motion-fast, 140ms) var(--ease-out), background var(--motion-fast, 140ms) var(--ease-out);
+}
+.admin-quick-btn:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.32); background: var(--ad-surface-3); }
+.admin-quick-btn small { display: block; font-size: 0.72rem; font-weight: 500; color: var(--ad-dim); }
+
+/* Two-up layout that collapses under 1100px. */
+.admin-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: var(--ad-gap);
+  align-items: start;
+}
+.admin-stack { display: flex; flex-direction: column; gap: var(--ad-gap); min-width: 0; }
+
+/* ======================= PANELS (shared by all editors) ================== */
+.admin-panel,
+.admin-editor,
+.admin-field-card {
+  padding: 18px;
+  border-radius: var(--ad-radius);
+  border: 1px solid var(--ad-line);
+  background: var(--ad-surface);
+}
+.admin-panel { display: flex; flex-direction: column; gap: 12px; }
+.admin-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.admin-section-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 850;
+  letter-spacing: -0.01em;
+  display: flex; align-items: center; gap: 8px;
+}
+.admin-section-sub { margin: 4px 0 0; font-size: 0.8rem; color: var(--ad-dim); line-height: 1.5; }
+.admin-muted { color: var(--ad-dim); font-size: 0.82rem; line-height: 1.5; }
+
+/* ============================ FIELDS =================================== */
+.admin-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.admin-field > span,
+.admin-field > label {
+  font-size: max(11px, 0.72rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ad-faint);
+}
+.admin-text-input,
+.admin-textarea,
+.admin-field input[type='text'],
+.admin-field input[type='number'],
+.admin-field input[type='url'],
+.admin-field select {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 12px;
+  border-radius: var(--ad-radius-sm);
+  border: 1px solid var(--ad-line-strong);
+  background: var(--ad-surface-2);
+  color: var(--ad-text);
+  font: inherit;
+  font-size: 0.86rem;
+  transition: border-color var(--motion-fast, 140ms) var(--ease-out), background var(--motion-fast, 140ms) var(--ease-out);
+}
+.admin-textarea { min-height: 92px; resize: vertical; line-height: 1.55; }
+.admin-text-input::placeholder,
+.admin-textarea::placeholder { color: var(--ad-faint); }
+.admin-text-input:focus,
+.admin-textarea:focus,
+.admin-field input:focus,
+.admin-field select:focus {
+  outline: 2px solid color-mix(in srgb, var(--ad-accent) 65%, transparent);
+  outline-offset: 1px;
+  border-color: var(--ad-accent);
+  background: var(--ad-surface-3);
+}
+.admin-field-hint { font-size: 0.74rem; color: var(--ad-faint); line-height: 1.45; }
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+.admin-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Search + list chrome used by the pickers. */
+.admin-search { position: relative; display: flex; align-items: center; }
+.admin-search input {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 36px 9px 34px;
+  border-radius: var(--ad-radius-sm);
+  border: 1px solid var(--ad-line-strong);
+  background: var(--ad-surface-2);
+  color: var(--ad-text);
+  font: inherit;
+  font-size: 0.86rem;
+}
+.admin-search input:focus { outline: 2px solid color-mix(in srgb, var(--ad-accent) 65%, transparent); border-color: var(--ad-accent); }
+.admin-search-icon { position: absolute; left: 11px; color: var(--ad-faint); pointer-events: none; }
+.admin-search-clear {
+  position: absolute; right: 6px;
+  width: 26px; height: 26px; border-radius: 999px;
+  border: none; background: transparent; color: var(--ad-faint); cursor: pointer; font-size: 0.9rem;
+}
+.admin-search-clear:hover { color: var(--ad-text); background: var(--ad-surface-3); }
+
+.admin-count-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 24px; padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--ad-line-strong);
+  background: var(--ad-surface-3);
+  font-size: max(11px, 0.7rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ad-dim);
+}
+.admin-status-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--ad-line);
+}
+.admin-status-row:first-of-type { border-top: none; }
+.admin-status-copy { margin: 4px 0 0; font-size: 0.8rem; color: var(--ad-dim); }
+.admin-status-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 999px;
+  font-size: max(11px, 0.72rem); font-weight: 800;
+  border: 1px solid var(--ad-line-strong); background: var(--ad-surface-3);
+}
+.admin-status-pill.good { color: var(--ad-good); border-color: color-mix(in srgb, var(--ad-good) 45%, transparent); }
+.admin-status-pill.warn { color: var(--ad-warn); border-color: color-mix(in srgb, var(--ad-warn) 45%, transparent); }
+.admin-status-pill.bad { color: var(--ad-bad); border-color: color-mix(in srgb, var(--ad-bad) 45%, transparent); }
+
+/* ======================= MESSAGES / EMPTY STATES ======================== */
+.admin-message {
+  padding: 10px 13px;
+  border-radius: var(--ad-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--ad-accent) 38%, transparent);
+  background: color-mix(in srgb, var(--ad-accent) 10%, transparent);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.admin-message.bad {
+  border-color: color-mix(in srgb, var(--ad-bad) 45%, transparent);
+  background: color-mix(in srgb, var(--ad-bad) 11%, transparent);
+}
+.admin-message.good {
+  border-color: color-mix(in srgb, var(--ad-good) 45%, transparent);
+  background: color-mix(in srgb, var(--ad-good) 11%, transparent);
+}
+.admin-empty {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 34px 18px;
+  border-radius: var(--ad-radius);
+  border: 1px dashed var(--ad-line-strong);
+  background: var(--ad-surface-2);
+  text-align: center;
+}
+.admin-empty strong { font-size: 0.92rem; }
+.admin-empty p { margin: 0; font-size: 0.82rem; color: var(--ad-dim); max-width: 46ch; }
+
+/* =========================== RESPONSIVE ================================= */
+@media (max-width: 1100px) {
+  .admin-shell { grid-template-columns: minmax(0, 1fr); }
+  .admin-rail { position: static; }
+  .admin-columns { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .admin-shell { padding: 12px 12px 64px; }
+  .admin-topbar-actions { width: 100%; margin-left: 0; }
+  .admin-topbar-btn span { display: none; }
+  .admin-panel, .admin-editor { padding: 14px; }
+}
+
+/* ===================== RECENT EDIT LIST (dashboard) ===================== */
+.admin-recent-list { display: flex; flex-direction: column; gap: 4px; }
+.admin-recent-item {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; min-height: 38px; padding: 0 10px;
+  border: 1px solid transparent; border-radius: var(--ad-radius-sm);
+  background: transparent; color: var(--ad-text);
+  font: inherit; font-size: 0.84rem; text-align: left; cursor: pointer;
+  transition: background var(--motion-fast, 140ms) var(--ease-out), border-color var(--motion-fast, 140ms) var(--ease-out);
+}
+.admin-recent-item:hover { background: var(--ad-surface-3); border-color: var(--ad-line); }
+.admin-recent-icon { width: 18px; text-align: center; }
+.admin-recent-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-recent-kind {
+  margin-left: auto;
+  font-size: max(11px, 0.68rem); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ad-faint);
+}
+
+/* ================= TOP BAR VIEW PILLS (secondary to the rail) ============ */
+/* The rail is the primary map; these pills stay because they also switch the
+   Values editor into spreadsheet mode, which the rail cannot express. */
+.admin-command-pills { grid-area: 2 / 1 / 3 / -1; display: flex; flex-wrap: wrap; gap: 6px;
+  padding-top: 10px; border-top: 1px solid var(--ad-line); }
+.admin-cmd-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 34px; padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ad-line-strong);
+  background: var(--ad-surface-2);
+  color: var(--ad-dim);
+  font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+  transition: background var(--motion-fast, 140ms) var(--ease-out), color var(--motion-fast, 140ms) var(--ease-out), border-color var(--motion-fast, 140ms) var(--ease-out);
+}
+.admin-cmd-pill:hover { color: var(--ad-text); border-color: rgba(255, 255, 255, 0.3); }
+.admin-cmd-pill.active {
+  background: var(--ad-text); border-color: var(--ad-text); color: #07070a; font-weight: 850;
+}
+.admin-drafts-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 34px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ad-warn) 45%, transparent);
+  background: color-mix(in srgb, var(--ad-warn) 12%, transparent);
+  color: var(--ad-warn); font: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer;
+}
+.admin-brand-cluster { display: flex; align-items: center; gap: 8px; }
+.admin-drafts-wrap { position: relative; }
+
+/* ================== EDITOR LAYOUT (picker | editor) ====================== */
+/* Every editor screen (units, materials, skins, item families, maps) renders
+   .admin-content-layout, so this one rule is what makes all of them agree. */
+.admin-layout-main { display: flex; flex-direction: column; gap: var(--ad-gap); min-width: 0; }
+.admin-content { display: flex; flex-direction: column; gap: var(--ad-gap); min-width: 0; }
+.admin-content-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  gap: var(--ad-gap);
+  align-items: start;
+}
+.admin-unit-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--ad-radius);
+  border: 1px solid var(--ad-line);
+  background: var(--ad-surface);
+  position: sticky;
+  top: 88px;
+  max-height: calc(100vh - 120px);
+}
+.admin-unit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  min-height: 0;
+  padding-right: 2px;
+}
+.admin-unit-list > * {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: var(--ad-radius-sm);
+  background: transparent;
+  color: var(--ad-dim);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+.admin-unit-list > *:hover { background: var(--ad-surface-3); color: var(--ad-text); }
+.admin-unit-list > *.active,
+.admin-unit-list > *[aria-current='true'] {
+  background: color-mix(in srgb, var(--ad-accent) 15%, transparent);
+  border-color: color-mix(in srgb, var(--ad-accent) 40%, transparent);
+  color: var(--ad-text);
+  font-weight: 800;
+}
+@media (max-width: 980px) {
+  .admin-content-layout { grid-template-columns: minmax(0, 1fr); }
+  .admin-unit-picker { position: static; max-height: 42vh; }
+}
+
+/* ============== LEGACY BUTTON ALIASES (one visual language) ============== */
+/* `.filled` and `.ghost` predate this sheet and are used by screens written
+   before the redesign (auth forms, drafts panel, team panel). They are mapped
+   here instead of leaving those buttons to the site-wide defaults, so an old
+   form and a new panel put a button in the same place at the same weight. */
+.admin-shell .filled,
+.admin-page .filled {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 38px; padding: 0 15px;
+  border-radius: var(--ad-radius-sm);
+  border: 1px solid var(--ad-text);
+  background: var(--ad-text);
+  color: #07070a;
+  font: inherit; font-size: 0.84rem; font-weight: 850; cursor: pointer;
+}
+.admin-shell .filled:hover, .admin-page .filled:hover { background: #fff; }
+.admin-shell .filled:disabled, .admin-page .filled:disabled { opacity: 0.5; cursor: not-allowed; }
+.admin-shell .ghost, .admin-page .ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 38px; padding: 0 14px;
+  border-radius: var(--ad-radius-sm);
+  border: 1px solid var(--ad-line-strong);
+  background: var(--ad-surface-2);
+  color: var(--ad-text);
+  font: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer;
+}
+.admin-shell .ghost:hover, .admin-page .ghost:hover { background: var(--ad-surface-3); }
+.admin-btn-danger, .admin-btn-danger-fill {
+  border-color: color-mix(in srgb, var(--ad-bad) 50%, transparent) !important;
+  color: color-mix(in srgb, var(--ad-bad) 90%, white) !important;
+  background: color-mix(in srgb, var(--ad-bad) 13%, transparent) !important;
+}
+.admin-btn-subtle {
+  border: 1px solid var(--ad-line); background: transparent; color: var(--ad-dim);
+  border-radius: var(--ad-radius-sm); padding: 5px 10px;
+  font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+}
+.admin-btn-subtle:hover { color: var(--ad-text); border-color: var(--ad-line-strong); }
+
+/* Editor screens still carry a few bespoke containers; give them the system
+   surface so nothing renders as bare text on the page background. */
+.admin-logs-stack, .admin-create-picker, .admin-wiki-tabs, .admin-section-block {
+  display: flex; flex-direction: column; gap: var(--ad-gap);
+}
+.admin-wiki-tabs, .admin-cat-tabs {
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.admin-section-block {
+  padding: 16px;
+  border-radius: var(--ad-radius);
+  border: 1px solid var(--ad-line);
+  background: var(--ad-surface);
+}
+.admin-block-title { margin: 0 0 4px; font-size: 0.88rem; font-weight: 850; }
+.admin-sub-meta { font-size: 0.75rem; color: var(--ad-faint); }
+.admin-shell code { font-size: max(11px, 0.72rem); }
+.admin-code-box, .admin-preview-value {
+  padding: 10px 12px; border-radius: var(--ad-radius-sm);
+  border: 1px solid var(--ad-line); background: var(--ad-surface-2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem;
+  overflow-x: auto;
+}
+.admin-image-preview img { max-width: 100%; border-radius: var(--ad-radius-sm); border: 1px solid var(--ad-line); }
+
+/* ============ .card NORMALISATION INSIDE THE PANEL ====================== */
+/* ~35 admin components still add the site-wide `card` class. Inside /admin it
+   should read as an admin surface, not a public-page card, so the radius and
+   border are re-pointed at the admin tokens here rather than by editing 35
+   files. */
+.admin-shell .card {
+  background: var(--ad-surface);
+  border: 1px solid var(--ad-line);
+  border-radius: var(--ad-radius);
+}

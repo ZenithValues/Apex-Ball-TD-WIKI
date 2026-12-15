@@ -11,8 +11,8 @@ import {
   APEX_KV_URL,
   fetchBundleMeta,
   fetchMaintenanceStatus,
-  fetchActiveAnnouncements,
-} from './apexClient';
+  fetchActiveAnnouncements } from
+'./apexClient';
 
 const EVENT = 'apex-live-status';
 const CHANNEL_NAME = 'apex-live-status-sync';
@@ -29,7 +29,7 @@ const OTHER_TAB_GRACE_MS = 5000;
 let cached = null;
 let inFlight = null;
 let started = false;
-let timer = null;
+
 let channel = null;
 let legacy = false;
 let lastReceivedAt = 0;
@@ -44,15 +44,15 @@ export function announceSelfPublish(version) {
   window.dispatchEvent(new CustomEvent(SELF_PUBLISH_EVENT, { detail: { version: version ?? null, at: Date.now() } }));
 }
 
-export function getLiveStatus() { return cached; }
-export function isLiveStatusLegacy() { return legacy; }
+export function getLiveStatus() {return cached;}
+export function isLiveStatusLegacy() {return legacy;}
 
 function publish(status) {
   if (!status) return;
   cached = status;
   lastReceivedAt = Date.now();
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENT, { detail: status }));
-  try { channel?.postMessage({ type: 'status', status }); } catch { /* channel closed */ }
+  try {channel?.postMessage({ type: 'status', status });} catch {/* channel closed */}
 }
 
 function openChannel() {
@@ -67,7 +67,7 @@ function openChannel() {
         if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENT, { detail: status }));
       }
     };
-  } catch { /* BroadcastChannel unavailable: every tab polls */ }
+  } catch {/* BroadcastChannel unavailable: every tab polls */}
 }
 
 function abortAfter(ms) {
@@ -79,9 +79,9 @@ function abortAfter(ms) {
 
 function normaliseStatus(data) {
   if (!data || typeof data.v !== 'number') return null;
-  const maintenance = data.maintenance?.confirmed === true
-    ? data.maintenance
-    : { on: false, message: '', confirmed: false };
+  const maintenance = data.maintenance?.confirmed === true ?
+  data.maintenance :
+  { on: false, message: '', confirmed: false };
   return {
     v: data.v,
     at: data.at || null,
@@ -89,7 +89,7 @@ function normaliseStatus(data) {
     announcements: Array.isArray(data.announcements) ? data.announcements : [],
     workerVersion: data.workerVersion || null,
     announceV: typeof data.announceV === 'number' ? data.announceV : 0,
-    time: data.time || Date.now(),
+    time: data.time || Date.now()
   };
 }
 
@@ -103,33 +103,33 @@ export function refreshLiveStatus() {
       try {
         const response = await fetch(`${APEX_KV_URL}/status`, {
           cache: 'no-store',
-          ...(abort ? { signal: abort.signal } : {}),
+          ...(abort ? { signal: abort.signal } : {})
         });
-        if (response.ok) status = normaliseStatus(await response.json());
-        else if (response.status === 404 || response.status === 405) legacy = true;
-      } catch { /* transient failure: keep the last good status */ }
+        if (response.ok) status = normaliseStatus(await response.json());else
+        if (response.status === 404 || response.status === 405) legacy = true;
+      } catch {/* transient failure: keep the last good status */}
     }
     if (!status) {
       // Legacy worker: preserve the original three endpoints. Parallelising
       // them removes the old serial waterfall.
       const [meta, maintenance, announcements] = await Promise.all([
-        fetchBundleMeta().catch(() => null),
-        fetchMaintenanceStatus().catch(() => ({ on: false, message: '', confirmed: false })),
-        fetchActiveAnnouncements().catch(() => []),
-      ]);
+      fetchBundleMeta().catch(() => null),
+      fetchMaintenanceStatus().catch(() => ({ on: false, message: '', confirmed: false })),
+      fetchActiveAnnouncements().catch(() => [])]
+      );
       status = {
         v: meta?.version ?? null,
         at: meta?.updatedAt ?? null,
         maintenance,
         announcements,
         workerVersion: null,
-        time: Date.now(),
+        time: Date.now()
       };
     }
     failures = status ? 0 : failures + 1;
     publish(status);
     return status;
-  })().finally(() => { abort?.clear(); inFlight = null; });
+  })().finally(() => {abort?.clear();inFlight = null;});
   return inFlight;
 }
 
@@ -172,7 +172,7 @@ function startFastFallback() {
 
 async function instantLoop() {
   while (instantActive && typeof window !== 'undefined') {
-    if (document.visibilityState === 'hidden') { await sleep(1000); continue; }
+    if (document.visibilityState === 'hidden') {await sleep(1000);continue;}
     const status = getLiveStatus();
     const since = Number(status?.v) || 0;
     // Announcements do NOT bump the overrides version (that would force every
@@ -183,11 +183,11 @@ async function instantLoop() {
     try {
       const response = await fetch(`${APEX_KV_URL}/overrides/wait?since=${since}&sinceA=${sinceA}`, {
         cache: 'no-store',
-        ...(instantAbort ? { signal: instantAbort.signal } : {}),
+        ...(instantAbort ? { signal: instantAbort.signal } : {})
       });
-      if (response.status === 404 || response.status === 405) { startFastFallback(); return; }
-      if (!response.ok) { await sleep(3000); }
-      else {
+      if (response.status === 404 || response.status === 405) {startFastFallback();return;}
+      if (!response.ok) {await sleep(3000);} else
+      {
         const data = await response.json().catch(() => null);
         const versionChanged = Boolean(data?.changed) && Number(data.v) > since;
         const announceChanged = Boolean(data?.changedA) && Number(data.a) > sinceA;
@@ -199,7 +199,7 @@ async function instantLoop() {
     } catch {
       if (!instantActive) break;
       await sleep(3000);
-    } finally { instantAbort = null; }
+    } finally {instantAbort = null;}
     await sleep(120);
   }
 }
@@ -209,7 +209,7 @@ export function startInstantSync() {
   if (instantActive || typeof window === 'undefined') return;
   instantActive = true;
   instantLoop();
-  const check = () => { if (document.visibilityState === 'visible') refreshLiveStatus(); };
+  const check = () => {if (document.visibilityState === 'visible') refreshLiveStatus();};
   document.addEventListener('visibilitychange', check);
   window.addEventListener('focus', check);
   window.addEventListener('storage', check);
@@ -220,7 +220,7 @@ export function startLiveStatus() {
   if (started || typeof window === 'undefined') return;
   started = true;
   openChannel();
-  timer = window.setInterval(tick, LIVE_POLL_MS);
+  window.setInterval(tick, LIVE_POLL_MS);
   document.addEventListener('visibilitychange', onVisible);
   window.addEventListener('online', onOnline);
   refreshLiveStatus();
@@ -236,9 +236,9 @@ export async function ensureLiveStatus(timeout = FIRST_WAIT_MS) {
   const pending = inFlight || refreshLiveStatus();
   if (!timeout) return pending;
   return Promise.race([
-    pending,
-    new Promise((resolve) => setTimeout(() => resolve(getLiveStatus()), timeout)),
-  ]);
+  pending,
+  new Promise((resolve) => setTimeout(() => resolve(getLiveStatus()), timeout))]
+  );
 }
 
 /** Subscribe to consolidated updates. Returns an unsubscribe function. */

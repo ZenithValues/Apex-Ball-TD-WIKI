@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   loadLocalDeletedOverrides,
   markLocalOverrideDeleted,
-  clearLocalDeletedOverrides,
-  loadLocalValueOverrides,
-  saveLocalValueOverrides,
-  loadLocalWikiOverrides,
-  saveLocalWikiOverrides,
-} from './localOverrides';
+  clearLocalDeletedOverrides } from
+
+
+
+
+'./localOverrides';
 
 const localStorageMock = (() => {
   let store = {};
@@ -21,7 +21,7 @@ const localStorageMock = (() => {
     },
     clear: () => {
       store = {};
-    },
+    }
   };
 })();
 
@@ -66,16 +66,16 @@ describe('localOverrides tombstone queue and merge order', () => {
     const bakedSection = {
       'unit-a': { base_value: 100, gems: 10 },
       'unit-b': { base_value: 200, gems: 20 },
-      'unit-c': { base_value: 300 },
+      'unit-c': { base_value: 300 }
     };
 
     const liveKVSection = {
       'unit-b': { base_value: 250, gems: 25, trend: 'stable' }, // Wins over baked
-      'unit-d': { base_value: 400 },
+      'unit-d': { base_value: 400 }
     };
 
     const localDraftSection = {
-      'unit-c': { base_value: 350 }, // Wins over baked
+      'unit-c': { base_value: 350 } // Wins over baked
     };
 
     // 2. Mark unit-a and unit-b as tombstoned
@@ -87,7 +87,7 @@ describe('localOverrides tombstone queue and merge order', () => {
     const merged = {
       ...bakedSection,
       ...liveKVSection,
-      ...localDraftSection,
+      ...localDraftSection
     };
 
     // Apply tombstone deletion unless slug is in localDraftSection

@@ -330,7 +330,7 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.022);
   text-decoration: none;
-  transition: border-color 160ms var(--ease-out), transform 160ms var(--ease-out);
+  transition: border-color var(--motion-normal, 160ms) var(--ease-out), transform var(--motion-normal, 160ms) var(--ease-out);
 }
 
 .crate-unit-chip:hover {

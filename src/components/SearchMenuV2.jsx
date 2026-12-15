@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import CoolIcon from './CoolIcon';
+import { iconText as __iconText } from "./IconText";import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BASE_UNITS } from '../data/units';
 import { useData } from '../context/DataContext';
@@ -13,7 +14,7 @@ import './SearchMenuV2.css';
 
 const KIND_PILL = {
   page: '#7dd3fc', tool: '#fbbf24', editor: '#c084fc',
-  unit: '#fb7185', value: '#34d399', item: '#f472b6', crate: '#f59e0b',
+  unit: '#fb7185', value: '#34d399', item: '#f472b6', crate: '#f59e0b'
 };
 
 export function useSearchHotkey(onOpen) {
@@ -41,12 +42,12 @@ export default function SearchMenuV2({ embedded = false, onClose }) {
   const units = unitValues.length ? unitValues : BASE_UNITS;
   const index = useMemo(
     () => buildSearchIndex({ units, values: units, items: itemValueEntries || [] }),
-    [units, itemValueEntries],
+    [units, itemValueEntries]
   );
   const results = useMemo(() => searchIndex(index, query, 14), [index, query]);
 
-  useEffect(() => { inputRef.current?.focus(); }, []);
-  useEffect(() => { setCursor(0); }, [query]);
+  useEffect(() => {inputRef.current?.focus();}, []);
+  useEffect(() => {setCursor(0);}, [query]);
 
   function go(entry) {
     if (!entry) return;
@@ -60,20 +61,20 @@ export default function SearchMenuV2({ embedded = false, onClose }) {
         if (corrected && query.trim()) m.incrementStat?.('search_typo_used', 1);
         m.checkUnlocks?.();
       }).catch(() => {});
-    } catch { /* optional */ }
+    } catch {/* optional */}
     navigate(entry.to);
     onClose?.();
   }
 
   function onKeyDown(e) {
-    if (e.key === 'ArrowDown') { e.preventDefault(); setCursor((c) => Math.min(c + 1, results.length - 1)); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); setCursor((c) => Math.max(c - 1, 0)); }
-    else if (e.key === 'Enter') { e.preventDefault(); go(results[cursor]); }
-    else if (e.key === 'Escape') { onClose?.(); }
+    if (e.key === 'ArrowDown') {e.preventDefault();setCursor((c) => Math.min(c + 1, results.length - 1));} else
+    if (e.key === 'ArrowUp') {e.preventDefault();setCursor((c) => Math.max(c - 1, 0));} else
+    if (e.key === 'Enter') {e.preventDefault();go(results[cursor]);} else
+    if (e.key === 'Escape') {onClose?.();}
   }
 
-  const body = (
-    <div className={`sv2-wrap ${embedded ? 'embedded' : 'overlay-root'}`} role="dialog" aria-label="Search">
+  const body =
+  <div className={`sv2-wrap ${embedded ? 'embedded' : 'overlay-root'}`} role="dialog" aria-label="Search">
       <div className="apx-panel sv2-panel">
         <div className="apx-panel-head">
           <div>
@@ -83,47 +84,47 @@ export default function SearchMenuV2({ embedded = false, onClose }) {
           <span className="apx-pill" style={{ '--pill-glow': '#7dd3fc' }}>Fuzzy · typo tolerant</span>
         </div>
 
-        <div className="apx-search sv2-search">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <div className="apx-search sv2-search" data-tur-search>
+          <CoolIcon name="search" size={15} />
           <input
-            ref={inputRef}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={onKeyDown}
-            placeholder="Search everything: units, values, tools, editors (fuzzy + typo tolerant)"
-            aria-label="Search"
-          />
+          ref={inputRef}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={onKeyDown}
+          placeholder="Search everything: units, values, tools, editors (fuzzy + typo tolerant)"
+          aria-label="Search"
+        />
         </div>
 
         <ul className="sv2-results">
-          {results.map((r, i) => (
-            <li key={r.id}>
+          {results.map((r, i) =>
+        <li key={r.id}>
               <button
-                type="button"
-                className={`apx-wing sv2-row ${i === cursor ? 'active' : ''}`}
-                onMouseEnter={() => setCursor(i)}
-                onClick={() => go(r)}
-              >
+            type="button"
+            className={`apx-wing sv2-row ${i === cursor ? 'active' : ''}`}
+            onMouseEnter={() => setCursor(i)}
+            onClick={() => go(r)}
+          >
                 <span className="apx-pill" style={{ '--pill-glow': KIND_PILL[r.kind] || '#ffffff' }}>{r.kind}</span>
                 <span className="sv2-names">
-                  <span className="sv2-title">{r.title}</span>
+                  <span className="sv2-title">{__iconText(r.title)}</span>
                   <span className="sv2-sub">{r.subtitle}</span>
                 </span>
                 <span className="sv2-score">{r.score}</span>
               </button>
             </li>
-          ))}
+        )}
           {query && results.length === 0 && <li className="sv2-empty">No matches. Try fewer letters, it is typo tolerant.</li>}
           {!query && <li className="sv2-hint">Try: templebal, calc, invenotry, achivements.</li>}
         </ul>
       </div>
-    </div>
-  );
+    </div>;
+
 
   if (embedded) return body;
   return (
-    <div className="sv2-backdrop" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} role="presentation">
+    <div className="sv2-backdrop" onClick={(e) => {if (e.target === e.currentTarget) onClose?.();}} role="presentation">
       {body}
-    </div>
-  );
+    </div>);
+
 }

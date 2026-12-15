@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { iconText as __iconText } from "./IconText";import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadTheme } from '../config/theme';
 import { getUnlockedRewards, isRewardAllowed } from '../utils/themeUnlocks';
 import './RewardVfx.css';
@@ -26,10 +26,10 @@ function readSpeedSettings() {
     const motionOff = Number.isFinite(speed) && speed <= 0;
     const osReduce = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
     const override = ux.motionOverride;
-    const animate = override === 'on' || (override !== 'off' && !osReduce && !ux.reducedMotion && !motionOff);
+    const animate = override === 'on' || override !== 'off' && !osReduce && !ux.reducedMotion && !motionOff;
     return {
       animate,
-      speed: Number.isFinite(speed) && speed > 0 ? Math.min(1.5, Math.max(0.25, speed)) : 1,
+      speed: Number.isFinite(speed) && speed > 0 ? Math.min(1.5, Math.max(0.25, speed)) : 1
     };
   } catch {
     return { animate: true, speed: 1 };
@@ -192,13 +192,13 @@ export default function RewardVfx() {
       const next = currentRewardState(detail && detail.rewards ? detail : null);
       setState((prev) => {
         if (
-          prev.mode === next.mode
-          && prev.theme?.rewards?.color === next.theme?.rewards?.color
-          && prev.theme?.rewards?.density === next.theme?.rewards?.density
-          && prev.theme?.rewards?.intensity === next.theme?.rewards?.intensity
-          && prev.theme?.rewards?.glyph === next.theme?.rewards?.glyph
-          && prev.theme?.rewards?.pixelFont === next.theme?.rewards?.pixelFont
-        ) {
+        prev.mode === next.mode &&
+        prev.theme?.rewards?.color === next.theme?.rewards?.color &&
+        prev.theme?.rewards?.density === next.theme?.rewards?.density &&
+        prev.theme?.rewards?.intensity === next.theme?.rewards?.intensity &&
+        prev.theme?.rewards?.glyph === next.theme?.rewards?.glyph &&
+        prev.theme?.rewards?.pixelFont === next.theme?.rewards?.pixelFont)
+        {
           return prev;
         }
         return next;
@@ -239,45 +239,45 @@ export default function RewardVfx() {
 
   return (
     <>
-      {mode === 'knowledge' && (
-        <KnowledgeFloat
-          color={rewards.color}
-          glyph={glyph || '?'}
-          density={rewards.density}
-          intensity={rewards.intensity}
-        />
-      )}
-      {mode === 'admin' && (
-        <PrestigeRain
-          color={rewards.color || '#ffd76a'}
-          glyph={glyph || '👑'}
-          density={rewards.density}
-          intensity={rewards.intensity}
-        />
-      )}
-      {mode === 'ballonomics' && (
-        <MoneyGrid
-          color={rewards.color}
-          density={rewards.density}
-          intensity={rewards.intensity}
-        />
-      )}
-      {mode === 'completionist' && (
-        <>
+      {mode === 'knowledge' &&
+      <KnowledgeFloat
+        color={rewards.color}
+        glyph={glyph || '?'}
+        density={rewards.density}
+        intensity={rewards.intensity}
+      />
+      }
+      {__iconText(mode === 'admin' &&
+      <PrestigeRain
+        color={rewards.color || '#ffd76a'}
+        glyph={glyph || '👑'}
+        density={rewards.density}
+        intensity={rewards.intensity}
+      />)
+      }
+      {mode === 'ballonomics' &&
+      <MoneyGrid
+        color={rewards.color}
+        density={rewards.density}
+        intensity={rewards.intensity}
+      />
+      }
+      {mode === 'completionist' &&
+      <>
           <div className="reward-completionist-aura" aria-hidden="true" />
           <CompletionistGold
-            color={effectiveColor}
-            glyph={glyph || '✦'}
-            density={rewards.density}
-            intensity={rewards.intensity}
-          />
+          color={effectiveColor}
+          glyph={glyph || '✦'}
+          density={rewards.density}
+          intensity={rewards.intensity}
+        />
         </>
-      )}
-      {(mode === 'premium' || mode === 'admin') && (
-        <div className={mode === 'admin' ? 'reward-aurora admin' : 'reward-aurora'} aria-hidden="true" />
-      )}
-    </>
-  );
+      }
+      {(mode === 'premium' || mode === 'admin') &&
+      <div className={mode === 'admin' ? 'reward-aurora admin' : 'reward-aurora'} aria-hidden="true" />
+      }
+    </>);
+
 }
 
 // ---------------------------------------------------------------------------
@@ -298,9 +298,9 @@ function KnowledgeFloat({ color, glyph, density, intensity }) {
     const dpr = Math.min(1.5, window.devicePixelRatio || 1);
     const rgb = parseHexRgb(color, [124, 255, 69]);
 
-    const mainSprite = glyph === '?'
-      ? buildKnowledgeQuestionSprite(rgb, intensity, 128)
-      : buildTextGlyphSprite(glyph, rgb, intensity, 128);
+    const mainSprite = glyph === '?' ?
+    buildKnowledgeQuestionSprite(rgb, intensity, 128) :
+    buildTextGlyphSprite(glyph, rgb, intensity, 128);
     const sparkSprite = buildSparkleSprite(rgb, 36);
 
     function resize() {
@@ -323,7 +323,7 @@ function KnowledgeFloat({ color, glyph, density, intensity }) {
       swaySpeed: 0.26 + Math.random() * 0.48,
       rot: (Math.random() - 0.5) * 0.35,
       rotSpeed: (Math.random() - 0.5) * 0.24,
-      alpha: alphaBase * (0.55 + Math.random() * 0.45),
+      alpha: alphaBase * (0.55 + Math.random() * 0.45)
     }));
     const sparkles = Array.from({ length: sparkleCount }, () => ({
       x: Math.random(),
@@ -334,7 +334,7 @@ function KnowledgeFloat({ color, glyph, density, intensity }) {
       swaySpeed: 0.35 + Math.random() * 0.55,
       alpha: alphaBase * (0.35 + Math.random() * 0.45),
       twinkle: Math.random() * Math.PI * 2,
-      twinkleSpeed: 1.0 + Math.random() * 1.5,
+      twinkleSpeed: 1.0 + Math.random() * 1.5
     }));
 
     const start = performance.now();
@@ -352,10 +352,10 @@ function KnowledgeFloat({ color, glyph, density, intensity }) {
       for (let i = 0; i < glyphs.length; i += 1) {
         const g = glyphs[i];
         if (animate) {
-          g.y -= (g.speed / height) * dpr * dt * 1.25;
+          g.y -= g.speed / height * dpr * dt * 1.25;
           g.sway += g.swaySpeed * dt;
           g.rot += g.rotSpeed * dt;
-          if (g.y < -0.09) { g.y = 1.09; g.x = Math.random(); }
+          if (g.y < -0.09) {g.y = 1.09;g.x = Math.random();}
         }
         const px = g.x * width + Math.sin(g.sway) * g.swayAmp * dpr;
         const py = g.y * height;
@@ -371,10 +371,10 @@ function KnowledgeFloat({ color, glyph, density, intensity }) {
       for (let i = 0; i < sparkles.length; i += 1) {
         const s = sparkles[i];
         if (animate) {
-          s.y -= (s.speed / height) * dpr * dt * 1.25;
+          s.y -= s.speed / height * dpr * dt * 1.25;
           s.sway += s.swaySpeed * dt;
           s.twinkle += s.twinkleSpeed * dt;
-          if (s.y < -0.06) { s.y = 1.06; s.x = Math.random(); }
+          if (s.y < -0.06) {s.y = 1.06;s.x = Math.random();}
         }
         const px = s.x * width + Math.sin(s.sway) * 8 * dpr;
         const py = s.y * height;
@@ -396,13 +396,13 @@ function KnowledgeFloat({ color, glyph, density, intensity }) {
         raf = requestAnimationFrame(frame);
       } else if (!animate) {
         last = 0;
-        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        if (raf) {cancelAnimationFrame(raf);raf = 0;}
         requestAnimationFrame(frame);
       }
     };
     const onVisible = () => {
-      if (document.hidden && raf) { cancelAnimationFrame(raf); raf = 0; last = 0; }
-      else if (!document.hidden && animate && alive && !raf) { last = 0; raf = requestAnimationFrame(frame); }
+      if (document.hidden && raf) {cancelAnimationFrame(raf);raf = 0;last = 0;} else
+      if (!document.hidden && animate && alive && !raf) {last = 0;raf = requestAnimationFrame(frame);}
     };
     window.addEventListener('resize', resize);
     window.addEventListener('apex-ux-updated', onUx);
@@ -452,12 +452,12 @@ function PrestigeRain({ color, glyph, density, intensity }) {
     const particles = Array.from({ length: count }, (_, i) => ({
       x: Math.random(),
       y: Math.random(),
-      size: i % 5 === 0 ? (20 + Math.random() * 14) : (6 + Math.random() * 8),
+      size: i % 5 === 0 ? 20 + Math.random() * 14 : 6 + Math.random() * 8,
       speed: 44 + Math.random() * 76,
       sway: Math.random() * Math.PI * 2,
       swaySpeed: 0.4 + Math.random() * 1.1,
       alpha: alphaBase * (0.5 + Math.random() * 0.5),
-      isGlyph: i % 5 === 0,
+      isGlyph: i % 5 === 0
     }));
 
     const start = performance.now();
@@ -475,9 +475,9 @@ function PrestigeRain({ color, glyph, density, intensity }) {
       for (let i = 0; i < particles.length; i += 1) {
         const p = particles[i];
         if (animate) {
-          p.y += (p.speed / height) * dpr * dt;
+          p.y += p.speed / height * dpr * dt;
           p.sway += p.swaySpeed * dt;
-          if (p.y > 1.07) { p.y = -0.07; p.x = Math.random(); }
+          if (p.y > 1.07) {p.y = -0.07;p.x = Math.random();}
         }
         const px = (p.x + Math.sin(p.sway) * 0.012) * width;
         const py = p.y * height;
@@ -495,11 +495,11 @@ function PrestigeRain({ color, glyph, density, intensity }) {
       const next = readSpeedSettings();
       animate = next.animate;
       speed = next.speed;
-      if (animate && !document.hidden && alive && !raf) { last = 0; raf = requestAnimationFrame(frame); }
+      if (animate && !document.hidden && alive && !raf) {last = 0;raf = requestAnimationFrame(frame);}
     };
     const onVisible = () => {
-      if (document.hidden && raf) { cancelAnimationFrame(raf); raf = 0; last = 0; }
-      else if (!document.hidden && animate && alive && !raf) { last = 0; raf = requestAnimationFrame(frame); }
+      if (document.hidden && raf) {cancelAnimationFrame(raf);raf = 0;last = 0;} else
+      if (!document.hidden && animate && alive && !raf) {last = 0;raf = requestAnimationFrame(frame);}
     };
     window.addEventListener('resize', resize);
     window.addEventListener('apex-ux-updated', onUx);
@@ -537,10 +537,10 @@ function CompletionistGold({ color, glyph, density, intensity }) {
     const [r, g, b] = parseHexRgb(color, [247, 208, 96]);
     const highlightRgb = [Math.min(255, r + 42), Math.min(255, g + 42), Math.min(255, b + 42)];
     const deepRgb = [
-      Math.max(0, Math.round(r * 0.72)),
-      Math.max(0, Math.round(g * 0.68)),
-      Math.max(0, Math.round(b * 0.6)),
-    ];
+    Math.max(0, Math.round(r * 0.72)),
+    Math.max(0, Math.round(g * 0.68)),
+    Math.max(0, Math.round(b * 0.6))];
+
 
     const primarySpark = buildSparkleSprite(highlightRgb, 38);
     const secondaryDust = buildSparkleSprite(deepRgb, 26);
@@ -557,13 +557,13 @@ function CompletionistGold({ color, glyph, density, intensity }) {
     const motes = Array.from({ length: count }, (_, i) => ({
       x: Math.random(),
       y: Math.random(),
-      size: i % 5 === 0 ? (17 + Math.random() * 14) : (6 + Math.random() * 11),
+      size: i % 5 === 0 ? 17 + Math.random() * 14 : 6 + Math.random() * 11,
       vy: 10 + Math.random() * 20,
       vx: (Math.random() - 0.5) * 8,
       phase: Math.random() * Math.PI * 2,
       phaseSpeed: 0.7 + Math.random() * 1.5,
       alpha: baseAlpha * (0.5 + Math.random() * 0.5),
-      kind: i % 5 === 0 ? 2 : (i % 2),
+      kind: i % 5 === 0 ? 2 : i % 2
     }));
 
     const start = performance.now();
@@ -581,10 +581,10 @@ function CompletionistGold({ color, glyph, density, intensity }) {
       for (let i = 0; i < motes.length; i += 1) {
         const m = motes[i];
         if (animate) {
-          m.y -= (m.vy / height) * dpr * dt * 1.18;
-          m.x += (m.vx / width) * dpr * dt;
+          m.y -= m.vy / height * dpr * dt * 1.18;
+          m.x += m.vx / width * dpr * dt;
           m.phase += m.phaseSpeed * dt;
-          if (m.y < -0.06) { m.y = 1.06; m.x = Math.random(); }
+          if (m.y < -0.06) {m.y = 1.06;m.x = Math.random();}
           if (m.x < -0.05) m.x = 1.05;
           if (m.x > 1.05) m.x = -0.05;
         }
@@ -593,7 +593,7 @@ function CompletionistGold({ color, glyph, density, intensity }) {
         const pulse = 0.78 + 0.24 * Math.sin(m.phase * 1.4);
         const drawSize = m.size * dpr * pulse;
         ctx.globalAlpha = m.alpha * (0.65 + 0.35 * Math.sin(m.phase)) * fade;
-        const sprite = m.kind === 2 ? crownSigil : (m.kind === 1 ? primarySpark : secondaryDust);
+        const sprite = m.kind === 2 ? crownSigil : m.kind === 1 ? primarySpark : secondaryDust;
         ctx.drawImage(sprite, px - drawSize * 0.5, py - drawSize * 0.5, drawSize, drawSize);
       }
       ctx.globalAlpha = 1;
@@ -605,11 +605,11 @@ function CompletionistGold({ color, glyph, density, intensity }) {
       const next = readSpeedSettings();
       animate = next.animate;
       speed = next.speed;
-      if (animate && !document.hidden && alive && !raf) { last = 0; raf = requestAnimationFrame(frame); }
+      if (animate && !document.hidden && alive && !raf) {last = 0;raf = requestAnimationFrame(frame);}
     };
     const onVisible = () => {
-      if (document.hidden && raf) { cancelAnimationFrame(raf); raf = 0; last = 0; }
-      else if (!document.hidden && animate && alive && !raf) { last = 0; raf = requestAnimationFrame(frame); }
+      if (document.hidden && raf) {cancelAnimationFrame(raf);raf = 0;last = 0;} else
+      if (!document.hidden && animate && alive && !raf) {last = 0;raf = requestAnimationFrame(frame);}
     };
     window.addEventListener('resize', resize);
     window.addEventListener('apex-ux-updated', onUx);
@@ -650,9 +650,9 @@ function buildMoneyTileUrl(color, density, intensity) {
   const chance = 0.24 + density * 0.56;
 
   const hash = (x, y) => {
-    let h = ((x + 17) * 73856093) ^ ((y + 31) * 19349663);
-    h = (h ^ (h >>> 13)) * 1274126177;
-    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+    let h = (x + 17) * 73856093 ^ (y + 31) * 19349663;
+    h = (h ^ h >>> 13) * 1274126177;
+    return ((h ^ h >>> 16) >>> 0) / 4294967295;
   };
 
   function drawCoin(cx, cy, s, a) {
@@ -763,8 +763,8 @@ function buildMoneyTileUrl(color, density, intensity) {
       const cy = (iy + 0.5) * GRID;
       const a = baseAlpha * (0.48 + h * 0.52);
       const s = 11 + h * 6.5;
-      if ((ix + iy) % 2 === 0) drawCoin(cx, cy, s, a);
-      else drawGem(cx, cy, s, a);
+      if ((ix + iy) % 2 === 0) drawCoin(cx, cy, s, a);else
+      drawGem(cx, cy, s, a);
     }
   }
 
@@ -799,13 +799,13 @@ function MoneyGrid({ color, density, intensity }) {
         aria-hidden="true"
         style={tileUrl ? { backgroundImage: `url(${tileUrl})` } : undefined}
       />
-      {bursts.length > 0 && (
-        <div className="reward-money-bursts" aria-hidden="true">
-          {bursts.map((b) => (
-            <span key={b.id} className="reward-money-ripple" style={{ left: b.x, top: b.y }} />
-          ))}
+      {bursts.length > 0 &&
+      <div className="reward-money-bursts" aria-hidden="true">
+          {bursts.map((b) =>
+        <span key={b.id} className="reward-money-ripple" style={{ left: b.x, top: b.y }} />
+        )}
         </div>
-      )}
-    </>
-  );
+      }
+    </>);
+
 }

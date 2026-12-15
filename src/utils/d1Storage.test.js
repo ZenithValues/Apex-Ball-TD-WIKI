@@ -197,7 +197,7 @@ describe('D1 storage layer', () => {
   });
 });
 
-function fakeKvCounted(base, from) {
+function fakeKvCounted(base) {
   // unchanged behaviour, just lets a test observe that the bundle read did not
   // have to touch KV again after the backfill
   return base;

@@ -38,7 +38,7 @@ async function verifyDiscordSignature(request, publicKeyHex) {
       hexToBytes(signature),
       new TextEncoder().encode(timestamp + body)
     );
-  } catch (e) {
+  } catch {
     // Some runtimes lack Ed25519 in WebCrypto; a shared-secret fallback can be
     // added here. Fail CLOSED (reject) when verification is impossible.
     return false;
@@ -68,9 +68,9 @@ export function evaluateRaid({ joins = [], messages = [], memberAges = [], now =
   if (memberAges.length >= 8 && altRatio >= 0.7) triggers.push('alt_wave');
 
   let level = 0;
-  if (triggers.includes('join_rate') && triggers.includes('alt_wave')) level = 3;
-  else if (triggers.length >= 2) level = 2;
-  else if (triggers.length === 1) level = 1;
+  if (triggers.includes('join_rate') && triggers.includes('alt_wave')) level = 3;else
+  if (triggers.length >= 2) level = 2;else
+  if (triggers.length === 1) level = 1;
 
   return {
     level, // 0 calm, 1 watch, 2 slowmode+kick-wave, 3 full lockdown
@@ -78,7 +78,7 @@ export function evaluateRaid({ joins = [], messages = [], memberAges = [], now =
     joinsPerMin,
     msgsPerMin,
     altRatio: Math.round(altRatio * 100) / 100,
-    action: level === 0 ? 'none' : level === 1 ? 'watch' : level === 2 ? 'slowmode+purge_fresh' : 'lockdown',
+    action: level === 0 ? 'none' : level === 1 ? 'watch' : level === 2 ? 'slowmode+purge_fresh' : 'lockdown'
   };
 }
 
@@ -97,8 +97,8 @@ async function scoreTrade(sides) {
         const res = await fetch(`${APEX_DB}/api/wiki/values/${encodeURIComponent(item.slug)}`, { cf: { cacheTtl: 60 } });
         const data = await res.json();
         const v = Number(data?.value);
-        if (Number.isFinite(v)) total += v * (Number(item.count) || 1);
-        else unknown += 1;
+        if (Number.isFinite(v)) total += v * (Number(item.count) || 1);else
+        unknown += 1;
       } catch {
         unknown += 1;
       }
@@ -113,16 +113,16 @@ async function scoreTrade(sides) {
     wfl: a.total > b.total * 1.15 ? 'Side A wins' : b.total > a.total * 1.15 ? 'Side B wins' : 'Fair',
     deltaPct: Math.round(deltaPct * 1000) / 10,
     totals: { sideA: a.total, sideB: b.total },
-    unknownItems: a.unknown + b.unknown,
+    unknownItems: a.unknown + b.unknown
   };
 }
 
 // --- Interactions router ----------------------------------------------------
-async function handleInteraction(body, env) {
-  const { type, data, member, guild_id, channel_id, id } = body;
+async function handleInteraction(body) {
+  const { type, data, member, id } = body;
   if (type === 1) return { type: 1 }; // PING -> PONG
 
-  if (type === 2) { // application command
+  if (type === 2) {// application command
     const name = data?.name;
     const opts = Object.fromEntries((data?.options || []).map((o) => [o.name, o.value]));
 
@@ -143,15 +143,15 @@ async function handleInteraction(body, env) {
       const offerA = (opts.offer_a || '').split(',').map((s) => s.trim()).filter(Boolean).map(parseOfferItem);
       const offerB = (opts.offer_b || '').split(',').map((s) => s.trim()).filter(Boolean).map(parseOfferItem);
       const verdict = await scoreTrade([
-        { user: member?.user?.username || 'Side A', offer: offerA },
-        { user: 'Side B', offer: offerB },
-      ]);
+      { user: member?.user?.username || 'Side A', offer: offerA },
+      { user: 'Side B', offer: offerB }]
+      );
       const stamp = `session ${String(id).slice(-6)} · ${new Date().toISOString().slice(0, 10)}`;
       return simpleReply(
         `**Trade Verification** (${stamp})\n` +
         `Side A total: ${fmt(verdict.totals.sideA)} · Side B total: ${fmt(verdict.totals.sideB)}\n` +
-        `Verdict: **${verdict.wfl}** (Δ ${verdict.deltaPct}%)\n` +
-        (verdict.unknownItems ? `⚠ ${verdict.unknownItems} item(s) had no listed value.\n` : '') +
+        `Verdict: **${verdict.wfl}** (Δ ${verdict.deltaPct}%)\n` + (
+        verdict.unknownItems ? `⚠ ${verdict.unknownItems} item(s) had no listed value.\n` : '') +
         `_Automatic verification, always on._`
       );
     }
@@ -206,5 +206,5 @@ export default {
     }
 
     return new Response('apex discord bot, always online', { status: 200 });
-  },
+  }
 };

@@ -99,6 +99,7 @@ export function buildRouteManifest() {
   addRoute('/changelog', { title: "What's new, Changelog", priority: '0.4' });
   addRoute('/invite', { title: 'Team invite, APEX WIKI & Values', priority: '0.1' });
   addRoute('/values/afford', { title: 'What can I afford?, APEX Values', priority: '0.6' });
+  addRoute('/values/ratio', { title: 'Coin–Gem Ratio, APEX Values', description: 'Convert coins and gems using the ratio published by the values team.', priority: '0.6' });
   for (const [section, label] of [
     ['artifacts', 'Artifacts'],
     ['gamepasses', 'Gamepasses'],

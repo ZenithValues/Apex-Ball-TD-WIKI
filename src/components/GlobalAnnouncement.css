@@ -41,7 +41,7 @@
   opacity: 0.6;
   padding: 4px 8px;
   border-radius: 4px;
-  transition: opacity 0.2s;
+  transition: opacity var(--motion-normal, 0.2s);
 }
 
 .ga-dismiss:hover {
@@ -57,7 +57,7 @@
   opacity: 0.55;
   padding: 4px 8px;
   border-radius: 4px;
-  transition: opacity 0.2s, transform 0.15s;
+  transition: opacity var(--motion-normal, 0.2s), transform var(--motion-fast, 0.15s);
   flex-shrink: 0;
 }
 .ga-trash:hover { opacity: 1; transform: scale(1.12); }

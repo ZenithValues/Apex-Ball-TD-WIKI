@@ -22,7 +22,7 @@
   background: radial-gradient(circle, var(--icon-glow, rgba(255, 255, 255, 0.25)) 0%, transparent 72%);
   opacity: 0.28;
   pointer-events: none;
-  transition: opacity 320ms var(--ease-out);
+  transition: opacity var(--motion-slow, 320ms) var(--ease-out);
 }
 
 .unit-icon:hover .unit-icon-glow {
@@ -57,7 +57,7 @@
   object-fit: contain !important;
   display: block !important;
   border-radius: calc(var(--radius-sm, 12px) - 2px);
-  transition: transform 360ms var(--ease-out);
+  transition: transform var(--motion-slow, 360ms) var(--ease-out);
 }
 
 .unit-icon:hover .unit-icon-img {

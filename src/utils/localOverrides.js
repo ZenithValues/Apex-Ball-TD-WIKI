@@ -104,11 +104,7 @@ export function writeLocalJson(key, value) {
 }
 
 /** Storage health for the admin panel. */
-export function storageHealth() {
-  const used = localStorageUsed();
-  const limit = 4 * 1024 * 1024;
-  return { used, limit, percent: Math.min(100, Math.round((used / limit) * 100)), full: used > limit * 0.9 };
-}
+
 
 export const LOCAL_VALUE_OVERRIDES_KEY = 'apex-local-value-overrides-v1';
 export const LOCAL_VALUE_CHANGE_LOG_KEY = 'apex-local-value-change-log-v1';
@@ -178,20 +174,9 @@ export function setLocalWikiOverride(slug, override) {
   return saved;
 }
 
-export function loadLocalValueChangeLog() {
-  if (typeof localStorage === 'undefined') return [];
-  try {
-    const raw = localStorage.getItem(LOCAL_VALUE_CHANGE_LOG_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
 
-export function saveLocalValueChangeLog(log) {
-  return writeLocalJson(LOCAL_VALUE_CHANGE_LOG_KEY, log || {});
-}
+
+
 
 export const LOCAL_MAP_OVERRIDES_KEY = 'apex-local-map-overrides-v1';
 export const LOCAL_CRATE_OVERRIDES_KEY = 'apex-local-crate-overrides-v1';

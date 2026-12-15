@@ -78,7 +78,7 @@
   padding: inherit;
   opacity: 0;
   pointer-events: none;
-  transition: opacity .24s var(--motion-ease);
+  transition: opacity var(--motion-normal, .24s) var(--motion-ease);
 }
 /* LIQUID LIGHT (operator 2026-11-19: "shape of the light should be liquid
    (slight waves) as the cursor moves"). The glow box extends 200px past the

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { iconText as __iconText } from "../IconText";import { useEffect, useState } from 'react';
 import { collectImageCandidates } from '../../utils/localAssets';
 import './WikiEntryDetail.css';
 
@@ -34,7 +34,7 @@ export default function WikiEntryDetail({
   sections = [],
   footer = null,
   crumb = null,
-  emptyNote = null,
+  emptyNote = null
 }) {
   const visibleFacts = facts.filter((fact) => fact && fact.value !== null && fact.value !== undefined && String(fact.value).trim() !== '');
   const visibleSections = sections.filter((section) => section && hasContent(section));
@@ -54,99 +54,99 @@ export default function WikiEntryDetail({
       <header className="wxd-hero">
         <span className="wxd-hero-glow" aria-hidden="true" />
         <div className="wxd-art">
-          {artSrc
-            ? <img key={artSrc} src={artSrc} alt={title} className="wxd-art-img" loading="lazy" decoding="async" onError={() => setImgIdx((i) => i + 1)} />
-            : <span className="wxd-art-mono" aria-hidden="true">{initials(title)}</span>}
+          {artSrc ?
+          <img key={artSrc} src={artSrc} alt={title} className="wxd-art-img" loading="lazy" decoding="async" onError={() => setImgIdx((i) => i + 1)} /> :
+          <span className="wxd-art-mono" aria-hidden="true">{initials(title)}</span>}
         </div>
         <div className="wxd-hero-copy">
           <span className="wxd-kicker">{kicker}</span>
-          <h1 className="wxd-title">{title}</h1>
-          {badges.length > 0 && (
-            <div className="wxd-badges">
-              {badges.filter(Boolean).map((badge, index) => (
-                <span
-                  key={`${badge.label}-${index}`}
-                  className="wxd-badge"
-                  style={badge.color ? {
-                    color: badge.color,
-                    borderColor: `color-mix(in srgb, ${badge.color} 42%, transparent)`,
-                    background: `color-mix(in srgb, ${badge.color} 10%, transparent)`,
-                  } : undefined}
-                >
-                  {badge.label}
+          <h1 className="wxd-title">{__iconText(title)}</h1>
+          {badges.length > 0 &&
+          <div className="wxd-badges">
+              {badges.filter(Boolean).map((badge, index) =>
+            <span
+              key={`${badge.label}-${index}`}
+              className="wxd-badge"
+              style={badge.color ? {
+                color: badge.color,
+                borderColor: `color-mix(in srgb, ${badge.color} 42%, transparent)`,
+                background: `color-mix(in srgb, ${badge.color} 10%, transparent)`
+              } : undefined}
+            >
+                  {__iconText(badge.label)}
                 </span>
-              ))}
+            )}
             </div>
-          )}
+          }
           {summary && <p className="wxd-summary">{summary}</p>}
         </div>
       </header>
 
-      {nothing && emptyNote && (
-        <div className="wxd-empty">{emptyNote}</div>
-      )}
+      {nothing && emptyNote &&
+      <div className="wxd-empty">{emptyNote}</div>
+      }
 
-      {(visibleFacts.length > 0 || visibleSections.length > 0) && (
-        <div className="wxd-grid">
-          {visibleFacts.length > 0 && (
-            <section className="wxd-panel wxd-panel-facts">
+      {(visibleFacts.length > 0 || visibleSections.length > 0) &&
+      <div className="wxd-grid">
+          {visibleFacts.length > 0 &&
+        <section className="wxd-panel wxd-panel-facts">
               <header className="wxd-panel-head">
                 <span className="wxd-panel-title">Details</span>
               </header>
               <dl className="wxd-facts">
-                {visibleFacts.map((fact) => (
-                  <div key={fact.label} className="wxd-fact">
-                    <dt>{fact.label}</dt>
+                {visibleFacts.map((fact) =>
+            <div key={fact.label} className="wxd-fact">
+                    <dt>{__iconText(fact.label)}</dt>
                     <dd style={fact.color ? { color: fact.color } : undefined}>{fact.value}</dd>
                   </div>
-                ))}
+            )}
               </dl>
             </section>
-          )}
+        }
 
-          {visibleSections.map((section) => (
-            <section key={section.title} className={`wxd-panel wxd-panel-${section.type || 'kv'}${section.wide ? ' wxd-wide' : ''}`}>
+          {visibleSections.map((section) =>
+        <section key={section.title} className={`wxd-panel wxd-panel-${section.type || 'kv'}${section.wide ? ' wxd-wide' : ''}`}>
               <header className="wxd-panel-head">
-                <span className="wxd-panel-title">{section.title}</span>
+                <span className="wxd-panel-title">{__iconText(section.title)}</span>
                 {section.note && <span className="wxd-panel-note">{section.note}</span>}
               </header>
 
-              {section.type === 'drops' ? (
-                <ul className="wxd-drops">
-                  {section.rows.map(([name, amount]) => (
-                    <li key={name} className="wxd-drop">
+              {section.type === 'drops' ?
+          <ul className="wxd-drops">
+                  {section.rows.map(([name, amount]) =>
+            <li key={name} className="wxd-drop">
                       <span className="wxd-drop-name">{name}</span>
                       <span className="wxd-drop-bar" aria-hidden="true">
                         <span className="wxd-drop-fill" style={{ width: `${percentOf(amount)}%` }} />
                       </span>
                       <span className="wxd-drop-value">{amount}</span>
                     </li>
-                  ))}
-                </ul>
-              ) : section.type === 'list' ? (
-                <ul className="wxd-list">
+            )}
+                </ul> :
+          section.type === 'list' ?
+          <ul className="wxd-list">
                   {section.rows.map((line) => <li key={line}>{line}</li>)}
-                </ul>
-              ) : section.type === 'text' ? (
-                <p className="wxd-text">{section.text}</p>
-              ) : (
-                <dl className="wxd-facts">
-                  {section.rows.map(([label, value]) => (
-                    <div key={`${label}-${value}`} className="wxd-fact">
-                      <dt>{label}</dt>
+                </ul> :
+          section.type === 'text' ?
+          <p className="wxd-text">{section.text}</p> :
+
+          <dl className="wxd-facts">
+                  {section.rows.map(([label, value]) =>
+            <div key={`${label}-${value}`} className="wxd-fact">
+                      <dt>{__iconText(label)}</dt>
                       <dd>{value}</dd>
                     </div>
-                  ))}
+            )}
                 </dl>
-              )}
+          }
             </section>
-          ))}
+        )}
         </div>
-      )}
+      }
 
       {footer && <footer className="wxd-foot">{footer}</footer>}
-    </div>
-  );
+    </div>);
+
 }
 
 function hasContent(section) {

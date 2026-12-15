@@ -102,8 +102,6 @@ export const SEARCH_TARGETS = [
   { kind: 'tool', label: 'Unit Comparison', to: '/wiki/compare', keywords: 'compare comparison side by side stats' },
   { kind: 'tool', label: 'Trade Calculator', to: '/values/calculator', keywords: 'trade calculator fair wfl nfl' },
   { kind: 'tool', label: 'What Can I Afford?', to: '/values/afford', keywords: 'afford budget reverse finder' },
-  { kind: 'tool', label: 'Inventory Manager', to: '/values/inventory', keywords: 'inventory collection manager my units' },
-  { kind: 'tool', label: 'Trading Card Generator', to: '/values/card', keywords: 'card generator trading card png lf nfl' },
   { kind: 'tool', label: 'Rewards Shop', to: '/theme-editor?tab=shop', keywords: 'shop cosmetics tips rewards themes effects unlocks' },
   { kind: 'page', label: 'Achievements', to: '/achievements', keywords: 'achievements trophies badges progress' },
   { kind: 'page', label: 'Theme Studio', to: '/theme-editor', keywords: 'theme studio colors palette customize' },

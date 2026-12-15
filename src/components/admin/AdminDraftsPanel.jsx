@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { iconText as __iconText } from "../IconText";import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './AdminDraftsPanel.css';
 
@@ -25,7 +25,7 @@ const SECTION_META = {
   crates: { icon: '📦', label: 'Crate' },
   material: { icon: '🧪', label: 'Material' },
   materials: { icon: '🧪', label: 'Material' },
-  unit: { icon: '🗿', label: 'Unit' },
+  unit: { icon: '🗿', label: 'Unit' }
 };
 
 export default function AdminDraftsPanel({
@@ -34,7 +34,7 @@ export default function AdminDraftsPanel({
   onClose,
   openDraft,
   discardDraft,
-  publishPendingDelete,
+  publishPendingDelete
 }) {
   const [pos, setPos] = useState(null);
   const panelRef = useRef(null);
@@ -99,26 +99,26 @@ export default function AdminDraftsPanel({
           return (
             <div key={`${entry.type}:${entry.kind}:${entry.slug}`} className="admin-drafts-row">
               <span>
-                <strong>{meta.icon} {entry.slug}</strong>
-                {entry.savedAt && (
-                  <small>Saved {new Date(entry.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
-                )}
+                <strong>{__iconText(meta.icon)} {entry.slug}</strong>
+                {entry.savedAt &&
+                <small>Saved {new Date(entry.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
+                }
               </span>
               <span className="admin-drafts-row-actions">
-                {entry.type === 'form' ? (
-                  <>
-                    <button type="button" onClick={() => openDraft(entry)} title="Open this editor to review and save">✏️ Open</button>
-                    <button type="button" onClick={() => discardDraft(entry)} title="Throw this draft away">🗑️ Discard</button>
+                {entry.type === 'form' ?
+                <>
+                    <button type="button" onClick={() => openDraft(entry)} title="Open this editor to review and save">{__iconText("\u270F\uFE0F")} Open</button>
+                    <button type="button" onClick={() => discardDraft(entry)} title="Throw this draft away">{__iconText("\uD83D\uDDD1\uFE0F")} Discard</button>
+                  </> :
+
+                <>
+                    <button type="button" onClick={() => publishPendingDelete(entry)} title="Apply this deletion to the live database">{__iconText("\uD83D\uDDD1\uFE0F")} Make live</button>
+                    <button type="button" onClick={() => discardDraft(entry)} title="Cancel this deletion">{__iconText("\u21A9\uFE0F")} Cancel</button>
                   </>
-                ) : (
-                  <>
-                    <button type="button" onClick={() => publishPendingDelete(entry)} title="Apply this deletion to the live database">🗑️ Make live</button>
-                    <button type="button" onClick={() => discardDraft(entry)} title="Cancel this deletion">↩️ Cancel</button>
-                  </>
-                )}
+                }
               </span>
-            </div>
-          );
+            </div>);
+
         })}
       </div>
     </div>,

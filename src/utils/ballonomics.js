@@ -20,14 +20,32 @@ export function buildChain(pool, seed, count = 10) {
   const rng = rngFromSeed(seed);
   const chain = [];
   let guard = 0;
-  while (chain.length < Math.min(count, pool.length) && guard < count * 40) {
+  while (chain.length < Math.min(count, pool.length) && guard < count * 60) {
     guard += 1;
-    const candidate = pool[randInt(rng, pool.length)];
     const previous = chain[chain.length - 1];
-    if (previous && (candidate.slug === previous.slug || Number(candidate.tradeValue) === Number(previous.tradeValue))) {
+    if (!previous) {
+      chain.push(pool[randInt(rng, pool.length)]);
       continue;
     }
-    chain.push(candidate);
+    const prevVal = Number(previous.tradeValue) || 1;
+    // Daily chains used to be uniformly random, so most pairs were a blowout
+    // (100 vs 40,000) and the answer was obvious. Each next card now has to be
+    // a near neighbour of the previous one, so the call is a real decision.
+    // The band widens a little if the pool has no close neighbours.
+    const distinct = pool.filter(
+      (e) => e.slug !== previous.slug && Number(e.tradeValue) !== prevVal
+    );
+    let source = [];
+    for (const widen of [1.35, 1.8, 2.6, Infinity]) {
+      source = distinct.filter((e) => {
+        const r = Number(e.tradeValue) / prevVal;
+        return r > 1 / widen && r < widen;
+      });
+      if (source.length >= 2) break;
+    }
+    if (!source.length) source = distinct;
+    if (!source.length) continue;
+    chain.push(source[randInt(rng, source.length)]);
   }
   return chain;
 }
@@ -90,15 +108,15 @@ export function saveProgress(storageKey, progress) {
 
 /** Value-ratio band for a given streak (starts at 4x, floors at 1.15x). */
 export function endlessBand(streak) {
-  return Math.max(1.15, 4 * Math.pow(0.96, Math.max(0, streak)));
+  return Math.max(1.08, 3 * Math.pow(0.95, Math.max(0, streak)));
 }
 
 // Difficulty: scales the value band. Easy = values far apart (easy compare),
 // Hard = values much closer together (tough compare).
 export const BONOMICS_DIFFICULTIES = [
-  { id: 'easy', label: 'Easy', icon: '🌱', mult: 2.2 },
-  { id: 'medium', label: 'Medium', icon: '⚖️', mult: 1 },
-  { id: 'hard', label: 'Hard', icon: '🔥', mult: 0.6 },
+  { id: 'easy', label: 'Easy', icon: '🌱', mult: 1.8 },
+  { id: 'medium', label: 'Medium', icon: '⚖️', mult: 0.75 },
+  { id: 'hard', label: 'Hard', icon: '🔥', mult: 0.42 },
 ];
 
 export function normalizeDifficulty(id) {
@@ -110,15 +128,22 @@ export function normalizeDifficulty(id) {
 export function nextEndlessPair(pool, seed, streak, previous, difficulty = 'medium') {
   if (!pool || pool.length < 2 || !previous) return null;
   const mult = (BONOMICS_DIFFICULTIES.find((d) => d.id === difficulty) || {}).mult || 1;
-  const band = Math.max(1.06, endlessBand(streak) * mult);
+  const band = Math.max(1.03, endlessBand(streak) * mult);
   const prevVal = Number(previous.tradeValue) || 1;
   const rng = rngFromSeed(`${seed}:${streak}:${previous.slug}`);
   const distinct = pool.filter((e) => e.slug !== previous.slug && Number(e.tradeValue) !== prevVal);
-  const near = distinct.filter((e) => {
+  const near = (b) => distinct.filter((e) => {
     const r = Number(e.tradeValue) / prevVal;
-    return r > 1 / band && r < band;
+    return r > 1 / b && r < b;
   });
-  const source = near.length >= 2 ? near : distinct;
+  // Widen step by step rather than jumping straight to the whole pool, so a
+  // very tight band never turns into a random (and therefore easy) comparison.
+  let source = near(band);
+  for (const widen of [band * 1.25, band * 1.6, band * 2.2]) {
+    if (source.length >= 2) break;
+    source = near(widen);
+  }
+  if (source.length < 2) source = distinct;
   if (!source.length) return null;
   return source[randInt(rng, source.length)];
 }

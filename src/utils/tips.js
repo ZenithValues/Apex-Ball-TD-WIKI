@@ -1,40 +1,64 @@
 // ============================================================================
-// TIPS ECONOMY + COSMETIC REWARDS, tips are earned in every minigame EXCEPT
-// its endless variant (operator rule). Tips buy themes, effects and special
-// effects in the Cosmetic Rewards Shop. Pure localStorage state.
+// TIP WALLET, the ONE currency used by every minigame and by the Rewards Shop.
+//
+// History: there used to be two wallets. `hints.js` kept an in-game "hint"
+// balance under 'apex-hints-v1' and `tips.js` kept an "apex-tips-v1" balance
+// spent in the shop, so a player could own 12 tips in the shop and see 0 in
+// Ball Knowledge. The operator confirmed they are the SAME currency, so this
+// module is now the only wallet and `hints.js` is a thin alias over it
+// (balance = tips, spend 1 tip = 1 hint).
+//
+// Storage: 'apex-tips-v1' (integer). The legacy hint wallet is migrated once on
+// first read so nobody loses a balance they already earned.
 // ============================================================================
 
 export const TIPS_KEY = 'apex-tips-v1';
 export const COSMETICS_KEY = 'apex-cosmetics-v1';
+export const TIPS_EVENT = 'apex-tips-changed';
+// Old in-game wallet, folded into TIPS_KEY on first read.
+const LEGACY_HINTS_KEY = 'apex-hints-v1';
 
-// Catalog, id, label, price, kind, preview hint.
-export const COSMETIC_CATALOG = [
-  { id: 'theme-rose-neon', label: 'Rose Neon Theme', price: 25, kind: 'theme', accent: '#fb7185' },
-  { id: 'theme-abyss', label: 'Abyss Purple Theme', price: 25, kind: 'theme', accent: '#a855f7' },
-  { id: 'theme-mint', label: 'Mint Circuit Theme', price: 25, kind: 'theme', accent: '#34d399' },
-  { id: 'theme-gold', label: 'Gilded Apex Theme', price: 60, kind: 'theme', accent: '#fbbf24' },
-  { id: 'fx-confetti', label: 'Confetti Burst FX', price: 15, kind: 'effect' },
-  { id: 'fx-sparkle', label: 'Sparkle Trail FX', price: 15, kind: 'effect' },
-  { id: 'fx-glow', label: 'Title Glow FX', price: 20, kind: 'effect' },
-  { id: 'fx-ripple', label: 'Click Ripple FX', price: 20, kind: 'effect' },
-  { id: 'sfx-gold', label: 'Golden Click SFX', price: 30, kind: 'special' },
-  { id: 'sfx-levelup', label: 'Level-Up Fanfare SFX', price: 30, kind: 'special' },
-  { id: 'special-card-foil', label: 'Foil Card Finish', price: 50, kind: 'special' },
-  { id: 'special-kinetic-rainbow', label: 'Rainbow Kinetic Titles', price: 80, kind: 'special' },
-];
+function storage() {
+  try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; }
+}
+
+function readRaw() {
+  const store = storage();
+  if (!store) return 0;
+  try {
+    const raw = store.getItem(TIPS_KEY);
+    const n = raw === null ? NaN : Number(raw);
+    if (Number.isFinite(n)) return Math.max(0, Math.floor(n));
+  } catch { /* blocked */ }
+  // One-time migration from the retired hint wallet.
+  try {
+    const legacy = JSON.parse(store.getItem(LEGACY_HINTS_KEY) || 'null');
+    const carried = Number(legacy?.balance);
+    if (Number.isFinite(carried) && carried > 0) {
+      store.setItem(TIPS_KEY, String(Math.floor(carried)));
+      store.removeItem(LEGACY_HINTS_KEY);
+      return Math.floor(carried);
+    }
+  } catch { /* nothing to migrate */ }
+  return 0;
+}
+
+function emit(balance) {
+  try {
+    window.dispatchEvent(new CustomEvent(TIPS_EVENT, { detail: { balance } }));
+  } catch { /* no window (SSR / tests) */ }
+}
 
 export function loadTips() {
-  try {
-    const raw = localStorage.getItem(TIPS_KEY);
-    const n = raw ? Number(raw) : 0;
-    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
-  } catch {
-    return 0;
-  }
+  return readRaw();
 }
 
 export function saveTips(amount) {
-  try { localStorage.setItem(TIPS_KEY, String(Math.max(0, Math.floor(amount)))); } catch { /* ignore */ }
+  const next = Math.max(0, Math.floor(Number(amount) || 0));
+  const store = storage();
+  try { store?.setItem(TIPS_KEY, String(next)); } catch { /* quota */ }
+  emit(next);
+  return next;
 }
 
 /**
@@ -44,7 +68,7 @@ export function saveTips(amount) {
  */
 export function awardTips(base, { endless = false } = {}) {
   if (endless) return loadTips();
-  const gained = Math.max(0, Math.floor(base));
+  const gained = Math.max(0, Math.floor(Number(base) || 0));
   const next = loadTips() + gained;
   saveTips(next);
   if (gained > 0) {
@@ -60,12 +84,30 @@ export function awardTips(base, { endless = false } = {}) {
 }
 
 export function spendTips(amount) {
-  const cost = Math.max(0, Math.floor(amount));
+  const cost = Math.max(0, Math.floor(Number(amount) || 0));
   const balance = loadTips();
   if (balance < cost) return { ok: false, balance };
-  saveTips(balance - cost);
-  return { ok: true, balance: balance - cost };
+  return { ok: true, balance: saveTips(balance - cost) };
 }
+
+// ---------------------------------------------------------------------------
+// COSMETIC CATALOG, what tips buy in the Rewards Shop.
+// id, label, price in tips, kind, optional accent for the swatch preview.
+// ---------------------------------------------------------------------------
+export const COSMETIC_CATALOG = [
+  { id: 'theme-rose-neon', label: 'Rose Neon Theme', price: 25, kind: 'theme', accent: '#fb7185' },
+  { id: 'theme-abyss', label: 'Abyss Purple Theme', price: 25, kind: 'theme', accent: '#a855f7' },
+  { id: 'theme-mint', label: 'Mint Circuit Theme', price: 25, kind: 'theme', accent: '#34d399' },
+  { id: 'theme-gold', label: 'Gilded Apex Theme', price: 60, kind: 'theme', accent: '#fbbf24' },
+  { id: 'fx-confetti', label: 'Confetti Burst FX', price: 15, kind: 'effect' },
+  { id: 'fx-sparkle', label: 'Sparkle Trail FX', price: 15, kind: 'effect' },
+  { id: 'fx-glow', label: 'Title Glow FX', price: 20, kind: 'effect' },
+  { id: 'fx-ripple', label: 'Click Ripple FX', price: 20, kind: 'effect' },
+  { id: 'sfx-gold', label: 'Golden Click SFX', price: 30, kind: 'special' },
+  { id: 'sfx-levelup', label: 'Level-Up Fanfare SFX', price: 30, kind: 'special' },
+  { id: 'special-card-foil', label: 'Foil Card Finish', price: 50, kind: 'special' },
+  { id: 'special-kinetic-rainbow', label: 'Rainbow Kinetic Titles', price: 80, kind: 'special' },
+];
 
 export function loadCosmetics() {
   try {

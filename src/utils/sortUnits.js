@@ -22,13 +22,7 @@ function compareNameAZ(a, b) {
  * (Normal -> Seasonal -> Exclusive -> Limited -> Unobtainable), then A-Z.
  * Used inside rarity list views and pickers where rarity is shared or secondary.
  */
-export function sortUnitsByOriginThenName(units) {
-  return [...units].sort((a, b) => {
-    const byOrigin = originRank(a) - originRank(b);
-    if (byOrigin !== 0) return byOrigin;
-    return compareNameAZ(a, b);
-  });
-}
+
 
 /**
  * Sort units by rarity first (following the official rarity ladder),

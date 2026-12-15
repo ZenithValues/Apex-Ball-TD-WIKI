@@ -7,8 +7,8 @@ import { withUnitDisplayName } from '../utils/unitNames';
 import { publicDisplayName } from '../utils/publicName';
 import { isEntryDocumented } from '../utils/documented';
 import { computeTradeValue } from '../utils/calculator';
-import { APEX_KV_URL, fetchKvBundle, fetchBundleMeta } from '../utils/apexClient';
-import { startLiveStatus, ensureLiveStatus, subscribeLiveStatus, refreshLiveStatus } from '../utils/liveStatus';
+import { fetchKvBundle, fetchBundleMeta } from '../utils/apexClient';
+import { startLiveStatus, ensureLiveStatus, subscribeLiveStatus} from '../utils/liveStatus';
 
 // Cross-tab live sync: one tab's poll refreshes every open tab.
 let liveChannel = null;
@@ -19,7 +19,7 @@ function apexLiveChannel() {
 }
 import { rowToWikiOverride, mergeWikiOverride } from '../utils/wikiOverrides';
 import { idbGetBundle, idbPutBundle } from '../utils/idbCache';
-import { loadLocalValueOverrides, loadLocalWikiOverrides, loadLocalMapOverrides, loadLocalCrateOverrides, loadLocalMaterialOverrides, loadLocalDeletedOverrides, loadLocalDeletedUnits, markLocalUnitDeleted, unmarkLocalUnitDeleted } from '../utils/localOverrides';
+import { loadLocalValueOverrides, loadLocalWikiOverrides, loadLocalMapOverrides, loadLocalCrateOverrides, loadLocalMaterialOverrides, loadLocalDeletedOverrides, loadLocalDeletedUnits} from '../utils/localOverrides';
 import { PUBLIC_LIVE_SYNC_ENABLED } from '../config/egressControl';
 import { defaultValuesFor } from '../utils/valueRules';
 import { resolveImageUrl } from '../utils/localAssets';

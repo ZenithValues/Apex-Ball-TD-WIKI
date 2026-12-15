@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef, useCallback} from 'react';
+import { iconText as __iconText } from "../../components/IconText";import { useEffect, useMemo, useState, useRef, useCallback } from 'react';
 import { formatSiteNumber } from '../../utils/formatNumber';
 import { publicDisplayName } from '../../utils/publicName';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -14,7 +14,7 @@ import { SHINY_UNITS } from '../../data/units';
 import { useWikiImageOverrides } from '../../hooks/useWikiImageOverrides';
 import { UNIT_RARITIES, isShinyRarity } from '../../data/taxonomy';
 import { computeTradeValue } from '../../utils/calculator';
-import { slugify } from '../../utils/slug';
+import '../../utils/slug';
 import { announceSelfPublish } from '../../utils/liveStatus';
 import { APEX_KV_URL, requestAdminSession, getAdminHeaders, fetchAdminRoles, pushKvEntry, pushBatchToKV, deleteKvEntry, fetchChangeLog, logoutEverywhere, addDeletedUnit, restoreDeletedUnit, fetchUnitHistory, fetchMaintenanceStatus, setMaintenance } from '../../utils/apexClient';
 import { noteWrites, isQuotaFailure, quotaState, formatResetIn } from '../../utils/kvQuota';
@@ -23,11 +23,13 @@ import { saveAdminCredentials, saveAdminRole, getAdminCredentials, getAdminEmail
 import AnnouncementStudio from '../../components/admin/AnnouncementStudio';
 import DiscordBotStudio from '../../components/admin/DiscordBotStudio';
 import AdminDashboard from '../../components/admin/AdminDashboard';
+import ConfirmedTradesPanel from '../../components/admin/ConfirmedTradesPanel';
 import AdminCommandHeader from '../../components/admin/AdminCommandHeader';
+import AdminRail from '../../components/admin/AdminRail';
 import AdminMaterialsSection from '../../components/admin/AdminMaterialsSection';
 import AdminLogsSection from '../../components/admin/AdminLogsSection';
 import LogsV2Panel from '../../components/admin/LogsV2Panel';
-import BlameLog from '../../components/admin/BlameLog';
+import '../../components/admin/BlameLog';
 import SpreadsheetMode from '../../components/admin/SpreadsheetMode';
 import { makeSpreadsheetPatch, makeSpreadsheetInitialRow } from '../../utils/spreadsheetValues';
 import { EXPECTED_WORKER_VERSION } from '../../config/workerVersion';
@@ -44,8 +46,8 @@ import {
   linesToObject,
   normalizeValueForm,
   valueRowToForm,
-  wikiRowToForm,
-} from '../../utils/adminForms';
+  wikiRowToForm } from
+'../../utils/adminForms';
 import { uploadAndStoreImage, uploadContentImage, uploadUnitImage, migrateInlineImage, isInlineImage } from '../../utils/adminImage';
 import {
   setLocalValueOverride,
@@ -63,23 +65,22 @@ import {
   markLocalUnitDeleted,
   unmarkLocalUnitDeleted,
   unmarkLocalOverrideDeleted,
-  clearLocalDeletedOverrides
-} from '../../utils/localOverrides';
-import { getDisplayName, registerRuntimeTeamMember, TEAM_MEMBERS } from '../../utils/teamMembers';
-import { buildShinyPayload, findShinyUnit, makeShinySlug, scaleDamageStats, scaleUpgrades, SHINY_DAMAGE_MULTIPLIER } from '../../utils/shinySync';
+  clearLocalDeletedOverrides } from
+'../../utils/localOverrides';
+import { registerRuntimeTeamMember, TEAM_MEMBERS } from '../../utils/teamMembers';
+import { buildShinyPayload, makeShinySlug } from '../../utils/shinySync';
 import { notifyAdminAuthChange } from '../../hooks/useAdminStatus';
-import { AdminLog, AdminMessage, AuthPanel, ContentEditor, DeletedUnitsPanel, UnitPicker, ValueEditor, WikiEditor, loadPersistedLogs, persistLog } from '../../components/admin/AdminParts';
-import ContributionGraph from '../../components/admin/ContributionGraph';
+import { AdminMessage, AuthPanel, ContentEditor, UnitPicker, ValueEditor, WikiEditor, loadPersistedLogs, persistLog } from '../../components/admin/AdminParts';
 import BugReportAdmin from '../../components/bugs/BugReportAdmin';
-import MarketAnalytics from '../../components/MarketAnalytics';
 import { createUndoRedo } from '../../utils/undoRedo';
 import {
   fuzzyMatch, saveFormDraft, loadFormDraft, clearFormDraft, listFormDrafts,
-  pushRecentEdit, loadRecentEdits, scorePasscode, compressImage,
-} from '../../utils/adminSafety';
+  pushRecentEdit, loadRecentEdits, scorePasscode } from '../../utils/adminSafety';
 import { recordValueChange } from '../../components/ValueTrendGraph';
-import './AdminHome.css';
-import './AdminRedesign.css';
+// ONE stylesheet for the whole panel. The old pair (AdminHome.css 2,738 lines
+// + AdminRedesign.css 1,649 lines) both loaded on every render and disagreed on
+// radius, field height and focus colour; AdminSystem.css supersedes both.
+import './AdminSystem.css';
 
 // NORMAL → SHINY AUTOSYNC
 // Automatically generates the Shiny variant when saving a Normal unit.
@@ -100,46 +101,43 @@ async function autoSyncShinyVariant(normalPayload, normalUnit, allUnits, session
   });
 }
 
-const NEW_UNIT_RARITY_GROUPS = [
-  { label: 'Base Rarities', options: UNIT_RARITIES.filter((r) => !r.startsWith('Shiny')).map((r) => ({ value: r, label: r })) },
-  { label: 'Shiny Rarities', options: UNIT_RARITIES.filter((r) => r.startsWith('Shiny')).map((r) => ({ value: r, label: r })) },
-];
 
-const ROLE_EMOJI = {
-  owner: '👑',
-  admin: '🛡️',
-  editor: '✏️',
-  lead_value_editor: '💰',
-  lead_wiki_editor: '📖',
-  value_editor: '💰',
-  wiki_editor: '📖',
-  trial_value_editor: '🧪',
-  trial_wiki_editor: '🧪',
-  head_moderator: '🛡️',
-  moderator: '🛡️',
-  fanart_editor: '🎨',
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const ADMIN_VIEW_IDS = ['dashboard', 'values', 'wiki', 'logs', 'bugs', 'announcements', 'bot'];
 
 // VALUE EDITOR CATEGORIES
 // Artifacts, Gamepasses, and Crates are non-unit families priced here.
 const VALUE_CATEGORIES = [
-  { id: 'units', label: 'Units', icon: '🗿' },
-  { id: 'artifacts', label: 'Artifacts', icon: '🗝️', groups: ['artifact', 'key'] },
-  { id: 'gamepasses', label: 'Gamepasses', icon: '🎟️', groups: ['gamepass'] },
-  { id: 'crates', label: 'Crates', icon: '📦', groups: ['crate', 'crates'] },
-];
+{ id: 'units', label: 'Units', icon: '🗿' },
+{ id: 'artifacts', label: 'Artifacts', icon: '🗝️', groups: ['artifact', 'key'] },
+{ id: 'gamepasses', label: 'Gamepasses', icon: '🎟️', groups: ['gamepass'] },
+{ id: 'crates', label: 'Crates', icon: '📦', groups: ['crate', 'crates'] }];
+
 
 // The WIKI editor covers units AND active non-unit families.
 const WIKI_TOOLS = [
-  { id: 'units', label: 'Units', icon: '🗿', accent: '#ffffff' },
-  { id: 'artifacts', label: 'Artifacts', icon: '🗝️', accent: '#ffd24d' },
-  { id: 'gamepasses', label: 'Gamepasses', icon: '🎟️', accent: '#7cd4ff' },
-  { id: 'crates', label: 'Crates', icon: '📦', accent: '#59d1ff' },
-  { id: 'materials', label: 'Materials', icon: '🧪', accent: '#7dd3fc' },
-  { id: 'new', label: 'Create', icon: '✨', accent: '#ffffff' },
-];
+{ id: 'units', label: 'Units', icon: '🗿', accent: '#ffffff' },
+{ id: 'artifacts', label: 'Artifacts', icon: '🗝️', accent: '#ffd24d' },
+{ id: 'gamepasses', label: 'Gamepasses', icon: '🎟️', accent: '#7cd4ff' },
+{ id: 'crates', label: 'Crates', icon: '📦', accent: '#59d1ff' },
+{ id: 'materials', label: 'Materials', icon: '🧪', accent: '#7dd3fc' },
+{ id: 'new', label: 'Create', icon: '✨', accent: '#ffffff' }];
+
 const WIKI_TOOL_IDS = WIKI_TOOLS.map((tool) => tool.id);
 
 export default function AdminHome() {
@@ -165,7 +163,7 @@ export default function AdminHome() {
   const [mustChangePassword, setMustChangePassword] = useState(() => {
     try {
       return getAdminCredentials().passcode === 'apex2026';
-    } catch { return false; }
+    } catch {return false;}
   });
 
   const [query, setQuery] = useState('');
@@ -199,7 +197,7 @@ export default function AdminHome() {
         documented: true,
         customUnit: true,
         shiny: Boolean(row.slug.startsWith('shiny-') || String(row.rarity || '').startsWith('Shiny')),
-        imageUrl: row.image_url ?? row.imageUrl ?? null,
+        imageUrl: row.image_url ?? row.imageUrl ?? null
       });
     }
     return [...baseList, ...extras].filter((u) => !isUnitDeleted(u.slug));
@@ -210,7 +208,7 @@ export default function AdminHome() {
   // Robustly build the admin image map merging all sources
   const adminImageMap = useMemo(() => {
     const map = {};
-    
+
     // 1. Cached image overrides (lowest priority)
     try {
       const cache = loadCachedWikiImages() || {};
@@ -266,7 +264,7 @@ export default function AdminHome() {
         slug: item.slug,
         name: item.name || item.slug,
         group: item.group || 'Artifact',
-        isItem: true,
+        isItem: true
       });
     });
     (itemRows || []).forEach((row) => {
@@ -277,7 +275,7 @@ export default function AdminHome() {
         name: row.name || row.slug,
         group: row.group || 'Artifact',
         imageUrl: row.imageUrl || row.image_url || null,
-        isItem: true,
+        isItem: true
       });
     });
     return [...bySlug.values()];
@@ -295,8 +293,6 @@ export default function AdminHome() {
 
   const [selectedSlug, setSelectedSlug] = useState(generatedUnits[0]?.slug || '');
   const [activeTool, setActiveTool] = useState('values');
-  const [newUnitName, setNewUnitName] = useState('');
-  const [newUnitRarity, setNewUnitRarity] = useState('Normie');
   const [contentSlug, setContentSlug] = useState(CRATES[0]?.slug || '');
   const [contentForm, setContentForm] = useState({});
   const [contentImageFile, setContentImageFile] = useState(null);
@@ -318,20 +314,20 @@ export default function AdminHome() {
       const LEGACY_TOOLS = ['crates', 'materials', 'artifacts', 'gamepasses'];
       const RETIRED_TOOLS = ['maps', 'skins', 'traits', 'currencies', 'items', 'consumables'];
       const known = ADMIN_VIEW_IDS.includes(v);
-      if (v === 'create') { setActiveView('wiki'); setActiveTool('new'); }
-      else if (LEGACY_TOOLS.includes(v)) { setActiveView('wiki'); setActiveTool(v); }
-      else if (RETIRED_TOOLS.includes(v)) { setActiveView('wiki'); setActiveTool(v === 'items' || v === 'consumables' ? 'artifacts' : 'units'); }
-      else if (known) setActiveView(v);
-      else if (!v && !t && !f && routeReady) { setActiveView('dashboard'); setActiveTool('values'); }
+      if (v === 'create') {setActiveView('wiki');setActiveTool('new');} else
+      if (LEGACY_TOOLS.includes(v)) {setActiveView('wiki');setActiveTool(v);} else
+      if (RETIRED_TOOLS.includes(v)) {setActiveView('wiki');setActiveTool(v === 'items' || v === 'consumables' ? 'artifacts' : 'units');} else
+      if (known) setActiveView(v);else
+      if (!v && !t && !f && routeReady) {setActiveView('dashboard');setActiveTool('values');}
 
       if (!v || v === 'values' || v === 'wiki') {
-        if (t === 'values') { setActiveView('values'); setActiveTool('values'); }
-        else if (t === 'items') { setActiveView('wiki'); setActiveTool('artifacts'); }
-        else if (WIKI_TOOL_IDS.includes(t)) { setActiveView('wiki'); setActiveTool(t); }
-        else if (RETIRED_TOOLS.includes(t)) { setActiveView('wiki'); setActiveTool('units'); }
+        if (t === 'values') {setActiveView('values');setActiveTool('values');} else
+        if (t === 'items') {setActiveView('wiki');setActiveTool('artifacts');} else
+        if (WIKI_TOOL_IDS.includes(t)) {setActiveView('wiki');setActiveTool(t);} else
+        if (RETIRED_TOOLS.includes(t)) {setActiveView('wiki');setActiveTool('units');}
       }
-      if (WIKI_TOOL_IDS.includes(f)) { setActiveView('wiki'); setActiveTool(f); }
-    } catch { /* ignore */ }
+      if (WIKI_TOOL_IDS.includes(f)) {setActiveView('wiki');setActiveTool(f);}
+    } catch {/* ignore */}
     setRouteReady(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchStr]);
@@ -344,7 +340,7 @@ export default function AdminHome() {
       if (new URLSearchParams(next).toString() !== searchParams.toString()) {
         setSearchParams(next, { replace: true });
       }
-    } catch { /* ignore */ }
+    } catch {/* ignore */}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeView, activeTool, routeReady]);
 
@@ -359,7 +355,7 @@ export default function AdminHome() {
     const pollId = window.setInterval(refreshMaintenance, 60000);
     const onUpdated = () => refreshMaintenance();
     window.addEventListener('apex-maintenance-updated', onUpdated);
-    return () => { window.clearInterval(pollId); window.removeEventListener('apex-maintenance-updated', onUpdated); };
+    return () => {window.clearInterval(pollId);window.removeEventListener('apex-maintenance-updated', onUpdated);};
   }, [refreshMaintenance]);
 
   async function handleToggleMaintenance() {
@@ -398,19 +394,18 @@ export default function AdminHome() {
     const dbRow = valueRows.find((row) => row.slug === valueTarget?.slug);
     if (!previewMode || !valueTarget) return dbRow || null;
     const localOver = loadLocalValueOverrides()[valueTarget.slug];
-    return localOver ? { ...(dbRow || {}), ...localOver, slug: valueTarget.slug } : (dbRow || null);
+    return localOver ? { ...(dbRow || {}), ...localOver, slug: valueTarget.slug } : dbRow || null;
   }, [valueRows, valueTarget, previewMode, dataVersion]);
 
   const selectedWikiRow = useMemo(() => {
     const dbRow = wikiRows.find((row) => row.slug === selectedUnit?.slug);
     if (!previewMode || !selectedUnit) return dbRow || null;
     const localOver = loadLocalWikiOverrides()[selectedUnit.slug];
-    return localOver ? { ...(dbRow || {}), ...localOver, slug: selectedUnit.slug } : (dbRow || null);
+    return localOver ? { ...(dbRow || {}), ...localOver, slug: selectedUnit.slug } : dbRow || null;
   }, [wikiRows, selectedUnit, previewMode, dataVersion]);
 
   const contentItems = CRATES;
   const selectedContentItem = contentItems.find((item) => item.slug === contentSlug) || contentItems[0];
-  const selectedContentRow = (activeTool === 'maps' ? mapRows : crateRows).find((row) => row.slug === selectedContentItem?.slug);
 
   const [valueForm, setValueForm] = useState(() => valueRowToForm(null, generatedUnits[0]?.slug));
   const [wikiForm, setWikiForm] = useState(() => wikiRowToForm(null, generatedUnits[0]));
@@ -418,7 +413,6 @@ export default function AdminHome() {
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
   const [localChangeLog, setLocalChangeLog] = useState(() => loadPersistedLogs());
-  const [liveDbTime, setLiveDbTime] = useState(null);
   const [serverEdits, setServerEdits] = useState(null);
   const [messageAction, setMessageAction] = useState(null);
   const [recentEdits, setRecentEdits] = useState(() => loadRecentEdits());
@@ -435,9 +429,9 @@ export default function AdminHome() {
   // popup on EVERY view switch). A form is dirty only if it differs from
   // what it was when it was last seeded/saved/reset.
   const dirtyBaselinesRef = useRef({});
-  const baseline = (kind, form) => { dirtyBaselinesRef.current[kind] = JSON.stringify(form); };
+  const baseline = (kind, form) => {dirtyBaselinesRef.current[kind] = JSON.stringify(form);};
   const isDirty = (kind, form) =>
-    dirtyBaselinesRef.current[kind] !== undefined && JSON.stringify(form) !== dirtyBaselinesRef.current[kind];
+  dirtyBaselinesRef.current[kind] !== undefined && JSON.stringify(form) !== dirtyBaselinesRef.current[kind];
 
   const valueDirty = isDirty('value', valueForm);
   const wikiDirty = isDirty('wiki', wikiForm) || !!wikiImageFile;
@@ -446,7 +440,7 @@ export default function AdminHome() {
 
   // Dirty-state shield: warn on tab close / reload…
   useEffect(() => {
-    function warn(event) { if (anyDirty) { event.preventDefault(); event.returnValue = ''; } }
+    function warn(event) {if (anyDirty) {event.preventDefault();event.returnValue = '';}}
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [anyDirty]);
@@ -489,12 +483,12 @@ export default function AdminHome() {
       setSession({
         user: {
           id: cleanEmail,
-          email: cleanEmail,
+          email: cleanEmail
         }
       });
       setAdminUser({
         email: cleanEmail,
-        role: initialRole,
+        role: initialRole
       });
     }
     setAuthLoading(false);
@@ -531,7 +525,7 @@ export default function AdminHome() {
       }
       setAdminLoading(false);
     });
-    return () => { active = false; };
+    return () => {active = false;};
   }, [session]);
 
   const role = adminUser?.role || null;
@@ -541,7 +535,7 @@ export default function AdminHome() {
     units: units.length,
     values: valueRows.length,
     maps: mapRows.length,
-    crates: crateRows.length,
+    crates: crateRows.length
   };
   const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
   // Shared publishes only; browser-local drafts are a separate record.
@@ -556,7 +550,7 @@ export default function AdminHome() {
       kind,
       detail,
       changed_at: new Date().toISOString(),
-      changed_by_email: session?.user?.email || 'unknown',
+      changed_by_email: session?.user?.email || 'unknown'
     };
     persistLog(entry);
     setLocalChangeLog((prev) => [entry, ...prev].slice(0, 200));
@@ -567,8 +561,8 @@ export default function AdminHome() {
     // URL had asked for, so ?view=maps / ?tool=skins landed on an empty panel.
     const asked = searchParams.get('view') || searchParams.get('tool') || searchParams.get('family');
     if (asked) return;
-    if (valueAllowed) setActiveTool('values');
-    else if (wikiAllowed) setActiveTool('units');
+    if (valueAllowed) setActiveTool('values');else
+    if (wikiAllowed) setActiveTool('units');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [valueAllowed, wikiAllowed]);
 
@@ -588,14 +582,13 @@ export default function AdminHome() {
       const res = await fetch(`${APEX_KV_URL}/overrides`, { headers: getAdminHeaders(), cache: 'no-store' }).catch(() => null);
       if (res && res.ok) kvData = await res.json();
       if (typeof kvData?.__v === 'number') bundleVersionRef.current = kvData.__v;
-      if (kvData?.timestamp) setLiveDbTime(new Date(kvData.timestamp));
     } catch {
       kvData = null; // Worker offline → fall back to static + local layers only
     }
     // Shared change feed (for the "Edits (24h)" stat card + server log tab)
-    fetchChangeLog({ strict: true })
-      .then((changes) => setServerEdits(changes))
-      .catch(() => setServerEdits(null));
+    fetchChangeLog({ strict: true }).
+    then((changes) => setServerEdits(changes)).
+    catch(() => setServerEdits(null));
 
     // Tolerant row builders: accept both camelCase bundle entries
     // (`baseValue`, `unlockRequirement`, `imageUrl`) and snake_case DB row
@@ -607,7 +600,7 @@ export default function AdminHome() {
       // Keep snake/camel aliases synchronized while retaining unknown fields.
       for (const [snake, camel] of [['base_value', 'baseValue'], ['base_value_max', 'baseValueMax'], ['gems_max', 'gemsMax'], ['coins_max', 'coinsMax']]) {
         const chosen = val[camel] !== undefined ? val[camel] : val[snake];
-        if (chosen !== undefined) { row[snake] = chosen; row[camel] = chosen; }
+        if (chosen !== undefined) {row[snake] = chosen;row[camel] = chosen;}
       }
       return row;
     };
@@ -633,7 +626,7 @@ export default function AdminHome() {
       min_max_stats: wiki.min_max_stats ?? wiki.minMaxStats,
       upgrades: wiki.upgrades,
       updated_at: wiki.updated_at,
-      updated_by: wiki.updated_by,
+      updated_by: wiki.updated_by
     });
 
     const buildMapRow = (slug, map = {}) => ({
@@ -644,7 +637,7 @@ export default function AdminHome() {
       unlock_requirement: map.unlock_requirement ?? map.unlockRequirement,
       image_url: map.image_url ?? map.imageUrl,
       updated_at: map.updated_at,
-      updated_by: map.updated_by,
+      updated_by: map.updated_by
     });
 
     const buildCrateRow = (slug, crate = {}) => ({
@@ -656,7 +649,7 @@ export default function AdminHome() {
       obtain: crate.obtain,
       effect: crate.effect,
       updated_at: crate.updated_at,
-      updated_by: crate.updated_by,
+      updated_by: crate.updated_by
     });
 
     // Merge priority (lowest → highest): bundled static JSON → live Cloudflare
@@ -713,7 +706,7 @@ export default function AdminHome() {
         result = await pushBundleToCloudflareKV(bundle, { isRestore, onStatus: setMessage });
         if (result.conflict) {
           setMessage('⚠️ Still out of date after retry, your edits are saved locally. Try saving again in a moment.');
-          setMessageAction({ label: '🔄 Publish again', run: () => { pushToCloudflareKV({ isRestore }); } });
+          setMessageAction({ label: '🔄 Publish again', run: () => {pushToCloudflareKV({ isRestore });} });
           setSaving(false);
           return;
         }
@@ -759,7 +752,7 @@ export default function AdminHome() {
       if (!silent) setMessage('⚠️ Saved locally, but cloud publish failed: Your saved login/passcode is invalid.');
     } else if (!silent) {
       setMessage(`⚠️ Cloud publish failed: ${result.error || `Server error (HTTP ${result.status || 'network'})`}`);
-      setMessageAction({ label: '🔄 Try again', run: () => { pushEntryToKV(section, slug, { silent }); } });
+      setMessageAction({ label: '🔄 Try again', run: () => {pushEntryToKV(section, slug, { silent });} });
     }
     return result;
   }
@@ -810,7 +803,7 @@ export default function AdminHome() {
     }
     setMessage(`☁️ Publishing ${entries.length} queued edit${entries.length === 1 ? '' : 's'}…`);
     const result = await publishBatch(entries, { label: 'the queued edits' });
-    if (result.ok) { clearOutbox(); setMessageAction(null); }
+    if (result.ok) {clearOutbox();setMessageAction(null);}
     return result;
   }
 
@@ -834,49 +827,49 @@ export default function AdminHome() {
     const prior = pendingPublishRef.current.get(key);
     // A full pending save must stay full; otherwise combine adjacent partial
     // spreadsheet patches without dropping a column.
-    const combined = prior ? (prior.patch && patch ? { ...prior.patch, ...patch } : null) : patch;
+    const combined = prior ? prior.patch && patch ? { ...prior.patch, ...patch } : null : patch;
     pendingPublishRef.current.set(key, { section, slug, patch: combined });
-    publishQueueRef.current = publishQueueRef.current
-      .then(async () => {
-        await new Promise((r) => setTimeout(r, 250)); // collapse rapid re-saves of the same unit
-        const pending = pendingPublishRef.current.get(key);
-        if (!pending) return;
-        pendingPublishRef.current.delete(key);
-        let result = null;
-        for (let attempt = 1; attempt <= 3; attempt += 1) {
-          try {
-            result = await pushEntryToKV(pending.section, pending.slug, { silent: true, patch: pending.patch });
-          } catch { result = null; }
-          if (result && result.ok) break;
-          if (result && result.status === 401) break; // no point retrying a bad login
-          await new Promise((r) => setTimeout(r, 500 * attempt));
-        }
-        if (result && result.ok) {
-          noteWrites(result.writes ?? 4);
-          removePublish(pending.section, pending.slug);
-          const auditFailed = result.audit && (result.audit.changeLog === false || result.audit.unitHistory === false);
-          setMessage(!result.audit
-            ? `✅ Saved & published: ${pending.slug}${typeof result.version === 'number' ? ` (v${result.version})` : ''}. This worker did not report audit details.`
-            : auditFailed ? `✅ Saved & published: ${pending.slug}, but the server could not save its complete audit history. Contact the owner.`
-            : `✅ Saved & published: ${pending.slug}${typeof result.version === 'number' ? ` (v${result.version})` : ''}.`);
-        } else {
-          const quota = isQuotaFailure(result);
-          const why = quota
-            ? `Cloudflare's free plan allows ${formatSiteNumber(quotaState().limit, { full: true })} KV writes per day and today's allowance is used up (resets in ${formatResetIn()})`
-            : (result && result.error) ? result.error : `HTTP ${result && result.status ? result.status : 'network error'}`;
-          // Keep the edit in the persistent outbox so a reload cannot lose the
-          // intent to publish it.
-          enqueuePublish({
-            section: pending.section,
-            slug: pending.slug,
-            row: pending.patch || null,
-            reason: quota ? 'kv_put_quota' : why,
-          });
-          setMessage(`✅ Saved on this device, cloud publish failed for ${pending.slug}: ${why}. It stays queued (${listPublishes().length} pending) and will publish with one click once the worker accepts writes.`);
-          setMessageAction({ label: '🔄 Retry queued', run: () => flushOutbox() });
-        }
-      })
-      .catch(() => { /* the queue must never die */ });
+    publishQueueRef.current = publishQueueRef.current.
+    then(async () => {
+      await new Promise((r) => setTimeout(r, 250)); // collapse rapid re-saves of the same unit
+      const pending = pendingPublishRef.current.get(key);
+      if (!pending) return;
+      pendingPublishRef.current.delete(key);
+      let result = null;
+      for (let attempt = 1; attempt <= 3; attempt += 1) {
+        try {
+          result = await pushEntryToKV(pending.section, pending.slug, { silent: true, patch: pending.patch });
+        } catch {result = null;}
+        if (result && result.ok) break;
+        if (result && result.status === 401) break; // no point retrying a bad login
+        await new Promise((r) => setTimeout(r, 500 * attempt));
+      }
+      if (result && result.ok) {
+        noteWrites(result.writes ?? 4);
+        removePublish(pending.section, pending.slug);
+        const auditFailed = result.audit && (result.audit.changeLog === false || result.audit.unitHistory === false);
+        setMessage(!result.audit ?
+        `✅ Saved & published: ${pending.slug}${typeof result.version === 'number' ? ` (v${result.version})` : ''}. This worker did not report audit details.` :
+        auditFailed ? `✅ Saved & published: ${pending.slug}, but the server could not save its complete audit history. Contact the owner.` :
+        `✅ Saved & published: ${pending.slug}${typeof result.version === 'number' ? ` (v${result.version})` : ''}.`);
+      } else {
+        const quota = isQuotaFailure(result);
+        const why = quota ?
+        `Cloudflare's free plan allows ${formatSiteNumber(quotaState().limit)} KV writes per day and today's allowance is used up (resets in ${formatResetIn()})` :
+        result && result.error ? result.error : `HTTP ${result && result.status ? result.status : 'network error'}`;
+        // Keep the edit in the persistent outbox so a reload cannot lose the
+        // intent to publish it.
+        enqueuePublish({
+          section: pending.section,
+          slug: pending.slug,
+          row: pending.patch || null,
+          reason: quota ? 'kv_put_quota' : why
+        });
+        setMessage(`✅ Saved on this device, cloud publish failed for ${pending.slug}: ${why}. It stays queued (${listPublishes().length} pending) and will publish with one click once the worker accepts writes.`);
+        setMessageAction({ label: '🔄 Retry queued', run: () => flushOutbox() });
+      }
+    }).
+    catch(() => {/* the queue must never die */});
     return key;
   }
 
@@ -885,14 +878,14 @@ export default function AdminHome() {
     if (result.ok) {
       if (typeof result.version === 'number') bundleVersionRef.current = result.version;
       const auditFailed = result.audit && (result.audit.changeLog === false || result.audit.unitHistory === false);
-      setMessage(!result.audit
-        ? `⚠️ ${slug} was deleted, but this worker did not report audit status.`
-        : auditFailed ? `⚠️ ${slug} was deleted, but the server could not save its complete audit history. Contact the owner.`
-        : `☁️ ${slug} was deleted from the shared database.`);
-    } else if (result.status === 401) setMessage('⚠️ Cloud delete failed: invalid saved login/passcode.');
-    else {
+      setMessage(!result.audit ?
+      `⚠️ ${slug} was deleted, but this worker did not report audit status.` :
+      auditFailed ? `⚠️ ${slug} was deleted, but the server could not save its complete audit history. Contact the owner.` :
+      `☁️ ${slug} was deleted from the shared database.`);
+    } else if (result.status === 401) setMessage('⚠️ Cloud delete failed: invalid saved login/passcode.');else
+    {
       setMessage(`⚠️ Cloud delete failed: ${result.error || 'Server error'}`);
-      setMessageAction({ label: '🔄 Try again', run: () => { deleteEntryFromKV(section, slug); } });
+      setMessageAction({ label: '🔄 Try again', run: () => {deleteEntryFromKV(section, slug);} });
     }
     return result.ok;
   }
@@ -908,75 +901,75 @@ export default function AdminHome() {
         setMessage(`⚠️ Applying prior fields requires the coordinated worker update (${EXPECTED_WORKER_VERSION}).`);
         return;
       }
-      const result = entry.before
-        ? await pushKvEntry(entry.section, entry.slug, entry.before)
-        : await deleteKvEntry(entry.section, entry.slug);
-      if (!result.ok) { setMessage(`⚠️ Revert failed: ${result.error || 'Server error'}`); return; }
+      const result = entry.before ?
+      await pushKvEntry(entry.section, entry.slug, entry.before) :
+      await deleteKvEntry(entry.section, entry.slug);
+      if (!result.ok) {setMessage(`⚠️ Revert failed: ${result.error || 'Server error'}`);return;}
       if (typeof result.version === 'number') bundleVersionRef.current = result.version;
       const auditFailed = result.audit && (result.audit.changeLog === false || result.audit.unitHistory === false);
-      setMessage(!result.audit
-        ? `⚠️ Previous fields were applied, but this worker did not report audit status.`
-        : auditFailed ? `⚠️ Previous fields were applied, but the server could not save the complete audit history. Contact the owner.`
-        : `↩️ Previous fields applied to ${entry.section} / ${entry.slug}.`);
+      setMessage(!result.audit ?
+      `⚠️ Previous fields were applied, but this worker did not report audit status.` :
+      auditFailed ? `⚠️ Previous fields were applied, but the server could not save the complete audit history. Contact the owner.` :
+      `↩️ Previous fields applied to ${entry.section} / ${entry.slug}.`);
       logChange(entry.slug, entry.section, `Reverted to previous ${entry.section} value`);
       await Promise.all([refreshAdminData(), refresh(), refreshWiki()]);
     } catch (e) {
       setMessage(`⚠️ Revert failed: ${e.message}`);
-      setMessageAction({ label: '🔄 Try again', run: () => { revertChange(entry); } });
+      setMessageAction({ label: '🔄 Try again', run: () => {revertChange(entry);} });
     }
   }
 
-  function isContentFormDirty(form, row, item, kind) {
-    if (!item) return false;
-    const isMap = kind === 'maps';
 
-    // Compare the camelCase FORM fields against the snake_case DATABASE ROW
-    // fields safely: both sides are normalized to strings, and the "original"
-    // side uses the exact same fallback chain the form-init effect uses, so a
-    // just-saved payload always evaluates to dirty === false.
-    const str = (v) => (v === null || v === undefined ? '' : String(v));
 
-    const currentName = str(form.name);
-    const currentDesc = str(form.description);
-    const currentImage = str(form.imageUrl);
 
-    const originalName = str(row?.name || item.name);
-    const originalDesc = str(row?.description);
-    const originalImage = str(row?.image_url || row?.imageUrl || (isMap ? item.image : item.imageUrl));
 
-    if (isMap) {
-      const currentDiff = str(form.difficulty);
-      const currentUnlock = str(form.unlockRequirement);
 
-      const originalDiff = str(row?.difficulty);
-      const originalUnlock = str(row?.unlock_requirement || item.unlockRequirement);
 
-      return currentName !== originalName ||
-             currentDesc !== originalDesc ||
-             currentImage !== originalImage ||
-             currentDiff !== originalDiff ||
-             currentUnlock !== originalUnlock;
-    }
 
-    const currentObtain = str(form.obtain);
-    const currentEffect = str(form.effect);
-    const currentChances = JSON.stringify(form.chances || {});
 
-    const originalObtain = str(row?.obtain);
-    const originalEffect = str(row?.effect);
-    const originalChances = JSON.stringify(row?.chances || {});
 
-    return currentName !== originalName ||
-           currentDesc !== originalDesc ||
-           currentImage !== originalImage ||
-           currentObtain !== originalObtain ||
-           currentEffect !== originalEffect ||
-           currentChances !== originalChances;
-  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   useEffect(() => {
     if (anyAllowed) refreshAdminData();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anyAllowed]);
 
   useEffect(() => {
@@ -1066,20 +1059,20 @@ export default function AdminHome() {
       if (Array.isArray(value)) return value.filter(Boolean).join('\n');
       return [value.method, value.source, value.dropRate, value.notes].filter(Boolean).join(' · ');
     };
-    const seededContent = activeTool === 'maps'
-      ? {
-          name: merged.name || '',
-          description: merged.description || '',
-          difficulty: merged.difficulty || '',
-          imageUrl: merged.image_url || merged.imageUrl || merged.image || '',
-        }
-      : {
-          name: merged.name || '',
-          chances: merged.chances || {},
-          obtain: obtainText(merged.obtain),
-          pity: merged.pity || '',
-          imageUrl: merged.image_url || merged.imageUrl || '',
-        };
+    const seededContent = activeTool === 'maps' ?
+    {
+      name: merged.name || '',
+      description: merged.description || '',
+      difficulty: merged.difficulty || '',
+      imageUrl: merged.image_url || merged.imageUrl || merged.image || ''
+    } :
+    {
+      name: merged.name || '',
+      chances: merged.chances || {},
+      obtain: obtainText(merged.obtain),
+      pity: merged.pity || '',
+      imageUrl: merged.image_url || merged.imageUrl || ''
+    };
     setContentForm(seededContent);
     setContentImageFile(null);
     baseline('content', seededContent);
@@ -1146,9 +1139,9 @@ export default function AdminHome() {
       const response = await fetch(`${APEX_KV_URL}/login`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ email: cleanEmail, password: password.trim() }),
+        body: JSON.stringify({ email: cleanEmail, password: password.trim() })
       });
 
       if (response.ok) {
@@ -1173,13 +1166,13 @@ export default function AdminHome() {
         const mockSession = {
           user: {
             id: cleanEmail,
-            email: cleanEmail,
+            email: cleanEmail
           }
         };
         setSession(mockSession);
         setAdminUser({
           email: cleanEmail,
-          role: resolvedRole,
+          role: resolvedRole
         });
         setPreviewMode(true);
         setAuthMessage('✓ Authenticated in Serverless Sandbox Editor mode!');
@@ -1232,11 +1225,11 @@ export default function AdminHome() {
       const response = await fetch(`${APEX_KV_URL}/change-password`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ email: cleanEmail, currentPassword: currentPass, newPassword: nextPasscode }),
+        body: JSON.stringify({ email: cleanEmail, currentPassword: currentPass, newPassword: nextPasscode })
       });
-      
+
       if (response.ok) {
         // Success: wipe every stored credential + session so the editor is
         // fully logged out, then route back to the LOGIN screen so they must
@@ -1293,7 +1286,7 @@ export default function AdminHome() {
     setActiveView('wiki');
     queueCloudPublish('wiki', payload.slug, payload);
     if (shinyPayload) queueCloudPublish('wiki', shinyPayload.slug, shinyPayload);
-    try { await Promise.all([refreshAdminData(), refresh(), refreshWiki()]); } catch { /* ignore */ }
+    try {await Promise.all([refreshAdminData(), refresh(), refreshWiki()]);} catch {/* ignore */}
   }
 
   // Delete ANY unit (built-in or created) from the entire site: it vanishes
@@ -1322,7 +1315,7 @@ export default function AdminHome() {
     setMessage(`🗑️ Deleted "${name}" from the site. Restore it any time in Logs & Info.`);
     setMessageAction(null);
     setDraftsVersion((v) => v + 1);
-    try { await Promise.all([refreshAdminData(), refresh()]); } catch { /* ignore */ }
+    try {await Promise.all([refreshAdminData(), refresh()]);} catch {/* ignore */}
     // Global registry + leftover-row cleanup (idempotent; the registry
     // endpoint rides the pending worker deploy, until then the local mark
     // still hides the unit in this browser).
@@ -1356,9 +1349,9 @@ export default function AdminHome() {
       // the server-side edit history (every save was recorded there).
       const revived = await resurrectUnitFromHistory(slug);
       await Promise.all([refreshAdminData(), refresh()]);
-      setMessage(revived
-        ? `↩️ Restored "${slug}", its data was rebuilt from edit history and it is live everywhere again.`
-        : `↩️ Restored "${slug}", it is live everywhere again.`);
+      setMessage(revived ?
+      `↩️ Restored "${slug}", its data was rebuilt from edit history and it is live everywhere again.` :
+      `↩️ Restored "${slug}", it is live everywhere again.`);
       setMessageAction(null);
     } finally {
       setRestoringUnit(null);
@@ -1381,16 +1374,16 @@ export default function AdminHome() {
           for (let i = history.length - 1; i >= 0; i -= 1) {
             const r = history[i];
             const candidate = r?.after || r?.before;
-            if (candidate && typeof candidate === 'object' && (candidate.slug || r.slug === s)) { row = candidate; break; }
+            if (candidate && typeof candidate === 'object' && (candidate.slug || r.slug === s)) {row = candidate;break;}
           }
           if (!row) continue;
           const payload = { ...row, slug: s, resurrected: true, resurrected_at: new Date().toISOString() };
-          if (section === 'wiki') setLocalWikiOverride(s, payload);
-          else setLocalValueOverride(s, payload);
+          if (section === 'wiki') setLocalWikiOverride(s, payload);else
+          setLocalValueOverride(s, payload);
           await pushKvEntry(section, s, payload).catch(() => {});
           logChange(s, section, `Deep-restore: rebuilt ${section} row from edit history`);
           rebuilt = true;
-        } catch { /* history unavailable, skip */ }
+        } catch {/* history unavailable, skip */}
       }
     }
     return rebuilt;
@@ -1432,12 +1425,12 @@ export default function AdminHome() {
       let dropped = 0;
       legacy.forEach(([slug, row]) => {
         setLocalWikiOverride(slug, null); // remove from the WIKI workspace
-        if (slug.startsWith('shiny-')) { dropped += 1; return; }
+        if (slug.startsWith('shiny-')) {dropped += 1;return;}
         setLocalMaterialOverride(slug, row); // into the materials system
         moved += 1;
       });
       logChange('materials', 'system', `Materials moved to their own system (${moved} migrated, ${dropped} shiny junk dropped)`);
-    } catch { /* ignore */ }
+    } catch {/* ignore */}
   }, []);
 
   const materialSeedRef = useRef(null);
@@ -1447,12 +1440,12 @@ export default function AdminHome() {
     materialSeedRef.current = selectedMaterial.slug;
     setMaterialForm({ name: selectedMaterial.name || '', description: selectedMaterial.description || '', effect: selectedMaterial.effect || '', obtainText: (selectedMaterial.obtain || []).join('\n'), imageUrl: selectedMaterial.imageUrl || null });
     setMaterialImageFile(null);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedMaterial?.slug]);
 
   async function saveMaterial() {
     if (!wikiAllowed || !selectedMaterial) return;
-    if (!session?.user?.id) { setMessage('Session expired. Please log in again.'); return; }
+    if (!session?.user?.id) {setMessage('Session expired. Please log in again.');return;}
     if (!(await verifySession())) return;
     setSaving(true);
     setMessage('');
@@ -1472,14 +1465,14 @@ export default function AdminHome() {
         obtain: materialForm.obtainText.split('\n').map((line) => line.trim()).filter(Boolean),
         image_url: imageUrl,
         updated_at: new Date().toISOString(),
-        updated_by: session.user.email,
+        updated_by: session.user.email
       };
       setLocalMaterialOverride(payload.slug, payload);
       logChange(payload.slug, 'material', `Material updated: ${payload.name}`);
       setMessage(`✓ Saved material "${payload.name}"!`);
       setMessageAction(null);
       materialSeedRef.current = null; // re-seed from the saved state
-      try { await Promise.all([refreshAdminData(), refreshWiki()]); } catch { /* ignore */ }
+      try {await Promise.all([refreshAdminData(), refreshWiki()]);} catch {/* ignore */}
       queueCloudPublish('materials', payload.slug);
     } catch (error) {
       setMessage(`Material save failed: ${errorMessage(error)}`);
@@ -1497,7 +1490,7 @@ export default function AdminHome() {
     setMessageAction(null);
     setActiveView('wiki');
     setActiveTool('materials');
-    try { await Promise.all([refreshAdminData(), refreshWiki()]); } catch { /* ignore */ }
+    try {await Promise.all([refreshAdminData(), refreshWiki()]);} catch {/* ignore */}
     queueCloudPublish('materials', payload.slug);
   }
 
@@ -1544,17 +1537,17 @@ export default function AdminHome() {
     value: { icon: '💰', tool: 'values' },
     wiki: { icon: '📖', tool: 'wiki' },
     maps: { icon: '🗺️', tool: 'maps' },
-    crates: { icon: '📦', tool: 'crates' },
+    crates: { icon: '📦', tool: 'crates' }
   };
 
   const draftEntries = useMemo(() => {
     void draftsVersion;
     const entries = listFormDrafts().map((draft) => ({
-      type: 'form', kind: draft.kind, slug: draft.slug, savedAt: draft.savedAt,
+      type: 'form', kind: draft.kind, slug: draft.slug, savedAt: draft.savedAt
     }));
     const deleted = loadLocalDeletedOverrides() || {};
     Object.entries(deleted).forEach(([section, slugs]) =>
-      (slugs || []).forEach((slug) => entries.push({ type: 'delete', kind: section, slug })));
+    (slugs || []).forEach((slug) => entries.push({ type: 'delete', kind: section, slug })));
     return entries;
   }, [draftsVersion]);
 
@@ -1571,8 +1564,8 @@ export default function AdminHome() {
   }
 
   function discardDraft(entry) {
-    if (entry.type === 'form') clearFormDraft(entry.kind, entry.slug);
-    else unmarkLocalOverrideDeleted(entry.kind, entry.slug);
+    if (entry.type === 'form') clearFormDraft(entry.kind, entry.slug);else
+    unmarkLocalOverrideDeleted(entry.kind, entry.slug);
     setDraftsVersion((v) => v + 1);
   }
 
@@ -1634,7 +1627,7 @@ export default function AdminHome() {
         const stamp = {
           updated_at: new Date().toISOString(),
           updated_by: session.user.email,
-          updated_by_name: publicDisplayName({ updated_by: session.user.email }),
+          updated_by_name: publicDisplayName({ updated_by: session.user.email })
         };
         // Keep current visible values and other draft data locally. Publish
         // only changed columns for existing records, avoiding stale overwrites.
@@ -1732,7 +1725,7 @@ export default function AdminHome() {
         getsOverpays: next.getsOverpays || null, getsUnderpays: next.getsUnderpays || null,
         updated_at: new Date().toISOString(),
         updated_by: session.user.email,
-        updated_by_name: publicDisplayName({ updated_by: session.user.email }),
+        updated_by_name: publicDisplayName({ updated_by: session.user.email })
       };
       setLocalValueOverride(target.slug, payload);
       setValueRows((prev) => {
@@ -1767,11 +1760,11 @@ export default function AdminHome() {
       await refresh();
       await refreshAdminData();
     } catch {
-      // ignore
-    }
-    deleteEntryFromKV('value', target.slug);
-  }
 
+
+
+      // ignore
+    }deleteEntryFromKV('value', target.slug);}
   async function saveWiki() {
     if (!wikiAllowed || !selectedUnit) return;
     if (!session?.user?.id) {
@@ -1781,7 +1774,7 @@ export default function AdminHome() {
     // Pre-flight credential check: fail BEFORE saving (drafts are preserved),
     // never after the editor already typed a full form.
     if (!(await verifySession())) return;
-        undoRedo.push({ kind: 'wiki', form: wikiForm, slug: selectedUnit.slug, at: Date.now() });
+    undoRedo.push({ kind: 'wiki', form: wikiForm, slug: selectedUnit.slug, at: Date.now() });
     setSaving(true);
     setMessage('');
     try {
@@ -1797,9 +1790,9 @@ export default function AdminHome() {
         const stored = await uploadAndStoreImage(wikiImageFile, selectedUnit.slug);
         imageUrl = stored.url;
         if (!stored.ok) {
-          imageNote = stored.legacy
-            ? ' Image kept inline, deploy the 2026-11-03.2 worker to switch to the fast image store.'
-            : ` Image could not upload (${stored.error || 'unknown error'}) and is stored inline.`;
+          imageNote = stored.legacy ?
+          ' Image kept inline, deploy the 2026-11-03.2 worker to switch to the fast image store.' :
+          ` Image could not upload (${stored.error || 'unknown error'}) and is stored inline.`;
         }
       } else if (isInlineImage(imageUrl)) {
         // Legacy row with base64 inside: move it out so the shared database
@@ -1815,7 +1808,7 @@ export default function AdminHome() {
         total_cost: wikiForm.totalCost, early_game_rank: wikiForm.earlyGameRank || null, late_game_rank: wikiForm.lateGameRank || null,
         passive: wikiForm.passive, ability: wikiForm.ability, synergy: wikiForm.synergy,
         obtain, min_max_stats: minMaxStats, upgrades, image_url: imageUrl, updated_at: new Date().toISOString(),
-        updated_by: session.user.email,
+        updated_by: session.user.email
       };
       setLocalWikiOverride(selectedUnit.slug, payload);
       setWikiRows((prev) => {
@@ -1840,15 +1833,15 @@ export default function AdminHome() {
       try {
         refreshWiki();
       } catch {
+
+
+
         // ignore
-      }
-      // Publish the payload we just built, NOT a re-read of localStorage.
+      } // Publish the payload we just built, NOT a re-read of localStorage.
       // A full device store used to make this read return nothing, so the save
       // looked fine and nothing ever reached the database.
       queueCloudPublish('wiki', selectedUnit.slug, payload); // background: never blocks the button
-      clearFormDraft('wiki', selectedUnit.slug);
-      pushRecentEdit({ slug: selectedUnit.slug, name: selectedUnit.name || selectedUnit.slug, kind: 'wiki' });
-      setRecentEdits(loadRecentEdits());
+      clearFormDraft('wiki', selectedUnit.slug);pushRecentEdit({ slug: selectedUnit.slug, name: selectedUnit.name || selectedUnit.slug, kind: 'wiki' });setRecentEdits(loadRecentEdits());
       setDraftsVersion((v) => v + 1);
       // The shiny auto-sync above wrote its own local draft, publish it too.
       const shinySlug = makeShinySlug(selectedUnit.slug);
@@ -1871,11 +1864,11 @@ export default function AdminHome() {
     // Pre-flight credential check: fail BEFORE saving (drafts are preserved),
     // never after the editor already typed a full form.
     if (!(await verifySession())) return;
-        undoRedo.push({ kind: 'content', form: contentForm, slug: selectedContentItem.slug, at: Date.now() });
-    setSaving(true); setMessage('');
+    undoRedo.push({ kind: 'content', form: contentForm, slug: selectedContentItem.slug, at: Date.now() });
+    setSaving(true);setMessage('');
     try {
       const mapsMode = activeTool === 'maps';
-      let imageUrl = contentImageFile ? await uploadContentImage(contentImageFile, mapsMode ? 'maps' : 'crates', selectedContentItem.slug, session) : (contentForm.imageUrl || null);
+      let imageUrl = contentImageFile ? await uploadContentImage(contentImageFile, mapsMode ? 'maps' : 'crates', selectedContentItem.slug, session) : contentForm.imageUrl || null;
       if (isInlineImage(imageUrl)) {
         const moved = await migrateInlineImage(selectedContentItem.slug, imageUrl);
         if (moved.migrated) imageUrl = moved.url;
@@ -1902,20 +1895,20 @@ export default function AdminHome() {
       // snake_case row fields back onto the camelCase form fields, with the
       // same fallbacks the init effect uses) and clear the pending image
       // file, this is what makes the "● Unsaved Changes" pill disappear.
-      const savedContent = mapsMode
-        ? {
-            name: payload.name || selectedContentItem.name,
-            description: payload.description || '',
-            difficulty: payload.difficulty || '',
-            imageUrl: payload.image_url || selectedContentItem.image || '',
-          }
-        : {
-            name: payload.name || selectedContentItem.name,
-            chances: payload.chances || {},
-            obtain: payload.obtain || '',
-            pity: payload.pity || '',
-            imageUrl: payload.image_url || selectedContentItem.imageUrl || '',
-          };
+      const savedContent = mapsMode ?
+      {
+        name: payload.name || selectedContentItem.name,
+        description: payload.description || '',
+        difficulty: payload.difficulty || '',
+        imageUrl: payload.image_url || selectedContentItem.image || ''
+      } :
+      {
+        name: payload.name || selectedContentItem.name,
+        chances: payload.chances || {},
+        obtain: payload.obtain || '',
+        pity: payload.pity || '',
+        imageUrl: payload.image_url || selectedContentItem.imageUrl || ''
+      };
       setContentForm(savedContent);
       setContentImageFile(null);
       baseline('content', savedContent);
@@ -1924,7 +1917,7 @@ export default function AdminHome() {
       setDraftsVersion((v) => v + 1);
       logChange(selectedContentItem.slug, mapsMode ? 'map' : 'crate', `${mapsMode ? 'Map' : 'Crate'} updated: ${contentForm.name}`);
       queueCloudPublish(mapsMode ? 'map' : 'crate', selectedContentItem.slug);
-    } catch (error) { setMessage(`Content save failed: ${errorMessage(error)}`); }
+    } catch (error) {setMessage(`Content save failed: ${errorMessage(error)}`);}
     setSaving(false);
   }
 
@@ -1941,9 +1934,9 @@ export default function AdminHome() {
       setCrateRows((prev) => prev.filter((r) => r.slug !== selectedContentItem.slug));
     }
     setMessage('Content override marked for deletion locally; publishing…');
-    const resetContentForm = mapsMode
-      ? { name: selectedContentItem.name, description: '', difficulty: '', imageUrl: selectedContentItem.image || '' }
-      : { name: selectedContentItem.name, chances: {}, obtain: '', pity: '', imageUrl: selectedContentItem.imageUrl || '' };
+    const resetContentForm = mapsMode ?
+    { name: selectedContentItem.name, description: '', difficulty: '', imageUrl: selectedContentItem.image || '' } :
+    { name: selectedContentItem.name, chances: {}, obtain: '', pity: '', imageUrl: selectedContentItem.imageUrl || '' };
     setContentForm(resetContentForm);
     baseline('content', resetContentForm);
     deleteEntryFromKV(mapsMode ? 'map' : 'crate', selectedContentItem.slug);
@@ -1959,11 +1952,11 @@ export default function AdminHome() {
     try {
       await refreshAdminData({ logsOnly: true });
     } catch {
-      // ignore
-    }
-    deleteEntryFromKV('wiki', selectedUnit.slug);
-  }
 
+
+
+      // ignore
+    }deleteEntryFromKV('wiki', selectedUnit.slug);}
   function applySnapshot(snapshot, label) {
     if (!snapshot?.form) return;
     if (snapshot.kind === 'value') {
@@ -2002,39 +1995,39 @@ export default function AdminHome() {
         const tag = String(e.target?.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) return;
         e.preventDefault();
-        if (e.shiftKey) redoHotkeyRef.current?.();
-        else undoHotkeyRef.current?.();
+        if (e.shiftKey) redoHotkeyRef.current?.();else
+        undoHotkeyRef.current?.();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  function clearAllLocalOverrides() {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.removeItem('apex-local-value-overrides-v1');
-      localStorage.removeItem('apex-local-wiki-overrides-v1');
-      localStorage.removeItem('apex-local-map-overrides-v1');
-      localStorage.removeItem('apex-local-crate-overrides-v1');
-      clearLocalDeletedOverrides();
-    }
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('apex-values-updated'));
-      window.dispatchEvent(new CustomEvent('apex-wiki-updated'));
-      window.dispatchEvent(new CustomEvent('apex-maps-updated'));
-      window.dispatchEvent(new CustomEvent('apex-crates-updated'));
-    }
-    setValueRows((prev) => [...prev]);
-    setWikiRows((prev) => [...prev]);
-    setMapRows((prev) => [...prev]);
-    setCrateRows((prev) => [...prev]);
-    try {
-      refreshAdminData({ logsOnly: true });
-    } catch {
-      // ignore
-    }
-    setMessage('🗑️ Cleared all local PRVW overrides (units, values, maps & crates) across the entire site! All items restored to clean live Cloudflare KV data.');
-  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   if (authLoading) return <main id="main-content" className="admin-page"><div className="admin-editor card">Loading admin…</div></main>;
 
@@ -2043,7 +2036,7 @@ export default function AdminHome() {
       <main id="main-content" className="admin-page">
         <AuthPanel title="Set Your Own Password First" message={authMessage}>
           <div className="admin-message" role="alert" style={{ marginBottom: 14 }}>
-            ⚠️ You are still using the <strong>default password</strong>, change it before you can edit the site. Pick something only you know.
+            {__iconText("\u26A0\uFE0F")} You are still using the <strong>default password</strong>, change it before you can edit the site. Pick something only you know.
           </div>
           <form className="admin-auth-form" onSubmit={updatePassword}>
             <label>Your Email Address</label>
@@ -2052,22 +2045,22 @@ export default function AdminHome() {
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Current Password…" required />
             <label>New Password</label>
             <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="New Password…" minLength={12} required aria-describedby="pass-strength-meter" />
-            {newPassword && (
-              <div id="pass-strength-meter" className={`pass-strength s-${scorePasscode(newPassword).score}`} aria-live="polite">
+            {newPassword &&
+            <div id="pass-strength-meter" className={`pass-strength s-${scorePasscode(newPassword).score}`} aria-live="polite">
                 <div className="pass-bars" aria-hidden="true">
                   {[0, 1, 2, 3, 4].map((i) => <span key={i} className={i < scorePasscode(newPassword).score ? 'on' : ''} />)}
                 </div>
-                <small>{scorePasscode(newPassword).label}</small>
+                <small>{__iconText(scorePasscode(newPassword).label)}</small>
               </div>
-            )}
+            }
             <label>Confirm New Password</label>
             <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Confirm New Password…" minLength={12} required />
-            <button type="submit" className="filled" disabled={resetSaving}>{resetSaving ? 'Saving…' : '🔐 Change Password & Continue'}</button>
+            <button type="submit" className="filled" disabled={resetSaving}>{__iconText(resetSaving ? 'Saving…' : '🔐 Change Password & Continue')}</button>
           </form>
           <button type="button" className="ghost admin-logout-all" onClick={signOut} style={{ marginTop: 12 }}>Cancel & log out</button>
         </AuthPanel>
-      </main>
-    );
+      </main>);
+
   }
 
   if (resetMode) {
@@ -2082,25 +2075,25 @@ export default function AdminHome() {
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Current Password…" required />
             <label>New Password</label>
             <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="New Password…" minLength={12} required aria-describedby="pass-strength-meter" />
-            {newPassword && (
-              <div id="pass-strength-meter" className={`pass-strength s-${scorePasscode(newPassword).score}`} aria-live="polite">
+            {newPassword &&
+            <div id="pass-strength-meter" className={`pass-strength s-${scorePasscode(newPassword).score}`} aria-live="polite">
                 <div className="pass-bars" aria-hidden="true">
                   {[0, 1, 2, 3, 4].map((i) => <span key={i} className={i < scorePasscode(newPassword).score ? 'on' : ''} />)}
                 </div>
-                <small>{scorePasscode(newPassword).label}</small>
+                <small>{__iconText(scorePasscode(newPassword).label)}</small>
               </div>
-            )}
+            }
             <label>Confirm New Password</label>
             <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Confirm New Password…" minLength={12} required />
             <button type="button" className="ghost admin-logout-all" onClick={handleLogoutEverywhere} title="Rotate your passcode so every other device gets logged out">
-              🚪 Log out everywhere
+              {__iconText("\uD83D\uDEAA")} Log out everywhere
             </button>
             <button type="submit" className="filled" disabled={resetSaving}>{resetSaving ? 'Updating…' : 'Update Password'}</button>
-            <button type="button" onClick={() => { setEmail(''); setPassword(''); navigate('/admin'); }} disabled={resetSaving}>Back to Login</button>
+            <button type="button" onClick={() => {setEmail('');setPassword('');navigate('/admin');}} disabled={resetSaving}>Back to Login</button>
           </form>
         </AuthPanel>
-      </main>
-    );
+      </main>);
+
   }
 
   if (!session) {
@@ -2113,11 +2106,11 @@ export default function AdminHome() {
             <label>Personal Password</label>
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password…" />
             <button type="submit" className="filled">Login</button>
-            <button type="button" onClick={() => { setAuthMessage(''); setEmail(''); setPassword(''); navigate('/admin/reset-password'); }}>🔒 Change Personal Password</button>
+            <button type="button" onClick={() => {setAuthMessage('');setEmail('');setPassword('');navigate('/admin/reset-password');}}>{__iconText("\uD83D\uDD12")} Change Personal Password</button>
           </form>
         </AuthPanel>
-      </main>
-    );
+      </main>);
+
   }
 
   if (adminLoading) return <main id="main-content" className="admin-page"><div className="admin-editor card">Checking permissions…</div></main>;
@@ -2128,66 +2121,79 @@ export default function AdminHome() {
         <AuthPanel title="Access Denied" message={authMessage || `Logged in as ${session.user.email}, but this account does not have admin permissions.`}>
           <button type="button" className="admin-denied-button" onClick={signOut}>Logout</button>
         </AuthPanel>
-      </main>
-    );
+      </main>);
+
   }
 
   const canManageSite = role === 'owner' || role === 'admin';
 
   return (
-    <main id="main-content" className="admin-page">
+    <main id="main-content" className="admin-page admin-shell">
       {/* Maintenance notice, the admin exception page: the panel keeps
-          working while the public site shows the maintenance screen. */}
-      {maintenance?.on && (
-        <div role="status" className="admin-maintenance-banner">
-          <span className="admin-maintenance-icon" aria-hidden="true">🛠️</span>
+             working while the public site shows the maintenance screen. */}
+      {maintenance?.on &&
+      <div role="status" className="admin-maintenance-banner">
+          <span className="admin-maintenance-icon" aria-hidden="true">{__iconText("\uD83D\uDEE0\uFE0F")}</span>
           <span className="admin-maintenance-copy">
             <strong>Maintenance mode is ON.</strong> Visitors are seeing the “We’re under maintenance” page, the admin panel stays open for the team.
           </span>
-          {canManageSite && (
-            <button
-              type="button"
-              className="admin-maintenance-btn"
-              onClick={handleToggleMaintenance}
-              disabled={maintenance.loading}
-            >
+          {canManageSite &&
+        <button
+          type="button"
+          className="admin-maintenance-btn"
+          onClick={handleToggleMaintenance}
+          disabled={maintenance.loading}
+        >
               {maintenance.loading ? '…' : 'Turn maintenance OFF'}
             </button>
-          )}
+        }
         </div>
-      )}
-      {/* Top Command Center Bar */}
-      <AdminCommandHeader
-        session={session}
-        role={role}
+      }
+      <AdminRail
         activeView={activeView}
         setActiveView={setActiveView}
         setActiveTool={setActiveTool}
-        spreadsheetMode={spreadsheetMode}
         setSpreadsheetMode={setSpreadsheetMode}
         valueAllowed={valueAllowed}
         wikiAllowed={wikiAllowed}
-        draftEntries={draftEntries}
-        draftsOpen={draftsOpen}
-        setDraftsOpen={setDraftsOpen}
-        openDraft={openDraft}
-        discardDraft={discardDraft}
-        publishPendingDelete={publishPendingDelete}
+        canManageSite={canManageSite}
         onResetPassword={() => navigate('/admin/reset-password')}
         onSignOut={signOut}
       />
 
+      <div className="admin-main">
+      {/* Top Command Center Bar */}
+      <AdminCommandHeader
+          session={session}
+          role={role}
+          activeView={activeView}
+          setActiveView={setActiveView}
+          setActiveTool={setActiveTool}
+          spreadsheetMode={spreadsheetMode}
+          setSpreadsheetMode={setSpreadsheetMode}
+          valueAllowed={valueAllowed}
+          wikiAllowed={wikiAllowed}
+          draftEntries={draftEntries}
+          draftsOpen={draftsOpen}
+          setDraftsOpen={setDraftsOpen}
+          openDraft={openDraft}
+          discardDraft={discardDraft}
+          publishPendingDelete={publishPendingDelete}
+          onResetPassword={() => navigate('/admin/reset-password')}
+          onSignOut={signOut}
+        />
+
       <div className="admin-layout-main">
         {/* Content */}
         <motion.div
-          key={activeView}
-          className="admin-content"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
-        >
+            key={activeView}
+            className="admin-content"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+          >
           {/* Dashboard View */}
-          {activeView === 'dashboard' && (
+          {activeView === 'dashboard' &&
             <AdminDashboard
               stats={stats}
               wikiCount={wikiRows.length}
@@ -2209,31 +2215,33 @@ export default function AdminHome() {
                 setActiveTool(view === 'values' ? 'values' : 'units');
               }}
             />
-          )}
+            }
+
+          {activeView === 'values' && valueAllowed && <ConfirmedTradesPanel />}
 
           {/* Editor Views - only show when corresponding sidebar is active */}
           {/* Family switch, the only way into the non-unit editors now. */}
-          {activeView === 'wiki' && wikiAllowed && (
+          {activeView === 'wiki' && wikiAllowed &&
             <div className="admin-family-bar admin-wiki-tabs" role="tablist" aria-label="WIKI editor family">
-              {WIKI_TOOLS.map((tool) => (
-                <button
-                  key={tool.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTool === tool.id}
-                  className={activeTool === tool.id ? 'admin-family-pill filled' : 'admin-family-pill'}
-                  style={activeTool === tool.id ? { '--pill-accent': tool.accent } : undefined}
-                  onClick={() => setActiveTool(tool.id)}
-                >
-                  <span aria-hidden="true">{tool.icon}</span> {tool.label}
+              {WIKI_TOOLS.map((tool) =>
+              <button
+                key={tool.id}
+                type="button"
+                role="tab"
+                aria-selected={activeTool === tool.id}
+                className={activeTool === tool.id ? 'admin-family-pill filled' : 'admin-family-pill'}
+                style={activeTool === tool.id ? { '--pill-accent': tool.accent } : undefined}
+                onClick={() => setActiveTool(tool.id)}
+              >
+                  <span aria-hidden="true">{__iconText(tool.icon)}</span> {__iconText(tool.label)}
                 </button>
-              ))}
+              )}
             </div>
-          )}
+            }
 
-          {activeView === 'bugs' && (role === 'owner' || role === 'admin') ? (
-            <BugReportAdmin />
-          ) : activeView === 'wiki' && activeTool === 'materials' ? (
+          {__iconText(activeView === 'bugs' && (role === 'owner' || role === 'admin') ?
+            <BugReportAdmin /> :
+            activeView === 'wiki' && activeTool === 'materials' ?
             <AdminMaterialsSection
               materialList={materialList}
               materialQuery={materialQuery}
@@ -2248,8 +2256,8 @@ export default function AdminHome() {
               saving={saving}
               message={message}
               messageAction={messageAction}
-            />
-          ) : activeView === 'wiki' && (activeTool === 'maps' || activeTool === 'crates') ? (
+            /> :
+            activeView === 'wiki' && (activeTool === 'maps' || activeTool === 'crates') ?
             <section className="admin-content-layout">
               <aside className="admin-unit-picker card">
                 <div className="admin-section-head">
@@ -2276,156 +2284,156 @@ export default function AdminHome() {
                   }}
                 />
                 <div className="admin-unit-list">
-                  {contentItems.map((item) => (
-                    <button
-                      type="button"
-                      key={item.slug}
-                      className={item.slug === selectedContentItem?.slug ? 'admin-unit active' : 'admin-unit'}
-                      onClick={() => setContentSlug(item.slug)}
-                    >
+                  {contentItems.map((item) =>
+                  <button
+                    type="button"
+                    key={item.slug}
+                    className={item.slug === selectedContentItem?.slug ? 'admin-unit active' : 'admin-unit'}
+                    onClick={() => setContentSlug(item.slug)}
+                  >
                       <span className="admin-unit-text">
-                        <strong>{item.name}</strong>
+                        <strong>{__iconText(item.name)}</strong>
                         <small>{item.slug}</small>
                       </span>
                     </button>
-                  ))}
+                  )}
                 </div>
               </aside>
               <div className="admin-content-editor-stack">
                 <AdminMessage message={message} action={messageAction} />
                 <ContentEditor
-                kind={activeTool}
-                item={selectedContentItem}
-                form={contentForm}
-                setForm={setContentForm}
-                imageFile={contentImageFile}
-                setImageFile={setContentImageFile}
-                onSave={saveContent}
-                onReset={resetContent}
-                saving={saving}
-                dirty={contentDirty}
+                  kind={activeTool}
+                  item={selectedContentItem}
+                  form={contentForm}
+                  setForm={setContentForm}
+                  imageFile={contentImageFile}
+                  setImageFile={setContentImageFile}
+                  onSave={saveContent}
+                  onReset={resetContent}
+                  saving={saving}
+                  dirty={contentDirty}
                 />
               </div>
-            </section>
-          ) : (activeView === 'values' || (activeView === 'wiki' && activeTool === 'units')) && (
+            </section> :
+            (activeView === 'values' || activeView === 'wiki' && activeTool === 'units') &&
             <div className="admin-tool-stack">
-              {activeTool === 'values' && (
-                <div className="admin-tool-bar">
+              {activeTool === 'values' &&
+              <div className="admin-tool-bar">
                   <button
-                    type="button"
-                    className={spreadsheetMode ? '' : 'filled'}
-                    onClick={() => setSpreadsheetMode((v) => !v)}
-                    disabled={!valueAllowed}
-                  >
-                    {spreadsheetMode ? '← Back to form editor' : '📊 Spreadsheet Mode'}
+                  type="button"
+                  className={spreadsheetMode ? '' : 'filled'}
+                  onClick={() => setSpreadsheetMode((v) => !v)}
+                  disabled={!valueAllowed}
+                >
+                    {__iconText(spreadsheetMode ? '← Back to form editor' : '📊 Spreadsheet Mode')}
                   </button>
                 </div>
-              )}
-              {spreadsheetMode && activeTool === 'values' ? (
-                <>
+              }
+              {spreadsheetMode && activeTool === 'values' ?
+              <>
                   <AdminMessage message={message} action={messageAction} />
                   <SpreadsheetMode
-                    units={unitsWithImages}
-                    valueRows={valueRows}
-                    saving={saving}
-                    canEdit={valueAllowed}
-                    edits={spreadsheetEdits}
-                    setEdits={setSpreadsheetEdits}
-                    onSaveRows={saveSpreadsheetRows}
-                  />
-                </>
-              ) : (
-                <>
+                  units={unitsWithImages}
+                  valueRows={valueRows}
+                  saving={saving}
+                  canEdit={valueAllowed}
+                  edits={spreadsheetEdits}
+                  setEdits={setSpreadsheetEdits}
+                  onSaveRows={saveSpreadsheetRows}
+                />
+                </> :
+
+              <>
                   <SoftLockBanner slug={(activeTool === 'values' ? valueTarget : selectedUnit)?.slug} selfEmail={session?.user?.email} />
-                  {activeTool === 'units' && (
-                    <ShinySyncPanel units={units} wikiRows={wikiRows} canEdit={wikiAllowed} onSyncSelected={handleShinySync} />
-                  )}
+                  {activeTool === 'units' &&
+                <ShinySyncPanel units={units} wikiRows={wikiRows} canEdit={wikiAllowed} onSyncSelected={handleShinySync} />
+                }
                   <section className="admin-layout">
-                    {activeTool === 'values' ? (
-                      <ValueEditor
-                        unit={valueTarget}
-                        meta={valueTargetMeta}
-                        form={valueForm}
-                        tradeValue={tradeValue}
-                        selectedRow={selectedValueRow}
-                        updateField={updateValueField}
-                        saveValue={saveValue}
-                        resetValue={resetValue}
-                        refresh={refreshAdminData}
-                        saving={saving}
-                        message={message}
-                        messageAction={messageAction}
-                        navigate={navigate}
-                        dirty={valueDirty}
-                        imageMap={adminImageMap}
-                        wikiRows={wikiRows}
-                        commitRangeRef={commitRangeRef}
-                      />
-                    ) : (
-                      <WikiEditor
-                        unit={selectedUnit}
-                        form={wikiForm}
-                        selectedRow={selectedWikiRow}
-                        updateField={updateWikiField}
-                        imageFile={wikiImageFile}
-                        setImageFile={setWikiImageFile}
-                        saveWiki={saveWiki}
-                        resetWiki={resetWiki}
-                        canDeleteUnit={!!selectedUnit}
-                        onDeleteUnit={deleteUnit}
-                        refresh={refreshAdminData}
-                        saving={saving}
-                        message={message}
-                        messageAction={messageAction}
-                        navigate={navigate}
-                        dirty={wikiDirty}
-                        imageMap={adminImageMap}
-                        wikiRows={wikiRows}
-                      />
-                    )}
+                    {activeTool === 'values' ?
+                  <ValueEditor
+                    unit={valueTarget}
+                    meta={valueTargetMeta}
+                    form={valueForm}
+                    tradeValue={tradeValue}
+                    selectedRow={selectedValueRow}
+                    updateField={updateValueField}
+                    saveValue={saveValue}
+                    resetValue={resetValue}
+                    refresh={refreshAdminData}
+                    saving={saving}
+                    message={message}
+                    messageAction={messageAction}
+                    navigate={navigate}
+                    dirty={valueDirty}
+                    imageMap={adminImageMap}
+                    wikiRows={wikiRows}
+                    commitRangeRef={commitRangeRef}
+                  /> :
+
+                  <WikiEditor
+                    unit={selectedUnit}
+                    form={wikiForm}
+                    selectedRow={selectedWikiRow}
+                    updateField={updateWikiField}
+                    imageFile={wikiImageFile}
+                    setImageFile={setWikiImageFile}
+                    saveWiki={saveWiki}
+                    resetWiki={resetWiki}
+                    canDeleteUnit={!!selectedUnit}
+                    onDeleteUnit={deleteUnit}
+                    refresh={refreshAdminData}
+                    saving={saving}
+                    message={message}
+                    messageAction={messageAction}
+                    navigate={navigate}
+                    dirty={wikiDirty}
+                    imageMap={adminImageMap}
+                    wikiRows={wikiRows}
+                  />
+                  }
                     <UnitPicker
-                      categories={activeTool === 'values' ? VALUE_CATEGORIES : null}
-                      category={valueCategory}
-                      setCategory={(next) => { setValueCategory(next); setQuery(''); }}
-                      units={activeTool === 'values' && valueCategory !== 'units'
-                        ? (valueCategoryEntities || []).filter((entity) => {
-                            const q = query.trim().toLowerCase();
-                            return !q || fuzzyMatch(q, `${entity.name || ''} ${entity.slug || ''} ${entity.group || ''}`);
-                          })
-                        : filteredUnits}
-                      total={activeTool === 'values' && valueCategory !== 'units' ? (valueCategoryEntities || []).length : units.length}
-                      query={query}
-                      setQuery={setQuery}
-                      filter={unitFilter}
-                      setFilter={setUnitFilter}
-                      selectedUnit={activeTool === 'values' ? valueTarget : selectedUnit}
-                      selectUnit={selectUnit}
-                      valueRows={valueRows}
-                      wikiRows={wikiRows}
-                      mode={activeTool === 'values' ? 'values' : 'wiki'}
-                      imageMap={adminImageMap}
-                      recentEdits={recentEdits}
-                      onSelectRecent={handleSelectRecent}
-                    />
+                    categories={activeTool === 'values' ? VALUE_CATEGORIES : null}
+                    category={valueCategory}
+                    setCategory={(next) => {setValueCategory(next);setQuery('');}}
+                    units={activeTool === 'values' && valueCategory !== 'units' ?
+                    (valueCategoryEntities || []).filter((entity) => {
+                      const q = query.trim().toLowerCase();
+                      return !q || fuzzyMatch(q, `${entity.name || ''} ${entity.slug || ''} ${entity.group || ''}`);
+                    }) :
+                    filteredUnits}
+                    total={activeTool === 'values' && valueCategory !== 'units' ? (valueCategoryEntities || []).length : units.length}
+                    query={query}
+                    setQuery={setQuery}
+                    filter={unitFilter}
+                    setFilter={setUnitFilter}
+                    selectedUnit={activeTool === 'values' ? valueTarget : selectedUnit}
+                    selectUnit={selectUnit}
+                    valueRows={valueRows}
+                    wikiRows={wikiRows}
+                    mode={activeTool === 'values' ? 'values' : 'wiki'}
+                    imageMap={adminImageMap}
+                    recentEdits={recentEdits}
+                    onSelectRecent={handleSelectRecent}
+                  />
                   </section>
                 </>
-              )}
-            </div>
-          )}
+              }
+            </div>)
+            }
 
           {/* Artifacts / Gamepasses, the merged item families. */}
-          {activeView === 'wiki' && ['artifacts', 'gamepasses'].includes(activeTool) && wikiAllowed && (
+          {activeView === 'wiki' && ['artifacts', 'gamepasses'].includes(activeTool) && wikiAllowed &&
             <ItemFamilyEditor
               session={session}
               family={{
                 artifacts: 'Artifact',
-                gamepasses: 'Gamepass',
+                gamepasses: 'Gamepass'
               }[activeTool]}
             />
-          )}
+            }
 
           {/* Create hub (WIKI editors): Units · Materials · Items */}
-          {activeView === 'wiki' && activeTool === 'new' && wikiAllowed && (
+          {activeView === 'wiki' && activeTool === 'new' && wikiAllowed &&
             <CreateHub
               session={session}
               saving={saving}
@@ -2434,20 +2442,20 @@ export default function AdminHome() {
               onCreate={handleCreateUnit}
               onCreateMaterial={handleCreateMaterial}
             />
-          )}
+            }
 
           {/* Announcements Studio & Discord Webhooks / Update Logs */}
-          {activeView === 'announcements' && (role === 'owner' || role === 'admin') && (
+          {activeView === 'announcements' && (role === 'owner' || role === 'admin') &&
             <AnnouncementStudio role={role} onStatus={setMessage} />
-          )}
+            }
 
           {/* 24/7 Discord Gateway Bot Dashboard */}
-          {activeView === 'bot' && (role === 'owner' || role === 'admin') && (
+          {activeView === 'bot' && (role === 'owner' || role === 'admin') &&
             <DiscordBotStudio onStatus={setMessage} />
-          )}
+            }
 
           {/* Logs & Info */}
-          {activeView === 'logs' && (
+          {activeView === 'logs' &&
             <AdminLogsSection
               role={role}
               message={message}
@@ -2463,10 +2471,11 @@ export default function AdminHome() {
               valueRows={valueRows}
               units={units}
             />
-          )}
+            }
           {activeView === 'logs' && <LogsV2Panel />}
         </motion.div>
       </div>
-    </main>
-  );
+      </div>
+    </main>);
+
 }

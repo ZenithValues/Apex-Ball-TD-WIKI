@@ -106,7 +106,7 @@
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.45s ease, border-color 0.45s ease, transform 0.45s ease;
+  transition: background-color var(--motion-slow, 0.45s) ease, border-color var(--motion-slow, 0.45s) ease, transform var(--motion-slow, 0.45s) ease;
 }
 
 .calc-swap:hover,
@@ -230,7 +230,7 @@
   font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
-  transition: border-color 0.4s ease, background-color 0.4s ease, color 0.4s ease;
+  transition: border-color var(--motion-slow, 0.4s) ease, background-color var(--motion-slow, 0.4s) ease, color var(--motion-slow, 0.4s) ease;
 }
 .calc-currency-shortcut:hover {
   color: var(--text, #fff);
@@ -306,7 +306,7 @@
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-left: 3px solid var(--rarity-glow, rgba(255, 255, 255, 0.25));
   overflow: hidden;
-  transition: border-color 0.4s ease, background-color 0.4s ease;
+  transition: border-color var(--motion-slow, 0.4s) ease, background-color var(--motion-slow, 0.4s) ease;
 }
 .calc-entry:hover {
   background: rgba(255, 255, 255, 0.055);
@@ -505,12 +505,12 @@
 .calc-tug-you {
   height: 100%;
   background: linear-gradient(90deg, #10b981, #34d399);
-  transition: width 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: width var(--motion-slow, 0.65s) cubic-bezier(0.16, 1, 0.3, 1);
 }
 .calc-tug-them {
   height: 100%;
   background: linear-gradient(90deg, #fb7185, #f43f5e);
-  transition: width 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: width var(--motion-slow, 0.65s) cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .calc-verdict-bars {
@@ -543,7 +543,7 @@
   height: 100%;
   border-radius: 999px;
   background: var(--meter-color);
-  transition: width 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: width var(--motion-slow, 0.65s) cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .calc-w-summary {
@@ -589,7 +589,7 @@
   color: var(--text);
   font-family: inherit;
   cursor: pointer;
-  transition: border-color 0.45s ease, background-color 0.45s ease;
+  transition: border-color var(--motion-slow, 0.45s) ease, background-color var(--motion-slow, 0.45s) ease;
 }
 .calc-balance-btn:hover {
   border-color: color-mix(in srgb, var(--accent, #fff) 60%, transparent);
@@ -832,7 +832,7 @@
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
-  transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+  transition: border-color var(--motion-normal, 0.25s) ease, background-color var(--motion-normal, 0.25s) ease, color var(--motion-normal, 0.25s) ease;
 }
 .cam-chip:hover {
   border-color: rgba(255, 255, 255, 0.26);
@@ -952,3 +952,9 @@
   .calc-entry-value,
   .calc-entry-subtotal { grid-area: total; justify-self: end; }
 }
+.confirmed-trade-report { margin: 24px 0; padding: clamp(18px, 3vw, 28px); border: 1px solid var(--border); background: var(--bg-card); border-radius: 16px; }
+.confirmed-trade-report h2 { margin: 0 0 8px; font-size: 1.1rem; }
+.confirmed-trade-report p { color: var(--text-dim); line-height: 1.55; max-width: 72ch; }
+.confirmed-trade-report form { display: grid; gap: 16px; }
+.confirmed-trade-report label { display: flex; align-items: start; gap: 8px; line-height: 1.5; }
+.confirmed-trade-report input { margin-top: .3em; }

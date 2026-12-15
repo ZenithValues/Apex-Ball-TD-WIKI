@@ -23,10 +23,10 @@
   touch-action: none;
   user-select: none;
   transition:
-    border-color 180ms var(--ease-out),
-    background-color 180ms var(--ease-out),
-    color 180ms var(--ease-out),
-    box-shadow 180ms var(--ease-out);
+    border-color var(--motion-normal, 180ms) var(--ease-out),
+    background-color var(--motion-normal, 180ms) var(--ease-out),
+    color var(--motion-normal, 180ms) var(--ease-out),
+    box-shadow var(--motion-normal, 180ms) var(--ease-out);
 }
 
 .global-bug-report-grip {

@@ -92,9 +92,4 @@ export function getValueEntryBySlug(slug) {
   return ALL_VALUE_ENTRIES.find((e) => e.slug === slug);
 }
 
-export function searchValueEntries(query, { onlyWithValue = true } = {}) {
-  const q = query.trim().toLowerCase();
-  const pool = onlyWithValue ? ALL_VALUE_ENTRIES.filter((e) => e.hasValue) : ALL_VALUE_ENTRIES;
-  if (!q) return pool;
-  return pool.filter((e) => e.name.toLowerCase().includes(q));
-}
+

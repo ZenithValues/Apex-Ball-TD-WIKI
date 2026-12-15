@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { iconText as __iconText } from "../../components/IconText";import { useMemo } from 'react';
 import { useParams, Navigate, Link } from 'react-router-dom';
 import PageShell from '../../components/PageShell';
 import UnitValueCard from '../../components/UnitValueCard';
@@ -25,7 +25,7 @@ export default function ValueUnitsList() {
   const isValidRarity = validRarities.includes(rarity);
 
   const units = useMemo(
-    () => (isValidRarity ? unitValues.filter((u) => u.rarity === rarity) : []),
+    () => isValidRarity ? unitValues.filter((u) => u.rarity === rarity) : [],
     [unitValues, rarity, isValidRarity]
   );
   // "── // Seasonal // ──" / "── // Exclusive // ──" dividers so event units
@@ -44,7 +44,7 @@ export default function ValueUnitsList() {
 
   return (
     <PageShell sidebarTitle="VALUES" navTree={VALUES_NAV}>
-      <div className="rarity-list-header" style={{ '--rarity-accent': rarityGlow }}>
+      <div className="rarity-list-header" data-tour-anchor="values-rarity-header" style={{ '--rarity-accent': rarityGlow }}>
         <ThemeCutout
           variant={getCutoutForRarity(rarity)}
           floating
@@ -65,14 +65,14 @@ export default function ValueUnitsList() {
           <p className="rarity-list-sub">{units.length} units</p>
         </div>
         <div className="rarity-list-actions">
-          {hasCounterpart && (
-            <Link
-              to={`/values/units/${encodeRouteParam(counterpartRarity)}`}
-              className="rarity-list-btn"
-            >
-              {isShiny ? `Base ${counterpartRarity}` : `✨ ${counterpartRarity}`}
-            </Link>
-          )}
+          {__iconText(hasCounterpart &&
+          <Link
+            to={`/values/units/${encodeRouteParam(counterpartRarity)}`}
+            className="rarity-list-btn"
+          >
+              {__iconText(isShiny ? `Base ${counterpartRarity}` : `✨ ${counterpartRarity}`)}
+            </Link>)
+          }
           <Link to={`/wiki/units/${encodedRarity}`} className="rarity-list-btn primary">
             {rarity} WIKI →
           </Link>
@@ -88,40 +88,40 @@ export default function ValueUnitsList() {
 
       {error && <p className="pending-flag">Live values could not load; showing bundled fallback values.</p>}
 
-      {units.length === 0 ? (
-        <div className="empty-state">No {rarity} units yet.</div>
-      ) : (
-        grouped ? (
-          originGroups.map((group, index) => (
-            <div key={`values-${rarity}-${group.tag}`} className="origin-section" data-origin={group.tag}>
-              {!(index === 0 && group.tag === 'Normal') && (
-                <OriginDivider label={group.tag} color={group.color} />
-              )}
+      {units.length === 0 ?
+      <div className="empty-state">No {rarity} units yet.</div> :
+
+      grouped ?
+      originGroups.map((group, index) =>
+      <div key={`values-${rarity}-${group.tag}`} className="origin-section" data-origin={group.tag}>
+              {!(index === 0 && group.tag === 'Normal') &&
+        <OriginDivider label={group.tag} color={group.color} />
+        }
               <div className="uv-grid">
-                {group.units.map((u) => (
-                  <UnitValueCard
-                    key={u.slug}
-                    unit={u}
-                    linkBase={linkBase}
-                    highlighted={highlighted === u.slug}
-                  />
-                ))}
+                {group.units.map((u) =>
+          <UnitValueCard
+            key={u.slug}
+            unit={u}
+            linkBase={linkBase}
+            highlighted={highlighted === u.slug}
+          />
+          )}
               </div>
             </div>
-          ))
-        ) : (
-          <div key={`values-${rarity}`} className="uv-grid">
-            {units.map((u) => (
-              <UnitValueCard
-                key={u.slug}
-                unit={u}
-                linkBase={linkBase}
-                highlighted={highlighted === u.slug}
-              />
-            ))}
+      ) :
+
+      <div key={`values-${rarity}`} className="uv-grid">
+            {units.map((u) =>
+        <UnitValueCard
+          key={u.slug}
+          unit={u}
+          linkBase={linkBase}
+          highlighted={highlighted === u.slug}
+        />
+        )}
           </div>
-        )
-      )}
-    </PageShell>
-  );
+
+      }
+    </PageShell>);
+
 }

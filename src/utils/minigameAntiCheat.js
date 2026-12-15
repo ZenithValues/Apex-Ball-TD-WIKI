@@ -74,8 +74,6 @@ export function scoreStamp(game, dateStr, score, answers = []) {
 /** Verify a stamp recomputes its checksum and integrity flags. */
 export function verifyStamp(stamp) {
   if (!stamp || typeof stamp !== 'object') return false;
-  const expected = scoreStamp(stamp.game, stamp.date, stamp.score,
-    Array.from({ length: stamp.rounds || 0 }, (_, i) => ({ ms: (i < (stamp.tooFast || 0)) ? 0 : MIN_ANSWER_MS + 1, correct: true })));
   // Rebuild with identical parameters: rounds/tooFast/integrity feed the hash.
   const payload = `${stamp.game}|${stamp.date}|${stamp.score}|${stamp.rounds}|${stamp.tooFast}|int${stamp.integrity ? 1 : 0}`;
   return fnv1a(payload).toString(16) === stamp.checksum && stamp.integrity === true;

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../../scripts/cloudflare-proxy-worker.js';
 import { ApexBotSync, defaultBotConfig, mergeBotConfig } from '../src/apexSync.js';
-import { buildEmbedContext, updateAutoEmbeds } from '../src/autoEmbeds.js';
+import { updateAutoEmbeds } from '../src/autoEmbeds.js';
 import { handleAutoReactions, isWlMessage } from '../src/autoReact.js';
 import { MemberCounter, countHumans, DEFAULT_MEMBER_COUNT_CHANNEL_ID } from '../src/memberCounter.js';
 import { StarboardHandler, DEFAULT_STARBOARD_CHANNEL_ID, DEFAULT_STARBOARD_THRESHOLD } from '../src/starboard.js';
@@ -13,7 +13,7 @@ const GUILD_ID = '1530341352905379910';
 const USER_ID = '222222222222222222';
 const CHANNEL_ID = '333333333333333333';
 
- test('W/L variants are detected without matching ordinary words, and configured W/F/L emojis react in order', async () => {
+test('W/L variants are detected without matching ordinary words, and configured W/F/L emojis react in order', async () => {
   for (const text of ['W/L', 'w-l', 'W / L', 'w - l', 'wl', 'W L', 'w or l', 'W\\L', 'This was a W—L', 'w & l', 'W___L', 'W .. L', 'w+++l', 'w\u200b/\u200bL']) {
     assert.equal(isWlMessage(text), true, text);
   }
@@ -25,45 +25,45 @@ const CHANNEL_ID = '333333333333333333';
     channelId: CHANNEL_ID,
     content: 'W/L',
     author: { bot: false },
-    async react(emoji) { added.push(emoji); },
+    async react(emoji) {added.push(emoji);}
   };
   const result = await handleAutoReactions(message, {
     enabled: true,
-    autoReact: { enabled: false, wflEnabled: true, wflEmojis: ['🟩', '🟨', '🟥'], rules: [] },
+    autoReact: { enabled: false, wflEnabled: true, wflEmojis: ['🟩', '🟨', '🟥'], rules: [] }
   }, sync);
   assert.deepEqual(added, ['🟩', '🟨', '🟥']);
   assert.equal(result.totalAdded, 3);
   assert.equal(sync.stats.reactionsAdded, 3);
 
-  const noChoice = await handleAutoReactions({ ...message, async react() { throw new Error('No emoji should be guessed'); } }, {
+  const noChoice = await handleAutoReactions({ ...message, async react() {throw new Error('No emoji should be guessed');} }, {
     enabled: true,
-    autoReact: { enabled: false, wflEnabled: true, wflEmojis: [], rules: [] },
+    autoReact: { enabled: false, wflEnabled: true, wflEmojis: [], rules: [] }
   }, { stats: { reactionsAdded: 0 } });
   assert.equal(noChoice.totalAdded, 0);
 });
 
 test('human member counter excludes bots and renames the configured channel', async () => {
   const members = new Map([
-    ['1', { user: { bot: false } }],
-    ['2', { user: { bot: true } }],
-    ['3', { user: { bot: false } }],
-  ]);
+  ['1', { user: { bot: false } }],
+  ['2', { user: { bot: true } }],
+  ['3', { user: { bot: false } }]]
+  );
   const renamed = [];
   const channel = {
     name: 'members-1',
-    async setName(name, reason) { renamed.push({ name, reason }); this.name = name; },
+    async setName(name, reason) {renamed.push({ name, reason });this.name = name;}
   };
   const guild = {
     id: GUILD_ID,
     members: {
       cache: members,
-      async fetch() { return members; },
-    },
+      async fetch() {return members;}
+    }
   };
   const counter = new MemberCounter({
-    client: { channels: { async fetch(id) { assert.equal(id, DEFAULT_MEMBER_COUNT_CHANNEL_ID); return channel; } } },
+    client: { channels: { async fetch(id) {assert.equal(id, DEFAULT_MEMBER_COUNT_CHANNEL_ID);return channel;} } },
     debounceMs: 60_000,
-    logger: { info() {}, warn() {} },
+    logger: { info() {}, warn() {} }
   });
   assert.equal(countHumans(members), 2);
   assert.equal(await counter.refreshGuild(guild), 2);
@@ -85,19 +85,19 @@ test('starboard posts on the fifth star, updates the post, and removes it below 
       async fetch(input) {
         if (typeof input === 'object') return new Map(postedMessages);
         return postedMessages.get(String(input)) || null;
-      },
+      }
     },
     async send(payload) {
       const sent = {
         id: '444444444444444444',
         payload,
-        async edit(next) { edits.push(next); this.payload = next; },
-        async delete() { deletes.push(this.id); postedMessages.delete(this.id); },
+        async edit(next) {edits.push(next);this.payload = next;},
+        async delete() {deletes.push(this.id);postedMessages.delete(this.id);}
       };
       postedMessages.set(sent.id, sent);
       sends.push(payload);
       return sent;
-    },
+    }
   };
   const message = {
     id: '555555555555555555',
@@ -107,16 +107,16 @@ test('starboard posts on the fifth star, updates the post, and removes it below 
     author: { id: USER_ID, username: 'Player', bot: false },
     content: 'A helpful message',
     createdTimestamp: 1_700_000_000_000,
-    reactions: { cache: new Map() },
+    reactions: { cache: new Map() }
   };
   let starCount = 4;
-  message.reactions.cache.set('⭐', { get count() { return starCount; } });
+  message.reactions.cache.set('⭐', { get count() {return starCount;} });
   const reaction = { emoji: { name: '⭐' }, message };
-  const client = { channels: { async fetch(id) { assert.equal(id, DEFAULT_STARBOARD_CHANNEL_ID); return targetChannel; } } };
+  const client = { channels: { async fetch(id) {assert.equal(id, DEFAULT_STARBOARD_CHANNEL_ID);return targetChannel;} } };
   const config = {
     enabled: true,
     guildId: GUILD_ID,
-    starboard: { enabled: true, channelId: DEFAULT_STARBOARD_CHANNEL_ID, threshold: 5 },
+    starboard: { enabled: true, channelId: DEFAULT_STARBOARD_CHANNEL_ID, threshold: 5 }
   };
   const handler = new StarboardHandler({ statePath: null, logger: { info() {}, warn() {} } });
 
@@ -126,9 +126,9 @@ test('starboard posts on the fifth star, updates the post, and removes it below 
 
   starCount = 5;
   const [created, concurrent] = await Promise.all([
-    handler.handleReaction(reaction, { bot: false }, config, client),
-    handler.handleReaction(reaction, { bot: false }, config, client),
-  ]);
+  handler.handleReaction(reaction, { bot: false }, config, client),
+  handler.handleReaction(reaction, { bot: false }, config, client)]
+  );
   assert.ok(created.posted || concurrent.posted);
   assert.equal(sends.length, 1);
   assert.equal(edits.length, 1);
@@ -152,16 +152,16 @@ test('auto-embed placeholders update bot-authored targets and keep mentions disa
     author: { id: '999999999999999999' },
     content: 'Members: {{humanMembers}} · {{customLine}}',
     embeds: [{ toJSON: () => ({ title: '{{serverName}}', description: 'Updated {{updatedAt}}' }) }],
-    async edit(payload) { edited = payload; },
+    async edit(payload) {edited = payload;}
   };
-  const channel = { messages: { async fetch(id) { assert.equal(id, '888888888888888888'); return target; } } };
+  const channel = { messages: { async fetch(id) {assert.equal(id, '888888888888888888');return target;} } };
   const client = {
     user: { id: '999999999999999999' },
-    channels: { async fetch(id) { assert.equal(id, '777777777777777777'); return channel; } },
+    channels: { async fetch(id) {assert.equal(id, '777777777777777777');return channel;} }
   };
   const result = await updateAutoEmbeds(client, {
     enabled: true,
-    autoEmbeds: { enabled: true, targets: [{ id: 'target', channelId: '777777777777777777', messageId: '888888888888888888', enabled: true }] },
+    autoEmbeds: { enabled: true, targets: [{ id: 'target', channelId: '777777777777777777', messageId: '888888888888888888', enabled: true }] }
   }, { humanMembers: '42', serverName: 'APEX', updatedAt: 'just now' }, { warn() {} });
   assert.equal(result.updated, 1);
   assert.equal(edited.content, 'Members: 42 · {{customLine}}');
@@ -181,23 +181,23 @@ test('level XP progression has no level cap and persists safely through the sync
   const saved = [];
   const sync = {
     stats: {},
-    async loadLevelState(id) { assert.equal(id, GUILD_ID); return { users: {} }; },
-    async saveLevelState(id, users) { saved.push({ id, users }); return true; },
-    queueLog() {},
+    async loadLevelState(id) {assert.equal(id, GUILD_ID);return { users: {} };},
+    async saveLevelState(id, users) {saved.push({ id, users });return true;},
+    queueLog() {}
   };
   const levels = new LevelingHandler({ sync, random: () => 0, logger: { info() {}, warn() {} } });
   const announcements = [];
   const config = {
     ...defaultBotConfig(),
     guildId: GUILD_ID,
-    leveling: { enabled: true, xpMin: 100, xpMax: 100, xpCooldownSeconds: 0 },
+    leveling: { enabled: true, xpMin: 100, xpMax: 100, xpCooldownSeconds: 0 }
   };
   const message = {
     guild: { id: GUILD_ID },
     channelId: CHANNEL_ID,
-    channel: { async send(payload) { announcements.push(payload); } },
+    channel: { async send(payload) {announcements.push(payload);} },
     author: { id: USER_ID, username: 'Player', bot: false },
-    content: 'hello',
+    content: 'hello'
   };
   const result = await levels.handleMessage(message, config, { channels: { fetch: async () => null } });
   assert.equal(result.awarded, true);
@@ -215,14 +215,14 @@ test('level XP progression has no level cap and persists safely through the sync
 
 test('leveling pauses rather than replacing saved data when the Worker is unavailable', async () => {
   const levels = new LevelingHandler({
-    sync: { async loadLevelState() { return null; } },
-    logger: { info() {}, warn() {} },
+    sync: { async loadLevelState() {return null;} },
+    logger: { info() {}, warn() {} }
   });
   const result = await levels.handleMessage({
     guild: { id: GUILD_ID },
     channelId: CHANNEL_ID,
     author: { id: USER_ID, bot: false },
-    content: 'hello',
+    content: 'hello'
   }, { enabled: true, guildId: GUILD_ID, leveling: { enabled: true } }, null);
   assert.equal(result.awarded, false);
   assert.equal(result.reason, 'storage_unavailable');
@@ -251,9 +251,9 @@ test('Worker stores and returns sanitized persistent level data behind the bot s
       guildId: GUILD_ID,
       users: {
         [USER_ID]: { xp: 1234, messages: 45, lastAwardAt: 1_700_000_000_000 },
-        invalid: { xp: 99, messages: 2, lastAwardAt: 1 },
-      },
-    }),
+        invalid: { xp: 99, messages: 2, lastAwardAt: 1 }
+      }
+    })
   }), env, {});
   assert.equal(posted.status, 200);
   assert.equal((await posted.json()).users, 1);
@@ -265,7 +265,7 @@ test('Worker stores and returns sanitized persistent level data behind the bot s
   assert.equal(body.users.invalid, undefined);
 });
 
- test('new defaults preserve the requested Discord destinations', () => {
+test('new defaults preserve the requested Discord destinations', () => {
   const config = mergeBotConfig({});
   assert.equal(config.guildId, GUILD_ID);
   assert.equal(config.loggingChannelId, '1530396596183765103');
@@ -274,11 +274,11 @@ test('Worker stores and returns sanitized persistent level data behind the bot s
   assert.equal(config.starboard.threshold, 5);
   assert.deepEqual(config.autoReact.wflEmojis, ['🇼', '🇫', '🇱']);
   assert.deepEqual(config.autoEmbeds.targets.map(({ channelId, messageId }) => [channelId, messageId]), [
-    ['1530347147885674589', '1530511326005166263'],
-    ['1530347093045149917', '1530515936581517443'],
-    ['1530347545547636796', '1530384554425192569'],
-    ['1530351986879238154', '1530382920433406064'],
-  ]);
+  ['1530347147885674589', '1530511326005166263'],
+  ['1530347093045149917', '1530515936581517443'],
+  ['1530347545547636796', '1530384554425192569'],
+  ['1530351986879238154', '1530382920433406064']]
+  );
 });
 
 test('ApexBotSync reads and writes level state through its authenticated Worker API', async () => {
@@ -289,7 +289,7 @@ test('ApexBotSync reads and writes level state through its authenticated Worker 
     fetchImpl: async (url, options) => {
       calls.push({ url: String(url), options });
       return new Response(JSON.stringify({ users: { [USER_ID]: { xp: 88, messages: 6, lastAwardAt: 1 } } }), { status: 200 });
-    },
+    }
   });
   const state = await sync.loadLevelState(GUILD_ID);
   assert.equal(state.users[USER_ID].xp, 88);

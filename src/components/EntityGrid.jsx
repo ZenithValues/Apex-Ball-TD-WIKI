@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { iconText as __iconText } from "./IconText";import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getRarityPalette, getCardGlow, unitIsShiny } from '../data/taxonomy';
 import { getBaseStats, getUnitDps } from '../utils/unitStats';
 import { formatSiteNumber } from '../utils/formatNumber';
 import { useScrollToHighlight } from '../utils/useScrollToHighlight';
-import { TermTip } from './StatMeta';
+import './StatMeta';
 import { groupByOrigin } from '../utils/originTag';
 import OriginDivider from './OriginDivider';
 import UnitIcon from './UnitIcon';
@@ -17,14 +17,14 @@ import { isEntryDocumented } from '../utils/documented';
 function EntityCardImage({ imageUrl, name, initials }) {
   const safeSrc = resolveImageUrl(sanitizeImageUrl(imageUrl));
   const [broken, setBroken] = useState(false);
-  useEffect(() => { setBroken(false); }, [safeSrc]);
+  useEffect(() => {setBroken(false);}, [safeSrc]);
 
   if (!safeSrc || broken) {
     return (
       <div className="entity-card-placeholder" aria-hidden="true">
         <span className="entity-card-monogram">{initials}</span>
-      </div>
-    );
+      </div>);
+
   }
   return <img src={safeSrc} alt={name} className="entity-card-img" onError={() => setBroken(true)} />;
 }
@@ -49,23 +49,23 @@ export default function EntityGrid({ entities, linkBase, renderMeta, emptyLabel,
       // Same rows, same order, same hairline as the value card, the WIKI card
       // is a STAT pillow where the value card has a VALUE pillow (rev 7).
       const statRows = [
-        stats?.damage != null && { term: 'damage', label: 'Damage', value: String(stats.damage) },
-        stats?.cooldown != null && { term: 'cooldown', label: 'Cooldown', value: `${stats.cooldown}s` },
-        stats?.range != null && { term: 'range', label: 'Range', value: String(stats.range) },
-        stats?.placementLimit != null && { term: 'placement', label: 'Placement', value: String(stats.placementLimit) },
-        dpsInfo?.dps != null && {
-          term: 'dps',
-          label: 'DPS',
-          value: formatSiteNumber(dpsInfo.dps),
-          title: 'Damage per second',
-        },
-        dpsInfo?.dps != null && {
-          term: 'costPerDps',
-          label: '$/DPS',
-          value: dpsInfo.costPerDps != null ? formatSiteNumber(dpsInfo.costPerDps) : '·',
-          title: 'Cost per point of DPS',
-        },
-      ].filter(Boolean);
+      stats?.damage != null && { term: 'damage', label: 'Damage', value: String(stats.damage) },
+      stats?.cooldown != null && { term: 'cooldown', label: 'Cooldown', value: `${stats.cooldown}s` },
+      stats?.range != null && { term: 'range', label: 'Range', value: String(stats.range) },
+      stats?.placementLimit != null && { term: 'placement', label: 'Placement', value: String(stats.placementLimit) },
+      dpsInfo?.dps != null && {
+        term: 'dps',
+        label: 'DPS',
+        value: formatSiteNumber(dpsInfo.dps),
+        title: 'Damage per second'
+      },
+      dpsInfo?.dps != null && {
+        term: 'costPerDps',
+        label: '$/DPS',
+        value: dpsInfo.costPerDps != null ? formatSiteNumber(dpsInfo.costPerDps) : '·',
+        title: 'Cost per point of DPS'
+      }].
+      filter(Boolean);
 
       return (
         <Link
@@ -76,7 +76,7 @@ export default function EntityGrid({ entities, linkBase, renderMeta, emptyLabel,
           className={['unit-card', 'uv-card', 'uv-wiki-card', shiny ? 'unit-card-shiny' : '', isHighlighted ? 'unit-card-highlight' : ''].filter(Boolean).join(' ')}
           style={{
             '--rarity-border': `linear-gradient(90deg, ${palette.join(', ')})`,
-            '--rarity-glow': glow,
+            '--rarity-glow': glow
           }}
           data-scroll-reveal={isHighlighted ? undefined : ''}
         >
@@ -84,37 +84,37 @@ export default function EntityGrid({ entities, linkBase, renderMeta, emptyLabel,
           {shiny && <span className="card-shiny-fx" aria-hidden="true" />}
 
           {/* Centred head: artwork → name → rarity. No origin chip, the
-              origin dividers already say it. */}
+               origin dividers already say it. */}
           <div className="unit-card-header uv-card-head">
             <div className="unit-card-icon-wrap">
               <UnitIcon slug={e.slug} name={e.name} glowColor={glow} shiny={shiny} size={72} imageUrl={e.imageUrl} />
             </div>
             <div className="uv-card-head-text">
-              <div className="unit-card-name">{e.name}</div>
+              <div className="unit-card-name">{__iconText(e.name)}</div>
               <div className="uv-card-rarity" style={{ color: glow }}>{e.rarity}</div>
             </div>
           </div>
 
           <div className="unit-card-body uv-card-body">
-            {statRows.length ? (
-              <StatPillow rows={statRows} />
-            ) : (
-              <div className="uv-no-data">No stats recorded yet</div>
-            )}
+            {statRows.length ?
+            <StatPillow rows={statRows} /> :
+
+            <div className="uv-no-data">No stats recorded yet</div>
+            }
 
             {renderMeta && <div className="unit-card-meta" style={{ marginTop: 2 }}>{renderMeta(e)}</div>}
 
-            {!isEntryDocumented(e, { isUnit: true }) && (
-              <div className="uv-card-foot">
+            {!isEntryDocumented(e, { isUnit: true }) &&
+            <div className="uv-card-foot">
                 <div className="uv-card-foot-rule" aria-hidden="true" />
                 <div className="uv-card-foot-row">
                   <span className="badge dim">Pending</span>
                 </div>
               </div>
-            )}
+            }
           </div>
-        </Link>
-      );
+        </Link>);
+
     };
 
     // Seasonal / Exclusive / Limited / Unobtainable groups get a divider bar
@@ -123,16 +123,16 @@ export default function EntityGrid({ entities, linkBase, renderMeta, emptyLabel,
     if (groups.length > 1) {
       return (
         <>
-          {groups.map((group, index) => (
-            <div key={group.tag} className="origin-section" data-origin={group.tag}>
-              {!(index === 0 && group.tag === 'Normal') && (
-                <OriginDivider label={group.tag} color={group.color} />
-              )}
+          {groups.map((group, index) =>
+          <div key={group.tag} className="origin-section" data-origin={group.tag}>
+              {!(index === 0 && group.tag === 'Normal') &&
+            <OriginDivider label={group.tag} color={group.color} />
+            }
               <div className="unit-card-grid">{group.units.map(renderCard)}</div>
             </div>
-          ))}
-        </>
-      );
+          )}
+        </>);
+
     }
 
     return <div className="unit-card-grid">{entities.map(renderCard)}</div>;
@@ -161,27 +161,27 @@ export default function EntityGrid({ entities, linkBase, renderMeta, emptyLabel,
 
             <div className="entity-card-inner">
               <div className="entity-card-top">
-                <span className="entity-name">{e.name}</span>
+                <span className="entity-name">{__iconText(e.name)}</span>
                 {!isEntryDocumented(e) && <span className="badge dim entity-pending">Pending</span>}
               </div>
 
               <div className="entity-card-meta">
-                {isMap && e.difficulty && (
-                  <span className="badge entity-difficulty-badge">
+                {isMap && e.difficulty &&
+                <span className="badge entity-difficulty-badge">
                     {e.difficulty}
                   </span>
-                )}
-                {isCrate && e.obtain && (
-                  <span className="entity-obtain-note">
-                    Obtain: <strong>{typeof e.obtain === 'object' ? (e.obtain.method || e.obtain.source || '') : e.obtain}</strong>
+                }
+                {isCrate && e.obtain &&
+                <span className="entity-obtain-note">
+                    Obtain: <strong>{typeof e.obtain === 'object' ? e.obtain.method || e.obtain.source || '' : e.obtain}</strong>
                   </span>
-                )}
+                }
                 {renderMeta && renderMeta(e)}
               </div>
             </div>
-          </Link>
-        );
+          </Link>);
+
       })}
-    </div>
-  );
+    </div>);
+
 }

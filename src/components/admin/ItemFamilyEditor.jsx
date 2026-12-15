@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { iconText as __iconText } from "../IconText";import { useEffect, useMemo, useState } from 'react';
 import { pushKvEntry, deleteKvEntry } from '../../utils/apexClient';
 import { uploadUnitImage } from '../../utils/adminImage';
 import { useData } from '../../context/DataContext';
@@ -51,13 +51,13 @@ export const ITEM_FAMILIES = {
     wiki: (slug) => `/wiki/artifacts/${slug}`,
     blurb: 'Artifacts and keys, anything that opens or unlocks something else in the game.',
     fields: [
-      ['name', 'Artifact name', 'text'],
-      ['rarity', 'Rarity', 'text'],
-      ['description', 'Description', 'textarea'],
-      ['effect', 'Effect', 'textarea'],
-      ['obtain', 'How to obtain', 'text'],
-      ['baseValue', 'Base value', 'text'],
-    ],
+    ['name', 'Artifact name', 'text'],
+    ['rarity', 'Rarity', 'text'],
+    ['description', 'Description', 'textarea'],
+    ['effect', 'Effect', 'textarea'],
+    ['obtain', 'How to obtain', 'text'],
+    ['baseValue', 'Base value', 'text']]
+
   },
   Gamepass: {
     title: 'Gamepass',
@@ -69,12 +69,12 @@ export const ITEM_FAMILIES = {
     wiki: (slug) => `/wiki/gamepasses/${slug}`,
     blurb: 'Roblox store gamepasses and exactly what each one unlocks.',
     fields: [
-      ['name', 'Gamepass name', 'text'],
-      ['price', 'Robux price', 'text'],
-      ['description', 'Description', 'textarea'],
-      ['effect', 'What it unlocks', 'textarea'],
-      ['obtain', 'Where to buy it', 'text'],
-    ],
+    ['name', 'Gamepass name', 'text'],
+    ['price', 'Robux price', 'text'],
+    ['description', 'Description', 'textarea'],
+    ['effect', 'What it unlocks', 'textarea'],
+    ['obtain', 'Where to buy it', 'text']]
+
   },
   Currency: {
     title: 'Currency',
@@ -86,11 +86,11 @@ export const ITEM_FAMILIES = {
     wiki: (slug) => `/wiki/currencies/${slug}`,
     blurb: 'Every currency in the game, Gems and Coins only since rev 8.',
     fields: [
-      ['name', 'Currency name', 'text'],
-      ['description', 'Description', 'textarea'],
-      ['obtain', 'How you earn it', 'text'],
-    ],
-  },
+    ['name', 'Currency name', 'text'],
+    ['description', 'Description', 'textarea'],
+    ['obtain', 'How you earn it', 'text']]
+
+  }
 };
 
 /** Families that live inside the WIKI / Values editors. */
@@ -120,9 +120,9 @@ export default function ItemFamilyEditor({ family = 'Artifact', session = null }
   const rows = useMemo(() => {
     const saved = (itemRows || []).filter((row) => config.groups.includes(row.group));
     const taken = new Set(saved.map((row) => row.slug));
-    const builtIn = (config.builtIn || [])
-      .map((name) => ({ slug: slugify(name), name, group: config.groups[0], builtIn: true }))
-      .filter((row) => !taken.has(row.slug));
+    const builtIn = (config.builtIn || []).
+    map((name) => ({ slug: slugify(name), name, group: config.groups[0], builtIn: true })).
+    filter((row) => !taken.has(row.slug));
     return [...saved, ...builtIn].sort((a, b) => String(a.name || a.slug).localeCompare(String(b.name || b.slug)));
   }, [itemRows, config]);
 
@@ -141,7 +141,7 @@ export default function ItemFamilyEditor({ family = 'Artifact', session = null }
     setImageUrl(row?.imageUrl || row?.image_url || '');
     setForm({
       ...blankFor(family),
-      ...Object.fromEntries(config.fields.map(([key]) => [key, row?.[key] ?? ''])),
+      ...Object.fromEntries(config.fields.map(([key]) => [key, row?.[key] ?? '']))
     });
   }
 
@@ -169,9 +169,9 @@ export default function ItemFamilyEditor({ family = 'Artifact', session = null }
 
   async function save() {
     const name = String(form.name || '').trim();
-    if (!name) { setNote('Give it a name first.'); return; }
+    if (!name) {setNote('Give it a name first.');return;}
     const slug = selected || slugify(name);
-    if (!slug) { setNote('That name cannot be turned into a URL slug.'); return; }
+    if (!slug) {setNote('That name cannot be turned into a URL slug.');return;}
     setBusy(true);
     setNote('');
     // Same upload path as every other editor: compress → image store → short URL.
@@ -185,13 +185,13 @@ export default function ItemFamilyEditor({ family = 'Artifact', session = null }
       group: config.groups[0],
       name,
       updated_at: new Date().toISOString(),
-      ...(session?.user?.email ? { updated_by_name: publicDisplayName({ updated_by: session.user.email }) } : {}),
+      ...(session?.user?.email ? { updated_by_name: publicDisplayName({ updated_by: session.user.email }) } : {})
     };
     for (const [key] of config.fields) {
       if (key === 'name') continue;
       const raw = String(form[key] ?? '').trim();
       if (key === 'baseValue' || key === 'price') {
-        payload[key] = raw === '' ? null : (Number.isFinite(Number(raw)) ? Number(raw) : raw);
+        payload[key] = raw === '' ? null : Number.isFinite(Number(raw)) ? Number(raw) : raw;
         continue;
       }
       payload[key] = raw || null;
@@ -217,8 +217,8 @@ export default function ItemFamilyEditor({ family = 'Artifact', session = null }
     if (!window.confirm(`Delete ${form.name || selected} from the database?`)) return;
     setBusy(true);
     const res = await deleteKvEntry('item', selected);
-    setNote(res.ok ? '✓ Deleted.' : (res.error || 'Could not delete.'));
-    if (res.ok) { startNew(); await refresh?.(); }
+    setNote(res.ok ? '✓ Deleted.' : res.error || 'Could not delete.');
+    if (res.ok) {startNew();await refresh?.();}
     setBusy(false);
   }
 
@@ -251,22 +251,22 @@ export default function ItemFamilyEditor({ family = 'Artifact', session = null }
         />
 
         <div className="admin-unit-list" data-lenis-prevent>
-          {filtered.map((row) => (
-            <button
-              type="button"
-              key={row.slug}
-              className={row.slug === selected ? 'admin-unit active' : 'admin-unit'}
-              onClick={() => pick(row.slug)}
-            >
+          {filtered.map((row) =>
+          <button
+            type="button"
+            key={row.slug}
+            className={row.slug === selected ? 'admin-unit active' : 'admin-unit'}
+            onClick={() => pick(row.slug)}
+          >
               <span className="admin-unit-text">
                 <strong>{row.name || row.slug}</strong>
                 <small>{row.slug}{row.builtIn ? ' · built-in' : ''}</small>
               </span>
             </button>
-          ))}
-          {filtered.length === 0 && (
-            <p className="itf-empty">Nothing here yet, create the first {config.title.toLowerCase()}.</p>
           )}
+          {filtered.length === 0 &&
+          <p className="itf-empty">Nothing here yet, create the first {config.title.toLowerCase()}.</p>
+          }
         </div>
 
         <div className="itf-actions">
@@ -276,7 +276,7 @@ export default function ItemFamilyEditor({ family = 'Artifact', session = null }
 
       <div className="admin-editor card">
         <p className="admin-kicker">{config.plural}</p>
-        <h2>{config.icon} {config.title} editor</h2>
+        <h2>{__iconText(config.icon)} {__iconText(config.title)} editor</h2>
         <p className="itf-blurb">{config.blurb}</p>
         <p className="admin-sub-meta" style={{ color: config.accent }}>
           {selected ? `EDITING · ${selected}` : `NEW ${config.title.toUpperCase()}`}
@@ -285,51 +285,51 @@ export default function ItemFamilyEditor({ family = 'Artifact', session = null }
         <AdminImageDrop
           file={imageFile}
           imageUrl={imageUrl}
-          onChange={(file) => { setImageFile(file); setNote(''); }}
-          onClear={() => { setImageFile(null); setImageUrl(''); }}
+          onChange={(file) => {setImageFile(file);setNote('');}}
+          onClear={() => {setImageFile(null);setImageUrl('');}}
           label={`Drop ${config.title.toLowerCase()} artwork here`}
           buttonLabel="📸 UPLOAD IMAGE"
           alt={`${config.title} artwork`}
         />
 
         <div className="admin-form-grid">
-          {config.fields.map(([key, label, type]) => (
-            <label key={key} className={`admin-field${type === 'textarea' ? ' full' : ''}`}>
-              <span>{label}</span>
-              {type === 'textarea' ? (
-                <textarea
-                  className="admin-textarea"
-                  rows={2}
-                  value={form[key] || ''}
-                  onChange={(event) => set(key, event.target.value)}
-                />
-              ) : (
-                <input
-                  className="admin-text-input"
-                  value={form[key] || ''}
-                  onChange={(event) => set(key, event.target.value)}
-                />
-              )}
+          {config.fields.map(([key, label, type]) =>
+          <label key={key} className={`admin-field${type === 'textarea' ? ' full' : ''}`}>
+              <span>{__iconText(label)}</span>
+              {type === 'textarea' ?
+            <textarea
+              className="admin-textarea"
+              rows={2}
+              value={form[key] || ''}
+              onChange={(event) => set(key, event.target.value)}
+            /> :
+
+            <input
+              className="admin-text-input"
+              value={form[key] || ''}
+              onChange={(event) => set(key, event.target.value)}
+            />
+            }
             </label>
-          ))}
+          )}
 
           <div className="admin-field full itf-buttons">
             <button type="button" className="filled" onClick={save} disabled={busy}>
-              {busy ? 'Saving…' : `💾 Save ${config.title.toLowerCase()}`}
+              {__iconText(busy ? 'Saving…' : `💾 Save ${config.title.toLowerCase()}`)}
             </button>
-            {selected && (
-              <button type="button" onClick={remove} disabled={busy}>🗑 Delete</button>
-            )}
-            {selected && (
-              <a className="itf-link" href={config.wiki(selected)} target="_blank" rel="noreferrer">
+            {selected &&
+            <button type="button" onClick={remove} disabled={busy}>{__iconText("\uD83D\uDDD1")} Delete</button>
+            }
+            {selected &&
+            <a className="itf-link" href={config.wiki(selected)} target="_blank" rel="noreferrer">
                 View public page →
               </a>
-            )}
+            }
           </div>
 
           {note && <div className="admin-message full" role="status">{note}</div>}
         </div>
       </div>
-    </section>
-  );
+    </section>);
+
 }

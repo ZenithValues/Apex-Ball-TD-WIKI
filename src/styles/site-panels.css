@@ -143,7 +143,7 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: border-color 160ms var(--ease-out), transform 160ms var(--ease-out), background 160ms var(--ease-out);
+  transition: border-color var(--motion-normal, 160ms) var(--ease-out), transform var(--motion-normal, 160ms) var(--ease-out), background var(--motion-normal, 160ms) var(--ease-out);
 }
 .apx-tool-btn:hover {
   transform: translateY(-1px);
@@ -178,7 +178,7 @@
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.01) 100%);
   border: 1px solid rgba(255, 255, 255, 0.08);
   opacity: 0.84;
-  transition: opacity 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+  transition: opacity var(--motion-normal, 180ms) var(--ease-out), border-color var(--motion-normal, 180ms) var(--ease-out), transform var(--motion-normal, 180ms) var(--ease-out);
 }
 .apx-wing:hover { opacity: 1; transform: translateY(-2px); }
 
@@ -235,7 +235,7 @@
   color: var(--text, #ffffff);
   font: 700 0.82rem Montserrat, sans-serif;
   outline: none;
-  transition: border-color 150ms var(--ease-out);
+  transition: border-color var(--motion-fast, 150ms) var(--ease-out);
 }
 .apx-field input:focus,
 .apx-field select:focus,

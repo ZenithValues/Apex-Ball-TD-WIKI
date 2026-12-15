@@ -12,24 +12,24 @@ import { APEX_KV_URL } from './apexClient';
 export const INVENTORY_LOCAL_KEY = 'apex-inventory-v1';
 export const INVENTORY_OUTBOX_KEY = 'apex-inventory-outbox-v1';
 
-function readLocal() {
-  try {
-    const raw = localStorage.getItem(INVENTORY_LOCAL_KEY);
-    const parsed = raw ? JSON.parse(raw) : null;
-    return Array.isArray(parsed?.items) ? parsed : { items: [], savedAt: null, storage: 'local' };
-  } catch {
-    return { items: [], savedAt: null, storage: 'local' };
-  }
-}
 
-function writeLocal(state) {
-  try {
-    localStorage.setItem(INVENTORY_LOCAL_KEY, JSON.stringify({ ...state, savedAt: new Date().toISOString() }));
-    return true;
-  } catch {
-    return false;
-  }
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 function readOutbox() {
   try {
@@ -42,50 +42,17 @@ function readOutbox() {
 }
 
 function writeOutbox(queue) {
-  try { localStorage.setItem(INVENTORY_OUTBOX_KEY, JSON.stringify(queue.slice(-20))); } catch { /* quota */ }
+  try {localStorage.setItem(INVENTORY_OUTBOX_KEY, JSON.stringify(queue.slice(-20)));} catch {/* quota */}
 }
 
 /** Load the inventory: remote (per-IP) first, local fallback. */
-export async function loadInventory() {
-  try {
-    const res = await fetch(`${APEX_KV_URL}/inventory`, { cache: 'no-store' });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data?.items)) {
-        writeLocal({ items: data.items, storage: 'ip' });
-        return { items: data.items, storage: 'ip' };
-      }
-    }
-  } catch { /* offline, fall through */ }
-  return readLocal();
-}
+
 
 /**
  * Save the inventory. Optimistic local write, then remote best-effort; on
  * failure the payload is queued and retried by flushInventoryOutbox().
  */
-export async function saveInventory(items) {
-  const safe = Array.isArray(items) ? items : [];
-  writeLocal({ items: safe, storage: readLocal().storage });
-  const payload = JSON.stringify({ items: safe, savedAt: new Date().toISOString() });
-  try {
-    const res = await fetch(`${APEX_KV_URL}/inventory`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: payload,
-    });
-    if (res.ok) {
-      writeLocal({ items: safe, storage: 'ip' });
-      return { ok: true, storage: 'ip' };
-    }
-    throw new Error(`HTTP ${res.status}`);
-  } catch {
-    const queue = readOutbox();
-    queue.push({ at: Date.now(), payload });
-    writeOutbox(queue);
-    return { ok: true, storage: 'local', queued: true };
-  }
-}
+
 
 /** Retry queued saves (background sync). Returns how many flushed. */
 export async function flushInventoryOutbox() {
@@ -98,10 +65,10 @@ export async function flushInventoryOutbox() {
       const res = await fetch(`${APEX_KV_URL}/inventory`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: job.payload,
+        body: job.payload
       });
-      if (res.ok) flushed += 1;
-      else remaining.push(job);
+      if (res.ok) flushed += 1;else
+      remaining.push(job);
     } catch {
       remaining.push(job);
     }
@@ -135,7 +102,7 @@ export function exportInventory(items, ownerName = 'Anonymous') {
 export function importInventory(json) {
   const data = typeof json === 'string' ? JSON.parse(json) : json;
   if (!data || !Array.isArray(data.items)) throw new Error('Invalid inventory file');
-  return data.items
-    .filter((it) => it && it.slug)
-    .map((it) => ({ slug: it.slug, name: it.name || it.slug, rarity: it.rarity || '', count: Math.max(1, Number(it.count) || 1), imageUrl: it.imageUrl || null }));
+  return data.items.
+  filter((it) => it && it.slug).
+  map((it) => ({ slug: it.slug, name: it.name || it.slug, rarity: it.rarity || '', count: Math.max(1, Number(it.count) || 1), imageUrl: it.imageUrl || null }));
 }

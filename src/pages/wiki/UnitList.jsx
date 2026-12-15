@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { iconText as __iconText } from "../../components/IconText";import { useMemo } from 'react';
 import { useParams, Navigate, Link } from 'react-router-dom';
 import PageShell from '../../components/PageShell';
 import EntityGrid from '../../components/EntityGrid';
@@ -50,7 +50,7 @@ export default function UnitsList() {
 
   return (
     <PageShell sidebarTitle="WIKI" navTree={WIKI_NAV}>
-      <div className="rarity-list-header" style={{ '--rarity-accent': rarityGlow }}>
+      <div className="rarity-list-header" data-tour-anchor="wiki-rarity-header" style={{ '--rarity-accent': rarityGlow }}>
         <ThemeCutout
           variant={getCutoutForRarity(rarity)}
           floating
@@ -71,14 +71,14 @@ export default function UnitsList() {
           <p className="rarity-list-sub">{units.length} units</p>
         </div>
         <div className="rarity-list-actions">
-          {hasCounterpart && (
-            <Link
-              to={`/wiki/units/${encodeRouteParam(counterpartRarity)}`}
-              className="rarity-list-btn"
-            >
-              {isShiny ? `Base ${counterpartRarity}` : `✨ ${counterpartRarity}`}
-            </Link>
-          )}
+          {__iconText(hasCounterpart &&
+          <Link
+            to={`/wiki/units/${encodeRouteParam(counterpartRarity)}`}
+            className="rarity-list-btn"
+          >
+              {__iconText(isShiny ? `Base ${counterpartRarity}` : `✨ ${counterpartRarity}`)}
+            </Link>)
+          }
           <Link to={`/values/units/${encodedRarity}`} className="rarity-list-btn primary">
             {rarity} Values →
           </Link>
@@ -100,6 +100,6 @@ export default function UnitsList() {
         rarityAccent
         originDividers
       />
-    </PageShell>
-  );
+    </PageShell>);
+
 }

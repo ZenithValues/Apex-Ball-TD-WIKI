@@ -1,9 +1,9 @@
-import { memo } from 'react';
+import { iconText as __iconText } from "./IconText";import { memo } from 'react';
 import { DEMAND_COLORS, DEMAND_PERCENT, SCARCITY_COLORS, SCARCITY_PERCENT } from '../data/taxonomy';
 import { OVERPAY_COLORS, UNDERPAY_COLORS } from '../utils/overpayOptions';
 import { TermTip, TERM_ACCENTS } from './StatMeta';
 import { TrendGlyph, trendMeta } from './OverpayPills';
-import { formatCompactNumber, formatFullNumber } from '../utils/formatNumber';
+import { formatCompactNumber } from '../utils/formatNumber';
 import './ValuePillow.css';
 
 /**
@@ -32,7 +32,7 @@ import './ValuePillow.css';
 
 // Tooltip accents, used by the row LABELS and as the fallback when a tier has
 // no entry in the original palette (e.g. an editor typed a custom demand word).
-const DEMAND_ACCENT = TERM_ACCENTS.demand;   // #4ade80, the tooltip's green
+const DEMAND_ACCENT = TERM_ACCENTS.demand; // #4ade80, the tooltip's green
 const SCARCITY_ACCENT = TERM_ACCENTS.scarcity; // #fb923c, the tooltip's golden orange
 
 const demandTone = (tier) => DEMAND_COLORS[tier] || DEMAND_ACCENT;
@@ -41,27 +41,27 @@ const scarcityTone = (tier) => SCARCITY_COLORS[tier] || SCARCITY_ACCENT;
 function Figure({ term, label, value, exact, tone }) {
   return (
     <div className="uv-stat-row uv-figure-row" data-value-row={term}>
-      <TermTip term={term} className={`uv-stat-label uv-label-${term}`}>{label}</TermTip>
+      <TermTip term={term} className={`uv-stat-label uv-label-${term}`}>{__iconText(label)}</TermTip>
       <span className="uv-stat-amount" style={tone ? { color: tone } : undefined} title={exact}>
         {value}
       </span>
-    </div>
-  );
+    </div>);
+
 }
 
 function SignalRow({ term, label, tier, percent, accent }) {
   const fill = Math.max(0, Math.min(100, Number(percent) || 0));
   return (
     <div className="uv-stat-row uv-signal-row" data-value-row={term}>
-      <TermTip term={term} className={`uv-stat-label uv-label-${term}`}>{label}</TermTip>
+      <TermTip term={term} className={`uv-stat-label uv-label-${term}`}>{__iconText(label)}</TermTip>
       <span className="uv-signal-value">
         <span className="uv-signal-bar" aria-hidden="true">
           <span className="uv-signal-fill" style={{ background: accent, transform: `scaleX(${fill / 100})` }} />
         </span>
         <strong style={{ color: accent }}>{tier || 'N/A'}</strong>
       </span>
-    </div>
-  );
+    </div>);
+
 }
 
 /**
@@ -72,10 +72,10 @@ function TradeRow({ term, label, value, color }) {
   if (!value) return null;
   return (
     <div className="uv-stat-row uv-trade-row" data-value-row={term}>
-      <TermTip term={term} className={`uv-stat-label uv-label-${term}`}>{label}</TermTip>
+      <TermTip term={term} className={`uv-stat-label uv-label-${term}`}>{__iconText(label)}</TermTip>
       <strong className="uv-trade-value" style={{ color }}>{value}</strong>
-    </div>
-  );
+    </div>);
+
 }
 
 function ValuePillow({ unit, className = '', compact = false }) {
@@ -85,22 +85,22 @@ function ValuePillow({ unit, className = '', compact = false }) {
   const status = trendMeta(unit) || trendMeta({ trend: 'stable' });
   const over = unit.getsOverpays || null;
   const under = unit.getsUnderpays || null;
-  const valueText = unit.specialValue
-    || (unit.tradeValueMax
-      ? `${formatCompactNumber(unit.tradeValue)}-${formatCompactNumber(unit.tradeValueMax)}`
-      : formatCompactNumber(unit.tradeValue ?? 0));
-  const gemsText = unit.specialGems
-    || (unit.gemsMax
-      ? `${formatCompactNumber(unit.gems)}-${formatCompactNumber(unit.gemsMax)}`
-      : formatCompactNumber(unit.gems ?? 0));
-  const coinsText = unit.specialCoins
-    || (unit.coinsMax
-      ? `${formatCompactNumber(unit.coins)}-${formatCompactNumber(unit.coinsMax)}`
-      : formatCompactNumber(unit.coins ?? 0));
+  const valueText = unit.specialValue || (
+  unit.tradeValueMax ?
+  `${formatCompactNumber(unit.tradeValue)}-${formatCompactNumber(unit.tradeValueMax)}` :
+  formatCompactNumber(unit.tradeValue ?? 0));
+  const gemsText = unit.specialGems || (
+  unit.gemsMax ?
+  `${formatCompactNumber(unit.gems)}-${formatCompactNumber(unit.gemsMax)}` :
+  formatCompactNumber(unit.gems ?? 0));
+  const coinsText = unit.specialCoins || (
+  unit.coinsMax ?
+  `${formatCompactNumber(unit.coins)}-${formatCompactNumber(unit.coinsMax)}` :
+  formatCompactNumber(unit.coins ?? 0));
 
   const exact = (min, max) => {
-    if (max) return `${formatFullNumber(min)} to ${formatFullNumber(max)} exact`;
-    return `${formatFullNumber(min)} exact`;
+    if (max) return `${formatCompactNumber(min)} to ${formatCompactNumber(max)}`;
+    return `${formatCompactNumber(min)}`;
   };
 
   return (
@@ -144,41 +144,41 @@ function ValuePillow({ unit, className = '', compact = false }) {
       />
 
       {/* List cards pass compact: status/over/under move to the detail page
-          so a grid of cards stays readable (operator: "terrible cluttered"). */}
-      {!compact && (
+           so a grid of cards stays readable (operator: "terrible cluttered"). */}
+      {!compact &&
+      <>
+          {status ?
         <>
-          {status ? (
-            <>
               <div className="uv-row-divider" aria-hidden="true" />
               <div className="uv-stat-row uv-status-row" data-value-row="status">
                 <TermTip term="status" className="uv-stat-label uv-label-status">Status</TermTip>
                 <span className="uv-signal-value uv-status-value">
                   <TrendGlyph color={status.color} size={13} />
-                  <strong style={{ color: status.color }}>{status.label}</strong>
+                  <strong style={{ color: status.color }}>{__iconText(status.label)}</strong>
                 </span>
               </div>
-            </>
-          ) : null}
+            </> :
+        null}
 
           {/* Trade behaviour is a trade number too, so it lives in the pillow. */}
           {over ? <div className="uv-row-divider" aria-hidden="true" /> : null}
           <TradeRow
-            term="overpays"
-            label="Gets Overpays"
-            value={over}
-            color={OVERPAY_COLORS[over] || TERM_ACCENTS.overpays}
-          />
+          term="overpays"
+          label="Gets Overpays"
+          value={over}
+          color={OVERPAY_COLORS[over] || TERM_ACCENTS.overpays}
+        />
           {under ? <div className="uv-row-divider" aria-hidden="true" /> : null}
           <TradeRow
-            term="underpays"
-            label="Gets Underpays"
-            value={under}
-            color={UNDERPAY_COLORS[under] || TERM_ACCENTS.underpays}
-          />
+          term="underpays"
+          label="Gets Underpays"
+          value={under}
+          color={UNDERPAY_COLORS[under] || TERM_ACCENTS.underpays}
+        />
         </>
-      )}
-    </div>
-  );
+      }
+    </div>);
+
 }
 
 export default memo(ValuePillow);

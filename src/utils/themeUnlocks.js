@@ -21,7 +21,7 @@ export const REWARD_MODES = [
 ];
 
 export const ACHIEVEMENTS_KEY = 'apex-achievements-v1';
-export const ADMIN_EMAIL_KEY = 'apex-admin-email-v1';
+
 
 function isCategoryComplete(unlocked, category) {
   return ACHIEVEMENTS

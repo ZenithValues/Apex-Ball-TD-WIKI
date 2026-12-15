@@ -9,53 +9,53 @@ const WORKER_VERSION = '2026-11-16.8';
 // a stale deploy cannot silently fall back to one-publish-per-row and burn the
 // free daily KV write allowance without anyone noticing.
 const WORKER_CAPABILITIES = [
-  'batch-commit',
-  'kv-write-budget',
-  'backup-throttle',
-  'exact-put-counting',
-  'image-store',
-  'instant-announcements',
-  'lean-writes',
-  'd1-storage',
-  'edge-cache',
-  'tiered-cache',
-  'kv-throttled-mirror',
-  'discord-webhooks',
-  'update-logs',
-  'discord-bot-dashboard',
-  'discord-bot-leveling',
-  'discord-bot-wfl-reactions',
-];
+'batch-commit',
+'kv-write-budget',
+'backup-throttle',
+'exact-put-counting',
+'image-store',
+'instant-announcements',
+'lean-writes',
+'d1-storage',
+'edge-cache',
+'tiered-cache',
+'kv-throttled-mirror',
+'discord-webhooks',
+'update-logs',
+'discord-bot-dashboard',
+'discord-bot-leveling',
+'discord-bot-wfl-reactions'];
+
 
 // Browser origins permitted to call state-changing endpoints. Public GETs are
 // open, but no credentials are ever accepted from an unlisted origin and no
 // wildcard + credentials combination is emitted. Add localhost here only when
 // running a local development copy of the worker.
 const ALLOWED_ORIGINS = new Set([
-  'https://apexballvalueswiki.github.io',
-  'https://zenithvalues.github.io',
-  // Preview / local development hosts. Without these a dev server or a preview
-  // deployment is CORS-blocked, the bundle fetch fails and the app silently
-  // falls back to the baked snapshot, which looked like "the databases are
-  // disconnected" (operator, 2026-11-12). Any *.github.io page of this project
-  // and localhost on any port are allowed; nothing else is.
-  'http://localhost:5173',
-  'http://localhost:4173',
-  'http://127.0.0.1:5173',
-  'http://127.0.0.1:4173',
-]);
+'https://apexballvalueswiki.github.io',
+'https://zenithvalues.github.io',
+// Preview / local development hosts. Without these a dev server or a preview
+// deployment is CORS-blocked, the bundle fetch fails and the app silently
+// falls back to the baked snapshot, which looked like "the databases are
+// disconnected" (operator, 2026-11-12). Any *.github.io page of this project
+// and localhost on any port are allowed; nothing else is.
+'http://localhost:5173',
+'http://localhost:4173',
+'http://127.0.0.1:5173',
+'http://127.0.0.1:4173']
+);
 const ADMIN_HEADERS = 'Content-Type, X-Admin-Email, X-Admin-Passcode, X-Admin-Session, If-None-Match';
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 
-function isWriteMethod(method) { return method === 'POST' || method === 'DELETE' || method === 'PUT'; }
-function requestOrigin(request) { return request.headers.get('Origin') || ''; }
+function isWriteMethod(method) {return method === 'POST' || method === 'DELETE' || method === 'PUT';}
+function requestOrigin(request) {return request.headers.get('Origin') || '';}
 function isAllowedOrigin(origin) {
   if (!origin) return true; // non-browser client: not a CSRF vector
   if (ALLOWED_ORIGINS.has(origin)) return true;
   // Any localhost / 127.0.0.1 port (vite dev + preview) and any *.github.io
   // origin, so a preview deploy can never be CORS-blocked.
-  return /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
-    || /^https:\/\/[a-z0-9-]+\.github\.io$/i.test(origin);
+  return /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ||
+  /^https:\/\/[a-z0-9-]+\.github\.io$/i.test(origin);
 }
 
 function originAllowed(request) {
@@ -92,7 +92,7 @@ function strongPasscode(length = 24) {
 function jsonResponse(body, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extraHeaders },
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extraHeaders }
   });
 }
 
@@ -107,7 +107,7 @@ function authFailure(code, status = 401) {
     legacy_default: 'The old default passcode is disabled. Ask an owner for a secure invite link.',
     locked: 'Too many failed attempts. Try again in a few minutes.',
     forbidden: 'This action is for owners and admins only.',
-    unauthorized: 'Please sign in to the admin panel first.',
+    unauthorized: 'Please sign in to the admin panel first.'
   };
   return jsonResponse({ error: messages[code] || 'Unauthorized', code }, status);
 }
@@ -124,16 +124,16 @@ function corsFor(request) {
   const origin = request?.headers?.get('origin') || '';
   return {
     'Access-Control-Allow-Origin': ALLOWED_ORIGINS.has(origin) ? origin : '*',
-    Vary: 'Origin',
+    Vary: 'Origin'
   };
 }
 
 function publicData(value) {
   if (Array.isArray(value)) return value.map(publicData);
   if (!value || typeof value !== 'object') return value;
-  return Object.fromEntries(Object.entries(value)
-    .filter(([key]) => !PRIVATE_PUBLIC_KEYS.has(key))
-    .map(([key, item]) => [key, publicData(item)]));
+  return Object.fromEntries(Object.entries(value).
+  filter(([key]) => !PRIVATE_PUBLIC_KEYS.has(key)).
+  map(([key, item]) => [key, publicData(item)]));
 }
 
 // Simple in-memory fallback for initial tests/cold starts in case KV is not bound
@@ -149,8 +149,8 @@ function syncImageAliases(incoming) {
   if (!incoming || typeof incoming !== 'object') return incoming;
   const hasSnake = Object.prototype.hasOwnProperty.call(incoming, 'image_url');
   const hasCamel = Object.prototype.hasOwnProperty.call(incoming, 'imageUrl');
-  if (hasSnake && !hasCamel) incoming.imageUrl = incoming.image_url;
-  else if (hasCamel && !hasSnake) incoming.image_url = incoming.imageUrl;
+  if (hasSnake && !hasCamel) incoming.imageUrl = incoming.image_url;else
+  if (hasCamel && !hasSnake) incoming.image_url = incoming.imageUrl;
   return incoming;
 }
 
@@ -167,7 +167,7 @@ async function findInlineImageFallback(env, slug) {
         }
       }
     }
-  } catch { /* ignore fallback errors */ }
+  } catch {/* ignore fallback errors */}
   return null;
 }
 
@@ -175,7 +175,7 @@ async function findInlineImageFallback(env, slug) {
 // An isolate serves many requests. KV is still the single source of truth;
 // these caches only remove redundant 7.5 MB parses, repeated metadata reads
 // and repeated credential lookups. Every write invalidates the data caches.
-const PUBLIC_BODY_CACHE = new Map();      // __v -> sanitized JSON string
+const PUBLIC_BODY_CACHE = new Map(); // __v -> sanitized JSON string
 const META_CACHE = { at: 0, value: null };
 const CREDENTIAL_CACHE = { at: 0, value: null };
 const RAW_BUNDLE_CACHE = { key: '', value: null };
@@ -195,7 +195,7 @@ let LAST_BACKUP_AT = 0;
 let WRITES_IN_REQUEST = 0;
 
 /** Count one KV put (used to report the real cost back to the admin client). */
-function countWrite() { WRITES_IN_REQUEST += 1; }
+function countWrite() {WRITES_IN_REQUEST += 1;}
 
 /** put() + accounting, so `writes` in a response is the truth. */
 async function putCounted(env, key, value) {
@@ -220,7 +220,7 @@ function kvWriteFailure(error) {
     code: 'kv_put_quota',
     resetAt: quotaResetIso(),
     limit: { writes: KV_DAILY_WRITE_LIMIT, window: 'day (UTC)' },
-    hint: 'Your edit is safe on your device. Retry after the reset, or publish fewer rows at once.',
+    hint: 'Your edit is safe on your device. Retry after the reset, or publish fewer rows at once.'
   }), { status: 429, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 }
 
@@ -240,25 +240,25 @@ function kvWriteFailure(error) {
 //
 // Rollback: remove the APEX_D1 binding in the dashboard. The worker then runs
 // KV-only exactly as before, and KV has been kept in sync by the dual write.
-const D1_CHUNK_CHARS = 750_000;     // stay safely below Cloudflare D1's 1 MB SQLite parameter/row cap
-const D1_MAX_STATEMENTS = 18;       // free plan allows 50 queries per invocation
+const D1_CHUNK_CHARS = 750_000; // stay safely below Cloudflare D1's 1 MB SQLite parameter/row cap
+const D1_MAX_STATEMENTS = 18; // free plan allows 50 queries per invocation
 const D1_STORE = { reads: 0, writes: 0, backfills: 0, errors: 0, kvMirrorsSkipped: 0, schemaBootstraps: 0, chunkLimitChars: D1_CHUNK_CHARS };
 const KV_MIRROR_COOLDOWN_MS = 15 * 60 * 1000;
 const KV_MIRROR_LAST_AT = new Map();
 const IMMEDIATE_MIRROR_KEYS = new Set([
-  'adminPasswords',
-  'adminInvites',
-  'teamRoster',
-  'maintenance',
-  'announcements',
-  'ocRanks',
-  'bugReports',
-  'discordWebhooks',
-  'updateLogs',
-  'discordBotConfig',
-  'discordBotState',
-  'discordBotLogs',
-]);
+'adminPasswords',
+'adminInvites',
+'teamRoster',
+'maintenance',
+'announcements',
+'ocRanks',
+'bugReports',
+'discordWebhooks',
+'updateLogs',
+'discordBotConfig',
+'discordBotState',
+'discordBotLogs']
+);
 
 function shouldMirrorToKv(key, options) {
   if (options?.mirror === false) return false;
@@ -275,9 +275,9 @@ function shouldMirrorToKv(key, options) {
 
 async function ensureD1Tables(d1) {
   await d1.batch([
-    d1.prepare('CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL DEFAULT \'\', chunks INTEGER NOT NULL DEFAULT 1)'),
-    d1.prepare('CREATE TABLE IF NOT EXISTS kv_chunk (key TEXT NOT NULL, idx INTEGER NOT NULL, value TEXT NOT NULL, PRIMARY KEY (key, idx))'),
-  ]);
+  d1.prepare('CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL DEFAULT \'\', chunks INTEGER NOT NULL DEFAULT 1)'),
+  d1.prepare('CREATE TABLE IF NOT EXISTS kv_chunk (key TEXT NOT NULL, idx INTEGER NOT NULL, value TEXT NOT NULL, PRIMARY KEY (key, idx))')]
+  );
   D1_STORE.schemaBootstraps += 1;
 }
 
@@ -298,16 +298,16 @@ function makeD1Kv(d1, kvMirror) {
   function buildPutStatements(key, text, parts) {
     const statements = [d1.prepare('DELETE FROM kv_chunk WHERE key = ?1').bind(key)];
     if (parts.length === 1) {
-      statements.push(d1.prepare('INSERT INTO kv (key, value, chunks) VALUES (?1, ?2, 1) '
-        + 'ON CONFLICT(key) DO UPDATE SET value = excluded.value, chunks = 1').bind(key, text));
+      statements.push(d1.prepare('INSERT INTO kv (key, value, chunks) VALUES (?1, ?2, 1) ' +
+      'ON CONFLICT(key) DO UPDATE SET value = excluded.value, chunks = 1').bind(key, text));
     } else {
       for (let idx = 0; idx < parts.length; idx += 1) {
         statements.push(d1.prepare('INSERT INTO kv_chunk (key, idx, value) VALUES (?1, ?2, ?3)').bind(key, idx, parts[idx]));
       }
       // The kv row is the commit marker: it is written last, with the chunk
       // count, and a batch is atomic, so a reader never sees half a bundle.
-      statements.push(d1.prepare('INSERT INTO kv (key, value, chunks) VALUES (?1, ?2, ?3) '
-        + 'ON CONFLICT(key) DO UPDATE SET value = excluded.value, chunks = excluded.chunks').bind(key, '', parts.length));
+      statements.push(d1.prepare('INSERT INTO kv (key, value, chunks) VALUES (?1, ?2, ?3) ' +
+      'ON CONFLICT(key) DO UPDATE SET value = excluded.value, chunks = excluded.chunks').bind(key, '', parts.length));
     }
     return statements;
   }
@@ -333,7 +333,7 @@ function makeD1Kv(d1, kvMirror) {
     // Keep KV warm as a periodic snapshot without burning free KV puts on
     // high-frequency edits; auth/roster/maintenance/announcement keys sync immediately.
     if (kvMirror && shouldMirrorToKv(key, options)) {
-      try { await kvMirror.put(key, text); } catch (e) { console.error('KV mirror write failed (D1 committed):', key, e?.message || e); }
+      try {await kvMirror.put(key, text);} catch (e) {console.error('KV mirror write failed (D1 committed):', key, e?.message || e);}
     }
   }
 
@@ -375,22 +375,22 @@ function makeD1Kv(d1, kvMirror) {
     }
     if (!kvMirror) return null;
     let raw = null;
-    try { raw = await kvMirror.get(key); } catch { raw = null; }
+    try {raw = await kvMirror.get(key);} catch {raw = null;}
     if (raw === null || raw === undefined) return null;
     // First request after the switch (or after a D1 hiccup): copy the key into
     // D1 so the next read costs nothing but one small query.
-    try { await put(key, raw, { mirror: false }); D1_STORE.backfills += 1; } catch { /* self-heal later */ }
+    try {await put(key, raw, { mirror: false });D1_STORE.backfills += 1;} catch {/* self-heal later */}
     return raw;
   }
 
   async function remove(key) {
     try {
       await d1.batch([
-        d1.prepare('DELETE FROM kv WHERE key = ?1').bind(key),
-        d1.prepare('DELETE FROM kv_chunk WHERE key = ?1').bind(key),
-      ]);
-    } catch (e) { console.error('D1 delete failed:', key, e?.message || e); }
-    if (kvMirror?.delete) { try { await kvMirror.delete(key); } catch { /* ignore */ } }
+      d1.prepare('DELETE FROM kv WHERE key = ?1').bind(key),
+      d1.prepare('DELETE FROM kv_chunk WHERE key = ?1').bind(key)]
+      );
+    } catch (e) {console.error('D1 delete failed:', key, e?.message || e);}
+    if (kvMirror?.delete) {try {await kvMirror.delete(key);} catch {/* ignore */}}
   }
 
   return { __d1: true, provider: 'd1', get, put, delete: remove, putMirrored: (key, value) => put(key, value), stats: D1_STORE };
@@ -414,7 +414,7 @@ const DISCORD_WEBHOOK_ENV_KEYS = {
   bugReports: 'DISCORD_WEBHOOK_BUG_REPORTS',
   updates: 'DISCORD_WEBHOOK_UPDATES',
   values: 'DISCORD_WEBHOOK_VALUES',
-  wiki: 'DISCORD_WEBHOOK_WIKI',
+  wiki: 'DISCORD_WEBHOOK_WIKI'
 };
 const DISCORD_HOOK_RE = /^https:\/\/(?:canary\.|ptb\.)?discord(?:app)?\.com\/api\/webhooks\/\d{17,22}\/[A-Za-z0-9_-]{40,}$/;
 let IN_MEMORY_WEBHOOKS_FALLBACK = null;
@@ -428,13 +428,13 @@ function validateDiscordWebhookUrl(rawUrl) {
 }
 
 function scrubDiscordText(value) {
-  return String(value ?? '')
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ')
-    .replace(/@(everyone|here)/gi, '@ $1')
-    .replace(/<@[!&]?\d+>/g, '[mention]')
-    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[email]')
-    .replace(/https?:\/\/(?:canary\.|ptb\.)?discord(?:app)?\.com\/api\/webhooks\/[^\s)\]]+/gi, '[redacted-webhook]')
-    .trim();
+  return String(value ?? '').
+  replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ').
+  replace(/@(everyone|here)/gi, '@ $1').
+  replace(/<@[!&]?\d+>/g, '[mention]').
+  replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[email]').
+  replace(/https?:\/\/(?:canary\.|ptb\.)?discord(?:app)?\.com\/api\/webhooks\/[^\s)\]]+/gi, '[redacted-webhook]').
+  trim();
 }
 
 async function readDiscordWebhooksMap(env) {
@@ -443,7 +443,7 @@ async function readDiscordWebhooksMap(env) {
     raw = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get('discordWebhooks') : IN_MEMORY_WEBHOOKS_FALLBACK;
     const parsed = raw ? JSON.parse(raw) : {};
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
-  } catch { return {}; }
+  } catch {return {};}
 }
 
 async function resolveDiscordWebhook(env, channel) {
@@ -462,12 +462,12 @@ async function summarizeDiscordWebhooks(env) {
   for (const channel of DISCORD_WEBHOOK_CHANNELS) {
     const kvUrl = String(kvMap[channel] || '').trim();
     const envUrl = String(env?.[DISCORD_WEBHOOK_ENV_KEYS[channel]] || '').trim();
-    const active = DISCORD_HOOK_RE.test(kvUrl) ? { url: kvUrl, source: 'kv' }
-      : (DISCORD_HOOK_RE.test(envUrl) ? { url: envUrl, source: 'secret' } : null);
+    const active = DISCORD_HOOK_RE.test(kvUrl) ? { url: kvUrl, source: 'kv' } :
+    DISCORD_HOOK_RE.test(envUrl) ? { url: envUrl, source: 'secret' } : null;
     out[channel] = {
       configured: Boolean(active),
       source: active ? active.source : 'none',
-      masked: active ? `…${active.url.slice(-6)}` : '',
+      masked: active ? `…${active.url.slice(-6)}` : ''
     };
   }
   return out;
@@ -479,12 +479,12 @@ async function dispatchDiscordWebhook(env, channel, body, ctx = null) {
   const payload = {
     username: 'Apex WIKI & Values',
     allowed_mentions: { parse: [] },
-    ...body,
+    ...body
   };
   const task = fetch(resolved.url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
+    body: JSON.stringify(payload)
   }).catch(() => null);
   if (ctx?.waitUntil) {
     ctx.waitUntil(task);
@@ -500,11 +500,11 @@ function formatDiscordCompact(n) {
   if (num === 0) return '0';
   const abs = Math.abs(num);
   const units = [
-    [1e12, 'T'],
-    [1e9, 'B'],
-    [1e6, 'M'],
-    [1e3, 'K'],
-  ];
+  [1e12, 'T'],
+  [1e9, 'B'],
+  [1e6, 'M'],
+  [1e3, 'K']];
+
   for (const [div, suf] of units) {
     if (abs >= div) {
       const scaled = (num / div).toFixed(2).replace(/\.?0+$/, '');
@@ -534,15 +534,15 @@ function formatDiscordMarketField(row, baseKey, maxKey, specialKey) {
 function buildBugReportDiscordEmbed(row, { merged = false } = {}) {
   const sevColors = { Blocking: 0xef4444, High: 0xf97316, Normal: 0xfacc15, Low: 0x38bdf8 };
   const color = sevColors[row.severity] || 0xfacc15;
-  const title = merged
-    ? `🔁 Recurring Bug (×${row.count || 2}): ${scrubDiscordText(row.title)}`
-    : `🐛 Bug Report: ${scrubDiscordText(row.title)}`;
+  const title = merged ?
+  `🔁 Recurring Bug (×${row.count || 2}): ${scrubDiscordText(row.title)}` :
+  `🐛 Bug Report: ${scrubDiscordText(row.title)}`;
   const fields = [
-    { name: 'Category', value: scrubDiscordText(row.category || 'Other'), inline: true },
-    { name: 'Area', value: scrubDiscordText(row.area || 'Other'), inline: true },
-    { name: 'Severity', value: scrubDiscordText(row.severity || 'Normal'), inline: true },
-    { name: 'Frequency', value: scrubDiscordText(row.frequency || 'Sometimes'), inline: true },
-  ];
+  { name: 'Category', value: scrubDiscordText(row.category || 'Other'), inline: true },
+  { name: 'Area', value: scrubDiscordText(row.area || 'Other'), inline: true },
+  { name: 'Severity', value: scrubDiscordText(row.severity || 'Normal'), inline: true },
+  { name: 'Frequency', value: scrubDiscordText(row.frequency || 'Sometimes'), inline: true }];
+
   if (row.device) fields.push({ name: 'Device', value: scrubDiscordText(row.device), inline: true });
   if (row.detail) fields.push({ name: 'Scope', value: scrubDiscordText(row.detail), inline: true });
   if (row.explanation) {
@@ -555,8 +555,8 @@ function buildBugReportDiscordEmbed(row, { merged = false } = {}) {
       color,
       fields: fields.slice(0, 10),
       footer: { text: `Report #${row.id || 'live'} · Auto-redacted` },
-      timestamp: new Date().toISOString(),
-    }],
+      timestamp: new Date().toISOString()
+    }]
   };
 }
 
@@ -568,7 +568,7 @@ function buildUpdateLogDiscordEmbed(entry) {
     minigames: 0x42d392,
     qol: 0x00e5ff,
     site: 0xff7ad9,
-    fix: 0xff5c5c,
+    fix: 0xff5c5c
   };
   const tagLabels = {
     theme: 'Theme Studio',
@@ -577,7 +577,7 @@ function buildUpdateLogDiscordEmbed(entry) {
     minigames: 'Minigames',
     qol: 'Quality of Life',
     site: 'Site Update',
-    fix: 'Bug Fixes',
+    fix: 'Bug Fixes'
   };
   const lines = [];
   if (entry.summary) lines.push(scrubDiscordText(entry.summary));
@@ -592,8 +592,8 @@ function buildUpdateLogDiscordEmbed(entry) {
       description: lines.join('\n').slice(0, 3900) || 'New site improvements are now live.',
       color: tagColors[entry.tag] || 0x38bdf8,
       footer: { text: `Posted by ${scrubDiscordText(entry.authorName || 'APEX Team')}` },
-      timestamp: entry.createdAt || new Date().toISOString(),
-    }],
+      timestamp: entry.createdAt || new Date().toISOString()
+    }]
   };
 }
 
@@ -633,7 +633,7 @@ function summarizeValueRecordChange(record) {
     diffs,
     rarity: after.rarity || before.rarity || null,
     imageUrl: after.imageUrl || after.image_url || before.imageUrl || null,
-    line: `**${name}**: ${diffs.join(' · ')}`,
+    line: `**${name}**: ${diffs.join(' · ')}`
   };
 }
 
@@ -648,11 +648,11 @@ function buildValuesDiscordPayload(records, actorName) {
       description: (item.diffs?.join('\n') || item.line).slice(0, 2000),
       color: 0x38bdf8,
       fields: [
-        ...(item.rarity ? [{ name: 'Rarity', value: scrubDiscordText(item.rarity), inline: true }] : []),
-        { name: 'Updated by', value: scrubDiscordText(actorName || 'Editor'), inline: true },
-      ],
+      ...(item.rarity ? [{ name: 'Rarity', value: scrubDiscordText(item.rarity), inline: true }] : []),
+      { name: 'Updated by', value: scrubDiscordText(actorName || 'Editor'), inline: true }],
+
       footer: { text: 'Apex WIKI & Values' },
-      timestamp: new Date().toISOString(),
+      timestamp: new Date().toISOString()
     };
     if (typeof item.imageUrl === 'string' && /^https:\/\//i.test(item.imageUrl)) {
       embed.thumbnail = { url: item.imageUrl };
@@ -668,8 +668,8 @@ function buildValuesDiscordPayload(records, actorName) {
       description: lines.join('\n').slice(0, 3900),
       color: 0x38bdf8,
       footer: { text: `Updated by ${scrubDiscordText(actorName || 'Editor')}` },
-      timestamp: new Date().toISOString(),
-    }],
+      timestamp: new Date().toISOString()
+    }]
   };
 }
 
@@ -687,10 +687,10 @@ function buildWikiDiscordPayload(records, actorName) {
     if (!rec.before) return `**${name}** (${kindLabel}), Added`;
     const changedFields = [];
     for (const [field, label] of [
-      ['name', 'Name'], ['rarity', 'Rarity'], ['type', 'Type'], ['category', 'Category'],
-      ['description', 'Description'], ['passive', 'Passive'], ['ability', 'Ability'],
-      ['synergy', 'Synergy'], ['upgrades', 'Upgrades'], ['image_url', 'Image'],
-    ]) {
+    ['name', 'Name'], ['rarity', 'Rarity'], ['type', 'Type'], ['category', 'Category'],
+    ['description', 'Description'], ['passive', 'Passive'], ['ability', 'Ability'],
+    ['synergy', 'Synergy'], ['upgrades', 'Upgrades'], ['image_url', 'Image']])
+    {
       if (JSON.stringify(before[field] ?? null) !== JSON.stringify(after[field] ?? null)) {
         changedFields.push(label);
       }
@@ -710,7 +710,7 @@ function buildWikiDiscordPayload(records, actorName) {
       color: rec.kind === 'delete' ? 0xef4444 : 0x59d1ff,
       fields: [{ name: 'Updated by', value: scrubDiscordText(actorName || 'Editor'), inline: true }],
       footer: { text: 'Apex WIKI & Values' },
-      timestamp: new Date().toISOString(),
+      timestamp: new Date().toISOString()
     };
     const img = after.image_url || after.imageUrl;
     if (typeof img === 'string' && /^https:\/\//i.test(img)) embed.thumbnail = { url: img };
@@ -725,8 +725,8 @@ function buildWikiDiscordPayload(records, actorName) {
       description: lines.join('\n').slice(0, 3900),
       color: 0x59d1ff,
       footer: { text: `Updated by ${scrubDiscordText(actorName || 'Editor')}` },
-      timestamp: new Date().toISOString(),
-    }],
+      timestamp: new Date().toISOString()
+    }]
   };
 }
 
@@ -746,7 +746,7 @@ function diffBundleForWebhooks(previousBundle, nextBundle) {
         slug,
         kind: !after ? 'delete' : 'edit',
         before,
-        after,
+        after
       });
     }
   };
@@ -785,9 +785,9 @@ function defaultDiscordBotConfig() {
       exemptRoleIds: [],
       dmTitle: 'Security Notice: Automated Honeypot Triggered',
       dmAdvice: [
-        'You posted in an automated anti-compromise honeypot channel and were removed from the server to protect members from hijacked-account spam.',
-        'If your account was compromised: 1) Change your Discord password immediately. 2) Enable or verify Two-Factor Authentication (2FA). 3) Remove suspicious Authorized Apps and sign out unknown Devices in Discord Settings. 4) Scan your device for malware before rejoining.',
-      ].join('\n\n'),
+      'You posted in an automated anti-compromise honeypot channel and were removed from the server to protect members from hijacked-account spam.',
+      'If your account was compromised: 1) Change your Discord password immediately. 2) Enable or verify Two-Factor Authentication (2FA). 3) Remove suspicious Authorized Apps and sign out unknown Devices in Discord Settings. 4) Scan your device for malware before rejoining.'].
+      join('\n\n')
     },
     moderation: {
       enabled: true,
@@ -801,7 +801,7 @@ function defaultDiscordBotConfig() {
       antiSpamEnabled: true,
       spamMaxMessages: 6,
       spamWindowSeconds: 8,
-      timeoutMinutes: 10,
+      timeoutMinutes: 10
     },
     autoAnswer: {
       enabled: true,
@@ -811,18 +811,18 @@ function defaultDiscordBotConfig() {
       replyOnQuestionOnly: true,
       allowValueQueries: true,
       allowWikiQueries: true,
-      faqRules: [],
+      faqRules: []
     },
     autoReact: {
       enabled: true,
       wflEnabled: true,
       wflEmojis: ['🇼', '🇫', '🇱'],
-      rules: [],
+      rules: []
     },
     starboard: {
       enabled: true,
       channelId: '1531181687415771288',
-      threshold: 5,
+      threshold: 5
     },
     leveling: {
       enabled: true,
@@ -831,18 +831,18 @@ function defaultDiscordBotConfig() {
       xpCooldownSeconds: 60,
       levelUpChannelId: '',
       allowedChannelIds: [],
-      ignoredChannelIds: [],
+      ignoredChannelIds: []
     },
     autoEmbeds: {
       enabled: true,
       refreshSeconds: 60,
       targets: [
-        { id: 'embed-1', channelId: '1530347147885674589', messageId: '1530511326005166263', enabled: true },
-        { id: 'embed-2', channelId: '1530347093045149917', messageId: '1530515936581517443', enabled: true },
-        { id: 'embed-3', channelId: '1530347545547636796', messageId: '1530384554425192569', enabled: true },
-        { id: 'embed-4', channelId: '1530351986879238154', messageId: '1530382920433406064', enabled: true },
-      ],
-    },
+      { id: 'embed-1', channelId: '1530347147885674589', messageId: '1530511326005166263', enabled: true },
+      { id: 'embed-2', channelId: '1530347093045149917', messageId: '1530515936581517443', enabled: true },
+      { id: 'embed-3', channelId: '1530347545547636796', messageId: '1530384554425192569', enabled: true },
+      { id: 'embed-4', channelId: '1530351986879238154', messageId: '1530382920433406064', enabled: true }]
+
+    }
   };
 }
 
@@ -877,7 +877,7 @@ function sanitizeBotText(value, maxLen = 400) {
 }
 
 function defangUrlsForLogs(value, maxLen = 280) {
-  return sanitizeBotText(value, maxLen).replace(/https?:\/\//gi, (m) => (m.toLowerCase().startsWith('https') ? 'hxxps://' : 'hxxp://'));
+  return sanitizeBotText(value, maxLen).replace(/https?:\/\//gi, (m) => m.toLowerCase().startsWith('https') ? 'hxxps://' : 'hxxp://');
 }
 
 function sanitizeEmojiToken(raw) {
@@ -904,78 +904,78 @@ function sanitizeDiscordBotConfig(input) {
     return { error: 'Select a valid Honeypot Trap Channel before enabling the automatic honeypot.' };
   }
 
-  const faqRules = Array.isArray(qaSrc.faqRules)
-    ? qaSrc.faqRules.slice(0, 60).map((rule, idx) => {
-        const keywords = Array.isArray(rule?.triggerKeywords)
-          ? rule.triggerKeywords.map((kw) => sanitizeBotText(kw, 60).toLowerCase()).filter(Boolean).slice(0, 15)
-          : String(rule?.triggerKeywords || '')
-              .split(',')
-              .map((kw) => sanitizeBotText(kw, 60).toLowerCase())
-              .filter(Boolean)
-              .slice(0, 15);
-        const answer = sanitizeBotText(rule?.answer || '', 1500);
-        const linkPathRaw = String(rule?.linkPath || '').trim().slice(0, 140);
-        const linkPath = linkPathRaw && SITE_REL_PATH_RE.test(linkPathRaw) ? linkPathRaw : '';
-        return {
-          id: sanitizeBotText(rule?.id || `faq-${idx + 1}`, 48).replace(/[^A-Za-z0-9_-]/g, '') || `faq-${idx + 1}`,
-          title: sanitizeBotText(rule?.title || 'FAQ Rule', 80) || 'FAQ Rule',
-          triggerKeywords: keywords,
-          matchMode: BOT_FAQ_MATCH_MODES.has(rule?.matchMode) ? rule.matchMode : 'any',
-          answer,
-          linkPath,
-          enabled: rule?.enabled !== false,
-        };
-      }).filter((rule) => rule.triggerKeywords.length > 0 && rule.answer.length > 0)
-    : [];
+  const faqRules = Array.isArray(qaSrc.faqRules) ?
+  qaSrc.faqRules.slice(0, 60).map((rule, idx) => {
+    const keywords = Array.isArray(rule?.triggerKeywords) ?
+    rule.triggerKeywords.map((kw) => sanitizeBotText(kw, 60).toLowerCase()).filter(Boolean).slice(0, 15) :
+    String(rule?.triggerKeywords || '').
+    split(',').
+    map((kw) => sanitizeBotText(kw, 60).toLowerCase()).
+    filter(Boolean).
+    slice(0, 15);
+    const answer = sanitizeBotText(rule?.answer || '', 1500);
+    const linkPathRaw = String(rule?.linkPath || '').trim().slice(0, 140);
+    const linkPath = linkPathRaw && SITE_REL_PATH_RE.test(linkPathRaw) ? linkPathRaw : '';
+    return {
+      id: sanitizeBotText(rule?.id || `faq-${idx + 1}`, 48).replace(/[^A-Za-z0-9_-]/g, '') || `faq-${idx + 1}`,
+      title: sanitizeBotText(rule?.title || 'FAQ Rule', 80) || 'FAQ Rule',
+      triggerKeywords: keywords,
+      matchMode: BOT_FAQ_MATCH_MODES.has(rule?.matchMode) ? rule.matchMode : 'any',
+      answer,
+      linkPath,
+      enabled: rule?.enabled !== false
+    };
+  }).filter((rule) => rule.triggerKeywords.length > 0 && rule.answer.length > 0) :
+  [];
 
-  const reactRules = Array.isArray(reactSrc.rules)
-    ? reactSrc.rules.slice(0, 40).map((rule, idx) => {
-        const channelId = sanitizeSnowflake(rule?.channelId);
-        const rawEmojis = Array.isArray(rule?.emojis)
-          ? rule.emojis
-          : String(rule?.emojis || '').split(/[,\s]+/);
-        const emojis = [...new Set(rawEmojis.map(sanitizeEmojiToken).filter(Boolean))].slice(0, 8);
-        return {
-          id: sanitizeBotText(rule?.id || `react-${idx + 1}`, 48).replace(/[^A-Za-z0-9_-]/g, '') || `react-${idx + 1}`,
-          channelId,
-          emojis,
-          keywordFilter: sanitizeBotText(rule?.keywordFilter || '', 80).toLowerCase(),
-          createThread: Boolean(rule?.createThread),
-          threadNamePrefix: sanitizeBotText(rule?.threadNamePrefix || '', 60),
-          enabled: rule?.enabled !== false,
-        };
-      }).filter((rule) => rule.channelId && rule.emojis.length > 0)
-    : [];
+  const reactRules = Array.isArray(reactSrc.rules) ?
+  reactSrc.rules.slice(0, 40).map((rule, idx) => {
+    const channelId = sanitizeSnowflake(rule?.channelId);
+    const rawEmojis = Array.isArray(rule?.emojis) ?
+    rule.emojis :
+    String(rule?.emojis || '').split(/[,\s]+/);
+    const emojis = [...new Set(rawEmojis.map(sanitizeEmojiToken).filter(Boolean))].slice(0, 8);
+    return {
+      id: sanitizeBotText(rule?.id || `react-${idx + 1}`, 48).replace(/[^A-Za-z0-9_-]/g, '') || `react-${idx + 1}`,
+      channelId,
+      emojis,
+      keywordFilter: sanitizeBotText(rule?.keywordFilter || '', 80).toLowerCase(),
+      createThread: Boolean(rule?.createThread),
+      threadNamePrefix: sanitizeBotText(rule?.threadNamePrefix || '', 60),
+      enabled: rule?.enabled !== false
+    };
+  }).filter((rule) => rule.channelId && rule.emojis.length > 0) :
+  [];
 
-  const rawWflEmojis = Array.isArray(reactSrc.wflEmojis)
-    ? reactSrc.wflEmojis
-    : String(reactSrc.wflEmojis || '').split(/[,\s]+/);
+  const rawWflEmojis = Array.isArray(reactSrc.wflEmojis) ?
+  reactSrc.wflEmojis :
+  String(reactSrc.wflEmojis || '').split(/[,\s]+/);
   const configuredWflEmojis = [...new Set(rawWflEmojis.map(sanitizeEmojiToken).filter(Boolean))].slice(0, 3);
   // Older saved dashboard configs may contain an empty emoji list. Use the
   // requested flag-letter defaults until an admin chooses custom W/F/L emojis.
   const wflEmojis = configuredWflEmojis.length > 0 ? configuredWflEmojis : base.autoReact.wflEmojis;
 
-  const autoEmbedTargets = Array.isArray(embedSrc.targets)
-    ? embedSrc.targets.slice(0, 20).map((target, idx) => ({
-        id: sanitizeBotText(target?.id || `embed-${idx + 1}`, 48).replace(/[^A-Za-z0-9_-]/g, '') || `embed-${idx + 1}`,
-        channelId: sanitizeSnowflake(target?.channelId),
-        messageId: sanitizeSnowflake(target?.messageId),
-        enabled: target?.enabled !== false,
-      })).filter((target) => target.channelId && target.messageId)
-    : base.autoEmbeds.targets;
+  const autoEmbedTargets = Array.isArray(embedSrc.targets) ?
+  embedSrc.targets.slice(0, 20).map((target, idx) => ({
+    id: sanitizeBotText(target?.id || `embed-${idx + 1}`, 48).replace(/[^A-Za-z0-9_-]/g, '') || `embed-${idx + 1}`,
+    channelId: sanitizeSnowflake(target?.channelId),
+    messageId: sanitizeSnowflake(target?.messageId),
+    enabled: target?.enabled !== false
+  })).filter((target) => target.channelId && target.messageId) :
+  base.autoEmbeds.targets;
 
-  const blockedWords = Array.isArray(modSrc.blockedWords)
-    ? [...new Set(modSrc.blockedWords.map((w) => sanitizeBotText(w, 60).toLowerCase()).filter((w) => w.length >= 2))].slice(0, 500)
-    : [];
+  const blockedWords = Array.isArray(modSrc.blockedWords) ?
+  [...new Set(modSrc.blockedWords.map((w) => sanitizeBotText(w, 60).toLowerCase()).filter((w) => w.length >= 2))].slice(0, 500) :
+  [];
 
   return {
     config: {
       enabled: src.enabled !== false,
       guildId: sanitizeSnowflake(src.guildId) || base.guildId,
       loggingChannelId: sanitizeSnowflake(src.loggingChannelId) || base.loggingChannelId,
-      memberCountChannelId: src.memberCountChannelId === undefined
-        ? base.memberCountChannelId
-        : sanitizeSnowflake(src.memberCountChannelId),
+      memberCountChannelId: src.memberCountChannelId === undefined ?
+      base.memberCountChannelId :
+      sanitizeSnowflake(src.memberCountChannelId),
       modLogChannelId: sanitizeSnowflake(src.modLogChannelId),
       honeypot: {
         enabled: Boolean(hpSrc.enabled && hpChannel),
@@ -985,7 +985,7 @@ function sanitizeDiscordBotConfig(input) {
         purgeSeconds: clampInt(hpSrc.purgeSeconds, 0, 86400, base.honeypot.purgeSeconds),
         exemptRoleIds: sanitizeSnowflakeList(hpSrc.exemptRoleIds, 30),
         dmTitle: sanitizeBotText(hpSrc.dmTitle || base.honeypot.dmTitle, 120) || base.honeypot.dmTitle,
-        dmAdvice: sanitizeBotText(hpSrc.dmAdvice || base.honeypot.dmAdvice, 1400) || base.honeypot.dmAdvice,
+        dmAdvice: sanitizeBotText(hpSrc.dmAdvice || base.honeypot.dmAdvice, 1400) || base.honeypot.dmAdvice
       },
       moderation: {
         enabled: modSrc.enabled !== false,
@@ -999,7 +999,7 @@ function sanitizeDiscordBotConfig(input) {
         antiSpamEnabled: modSrc.antiSpamEnabled !== false,
         spamMaxMessages: clampInt(modSrc.spamMaxMessages, 3, 20, base.moderation.spamMaxMessages),
         spamWindowSeconds: clampInt(modSrc.spamWindowSeconds, 3, 60, base.moderation.spamWindowSeconds),
-        timeoutMinutes: clampInt(modSrc.timeoutMinutes, 1, 40320, base.moderation.timeoutMinutes),
+        timeoutMinutes: clampInt(modSrc.timeoutMinutes, 1, 40320, base.moderation.timeoutMinutes)
       },
       autoAnswer: {
         enabled: qaSrc.enabled !== false,
@@ -1009,18 +1009,18 @@ function sanitizeDiscordBotConfig(input) {
         replyOnQuestionOnly: qaSrc.replyOnQuestionOnly !== false,
         allowValueQueries: qaSrc.allowValueQueries !== false,
         allowWikiQueries: qaSrc.allowWikiQueries !== false,
-        faqRules,
+        faqRules
       },
       autoReact: {
         enabled: reactSrc.enabled !== false,
         wflEnabled: reactSrc.wflEnabled !== false,
         wflEmojis,
-        rules: reactRules,
+        rules: reactRules
       },
       starboard: {
         enabled: starSrc.enabled !== false,
         channelId: sanitizeSnowflake(starSrc.channelId) || base.starboard.channelId,
-        threshold: clampInt(starSrc.threshold, 2, 100, base.starboard.threshold),
+        threshold: clampInt(starSrc.threshold, 2, 100, base.starboard.threshold)
       },
       leveling: {
         enabled: levelSrc.enabled !== false,
@@ -1029,14 +1029,14 @@ function sanitizeDiscordBotConfig(input) {
         xpCooldownSeconds: clampInt(levelSrc.xpCooldownSeconds, 0, 3600, base.leveling.xpCooldownSeconds),
         levelUpChannelId: sanitizeSnowflake(levelSrc.levelUpChannelId),
         allowedChannelIds: sanitizeSnowflakeList(levelSrc.allowedChannelIds, 100),
-        ignoredChannelIds: sanitizeSnowflakeList(levelSrc.ignoredChannelIds, 100),
+        ignoredChannelIds: sanitizeSnowflakeList(levelSrc.ignoredChannelIds, 100)
       },
       autoEmbeds: {
         enabled: embedSrc.enabled !== false,
         refreshSeconds: clampInt(embedSrc.refreshSeconds, 30, 3600, base.autoEmbeds.refreshSeconds),
-        targets: autoEmbedTargets,
-      },
-    },
+        targets: autoEmbedTargets
+      }
+    }
   };
 }
 
@@ -1057,13 +1057,13 @@ async function readDiscordBotRecord(env, key, fallbackVal) {
   try {
     const raw = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get(key) : fallbackVal;
     return raw ? JSON.parse(raw) : null;
-  } catch { return null; }
+  } catch {return null;}
 }
 
 async function writeDiscordBotRecord(env, key, value, setFallback) {
   const serialized = JSON.stringify(value);
-  if (env.APEX_OVERRIDES) { await env.APEX_OVERRIDES.put(key, serialized); countWrite(); }
-  else setFallback(serialized);
+  if (env.APEX_OVERRIDES) {await env.APEX_OVERRIDES.put(key, serialized);countWrite();} else
+  setFallback(serialized);
 }
 
 function sanitizeBotLevelState(raw, guildId) {
@@ -1076,7 +1076,7 @@ function sanitizeBotLevelState(raw, guildId) {
     users[id] = {
       xp: clampInt(value.xp, 0, Number.MAX_SAFE_INTEGER, 0),
       messages: clampInt(value.messages, 0, Number.MAX_SAFE_INTEGER, 0),
-      lastAwardAt: clampInt(value.lastAwardAt, 0, Number.MAX_SAFE_INTEGER, 0),
+      lastAwardAt: clampInt(value.lastAwardAt, 0, Number.MAX_SAFE_INTEGER, 0)
     };
   }
   return { guildId, updatedAt: new Date().toISOString(), users };
@@ -1084,22 +1084,22 @@ function sanitizeBotLevelState(raw, guildId) {
 
 function sanitizeBotStatePayload(raw) {
   const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-  const channels = Array.isArray(src.channels)
-    ? src.channels.slice(0, 250).map((ch) => ({
-        id: sanitizeSnowflake(ch?.id),
-        name: sanitizeBotText(ch?.name || '', 80),
-        type: clampInt(ch?.type, 0, 30, 0),
-        parentName: sanitizeBotText(ch?.parentName || '', 60),
-      })).filter((ch) => ch.id && ch.name)
-    : [];
-  const roles = Array.isArray(src.roles)
-    ? src.roles.slice(0, 250).map((r) => ({
-        id: sanitizeSnowflake(r?.id),
-        name: sanitizeBotText(r?.name || '', 80),
-        position: clampInt(r?.position, 0, 500, 0),
-        managed: Boolean(r?.managed),
-      })).filter((r) => r.id && r.name)
-    : [];
+  const channels = Array.isArray(src.channels) ?
+  src.channels.slice(0, 250).map((ch) => ({
+    id: sanitizeSnowflake(ch?.id),
+    name: sanitizeBotText(ch?.name || '', 80),
+    type: clampInt(ch?.type, 0, 30, 0),
+    parentName: sanitizeBotText(ch?.parentName || '', 60)
+  })).filter((ch) => ch.id && ch.name) :
+  [];
+  const roles = Array.isArray(src.roles) ?
+  src.roles.slice(0, 250).map((r) => ({
+    id: sanitizeSnowflake(r?.id),
+    name: sanitizeBotText(r?.name || '', 80),
+    position: clampInt(r?.position, 0, 500, 0),
+    managed: Boolean(r?.managed)
+  })).filter((r) => r.id && r.name) :
+  [];
   const stats = src.stats && typeof src.stats === 'object' ? src.stats : {};
   return {
     botTag: sanitizeBotText(src.botTag || '', 80),
@@ -1121,8 +1121,8 @@ function sanitizeBotStatePayload(raw) {
       levelUps: clampInt(stats.levelUps, 0, 10_000_000, 0),
       starboardPosts: clampInt(stats.starboardPosts, 0, 10_000_000, 0),
       dbSyncedAt: typeof stats.dbSyncedAt === 'string' ? stats.dbSyncedAt.slice(0, 40) : '',
-      dbEntryCount: clampInt(stats.dbEntryCount, 0, 100_000, 0),
-    },
+      dbEntryCount: clampInt(stats.dbEntryCount, 0, 100_000, 0)
+    }
   };
 }
 
@@ -1140,17 +1140,17 @@ function sanitizeBotLogEntry(raw) {
     channelName: sanitizeBotText(src.channelName || '', 64),
     action: sanitizeBotText(src.action || '', 80),
     detail: defangUrlsForLogs(src.detail || '', 280),
-    dmSent: typeof src.dmSent === 'boolean' ? src.dmSent : undefined,
+    dmSent: typeof src.dmSent === 'boolean' ? src.dmSent : undefined
   };
 }
 
 
 function invalidateDataCaches() {
   PUBLIC_BODY_CACHE.clear();
-  META_CACHE.at = 0; META_CACHE.value = null;
+  META_CACHE.at = 0;META_CACHE.value = null;
 }
 function invalidateCredentialCache() {
-  CREDENTIAL_CACHE.at = 0; CREDENTIAL_CACHE.value = null;
+  CREDENTIAL_CACHE.at = 0;CREDENTIAL_CACHE.value = null;
 }
 function rememberRawBundle(raw) {
   if (typeof raw === 'string') {
@@ -1176,14 +1176,14 @@ function loginBlocked(ip) {
   const rec = LOGIN_ATTEMPTS.get(ip);
   if (!rec) return false;
   if (rec.blockedUntil && rec.blockedUntil > Date.now()) return true;
-  if (rec.blockedUntil && rec.blockedUntil <= Date.now()) { LOGIN_ATTEMPTS.delete(ip); return false; }
+  if (rec.blockedUntil && rec.blockedUntil <= Date.now()) {LOGIN_ATTEMPTS.delete(ip);return false;}
   return false;
 }
 
 function recordLoginFail(ip) {
   const now = Date.now();
   const rec = LOGIN_ATTEMPTS.get(ip) || { fails: 0, firstAt: now, blockedUntil: 0 };
-  if (now - rec.firstAt > LOGIN_WINDOW_MS) { rec.fails = 0; rec.firstAt = now; }
+  if (now - rec.firstAt > LOGIN_WINDOW_MS) {rec.fails = 0;rec.firstAt = now;}
   rec.fails += 1;
   if (rec.fails >= LOGIN_MAX_FAILS) {
     rec.blockedUntil = now + LOGIN_BLOCK_MS;
@@ -1218,7 +1218,7 @@ function rateLimited(key, max, windowMs) {
 function tooManyResponse(retryAfterSec) {
   return new Response(JSON.stringify({ error: `Too many requests. Try again in about ${Math.max(1, retryAfterSec)} seconds.` }), {
     status: 429,
-    headers: { 'Content-Type': 'application/json', 'Retry-After': String(Math.max(1, retryAfterSec)) },
+    headers: { 'Content-Type': 'application/json', 'Retry-After': String(Math.max(1, retryAfterSec)) }
   });
 }
 
@@ -1236,17 +1236,17 @@ const BUNDLE_SECTIONS = {
   map: 'mapOverrides',
   crate: 'crateOverrides',
   materials: 'materialOverrides',
-  item: 'itemOverrides',
+  item: 'itemOverrides'
 };
 
 async function readOverridesBundle(env) {
   let data = null;
-  try { data = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get('staticOverrides') : IN_MEMORY_DB_FALLBACK; }
-  catch (e) { console.error('Failed to read overrides from KV:', e); throw new Error('Database temporarily unavailable; no changes were written.'); }
+  try {data = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get('staticOverrides') : IN_MEMORY_DB_FALLBACK;}
+  catch (e) {console.error('Failed to read overrides from KV:', e);throw new Error('Database temporarily unavailable; no changes were written.');}
   rememberRawBundle(data);
   if (!data && env.APEX_OVERRIDES) throw new Error('Database record is missing; no changes were written.');
   let bundle = null;
-  try { bundle = data ? JSON.parse(data) : null; } catch { throw new Error('Database data is malformed; no changes were written.'); }
+  try {bundle = data ? JSON.parse(data) : null;} catch {throw new Error('Database data is malformed; no changes were written.');}
   if (data && (!bundle || typeof bundle !== 'object' || Array.isArray(bundle))) throw new Error('Database data is malformed; no changes were written.');
   if (!bundle) {
     bundle = { valueOverrides: {}, wikiOverrides: {}, mapOverrides: {}, crateOverrides: {}, materialOverrides: {}, timestamp: new Date().toISOString() };
@@ -1279,18 +1279,18 @@ async function readLastBackupAt(env) {
     const raw = await env.APEX_OVERRIDES.get('bundleMeta');
     const meta = raw ? JSON.parse(raw) : null;
     LAST_BACKUP_AT = Date.parse(meta?.backupAt || '') || 0;
-  } catch { LAST_BACKUP_AT = 0; }
+  } catch {LAST_BACKUP_AT = 0;}
   return LAST_BACKUP_AT;
 }
 
 async function writeOverridesBundle(env, bundle, { backup = 'auto' } = {}) {
   // readOverridesBundle() already fetched the raw value. Reuse it instead of
   // performing a second multi-megabyte KV read purely for the backup.
-  const previous = env.APEX_OVERRIDES
-    ? (RAW_BUNDLE_CACHE.key === 'staticOverrides'
-        ? RAW_BUNDLE_CACHE.value
-        : await env.APEX_OVERRIDES.get('staticOverrides').catch(() => null))
-    : IN_MEMORY_DB_FALLBACK;
+  const previous = env.APEX_OVERRIDES ?
+  RAW_BUNDLE_CACHE.key === 'staticOverrides' ?
+  RAW_BUNDLE_CACHE.value :
+  await env.APEX_OVERRIDES.get('staticOverrides').catch(() => null) :
+  IN_MEMORY_DB_FALLBACK;
   bundle.__v = (bundle.__v || 0) + 1;
   bundle.timestamp = new Date().toISOString();
   const serialized = JSON.stringify(bundle);
@@ -1309,12 +1309,12 @@ async function writeOverridesBundle(env, bundle, { backup = 'auto' } = {}) {
       // refreshes the copy. Incremental row/batch saves use the 15-minute
       // throttle, which is where the daily budget actually gets burnt.
       const lastBackupAt = previous && previous !== serialized ? await readLastBackupAt(env) : Date.now();
-      if (previous && previous !== serialized
-        && (backup === 'always' || Date.now() - lastBackupAt >= BACKUP_MIN_INTERVAL_MS)) {
+      if (previous && previous !== serialized && (
+      backup === 'always' || Date.now() - lastBackupAt >= BACKUP_MIN_INTERVAL_MS)) {
         backupWritten = true;
         LAST_BACKUP_AT = Date.now();
       }
-      const existingMeta = META_CACHE.value || await readBundleMeta(env).catch(() => null);
+      const existingMeta = META_CACHE.value || (await readBundleMeta(env).catch(() => null));
       const savedAnnounceV = Number(existingMeta?.announceV) || 0;
       const meta = {
         v: bundle.__v,
@@ -1322,16 +1322,16 @@ async function writeOverridesBundle(env, bundle, { backup = 'auto' } = {}) {
         backupAt: new Date(backupWritten ? LAST_BACKUP_AT : lastBackupAt || Date.now()).toISOString(),
         // Kept so a bundle publish never resets the announcement revision the
         // long-poll compares against, even on cold isolates.
-        ...(savedAnnounceV ? { announceV: savedAnnounceV } : {}),
+        ...(savedAnnounceV ? { announceV: savedAnnounceV } : {})
       };
       // Metadata + rollback are non-critical: run them together, tolerate
       // individual failures, and never fail an already-committed edit.
       await Promise.allSettled([
-        env.APEX_OVERRIDES.put('bundleMeta', JSON.stringify(meta)).then(countWrite),
-        backupWritten
-          ? env.APEX_OVERRIDES.put('backup:previous', previous).then(countWrite)
-          : Promise.resolve(null),
-      ]);
+      env.APEX_OVERRIDES.put('bundleMeta', JSON.stringify(meta)).then(countWrite),
+      backupWritten ?
+      env.APEX_OVERRIDES.put('backup:previous', previous).then(countWrite) :
+      Promise.resolve(null)]
+      );
       META_CACHE.value = meta;
       META_CACHE.at = Date.now();
     } else {
@@ -1359,14 +1359,14 @@ async function readBundleMeta(env) {
         v: typeof parsed.v === 'number' ? parsed.v : 0,
         at: parsed.at || null,
         ...(parsed.backupAt ? { backupAt: parsed.backupAt } : {}),
-        ...(typeof parsed.announceV === 'number' ? { announceV: parsed.announceV } : {}),
+        ...(typeof parsed.announceV === 'number' ? { announceV: parsed.announceV } : {})
       };
     } else {
       const bundle = await readOverridesBundle(env);
       meta = { v: typeof bundle.__v === 'number' ? bundle.__v : 0, at: bundle.timestamp || null };
     }
-  } catch { /* neutral version: clients simply fetch the bundle */ }
-  META_CACHE.value = meta; META_CACHE.at = Date.now();
+  } catch {/* neutral version: clients simply fetch the bundle */}
+  META_CACHE.value = meta;META_CACHE.at = Date.now();
   return meta;
 }
 
@@ -1388,9 +1388,9 @@ const CHANGE_LOG_CAP = 1000;
 
 /** Append MANY audit entries with a single read + a single write. */
 async function commitChangeLog(env, entries) {
-  const list = (Array.isArray(entries) ? entries : [entries])
-    .filter(Boolean)
-    .map((entry) => (entry.by && !entry.byName ? { ...entry, byName: publicName(entry.by) } : entry));
+  const list = (Array.isArray(entries) ? entries : [entries]).
+  filter(Boolean).
+  map((entry) => entry.by && !entry.byName ? { ...entry, byName: publicName(entry.by) } : entry);
   if (!list.length) return true;
   try {
     const raw = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get('changeLog') : IN_MEMORY_CHANGELOG_FALLBACK;
@@ -1402,10 +1402,10 @@ async function commitChangeLog(env, entries) {
       arr.length = CHANGE_LOG_CAP;
     }
     const serialized = JSON.stringify(arr);
-    if (env.APEX_OVERRIDES) await putCounted(env, 'changeLog', serialized);
-    else IN_MEMORY_CHANGELOG_FALLBACK = serialized;
+    if (env.APEX_OVERRIDES) await putCounted(env, 'changeLog', serialized);else
+    IN_MEMORY_CHANGELOG_FALLBACK = serialized;
     return true;
-  } catch { return false; }
+  } catch {return false;}
 }
 
 async function appendChangeLog(env, entry) {
@@ -1425,10 +1425,10 @@ async function appendChangeLog(env, entry) {
       arr.length = CHANGE_LOG_CAP;
     }
     const serialized = JSON.stringify(arr);
-    if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('changeLog', serialized);
-    else IN_MEMORY_CHANGELOG_FALLBACK = serialized;
+    if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('changeLog', serialized);else
+    IN_MEMORY_CHANGELOG_FALLBACK = serialized;
     return true;
-  } catch { return false; }
+  } catch {return false;}
 }
 
 async function readChangeLog(env) {
@@ -1454,7 +1454,7 @@ async function appendUnitHistory(env, section, slug, record) {
     }
     await putCounted(env, key, JSON.stringify(arr));
     return true;
-  } catch { return false; }
+  } catch {return false;}
 }
 
 async function readUnitHistory(env, section, slug) {
@@ -1478,7 +1478,7 @@ const BASE_TEAM_ROLES = {
   'bigbig4780@gmail.com': 'editor',
   // Moonlight, corrected spelling: mnight (with an i), confirmed 2026-11-11.
   'mnightapexhelper@gmail.com': 'editor',
-  'knwasdo@gmail.com': 'editor',
+  'knwasdo@gmail.com': 'editor'
 };
 
 // Public pseudonyms. Emails are NEVER exposed to visitors; the worker writes
@@ -1490,14 +1490,14 @@ export const TEAM_PUBLIC_NAMES = {
   'bigbig4780@gmail.com': 'HorrenBalls',
   'mnightapexhelper@gmail.com': 'Moonlight',
   'knwasdo@gmail.com': 'Marshadow',
-  'hellfiregamingytt@gmail.com': 'Hellfire',
+  'hellfiregamingytt@gmail.com': 'Hellfire'
 };
 
 // Only these two accounts may edit the Shiny O/C ranking.
 const OC_RANK_EDITORS = new Set([
-  'gustavo.rb1410@gmail.com',
-  'hellfiregamingytt@gmail.com',
-]);
+'gustavo.rb1410@gmail.com',
+'hellfiregamingytt@gmail.com']
+);
 
 let TEAM_ROLES = { ...BASE_TEAM_ROLES };
 let TEAM_EMAILS = Object.keys(TEAM_ROLES);
@@ -1519,19 +1519,19 @@ function applyRoster(store) {
   for (const [email, role] of Object.entries(BASE_TEAM_ROLES)) {
     TEAM_DETAILS[email] = {
       name: TEAM_PUBLIC_NAMES[email] || email.split('@')[0],
-      role, joinedAt: '2026-11-01T00:00:00.000Z',
+      role, joinedAt: '2026-11-01T00:00:00.000Z'
     };
   }
   const accounts = store?.accounts && typeof store.accounts === 'object' ? store.accounts : {};
   for (const [rawEmail, row] of Object.entries(accounts)) {
     const email = String(rawEmail).trim().toLowerCase();
-    if (!email || !row || row.removed) { delete TEAM_ROLES[email]; delete TEAM_DETAILS[email]; continue; }
+    if (!email || !row || row.removed) {delete TEAM_ROLES[email];delete TEAM_DETAILS[email];continue;}
     const role = ['owner', 'admin', 'editor'].includes(row.role) ? row.role : 'editor';
     TEAM_ROLES[email] = role;
     TEAM_DETAILS[email] = {
       name: String(row.name || TEAM_PUBLIC_NAMES[email] || email.split('@')[0]).slice(0, 40),
       role,
-      joinedAt: row.joinedAt || new Date().toISOString(),
+      joinedAt: row.joinedAt || new Date().toISOString()
     };
   }
   TEAM_EMAILS = Object.keys(TEAM_ROLES);
@@ -1557,8 +1557,8 @@ async function ensureRoster(env, force = false) {
 
 async function saveRoster(env, store) {
   const serialized = JSON.stringify(store);
-  if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('teamRoster', serialized);
-  else IN_MEMORY_ROSTER_FALLBACK = serialized;
+  if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('teamRoster', serialized);else
+  IN_MEMORY_ROSTER_FALLBACK = serialized;
   ROSTER_READ_FAILED = false;
   ROSTER_CACHE = { at: Date.now(), raw: store, loaded: true };
   applyRoster(store);
@@ -1579,20 +1579,20 @@ async function touchPresence(email, env) {
     Object.assign(map, TEAM_PRESENCE);
     TEAM_PRESENCE = map;
     if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('teamPresence', JSON.stringify(map));
-  } catch { /* presence is best effort */ }
+  } catch {/* presence is best effort */}
 }
 
 async function readPresence(env) {
-  try { if (env.APEX_OVERRIDES) return JSON.parse((await env.APEX_OVERRIDES.get('teamPresence')) || '{}'); }
-  catch { /* ignore */ }
+  try {if (env.APEX_OVERRIDES) return JSON.parse((await env.APEX_OVERRIDES.get('teamPresence')) || '{}');}
+  catch {/* ignore */}
   return { ...TEAM_PRESENCE };
 }
 
 // Rarities that always require owner approval
-const HIGH_VALUE_RARITIES = ['Shiny Transcendents', 'Shiny Omegas'];
+
 
 // Max change amount before requiring approval (for non-high-value units)
-const AUTO_APPROVE_LIMIT = 5_000_000;
+
 
 export default {
   async fetch(request, env, ctx) {
@@ -1605,7 +1605,7 @@ export default {
         request,
         new Response(JSON.stringify({ error: e.message }), {
           status: 500,
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json' }
         })
       );
     }
@@ -1633,13 +1633,13 @@ async function purgeOverridesCache(request, ctx) {
     const cache = globalThis.caches?.default;
     if (!cache) return;
     const jobs = Promise.allSettled([
-      cache.delete(overridesCacheKey(request)),
-      cache.delete(statusCacheKey(request)),
-      cache.delete(versionCacheKey(request)),
-    ]).catch(() => {});
+    cache.delete(overridesCacheKey(request)),
+    cache.delete(statusCacheKey(request)),
+    cache.delete(versionCacheKey(request))]
+    ).catch(() => {});
     if (ctx?.waitUntil) ctx.waitUntil(jobs);
     await jobs;
-  } catch { /* cache API unavailable in some runtimes */ }
+  } catch {/* cache API unavailable in some runtimes */}
 }
 
 
@@ -1653,7 +1653,7 @@ let MODULE_LIVE_VERSION = { v: 0, at: 0 };
 const LIVE_VERSION_URL = 'https://apex-db.apexballtd-admin.workers.dev/__apex_live_version__';
 
 async function writeLiveVersionMarker(v, a = null) {
-  const announceV = a == null ? (MODULE_LIVE_VERSION.a || 0) : a;
+  const announceV = a == null ? MODULE_LIVE_VERSION.a || 0 : a;
   MODULE_LIVE_VERSION = { v, a: announceV, at: Date.now() };
   try {
     const cache = globalThis.caches?.default;
@@ -1661,10 +1661,10 @@ async function writeLiveVersionMarker(v, a = null) {
     await cache.put(
       new Request(LIVE_VERSION_URL, { method: 'GET' }),
       new Response(JSON.stringify({ v, a: announceV, at: Date.now() }), {
-        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=31536000' },
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=31536000' }
       })
     );
-  } catch { /* in-isolate marker still works */ }
+  } catch {/* in-isolate marker still works */}
 }
 
 /**
@@ -1679,7 +1679,7 @@ async function bumpAnnounceVersion(env) {
     v: Number(meta?.v) || 0,
     at: meta?.at || null,
     backupAt: meta?.backupAt || null,
-    announceV: (Number(meta?.announceV) || 0) + 1,
+    announceV: (Number(meta?.announceV) || 0) + 1
   };
   try {
     if (env.APEX_OVERRIDES) {
@@ -1688,7 +1688,7 @@ async function bumpAnnounceVersion(env) {
     }
     META_CACHE.value = next;
     META_CACHE.at = Date.now();
-  } catch { /* the announcement itself is already stored */ }
+  } catch {/* the announcement itself is already stored */}
   await writeLiveVersionMarker(next.v, next.announceV);
   return next.announceV;
 }
@@ -1699,32 +1699,32 @@ async function readLiveVersionMarker() {
     if (!cache) return null;
     const hit = await cache.match(new Request(LIVE_VERSION_URL, { method: 'GET' }));
     return hit ? await hit.json() : null;
-  } catch { return null; }
+  } catch {return null;}
 }
 
 async function handleRequest(request, env, ctx) {
   const url = new URL(request.url);
   const path = url.pathname;
   const hasAuthHeaders = Boolean(
-    request.headers.get('x-admin-email')
-    || request.headers.get('x-admin-passcode')
-    || request.headers.get('x-admin-session')
+    request.headers.get('x-admin-email') ||
+    request.headers.get('x-admin-passcode') ||
+    request.headers.get('x-admin-session')
   );
-  const forceRoster = hasAuthHeaders
-    || path === '/login'
-    || path === '/session'
-    || path === '/roles'
-    || path === '/changes'
-    || path === '/change-password'
-    || path === '/logout-all'
-    || path.startsWith('/admin/');
+  const forceRoster = hasAuthHeaders ||
+  path === '/login' ||
+  path === '/session' ||
+  path === '/roles' ||
+  path === '/changes' ||
+  path === '/change-password' ||
+  path === '/logout-all' ||
+  path.startsWith('/admin/');
   await ensureRoster(env, forceRoster);
 
   // CSRF: browsers always send Origin on cross-origin writes. Only the two
   // official realms may mutate the shared database.
   if (isWriteMethod(request.method) && !originAllowed(request)) {
     return new Response(JSON.stringify({ error: 'Origin not allowed' }), {
-      status: 403, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      status: 403, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
     });
   }
 
@@ -1734,7 +1734,7 @@ async function handleRequest(request, env, ctx) {
   if (path === '/version' && request.method === 'GET') {
     return new Response(
       JSON.stringify({ version: WORKER_VERSION, capabilities: WORKER_CAPABILITIES }),
-      { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } },
+      { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }
     );
   }
 
@@ -1776,7 +1776,7 @@ async function handleRequest(request, env, ctx) {
       const admin = await requireAdminRole(['owner', 'admin']);
       if (!admin) return denyAdmin('forbidden', 403);
       let body;
-      try { body = await request.json(); } catch { return jsonRes({ error: 'invalid json' }, 400); }
+      try {body = await request.json();} catch {return jsonRes({ error: 'invalid json' }, 400);}
       if (!body || !Array.isArray(body.units)) return jsonRes({ error: 'units[] required' }, 400);
       try {
         await env.APEX_OVERRIDES.put('wikiApiDataset', JSON.stringify({
@@ -1786,7 +1786,7 @@ async function handleRequest(request, env, ctx) {
           units: body.units.slice(0, 5000),
           items: Array.isArray(body.items) ? body.items.slice(0, 5000) : [],
           uploadedBy: admin.email,
-          uploadedAt: new Date().toISOString(),
+          uploadedAt: new Date().toISOString()
         }));
         return jsonRes({ ok: true, units: body.units.length, items: (body.items || []).length });
       } catch {
@@ -1806,19 +1806,19 @@ async function handleRequest(request, env, ctx) {
       const raw = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get('adminPasswords') : IN_MEMORY_PASSWORDS_FALLBACK;
       const map = raw ? JSON.parse(raw) : {};
       provisioned = Object.keys(map).filter((email) => TEAM_ROLES[email]).length;
-    } catch { /* never fail /health over a credential read */ }
+    } catch {/* never fail /health over a credential read */}
     try {
       const raw = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get('adminInvites') : null;
       const invites = raw ? JSON.parse(raw) : {};
       pendingInvites = Object.values(invites).filter((i) => i && i.expiresAt > Date.now()).length;
-    } catch { /* ignore */ }
+    } catch {/* ignore */}
     return jsonResponse({
       ok: true,
       version: WORKER_VERSION,
       kvBound: Boolean(env.APEX_OVERRIDES),
       // Which store is actually serving this request. 'd1' = database first,
       // KV mirror for rollback; 'kv' = APEX_D1 binding absent.
-      storage: env.APEX_OVERRIDES?.__d1 ? 'd1' : (env.APEX_OVERRIDES ? 'kv' : 'memory'),
+      storage: env.APEX_OVERRIDES?.__d1 ? 'd1' : env.APEX_OVERRIDES ? 'kv' : 'memory',
       d1Bound: Boolean(env.APEX_D1),
       d1Stats: env.APEX_OVERRIDES?.__d1 ? { ...D1_STORE } : null,
       sessions: Boolean(env.APEX_SESSION_SECRET),
@@ -1833,8 +1833,8 @@ async function handleRequest(request, env, ctx) {
         Object.entries(await summarizeDiscordWebhooks(env)).map(([k, info]) => [k, info.configured])
       ),
       discordBot: {
-        secretConfigured: Boolean(env.DISCORD_BOT_SECRET && String(env.DISCORD_BOT_SECRET).length >= 16),
-      },
+        secretConfigured: Boolean(env.DISCORD_BOT_SECRET && String(env.DISCORD_BOT_SECRET).length >= 16)
+      }
     });
   }
 
@@ -1842,7 +1842,7 @@ async function handleRequest(request, env, ctx) {
   // do not leak their IP address to unrelated services.
   if (path === '/time' && request.method === 'GET') {
     return new Response(JSON.stringify({ ms: Date.now(), utc: new Date().toISOString() }), {
-      status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
     });
   }
 
@@ -1862,7 +1862,7 @@ async function handleRequest(request, env, ctx) {
           }
           return hit;
         }
-      } catch { /* cache miss is fine */ }
+      } catch {/* cache miss is fine */}
     }
     const meta = await readBundleMeta(env);
     const etag = `W/"v${meta.v}"`;
@@ -1871,7 +1871,7 @@ async function handleRequest(request, env, ctx) {
     }
     const vRes = new Response(JSON.stringify({ version: meta.v, updatedAt: meta.at }), {
       status: 200,
-      headers: { 'Content-Type': 'application/json', 'ETag': etag, 'Cache-Control': 'public, max-age=15, s-maxage=60, stale-while-revalidate=30', 'Vary': 'Origin' },
+      headers: { 'Content-Type': 'application/json', 'ETag': etag, 'Cache-Control': 'public, max-age=15, s-maxage=60, stale-while-revalidate=30', 'Vary': 'Origin' }
     });
     if (cache && !bypassCache && ctx?.waitUntil) ctx.waitUntil(cache.put(vKey, vRes.clone()).catch(() => {}));
     return vRes;
@@ -1892,7 +1892,7 @@ async function handleRequest(request, env, ctx) {
         }
         return edgeHit;
       }
-    } catch { /* edge cache unavailable */ }
+    } catch {/* edge cache unavailable */}
 
     const meta = await readBundleMeta(env);
     let maintenance = { on: false, message: '', confirmed: true };
@@ -1902,9 +1902,9 @@ async function handleRequest(request, env, ctx) {
         const parsed = JSON.parse(raw);
         maintenance = { on: !!parsed.on, message: parsed.message || '', confirmed: true };
       }
-    } catch { /* default: open and confirmed */ }
+    } catch {/* default: open and confirmed */}
     let announcements = [];
-    try { announcements = publicData(await readAnnouncements(env)); } catch { /* empty list */ }
+    try {announcements = publicData(await readAnnouncements(env));} catch {/* empty list */}
     const announceV = Number(meta.announceV) || 0;
     const etag = `W/"s${meta.v}:${maintenance.on ? 1 : 0}:${announceV}:${announcements.length}"`;
     if (request.headers.get('If-None-Match') === etag) {
@@ -1917,7 +1917,7 @@ async function handleRequest(request, env, ctx) {
       workerVersion: WORKER_VERSION,
       maintenance,
       announcements,
-      announceV,
+      announceV
     }), { status: 200, headers: { 'Content-Type': 'application/json', 'ETag': etag, 'Cache-Control': 'public, max-age=10, s-maxage=20, stale-while-revalidate=20', 'Vary': 'Origin' } });
     if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(sKey, statusRes.clone()).catch(() => {}));
     return statusRes;
@@ -1961,7 +1961,7 @@ async function handleRequest(request, env, ctx) {
     const payload = `${emailB64}.${expiresAt}.${passHash}`;
     const signature = await hmacHex(env.APEX_SESSION_SECRET, payload);
     return new Response(JSON.stringify({ token: `${payload}.${signature}`, expiresAt, email, role: TEAM_ROLES[email], name: publicName(email) }), {
-      status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
     });
   }
 
@@ -1970,7 +1970,7 @@ async function handleRequest(request, env, ctx) {
     const origin = requestOrigin(request);
     if (origin && !ALLOWED_ORIGINS.has(origin)) {
       return new Response(JSON.stringify({ error: 'Origin not allowed' }), {
-        status: 403, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+        status: 403, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
       });
     }
     return new Response(null, {
@@ -1980,8 +1980,8 @@ async function handleRequest(request, env, ctx) {
         'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
         'Access-Control-Allow-Headers': ADMIN_HEADERS,
         'Access-Control-Max-Age': '600',
-        'Vary': 'Origin',
-      },
+        'Vary': 'Origin'
+      }
     });
   }
 
@@ -2046,7 +2046,7 @@ async function handleRequest(request, env, ctx) {
       }
     }
 
-    CREDENTIAL_CACHE.value = map; CREDENTIAL_CACHE.at = Date.now();
+    CREDENTIAL_CACHE.value = map;CREDENTIAL_CACHE.at = Date.now();
     return map;
   }
 
@@ -2054,8 +2054,8 @@ async function handleRequest(request, env, ctx) {
   // in-isolate cache so the very next request sees the new passcode.
   async function writePasswordsMap(map) {
     const serialized = JSON.stringify(map);
-    if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('adminPasswords', serialized);
-    else IN_MEMORY_PASSWORDS_FALLBACK = serialized;
+    if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('adminPasswords', serialized);else
+    IN_MEMORY_PASSWORDS_FALLBACK = serialized;
     invalidateCredentialCache();
   }
 
@@ -2064,7 +2064,7 @@ async function handleRequest(request, env, ctx) {
       const raw = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get('adminInvites') : null;
       const parsed = raw ? JSON.parse(raw) : {};
       return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
-    } catch { return {}; }
+    } catch {return {};}
   }
   async function writeInvites(map) {
     if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('adminInvites', JSON.stringify(map));
@@ -2076,7 +2076,7 @@ async function handleRequest(request, env, ctx) {
       const entries = Array.isArray(list) ? list : [];
       entries.unshift({ at: new Date().toISOString(), action, actor, target, detail });
       if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('adminAudit', JSON.stringify(entries.slice(0, 50)));
-    } catch { /* audit must never break a credential operation */ }
+    } catch {/* audit must never break a credential operation */}
   }
 
   // A claimed email alone is never sufficient for private data or cache bypass.
@@ -2097,7 +2097,7 @@ async function handleRequest(request, env, ctx) {
       const expiresAt = Number(expText);
       if (expected === signature && Number.isFinite(expiresAt) && expiresAt > Date.now()) {
         let candidate = '';
-        try { candidate = atob(emailB64).trim().toLowerCase(); } catch { /* invalid */ }
+        try {candidate = atob(emailB64).trim().toLowerCase();} catch {/* invalid */}
         if (candidate && Object.prototype.hasOwnProperty.call(TEAM_ROLES, candidate)) {
           let passwords = await getPasswordsMap();
           let currentHash = await sha256Hex(passwords[candidate] || '');
@@ -2182,9 +2182,9 @@ async function handleRequest(request, env, ctx) {
           joinedAt: TEAM_DETAILS[email]?.joinedAt || null,
           lastSeenAt: seen ? new Date(seen).toISOString() : null,
           online: Boolean(seen && now - seen < 5 * 60 * 1000),
-          provisioned: Boolean(passwords[email]),
+          provisioned: Boolean(passwords[email])
         };
-      }),
+      })
     });
   }
 
@@ -2198,9 +2198,9 @@ async function handleRequest(request, env, ctx) {
     const email = String(payload?.email || '').trim().toLowerCase();
     if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return jsonResponse({ error: 'Enter a valid email address.' }, 400);
     await ensureRoster(env, true);
-    const store = ROSTER_CACHE.raw && typeof ROSTER_CACHE.raw === 'object'
-      ? { ...ROSTER_CACHE.raw, accounts: { ...(ROSTER_CACHE.raw.accounts || {}) } }
-      : { accounts: {} };
+    const store = ROSTER_CACHE.raw && typeof ROSTER_CACHE.raw === 'object' ?
+    { ...ROSTER_CACHE.raw, accounts: { ...(ROSTER_CACHE.raw.accounts || {}) } } :
+    { accounts: {} };
     const existing = store.accounts[email] || {};
 
     if (action === 'create') {
@@ -2209,7 +2209,7 @@ async function handleRequest(request, env, ctx) {
       store.accounts[email] = {
         role,
         name: String(payload?.name || email.split('@')[0]).slice(0, 40),
-        joinedAt: new Date().toISOString(),
+        joinedAt: new Date().toISOString()
       };
     } else if (action === 'remove') {
       if (TEAM_ROLES[email] === 'owner') return jsonResponse({ error: 'The owner account cannot be removed.' }, 400);
@@ -2223,10 +2223,10 @@ async function handleRequest(request, env, ctx) {
         const invites = rawInvites ? JSON.parse(rawInvites) : {};
         let changed = false;
         for (const [hash, invite] of Object.entries(invites)) {
-          if (String(invite?.email || '').toLowerCase() === email) { delete invites[hash]; changed = true; }
+          if (String(invite?.email || '').toLowerCase() === email) {delete invites[hash];changed = true;}
         }
         if (changed && env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('adminInvites', JSON.stringify(invites));
-      } catch { /* best effort */ }
+      } catch {/* best effort */}
     } else if (action === 'role') {
       if (!['owner', 'admin', 'lead_value_editor', 'lead_wiki_editor', 'value_editor', 'wiki_editor', 'trial_value_editor', 'trial_wiki_editor', 'moderator', 'editor'].includes(payload?.role)) return jsonResponse({ error: 'Invalid role.' }, 400);
       if (!TEAM_ROLES[email]) return jsonResponse({ error: 'Account not found.' }, 404);
@@ -2242,7 +2242,7 @@ async function handleRequest(request, env, ctx) {
     await appendChangeLog(env, {
       id: crypto.randomUUID(), at: new Date().toISOString(), by: admin.email,
       byName: publicName(admin.email), section: 'team', slug: email,
-      kind: action, detail: `Account ${action}: ${email}`,
+      kind: action, detail: `Account ${action}: ${email}`
     });
     return jsonResponse({ ok: true, email, action });
   }
@@ -2250,7 +2250,7 @@ async function handleRequest(request, env, ctx) {
   // Shiny O/C ranking, public read, Owner + Hellfire write only.
   if (path === '/oc-ranks' && request.method === 'GET') {
     let ranks = [];
-    try { if (env.APEX_OVERRIDES) ranks = JSON.parse((await env.APEX_OVERRIDES.get('ocRanks')) || '[]'); } catch { ranks = []; }
+    try {if (env.APEX_OVERRIDES) ranks = JSON.parse((await env.APEX_OVERRIDES.get('ocRanks')) || '[]');} catch {ranks = [];}
     return jsonResponse({ ranks: Array.isArray(ranks) ? ranks : [] });
   }
   if (path === '/admin/oc-ranks' && request.method === 'POST') {
@@ -2258,17 +2258,17 @@ async function handleRequest(request, env, ctx) {
     if (!admin || !OC_RANK_EDITORS.has(String(admin).toLowerCase())) return denyAdmin('forbidden', 403);
     const payload = await request.json().catch(() => null);
     // A rank may be a single name or an array of names tied at one position.
-    const ranks = Array.isArray(payload?.ranks)
-      ? payload.ranks.map((entry) => (Array.isArray(entry)
-        ? entry.map((name) => String(name).trim().slice(0, 80)).filter(Boolean).slice(0, 8)
-        : String(entry).trim().slice(0, 80))).filter((entry) => Array.isArray(entry) ? entry.length : entry).slice(0, 60)
-      : null;
+    const ranks = Array.isArray(payload?.ranks) ?
+    payload.ranks.map((entry) => Array.isArray(entry) ?
+    entry.map((name) => String(name).trim().slice(0, 80)).filter(Boolean).slice(0, 8) :
+    String(entry).trim().slice(0, 80)).filter((entry) => Array.isArray(entry) ? entry.length : entry).slice(0, 60) :
+    null;
     if (!ranks) return jsonResponse({ error: 'ranks must be an array of unit names.' }, 400);
     if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('ocRanks', JSON.stringify(ranks));
     await appendChangeLog(env, {
       id: crypto.randomUUID(), at: new Date().toISOString(), by: admin,
       byName: publicName(admin), section: 'team', slug: 'oc-ranks',
-      kind: 'edit', detail: 'Updated the Shiny O/C ranking',
+      kind: 'edit', detail: 'Updated the Shiny O/C ranking'
     });
     return jsonResponse({ ok: true, ranks });
   }
@@ -2303,8 +2303,8 @@ async function handleRequest(request, env, ctx) {
       nextMap[channel] = check.url;
     }
     const serialized = JSON.stringify(nextMap);
-    if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('discordWebhooks', serialized);
-    else IN_MEMORY_WEBHOOKS_FALLBACK = serialized;
+    if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('discordWebhooks', serialized);else
+    IN_MEMORY_WEBHOOKS_FALLBACK = serialized;
     await auditAuth('webhooks.updated', admin.email, 'discordWebhooks');
     return jsonResponse({ ok: true, channels: await summarizeDiscordWebhooks(env) });
   }
@@ -2326,8 +2326,8 @@ async function handleRequest(request, env, ctx) {
         title: `✅ Connected: ${channel}`,
         description: `Verified live connection from ${publicName(admin.email)}.`,
         color: 0x34d399,
-        timestamp: new Date().toISOString(),
-      }],
+        timestamp: new Date().toISOString()
+      }]
     });
     if (!ok) return jsonResponse({ error: 'Discord rejected or could not reach that webhook URL.' }, 502);
     return jsonResponse({ ok: true, channel });
@@ -2337,23 +2337,23 @@ async function handleRequest(request, env, ctx) {
   // require Owner/Admin and automatically post to the Update Logs Discord channel.
   async function readUpdateLogs() {
     let raw = null;
-    try { raw = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get('updateLogs') : IN_MEMORY_UPDATELOGS_FALLBACK; } catch { raw = null; }
+    try {raw = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get('updateLogs') : IN_MEMORY_UPDATELOGS_FALLBACK;} catch {raw = null;}
     try {
       const parsed = raw ? JSON.parse(raw) : [];
       return Array.isArray(parsed) ? parsed : [];
-    } catch { return []; }
+    } catch {return [];}
   }
   async function writeUpdateLogs(list) {
     const serialized = JSON.stringify(list.slice(0, 60));
-    if (env.APEX_OVERRIDES) { await env.APEX_OVERRIDES.put('updateLogs', serialized); countWrite(); }
-    else IN_MEMORY_UPDATELOGS_FALLBACK = serialized;
+    if (env.APEX_OVERRIDES) {await env.APEX_OVERRIDES.put('updateLogs', serialized);countWrite();} else
+    IN_MEMORY_UPDATELOGS_FALLBACK = serialized;
   }
 
   if (path === '/update-logs' && request.method === 'GET') {
     const entries = await readUpdateLogs();
     return new Response(JSON.stringify({ entries: publicData(entries) }), {
       status: 200,
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
     });
   }
   if (path === '/update-logs' && request.method === 'POST') {
@@ -2364,21 +2364,21 @@ async function handleRequest(request, env, ctx) {
     const title = scrubDiscordText(String(payload?.title || '').trim()).slice(0, 120);
     const tag = allowedTags.has(payload?.tag) ? payload.tag : 'site';
     const summary = scrubDiscordText(String(payload?.summary || '').trim()).slice(0, 400);
-    const items = Array.isArray(payload?.items)
-      ? payload.items.map((it) => scrubDiscordText(String(it || '').trim()).slice(0, 200)).filter(Boolean).slice(0, 12)
-      : String(payload?.itemsText || '')
-          .split(/\r?\n/)
-          .map((line) => line.replace(/^[-*•]\s*/, '').trim())
-          .map((it) => scrubDiscordText(it).slice(0, 200))
-          .filter(Boolean)
-          .slice(0, 12);
-    if (!title || (!summary && items.length === 0)) {
+    const items = Array.isArray(payload?.items) ?
+    payload.items.map((it) => scrubDiscordText(String(it || '').trim()).slice(0, 200)).filter(Boolean).slice(0, 12) :
+    String(payload?.itemsText || '').
+    split(/\r?\n/).
+    map((line) => line.replace(/^[-*•]\s*/, '').trim()).
+    map((it) => scrubDiscordText(it).slice(0, 200)).
+    filter(Boolean).
+    slice(0, 12);
+    if (!title || !summary && items.length === 0) {
       return jsonResponse({ error: 'Provide a clear title and at least one player-facing note.' }, 400);
     }
     const now = new Date().toISOString();
-    const date = typeof payload?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(payload.date)
-      ? payload.date
-      : now.slice(0, 10);
+    const date = typeof payload?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(payload.date) ?
+    payload.date :
+    now.slice(0, 10);
     const entry = {
       id: Date.now(),
       date,
@@ -2388,7 +2388,7 @@ async function handleRequest(request, env, ctx) {
       summary,
       items,
       authorName: publicName(admin.email),
-      createdAt: now,
+      createdAt: now
     };
     const entries = await readUpdateLogs();
     entries.unshift(entry);
@@ -2401,7 +2401,7 @@ async function handleRequest(request, env, ctx) {
       section: 'updates',
       slug: String(entry.id),
       kind: 'edit',
-      detail: `Published update log: ${title}`,
+      detail: `Published update log: ${title}`
     });
     await dispatchDiscordWebhook(env, 'updates', buildUpdateLogDiscordEmbed(entry), ctx);
     return jsonResponse({ ok: true, entry, entries: publicData(entries) });
@@ -2427,7 +2427,7 @@ async function handleRequest(request, env, ctx) {
       config: parsed.config || defaultDiscordBotConfig(),
       updatedAt: stored?.updatedAt || null,
       updatedByName: stored?.updatedByName || null,
-      botSecretConfigured: Boolean(env.DISCORD_BOT_SECRET && String(env.DISCORD_BOT_SECRET).length >= 16),
+      botSecretConfigured: Boolean(env.DISCORD_BOT_SECRET && String(env.DISCORD_BOT_SECRET).length >= 16)
     });
   }
   if (path === '/discord-bot/config' && request.method === 'POST') {
@@ -2436,16 +2436,16 @@ async function handleRequest(request, env, ctx) {
     const rawText = await request.text();
     if (rawText.length > 180_000) return jsonResponse({ error: 'Bot config payload too large.' }, 413);
     let payload = null;
-    try { payload = JSON.parse(rawText); } catch { payload = null; }
+    try {payload = JSON.parse(rawText);} catch {payload = null;}
     if (!payload || typeof payload !== 'object') return jsonResponse({ error: 'Invalid JSON payload.' }, 400);
     const result = sanitizeDiscordBotConfig(payload.config && typeof payload.config === 'object' ? payload.config : payload);
     if (result.error) return jsonResponse({ error: result.error }, 400);
     const record = {
       config: result.config,
       updatedAt: new Date().toISOString(),
-      updatedByName: publicName(admin.email),
+      updatedByName: publicName(admin.email)
     };
-    await writeDiscordBotRecord(env, 'discordBotConfig', record, (s) => { IN_MEMORY_BOT_CONFIG_FALLBACK = s; });
+    await writeDiscordBotRecord(env, 'discordBotConfig', record, (s) => {IN_MEMORY_BOT_CONFIG_FALLBACK = s;});
     await auditAuth('discordBot.config', admin.email, 'discordBotConfig');
     return jsonResponse({ ok: true, ...record });
   }
@@ -2455,12 +2455,12 @@ async function handleRequest(request, env, ctx) {
     const state = await readDiscordBotRecord(env, 'discordBotState', IN_MEMORY_BOT_STATE_FALLBACK);
     const logs = await readDiscordBotRecord(env, 'discordBotLogs', IN_MEMORY_BOT_LOGS_FALLBACK);
     const lastHeartbeatAt = state?.lastHeartbeatAt || null;
-    const online = Boolean(lastHeartbeatAt && (Date.now() - Date.parse(lastHeartbeatAt) < 180_000));
+    const online = Boolean(lastHeartbeatAt && Date.now() - Date.parse(lastHeartbeatAt) < 180_000);
     return jsonResponse({
       online,
       state: state || null,
       logs: Array.isArray(logs) ? logs : [],
-      botSecretConfigured: Boolean(env.DISCORD_BOT_SECRET && String(env.DISCORD_BOT_SECRET).length >= 16),
+      botSecretConfigured: Boolean(env.DISCORD_BOT_SECRET && String(env.DISCORD_BOT_SECRET).length >= 16)
     });
   }
   if (path === '/discord-bot/levels' && request.method === 'GET') {
@@ -2482,7 +2482,7 @@ async function handleRequest(request, env, ctx) {
     const rawText = await request.text();
     if (rawText.length > 4_000_000) return jsonResponse({ error: 'Level data payload too large.' }, 413);
     let payload = null;
-    try { payload = JSON.parse(rawText); } catch { payload = null; }
+    try {payload = JSON.parse(rawText);} catch {payload = null;}
     if (!payload || typeof payload !== 'object') return jsonResponse({ error: 'Invalid JSON payload.' }, 400);
     const guildId = sanitizeSnowflake(payload.guildId);
     if (!guildId) return jsonResponse({ error: 'A valid guildId is required.' }, 400);
@@ -2499,15 +2499,15 @@ async function handleRequest(request, env, ctx) {
     const rawText = await request.text();
     if (rawText.length > 180_000) return jsonResponse({ error: 'Heartbeat payload too large.' }, 413);
     let payload = null;
-    try { payload = JSON.parse(rawText); } catch { payload = null; }
+    try {payload = JSON.parse(rawText);} catch {payload = null;}
     if (!payload || typeof payload !== 'object') return jsonResponse({ error: 'Invalid JSON payload.' }, 400);
     const state = sanitizeBotStatePayload(payload);
-    await writeDiscordBotRecord(env, 'discordBotState', state, (s) => { IN_MEMORY_BOT_STATE_FALLBACK = s; });
+    await writeDiscordBotRecord(env, 'discordBotState', state, (s) => {IN_MEMORY_BOT_STATE_FALLBACK = s;});
     const storedConfig = await readDiscordBotRecord(env, 'discordBotConfig', IN_MEMORY_BOT_CONFIG_FALLBACK);
     return jsonResponse({
       ok: true,
       lastHeartbeatAt: state.lastHeartbeatAt,
-      configUpdatedAt: storedConfig?.updatedAt || null,
+      configUpdatedAt: storedConfig?.updatedAt || null
     });
   }
   if (path === '/discord-bot/logs' && request.method === 'POST') {
@@ -2518,20 +2518,20 @@ async function handleRequest(request, env, ctx) {
     const rawText = await request.text();
     if (rawText.length > 180_000) return jsonResponse({ error: 'Log payload too large.' }, 413);
     let payload = null;
-    try { payload = JSON.parse(rawText); } catch { payload = null; }
-    const incoming = Array.isArray(payload?.entries) ? payload.entries : (payload ? [payload] : []);
+    try {payload = JSON.parse(rawText);} catch {payload = null;}
+    const incoming = Array.isArray(payload?.entries) ? payload.entries : payload ? [payload] : [];
     if (!incoming.length) return jsonResponse({ error: 'No log entries supplied.' }, 400);
     const existing = await readDiscordBotRecord(env, 'discordBotLogs', IN_MEMORY_BOT_LOGS_FALLBACK);
     const list = Array.isArray(existing) ? existing : [];
     const sanitized = incoming.slice(0, 40).map(sanitizeBotLogEntry);
     const next = [...sanitized, ...list].slice(0, 200);
-    await writeDiscordBotRecord(env, 'discordBotLogs', next, (s) => { IN_MEMORY_BOT_LOGS_FALLBACK = s; });
+    await writeDiscordBotRecord(env, 'discordBotLogs', next, (s) => {IN_MEMORY_BOT_LOGS_FALLBACK = s;});
     return jsonResponse({ ok: true, count: next.length });
   }
   if (path === '/discord-bot/logs' && request.method === 'DELETE') {
     const admin = await requireAdminRole(['owner', 'admin']);
     if (!admin) return denyAdmin('forbidden', 403);
-    await writeDiscordBotRecord(env, 'discordBotLogs', [], (s) => { IN_MEMORY_BOT_LOGS_FALLBACK = s; });
+    await writeDiscordBotRecord(env, 'discordBotLogs', [], (s) => {IN_MEMORY_BOT_LOGS_FALLBACK = s;});
     await auditAuth('discordBot.logsCleared', admin.email, 'discordBotLogs');
     return jsonResponse({ ok: true });
   }
@@ -2565,7 +2565,7 @@ async function handleRequest(request, env, ctx) {
     return jsonResponse({
       email, role: TEAM_ROLES[email], token, expiresAt,
       claimPath: `/invite?token=${encodeURIComponent(token)}`,
-      note: 'Share this link once. The passcode is generated when it is opened.',
+      note: 'Share this link once. The passcode is generated when it is opened.'
     });
   }
 
@@ -2600,7 +2600,7 @@ async function handleRequest(request, env, ctx) {
     // Returned ONCE. The client must show it immediately and never log it.
     return jsonResponse({
       email, role: TEAM_ROLES[email], passcode,
-      message: 'Save this passcode now, it will not be shown again.',
+      message: 'Save this passcode now, it will not be shown again.'
     });
   }
 
@@ -2625,7 +2625,7 @@ async function handleRequest(request, env, ctx) {
     await auditAuth('passcode.reset', admin.email, email);
     return jsonResponse({
       email, passcode,
-      message: 'Old passcode and every active session were revoked. Share this new passcode once, privately.',
+      message: 'Old passcode and every active session were revoked. Share this new passcode once, privately.'
     });
   }
 
@@ -2655,13 +2655,82 @@ async function handleRequest(request, env, ctx) {
   // this also applies the in-isolate login lockout to write endpoints. This is
   // defense in depth, not a substitute for Access/MFA or distributed rate limits.
   const hasAdminHeaders = Boolean(authHeaders.get('x-admin-email') || authHeaders.get('x-admin-passcode') || sessionToken);
-  if (hasAdminHeaders && path !== '/session' && !await authenticatedAdmin()) {
+  if (hasAdminHeaders && path !== '/session' && !(await authenticatedAdmin())) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  }
+
+  // Player-reported COMPLETED trades; assertions are not proof of completion.
+  // One KV key per report avoids racing writes to a shared array.
+  if (path === '/confirmed-trades' && request.method === 'POST') {
+    const rl = rateLimited(`confirmed-trade:${clientIp(request)}`, 5, 60 * 60 * 1000);
+    if (rl) return tooManyResponse(rl);
+    if (!env.APEX_OVERRIDES) return jsonResponse({ error: 'Report storage unavailable.' }, 503);
+    const text = await request.text();
+    if (text.length > 8192) return jsonResponse({ error: 'Report is too large.' }, 413);
+    let body;try {body = JSON.parse(text);} catch {return jsonResponse({ error: 'Invalid JSON.' }, 400);}
+    const cleanSide = (side) => {
+      if (!Array.isArray(side) || side.length < 1 || side.length > 25) return null;
+      const rows = side.map((row) => {
+        const slug = typeof row?.slug === 'string' ? row.slug.trim() : '';
+        const quantity = Number(row?.quantity);
+        if (!/^[a-zA-Z0-9_-]{1,100}$/.test(slug) && !['currency:gems', 'currency:coins'].includes(slug)) return null;
+        if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > Number.MAX_SAFE_INTEGER) return null;
+        return { slug, quantity };
+      });
+      return rows.every(Boolean) ? rows : null;
+    };
+    const a = cleanSide(body?.a);const b = cleanSide(body?.b);
+    if (body?.confirmed !== true || !a || !b) return jsonResponse({ error: 'Confirm the trade was completed and include both sides.' }, 400);
+    const id = crypto.randomUUID();
+    const report = { id, a, b, status: 'pending', submittedAt: new Date().toISOString() };
+    await env.APEX_OVERRIDES.put(`confirmed-trade:${id}`, JSON.stringify(report));
+    return jsonResponse({ success: true }, 201);
+  }
+  if (path === '/confirmed-trades' && request.method === 'GET') {
+    if (!(await authenticatedAdmin())) return jsonResponse({ error: 'Unauthorized' }, 401);
+    if (!env.APEX_OVERRIDES?.list) return jsonResponse({ error: 'Report storage unavailable.' }, 503);
+    const cursor = new URL(request.url).searchParams.get('cursor') || undefined;
+    const page = await env.APEX_OVERRIDES.list({ prefix: 'confirmed-trade:', limit: 50, ...(cursor ? { cursor } : {}) });
+    const reports = (await Promise.all(page.keys.map(async ({ name }) => {
+      const value = await env.APEX_OVERRIDES.get(name);try {return JSON.parse(value);} catch {return null;}
+    }))).filter(Boolean).sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
+    return jsonResponse({ reports, cursor: page.list_complete ? null : page.cursor });
+  }
+  if (path === '/confirmed-trades/review' && request.method === 'POST') {
+    if (!(await authenticatedAdmin())) return jsonResponse({ error: 'Unauthorized' }, 401);
+    if (!env.APEX_OVERRIDES) return jsonResponse({ error: 'Report storage unavailable.' }, 503);
+    let body;try {body = await request.json();} catch {return jsonResponse({ error: 'Invalid JSON.' }, 400);}
+    if (!/^[a-f0-9-]{36}$/.test(body?.id || '') || !['pending', 'reviewed', 'dismissed'].includes(body?.status)) return jsonResponse({ error: 'Invalid review.' }, 400);
+    const key = `confirmed-trade:${body.id}`;
+    const existing = await env.APEX_OVERRIDES.get(key);
+    if (!existing) return jsonResponse({ error: 'Report not found.' }, 404);
+    const report = JSON.parse(existing);report.status = body.status;report.reviewedAt = new Date().toISOString();
+    await env.APEX_OVERRIDES.put(key, JSON.stringify(report));
+    return jsonResponse({ success: true });
+  }
+
+  // Public conversion ratio, maintained by authenticated team editors.
+  if (path === '/coin-gem-ratio' && request.method === 'GET') {
+    if (!env.APEX_OVERRIDES) return jsonResponse({ error: 'Ratio storage unavailable' }, 503);
+    const stored = await env.APEX_OVERRIDES.get('coinGemRatio');
+    return jsonResponse({ ratio: stored ? JSON.parse(stored) : null });
+  }
+  if (path === '/coin-gem-ratio' && request.method === 'POST') {
+    const editor = await authenticatedAdmin();
+    if (!editor) return jsonResponse({ error: 'Unauthorized' }, 401);
+    if (!env.APEX_OVERRIDES) return jsonResponse({ error: 'Ratio storage unavailable' }, 503);
+    let input;
+    try {input = await request.json();} catch {return jsonResponse({ error: 'Invalid JSON' }, 400);}
+    const coinsPerGem = Number(input?.coinsPerGem);
+    if (!Number.isFinite(coinsPerGem) || coinsPerGem <= 0 || coinsPerGem > 1e15) return jsonResponse({ error: 'Enter a positive ratio.' }, 400);
+    const ratio = { coinsPerGem, updatedAt: new Date().toISOString() };
+    await env.APEX_OVERRIDES.put('coinGemRatio', JSON.stringify(ratio));
+    return jsonResponse({ ratio });
   }
 
   // 1. GET /bug-reports - Team only; existing records may contain PII.
   if (path === '/bug-reports' && request.method === 'GET') {
-    if (!await authenticatedAdmin()) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+    if (!(await authenticatedAdmin())) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
     let data = null;
     try {
       if (env.APEX_OVERRIDES) {
@@ -2675,24 +2744,24 @@ async function handleRequest(request, env, ctx) {
     if (!data) data = '[]';
     return new Response(data, {
       status: 200,
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
     });
   }
 
-function sanitizeBugExplanation(raw) {
-  if (typeof raw !== 'string') return '';
-  let text = raw
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F<>]/g, ' ')
-    .replace(/https?:\/\/\S+|www\.\S+/gi, '[link removed]')
-    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[email removed]')
-    .replace(/@[A-Za-z0-9_.-]{2,32}/g, '[handle removed]')
-    .replace(/\b[A-Za-z0-9_.-]{2,24}#\d{4}\b/g, '[tag removed]')
-    .replace(/\+?\d[\d\s().-]{6,}\d/g, '[number removed]')
-    .replace(/\s+/g, ' ')
-    .trim();
-  if (text.length > 420) text = text.slice(0, 420).trim();
-  return text;
-}
+  function sanitizeBugExplanation(raw) {
+    if (typeof raw !== 'string') return '';
+    let text = raw.
+    replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F<>]/g, ' ').
+    replace(/https?:\/\/\S+|www\.\S+/gi, '[link removed]').
+    replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[email removed]').
+    replace(/@[A-Za-z0-9_.-]{2,32}/g, '[handle removed]').
+    replace(/\b[A-Za-z0-9_.-]{2,24}#\d{4}\b/g, '[tag removed]').
+    replace(/\+?\d[\d\s().-]{6,}\d/g, '[number removed]').
+    replace(/\s+/g, ' ').
+    trim();
+    if (text.length > 420) text = text.slice(0, 420).trim();
+    return text;
+  }
 
   // 2. POST /bug-reports - Submit a bug report into D1/KV
   if (path === '/bug-reports' && request.method === 'POST') {
@@ -2705,10 +2774,10 @@ function sanitizeBugExplanation(raw) {
     let newReport = null;
     try {
       newReport = JSON.parse(payloadText);
-    } catch (e) {
+    } catch {
       return new Response(JSON.stringify({ error: 'Invalid JSON payload format' }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
@@ -2731,16 +2800,16 @@ function sanitizeBugExplanation(raw) {
     const detailPreset = /^[A-Za-z0-9 _/|.:()-]{1,64}$/.test(rawDetail) ? rawDetail : null;
     const explanation = sanitizeBugExplanation(newReport.explanation || '');
     const summaryParts = [
-      `Issue: ${category}`,
-      `area: ${area}`,
-      `severity: ${severity}`,
-      `frequency: ${frequency}`,
-      device ? `device: ${device}` : null,
-      detailPreset ? `scope: ${detailPreset}` : null,
-    ].filter(Boolean);
-    const combinedDescription = explanation
-      ? `${summaryParts.join('; ')}. Details: ${explanation}`
-      : `${summaryParts.join('; ')}.`;
+    `Issue: ${category}`,
+    `area: ${area}`,
+    `severity: ${severity}`,
+    `frequency: ${frequency}`,
+    device ? `device: ${device}` : null,
+    detailPreset ? `scope: ${detailPreset}` : null].
+    filter(Boolean);
+    const combinedDescription = explanation ?
+    `${summaryParts.join('; ')}. Details: ${explanation}` :
+    `${summaryParts.join('; ')}.`;
     newReport = {
       title: `${category} | ${area}${detailPreset ? ` (${detailPreset})` : ''}`,
       category,
@@ -2753,7 +2822,7 @@ function sanitizeBugExplanation(raw) {
       description: combinedDescription,
       page_url: '',
       contact: null,
-      browser: null,
+      browser: null
     };
 
     let reports = [];
@@ -2785,7 +2854,7 @@ function sanitizeBugExplanation(raw) {
       } catch (e) {
         return new Response(JSON.stringify({ error: `KV Write Failed: ${e.message}` }), {
           status: 500,
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json' }
         });
       }
       if (dup.count === 3 || dup.count === 5 || dup.count % 10 === 0) {
@@ -2793,7 +2862,7 @@ function sanitizeBugExplanation(raw) {
       }
       return new Response(JSON.stringify({ success: true, merged: true, message: 'Thanks! We already had this one, your report was counted.' }), {
         status: 200,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
@@ -2822,8 +2891,8 @@ function sanitizeBugExplanation(raw) {
 
     // Storage cap: keep at most 500 rows, oldest resolved ones go first.
     if (reports.length > 500) {
-      const resolvedOld = reports.filter((r) => r.resolved)
-        .sort((a, b) => (Date.parse(a.created_at) || 0) - (Date.parse(b.created_at) || 0));
+      const resolvedOld = reports.filter((r) => r.resolved).
+      sort((a, b) => (Date.parse(a.created_at) || 0) - (Date.parse(b.created_at) || 0));
       let overflow = reports.length - 500;
       for (const r of resolvedOld) {
         if (overflow <= 0) break;
@@ -2843,7 +2912,7 @@ function sanitizeBugExplanation(raw) {
     } catch (e) {
       return new Response(JSON.stringify({ error: `KV Write Failed: ${e.message}` }), {
         status: 500,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
@@ -2851,7 +2920,7 @@ function sanitizeBugExplanation(raw) {
 
     return new Response(JSON.stringify({ success: true, message: 'Bug report submitted successfully!' }), {
       status: 200,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' }
     });
   }
 
@@ -2871,7 +2940,7 @@ function sanitizeBugExplanation(raw) {
     if (!cleanEmail || !Object.prototype.hasOwnProperty.call(passwordsMap, cleanEmail)) {
       return new Response(JSON.stringify({ error: 'Unauthorized: Email not found on the APEX team roster.' }), {
         status: 401,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
@@ -2879,7 +2948,7 @@ function sanitizeBugExplanation(raw) {
     if (!passcode || passcode !== expectedPass) {
       return new Response(JSON.stringify({ error: 'Unauthorized: Invalid Admin Passcode or Session' }), {
         status: 401,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
@@ -2887,10 +2956,10 @@ function sanitizeBugExplanation(raw) {
     let payload = null;
     try {
       payload = JSON.parse(payloadText);
-    } catch (e) {
+    } catch {
       return new Response(JSON.stringify({ error: 'Invalid JSON payload' }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
@@ -2906,7 +2975,7 @@ function sanitizeBugExplanation(raw) {
       if (raw) reports = JSON.parse(raw);
     } catch {}
 
-    reports = reports.map(r => r.id === reportId ? { ...r, resolved: true } : r);
+    reports = reports.map((r) => r.id === reportId ? { ...r, resolved: true } : r);
 
     try {
       const serialized = JSON.stringify(reports);
@@ -2918,13 +2987,13 @@ function sanitizeBugExplanation(raw) {
     } catch (e) {
       return new Response(JSON.stringify({ error: `KV Write Failed: ${e.message}` }), {
         status: 500,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
     return new Response(JSON.stringify({ success: true, message: 'Resolved successfully!' }), {
       status: 200,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' }
     });
   }
 
@@ -2944,7 +3013,7 @@ function sanitizeBugExplanation(raw) {
     if (!cleanEmail || !Object.prototype.hasOwnProperty.call(passwordsMap, cleanEmail)) {
       return new Response(JSON.stringify({ error: 'Unauthorized: Email not found on the APEX team roster.' }), {
         status: 401,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
@@ -2952,7 +3021,7 @@ function sanitizeBugExplanation(raw) {
     if (!passcode || passcode !== expectedPass) {
       return new Response(JSON.stringify({ error: 'Unauthorized: Invalid Admin Passcode or Session' }), {
         status: 401,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
@@ -2960,10 +3029,10 @@ function sanitizeBugExplanation(raw) {
     let payload = null;
     try {
       payload = JSON.parse(payloadText);
-    } catch (e) {
+    } catch {
       return new Response(JSON.stringify({ error: 'Invalid JSON payload' }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
@@ -2979,7 +3048,7 @@ function sanitizeBugExplanation(raw) {
       if (raw) reports = JSON.parse(raw);
     } catch {}
 
-    reports = reports.filter(r => r.id !== reportId);
+    reports = reports.filter((r) => r.id !== reportId);
 
     try {
       const serialized = JSON.stringify(reports);
@@ -2991,24 +3060,24 @@ function sanitizeBugExplanation(raw) {
     } catch (e) {
       return new Response(JSON.stringify({ error: `KV Write Failed: ${e.message}` }), {
         status: 500,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
     return new Response(JSON.stringify({ success: true, message: 'Deleted successfully!' }), {
       status: 200,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' }
     });
   }
 
   // UNDO A BAD PUBLISH, every write already stores backup:previous. This
   // makes an accidental unit deletion recoverable instead of permanent.
   if (path === '/overrides/restore-backup' && request.method === 'POST') {
-    if (!await authenticatedAdmin()) return jsonResponse({ error: 'Unauthorized' }, 401);
+    if (!(await authenticatedAdmin())) return jsonResponse({ error: 'Unauthorized' }, 401);
     const backup = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get('backup:previous').catch(() => null) : null;
     if (!backup) return jsonResponse({ error: 'No previous publish is available yet.' }, 404);
     let parsed;
-    try { parsed = JSON.parse(backup); } catch { return jsonResponse({ error: 'Backup is unreadable.' }, 500); }
+    try {parsed = JSON.parse(backup);} catch {return jsonResponse({ error: 'Backup is unreadable.' }, 500);}
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return jsonResponse({ error: 'Backup is unreadable.' }, 500);
     const writeError = await writeOverridesBundle(env, parsed);
     if (writeError) return writeError;
@@ -3026,11 +3095,11 @@ function sanitizeBugExplanation(raw) {
     const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
     const reply = (v, a, changed, changedA, at) => new Response(
       JSON.stringify({ v, a, changed, changedA, at: at || null }),
-      { status: 200, headers },
+      { status: 200, headers }
     );
     let seed = null;
-    try { seed = env.APEX_OVERRIDES ? JSON.parse((await env.APEX_OVERRIDES.get('bundleMeta')) || 'null') : null; }
-    catch { /* no metadata yet */ }
+    try {seed = env.APEX_OVERRIDES ? JSON.parse((await env.APEX_OVERRIDES.get('bundleMeta')) || 'null') : null;}
+    catch {/* no metadata yet */}
     let best = Math.max(Number(seed?.v) || 0, Number(MODULE_LIVE_VERSION?.v) || 0);
     let bestA = Math.max(Number(seed?.announceV) || 0, Number(MODULE_LIVE_VERSION?.a) || 0);
     if (!MODULE_LIVE_VERSION.v && best) MODULE_LIVE_VERSION = { v: best, a: bestA, at: Date.now() };
@@ -3069,14 +3138,14 @@ function sanitizeBugExplanation(raw) {
     if (request.method === 'GET' || request.method === 'HEAD') {
       let stored = null;
       try {
-        stored = env.APEX_OVERRIDES
-          ? await env.APEX_OVERRIDES.get(imageKey)
-          : (IN_MEMORY_UNIT_IMAGES_FALLBACK.get(imageKey) || null);
-      } catch { /* treat as missing */ }
+        stored = env.APEX_OVERRIDES ?
+        await env.APEX_OVERRIDES.get(imageKey) :
+        IN_MEMORY_UNIT_IMAGES_FALLBACK.get(imageKey) || null;
+      } catch {/* treat as missing */}
       if (!stored) stored = await findInlineImageFallback(env, imageSlug);
       if (!stored) {
         return new Response(JSON.stringify({ error: 'No image stored for this unit.' }), {
-          status: 404, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...corsFor(request) },
+          status: 404, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...corsFor(request) }
         });
       }
       const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.*)$/is.exec(stored);
@@ -3091,7 +3160,7 @@ function sanitizeBugExplanation(raw) {
         bytes = Uint8Array.from(atob(cleanBase64), (c) => c.charCodeAt(0));
       } catch {
         return new Response(JSON.stringify({ error: 'Stored image payload is corrupt.' }), {
-          status: 422, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...corsFor(request) },
+          status: 422, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...corsFor(request) }
         });
       }
       const etag = `W/"img-${imageSlug}-${bytes.length}-${rawBase64.length}"`;
@@ -3107,30 +3176,30 @@ function sanitizeBugExplanation(raw) {
           // their tab never re-reads the row; the admin panel busts it with ?v=.
           'Cache-Control': 'public, max-age=60',
           'X-Content-Type-Options': 'nosniff',
-          ...corsFor(request),
-        },
+          ...corsFor(request)
+        }
       });
     }
     if (request.method === 'PUT' || request.method === 'POST') {
       let emailHeader = null;
-      authHeaders.forEach((val, key) => { if (key.toLowerCase() === 'x-admin-email') emailHeader = val; });
-      if (!await authenticatedAdmin()) {
+      authHeaders.forEach((val, key) => {if (key.toLowerCase() === 'x-admin-email') emailHeader = val;});
+      if (!(await authenticatedAdmin())) {
         return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-          status: 401, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+          status: 401, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
         });
       }
       const payload = await request.json().catch(() => null);
       const image = typeof payload?.image === 'string' ? payload.image : null;
       if (!image || !/^data:image\/[a-zA-Z0-9.+-]+;base64,/i.test(image)) {
         return new Response(JSON.stringify({ error: 'Send { image: "data:image/...;base64,..." }.' }), {
-          status: 400, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+          status: 400, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
         });
       }
       // ~4 MB of base64 is already a huge 512px render; anything bigger is a
       // mistake and would only slow the site down.
       if (image.length > 4 * 1024 * 1024) {
         return new Response(JSON.stringify({ error: 'Image is too large (max ~3 MB after compression).' }), {
-          status: 413, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+          status: 413, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
         });
       }
       WRITES_IN_REQUEST = 0;
@@ -3152,7 +3221,7 @@ function sanitizeBugExplanation(raw) {
         // per upload so an <img> never keeps serving the previous render.
         url: `/image/${encodeURIComponent(imageSlug)}?v=${Date.now()}`,
         writes: WRITES_IN_REQUEST,
-        by: publicName(String(emailHeader || '').trim().toLowerCase()),
+        by: publicName(String(emailHeader || '').trim().toLowerCase())
       }), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
     }
   }
@@ -3171,19 +3240,19 @@ function sanitizeBugExplanation(raw) {
     const cacheKey = overridesCacheKey(request);
     let cached = null;
     if (!isAdminFetch && !bypassEdgeCache) {
-      try { cached = await cache?.match(cacheKey); } catch { /* cache miss is fine */ }
+      try {cached = await cache?.match(cacheKey);} catch {/* cache miss is fine */}
       if (cached) {
         const hitEtag = cached.headers.get('ETag');
         if (hitEtag && request.headers.get('If-None-Match') === hitEtag) {
           return new Response(null, {
             status: 304,
-            headers: { 'ETag': hitEtag, 'Cache-Control': 'public, max-age=30, stale-while-revalidate=30', 'Vary': 'Origin' },
+            headers: { 'ETag': hitEtag, 'Cache-Control': 'public, max-age=30, stale-while-revalidate=30', 'Vary': 'Origin' }
           });
         }
         // Responses written by this worker are already redacted (marker).
         // Legacy entries are sanitized once, then re-cached below.
         if (cached.headers.get('X-Apex-Sanitized') === '1') return cached;
-        try { return new Response(JSON.stringify(publicData(await cached.json())), { status: cached.status, headers: cached.headers }); } catch { /* read fresh */ }
+        try {return new Response(JSON.stringify(publicData(await cached.json())), { status: cached.status, headers: cached.headers });} catch {/* read fresh */}
       }
     }
 
@@ -3206,7 +3275,7 @@ function sanitizeBugExplanation(raw) {
     if (kvFailed) {
       return new Response(JSON.stringify({ error: 'KV temporarily unavailable, try again shortly.' }), {
         status: 503,
-        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
       });
     }
 
@@ -3249,7 +3318,7 @@ function sanitizeBugExplanation(raw) {
       // overwhelming majority of requests: after one build, every poll for
       // the same version is served from PUBLIC_BODY_CACHE or a browser 304.
       const found = typeof data === 'string' ? data.match(/"__v"\s*:\s*(\d+)/) : null;
-      version = found ? Number(found[1]) : ((JSON.parse(data).__v || 0));
+      version = found ? Number(found[1]) : JSON.parse(data).__v || 0;
       etag = `W/"${version}"`;
       const hit = isAdminFetch ? null : PUBLIC_BODY_CACHE.get(version);
       if (hit) {
@@ -3270,7 +3339,7 @@ function sanitizeBugExplanation(raw) {
     if (!isAdminFetch && request.headers.get('If-None-Match') === etag) {
       return new Response(null, {
         status: 304,
-        headers: { 'ETag': etag, 'Cache-Control': 'public, max-age=30, stale-while-revalidate=30', 'Vary': 'Origin' },
+        headers: { 'ETag': etag, 'Cache-Control': 'public, max-age=30, stale-while-revalidate=30', 'Vary': 'Origin' }
       });
     }
 
@@ -3280,10 +3349,10 @@ function sanitizeBugExplanation(raw) {
         'Content-Type': 'application/json',
         'ETag': etag,
         'Vary': 'Origin',
-        ...(isAdminFetch
-          ? { 'Cache-Control': 'no-store' }
-          : { 'Cache-Control': 'public, max-age=30, stale-while-revalidate=30', 'X-Apex-Sanitized': '1' }),
-      },
+        ...(isAdminFetch ?
+        { 'Cache-Control': 'no-store' } :
+        { 'Cache-Control': 'public, max-age=30, stale-while-revalidate=30', 'X-Apex-Sanitized': '1' })
+      }
     });
     // Previously the worker only READ the edge cache and never filled it, so
     // every cold request still hit KV. Populate it out-of-band on the public
@@ -3292,7 +3361,7 @@ function sanitizeBugExplanation(raw) {
       try {
         const cache = globalThis.caches?.default;
         if (cache) ctx.waitUntil(cache.put(overridesCacheKey(request), response.clone()).catch(() => {}));
-      } catch { /* cache API unavailable in some runtimes */ }
+      } catch {/* cache API unavailable in some runtimes */}
     }
     return response;
   }
@@ -3315,7 +3384,7 @@ function sanitizeBugExplanation(raw) {
     if (!cleanEmail || !Object.prototype.hasOwnProperty.call(passwordsMap, cleanEmail)) {
       return new Response(JSON.stringify({ error: 'Unauthorized: Email not found on the APEX team roster.' }), {
         status: 401,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
@@ -3324,7 +3393,7 @@ function sanitizeBugExplanation(raw) {
     if (!passcode || passcode !== expectedPass) {
       return new Response(JSON.stringify({ error: 'Unauthorized: Invalid Admin Passcode or Session' }), {
         status: 401,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
@@ -3332,10 +3401,10 @@ function sanitizeBugExplanation(raw) {
     let payload = null;
     try {
       payload = JSON.parse(payloadText);
-    } catch (e) {
+    } catch {
       return new Response(JSON.stringify({ error: 'Invalid JSON payload format' }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
@@ -3352,7 +3421,7 @@ function sanitizeBugExplanation(raw) {
     if (!payload.__forceRestore && payload.__baseVersion !== current.__v) {
       return new Response(JSON.stringify({
         error: 'Out of date: the database changed while you were editing. Refetched and re-merged, please save again.',
-        currentVersion: current.__v,
+        currentVersion: current.__v
       }), { status: 409, headers: { 'Content-Type': 'application/json' } });
     }
 
@@ -3400,12 +3469,12 @@ function sanitizeBugExplanation(raw) {
       by: cleanEmail,
       section: 'bundle',
       kind: 'bundle',
-      detail: payload.__forceRestore ? 'Full database restore' : 'Full database publish',
+      detail: payload.__forceRestore ? 'Full database restore' : 'Full database publish'
     });
 
     return new Response(JSON.stringify({ success: true, version: nextBundle.__v, audit: { changeLog: auditStored }, message: auditStored ? 'Saved to the database.' : 'Saved to the database, but the change log could not be recorded.' }), {
       status: 200,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' }
     });
   }
 
@@ -3415,10 +3484,10 @@ function sanitizeBugExplanation(raw) {
     let payload = null;
     try {
       payload = JSON.parse(payloadText);
-    } catch (e) {
+    } catch {
       return new Response(JSON.stringify({ error: 'Invalid JSON payload format' }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
@@ -3426,7 +3495,7 @@ function sanitizeBugExplanation(raw) {
     if (!rawEmail || !currentPassword || !newPassword) {
       return new Response(JSON.stringify({ error: 'Missing email, currentPassword or newPassword' }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
@@ -3441,7 +3510,7 @@ function sanitizeBugExplanation(raw) {
     if (cleanNewPassword.length < 12 || cleanNewPassword.length > 200 || WEAK_PASSCODES.has(cleanNewPassword)) {
       return new Response(JSON.stringify({ error: 'Choose a unique passcode of 12 to 200 characters. A generated reset passcode is stronger.' }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
@@ -3455,7 +3524,7 @@ function sanitizeBugExplanation(raw) {
     if (!Object.prototype.hasOwnProperty.call(passwordsMap, cleanEmail)) {
       return new Response(JSON.stringify({ error: 'Email not found on the APEX team roster.' }), {
         status: 404,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
@@ -3465,7 +3534,7 @@ function sanitizeBugExplanation(raw) {
       recordLoginFail(cpIp);
       return new Response(JSON.stringify({ error: 'Incorrect current password' }), {
         status: 401,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
@@ -3477,13 +3546,13 @@ function sanitizeBugExplanation(raw) {
     } catch (e) {
       return new Response(JSON.stringify({ error: `KV Password Write Failed: ${e.message}` }), {
         status: 500,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
     return new Response(JSON.stringify({ success: true, message: 'Password updated successfully!' }), {
       status: 200,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' }
     });
   }
 
@@ -3501,10 +3570,10 @@ function sanitizeBugExplanation(raw) {
     let payload = null;
     try {
       payload = JSON.parse(payloadText);
-    } catch (e) {
+    } catch {
       return new Response(JSON.stringify({ error: 'Invalid JSON payload format' }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
@@ -3512,7 +3581,7 @@ function sanitizeBugExplanation(raw) {
     if (!rawEmail || !password) {
       return new Response(JSON.stringify({ error: 'Missing email or password' }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
@@ -3542,10 +3611,10 @@ function sanitizeBugExplanation(raw) {
       role: TEAM_ROLES[cleanEmail],
       name: publicName(cleanEmail),
       message: 'Authenticated successfully!',
-      mustChangePassword: false,
+      mustChangePassword: false
     }), {
       status: 200,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' }
     });
   }
 
@@ -3555,20 +3624,20 @@ function sanitizeBugExplanation(raw) {
   // automatically. Expired entries are dropped on every read/write.
   async function readAnnouncements(env) {
     let raw = null;
-    try { raw = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get('announcements') : IN_MEMORY_ANNOUNCEMENTS_FALLBACK; } catch {}
+    try {raw = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get('announcements') : IN_MEMORY_ANNOUNCEMENTS_FALLBACK;} catch {}
     let list = [];
     try {
       const parsed = raw ? JSON.parse(raw) : null;
-      if (Array.isArray(parsed)) list = parsed;
-      else if (parsed && parsed.message) list = [parsed]; // legacy single object
+      if (Array.isArray(parsed)) list = parsed;else
+      if (parsed && parsed.message) list = [parsed]; // legacy single object
     } catch {}
     const now = Date.now();
     return list.filter((a) => a && a.message && (!a.expiresAt || new Date(a.expiresAt).getTime() > now));
   }
   async function writeAnnouncements(env, list) {
     const s = JSON.stringify(list.slice(0, 5));
-    if (env.APEX_OVERRIDES) { await env.APEX_OVERRIDES.put('announcements', s); countWrite(); }
-    else IN_MEMORY_ANNOUNCEMENTS_FALLBACK = s;
+    if (env.APEX_OVERRIDES) {await env.APEX_OVERRIDES.put('announcements', s);countWrite();} else
+    IN_MEMORY_ANNOUNCEMENTS_FALLBACK = s;
     // Wakes every open tab through the existing long-poll (no bundle refetch).
     await bumpAnnounceVersion(env).catch(() => {});
   }
@@ -3577,14 +3646,14 @@ function sanitizeBugExplanation(raw) {
     try {
       const list = await readAnnouncements(env);
       return new Response(JSON.stringify({ announcements: publicData(list) }), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
-    } catch (e) {
+    } catch {
       return new Response(JSON.stringify({ announcements: [] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
     }
   }
 
   if (path === '/announcements' && request.method === 'POST') {
-    let passcode = null; let emailHeader = null;
-    authHeaders.forEach((val, key) => { const k = key.toLowerCase(); if (k === 'x-admin-passcode') passcode = val; if (k === 'x-admin-email') emailHeader = val; });
+    let passcode = null;let emailHeader = null;
+    authHeaders.forEach((val, key) => {const k = key.toLowerCase();if (k === 'x-admin-passcode') passcode = val;if (k === 'x-admin-email') emailHeader = val;});
     const passwordsMap = await getPasswordsMap();
     const cleanEmail = String(emailHeader || '').trim().toLowerCase();
     const role = TEAM_ROLES[cleanEmail];
@@ -3598,7 +3667,7 @@ function sanitizeBugExplanation(raw) {
     if (list.length >= 5) return new Response(JSON.stringify({ error: 'Announcement limit reached (5 active). Clear one first.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
     const announcement = { id: Date.now(), title: String(payload?.title || '').trim().slice(0, 60), message, type: payload.type || 'info', sentAt: new Date().toISOString(), expiresAt: new Date(Date.now() + (payload.durationMinutes || 60) * 60000).toISOString(), sentBy: cleanEmail };
     list.push(announcement);
-    try { await writeAnnouncements(env, list); } catch (e) { return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json' } }); }
+    try {await writeAnnouncements(env, list);} catch (e) {return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json' } });}
     await purgeOverridesCache(request, ctx);
     await appendChangeLog(env, { id: announcement.id, at: new Date().toISOString(), by: cleanEmail, section: 'announcements', kind: 'edit', detail: `Published announcement: ${message.slice(0, 60)}` });
     return new Response(JSON.stringify({ success: true, announcements: list }), { status: 200, headers: { 'Content-Type': 'application/json' } });
@@ -3606,8 +3675,8 @@ function sanitizeBugExplanation(raw) {
 
   const annSeg = path.split('/').filter(Boolean);
   if (annSeg[0] === 'announcements' && annSeg.length === 2 && request.method === 'DELETE') {
-    let passcode = null; let emailHeader = null;
-    authHeaders.forEach((val, key) => { const k = key.toLowerCase(); if (k === 'x-admin-passcode') passcode = val; if (k === 'x-admin-email') emailHeader = val; });
+    let passcode = null;let emailHeader = null;
+    authHeaders.forEach((val, key) => {const k = key.toLowerCase();if (k === 'x-admin-passcode') passcode = val;if (k === 'x-admin-email') emailHeader = val;});
     const passwordsMap = await getPasswordsMap();
     const cleanEmail = String(emailHeader || '').trim().toLowerCase();
     const role = TEAM_ROLES[cleanEmail];
@@ -3615,21 +3684,21 @@ function sanitizeBugExplanation(raw) {
     if (passcode !== passwordsMap[cleanEmail]) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json' } });
     const list = await readAnnouncements(env);
     const next = list.filter((a) => String(a.id) !== String(annSeg[1]));
-    try { await writeAnnouncements(env, next); } catch (e) { return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json' } }); }
+    try {await writeAnnouncements(env, next);} catch (e) {return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json' } });}
     await purgeOverridesCache(request, ctx);
     await appendChangeLog(env, { id: Date.now(), at: new Date().toISOString(), by: cleanEmail, section: 'announcements', kind: 'delete', detail: 'Removed an announcement' });
     return new Response(JSON.stringify({ success: true, announcements: next }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
 
   if (path === '/announcements/clear' && request.method === 'POST') {
-    let passcode = null; let emailHeader = null;
-    authHeaders.forEach((val, key) => { const k = key.toLowerCase(); if (k === 'x-admin-passcode') passcode = val; if (k === 'x-admin-email') emailHeader = val; });
+    let passcode = null;let emailHeader = null;
+    authHeaders.forEach((val, key) => {const k = key.toLowerCase();if (k === 'x-admin-passcode') passcode = val;if (k === 'x-admin-email') emailHeader = val;});
     const passwordsMap = await getPasswordsMap();
     const cleanEmail = String(emailHeader || '').trim().toLowerCase();
     const role = TEAM_ROLES[cleanEmail];
     if (role !== 'owner' && role !== 'admin') return new Response(JSON.stringify({ error: 'Owner or admin only' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
     if (passcode !== passwordsMap[cleanEmail]) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json' } });
-    try { if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.delete('announcements'); else IN_MEMORY_ANNOUNCEMENTS_FALLBACK = null; } catch (e) { return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json' } }); }
+    try {if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.delete('announcements');else IN_MEMORY_ANNOUNCEMENTS_FALLBACK = null;} catch (e) {return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json' } });}
     await bumpAnnounceVersion(env).catch(() => {});
     await purgeOverridesCache(request, ctx);
     await appendChangeLog(env, { id: Date.now(), at: new Date().toISOString(), by: cleanEmail, section: 'announcements', kind: 'delete', detail: 'Cleared all announcements' });
@@ -3647,8 +3716,8 @@ function sanitizeBugExplanation(raw) {
     return new Response(JSON.stringify({ on: !!state.on, message: state.message || '', at: state.at || null }), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   }
   if (path === '/maintenance' && request.method === 'POST') {
-    let passcode = null; let emailHeader = null;
-    authHeaders.forEach((val, key) => { const k = key.toLowerCase(); if (k === 'x-admin-passcode') passcode = val; if (k === 'x-admin-email') emailHeader = val; });
+    let passcode = null;let emailHeader = null;
+    authHeaders.forEach((val, key) => {const k = key.toLowerCase();if (k === 'x-admin-passcode') passcode = val;if (k === 'x-admin-email') emailHeader = val;});
     const passwordsMap = await getPasswordsMap();
     const cleanEmail = String(emailHeader || '').trim().toLowerCase();
     const role = TEAM_ROLES[cleanEmail];
@@ -3658,9 +3727,9 @@ function sanitizeBugExplanation(raw) {
     const state = { on: !!payload?.on, message: String(payload?.message || '').slice(0, 200), at: new Date().toISOString(), by: cleanEmail };
     try {
       const s = JSON.stringify(state);
-      if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('maintenance', s);
-      else IN_MEMORY_MAINTENANCE_FALLBACK = s;
-    } catch (e) { return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json' } }); }
+      if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('maintenance', s);else
+      IN_MEMORY_MAINTENANCE_FALLBACK = s;
+    } catch (e) {return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json' } });}
     await purgeOverridesCache(request, ctx);
     await appendChangeLog(env, { id: Date.now(), at: new Date().toISOString(), by: cleanEmail, section: 'maintenance', kind: state.on ? 'edit' : 'delete', detail: state.on ? `Maintenance mode ON${state.message ? `: ${state.message}` : ''}` : 'Maintenance mode OFF' });
     return new Response(JSON.stringify({ success: true, ...state }), { status: 200, headers: { 'Content-Type': 'application/json' } });
@@ -3670,9 +3739,9 @@ function sanitizeBugExplanation(raw) {
   // moderation tools may request the full list using verified credentials.
   if (path === '/fanart' && request.method === 'GET') {
     let data = null;
-    try { if (env.APEX_OVERRIDES) data = await env.APEX_OVERRIDES.get('fanartEntries'); else data = IN_MEMORY_FANART_FALLBACK; } catch (e) { console.error('Failed to read fanart from KV:', e); }
+    try {if (env.APEX_OVERRIDES) data = await env.APEX_OVERRIDES.get('fanartEntries');else data = IN_MEMORY_FANART_FALLBACK;} catch (e) {console.error('Failed to read fanart from KV:', e);}
     let entries = [];
-    try { const parsed = data ? JSON.parse(data) : []; entries = Array.isArray(parsed) ? parsed : []; } catch { /* fail closed */ }
+    try {const parsed = data ? JSON.parse(data) : [];entries = Array.isArray(parsed) ? parsed : [];} catch {/* fail closed */}
     const isAdmin = Boolean(await authenticatedAdmin());
     const visible = isAdmin ? entries : publicData(entries.filter((entry) => entry && entry.approved === true));
     return new Response(JSON.stringify(visible), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -3680,8 +3749,8 @@ function sanitizeBugExplanation(raw) {
 
   // 11b. POST /fanart - Create or update a FanArt entry (Admin-only)
   if (path === '/fanart' && request.method === 'POST') {
-    let passcode = null; let emailHeader = null;
-    authHeaders.forEach((val, key) => { const k = key.toLowerCase(); if (k === 'x-admin-passcode') passcode = val; if (k === 'x-admin-email') emailHeader = val; });
+    let passcode = null;let emailHeader = null;
+    authHeaders.forEach((val, key) => {const k = key.toLowerCase();if (k === 'x-admin-passcode') passcode = val;if (k === 'x-admin-email') emailHeader = val;});
     const passwordsMap = await getPasswordsMap();
     const cleanEmail = String(emailHeader || '').trim().toLowerCase();
     if (!cleanEmail || !Object.prototype.hasOwnProperty.call(passwordsMap, cleanEmail)) {
@@ -3697,8 +3766,8 @@ function sanitizeBugExplanation(raw) {
     let entries = [];
     try {
       let raw = null;
-      if (env.APEX_OVERRIDES) raw = await env.APEX_OVERRIDES.get('fanartEntries');
-      else raw = IN_MEMORY_FANART_FALLBACK;
+      if (env.APEX_OVERRIDES) raw = await env.APEX_OVERRIDES.get('fanartEntries');else
+      raw = IN_MEMORY_FANART_FALLBACK;
       if (raw) entries = JSON.parse(raw);
       if (!Array.isArray(entries)) entries = [];
     } catch {}
@@ -3713,23 +3782,23 @@ function sanitizeBugExplanation(raw) {
       updated_by: cleanEmail,
       updated_by_name: publicName(cleanEmail),
       created_at: payload.created_at || new Date().toISOString(),
-      updated_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
     };
     const existingIndex = entries.findIndex((entry) => entry && entry.id === entryId);
-    if (existingIndex >= 0) entries[existingIndex] = { ...entries[existingIndex], ...entryRow };
-    else entries.unshift(entryRow);
+    if (existingIndex >= 0) entries[existingIndex] = { ...entries[existingIndex], ...entryRow };else
+    entries.unshift(entryRow);
     try {
       const serialized = JSON.stringify(entries);
-      if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('fanartEntries', serialized);
-      else IN_MEMORY_FANART_FALLBACK = serialized;
-    } catch (e) { return new Response(JSON.stringify({ error: `KV Write Failed: ${e.message}` }), { status: 500, headers: { 'Content-Type': 'application/json' } }); }
+      if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('fanartEntries', serialized);else
+      IN_MEMORY_FANART_FALLBACK = serialized;
+    } catch (e) {return new Response(JSON.stringify({ error: `KV Write Failed: ${e.message}` }), { status: 500, headers: { 'Content-Type': 'application/json' } });}
     return new Response(JSON.stringify({ success: true, entry: entryRow }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
 
   // 11c. POST /fanart/delete - Delete a FanArt entry (Admin-only)
   if (path === '/fanart/delete' && request.method === 'POST') {
-    let passcode = null; let emailHeader = null;
-    authHeaders.forEach((val, key) => { const k = key.toLowerCase(); if (k === 'x-admin-passcode') passcode = val; if (k === 'x-admin-email') emailHeader = val; });
+    let passcode = null;let emailHeader = null;
+    authHeaders.forEach((val, key) => {const k = key.toLowerCase();if (k === 'x-admin-passcode') passcode = val;if (k === 'x-admin-email') emailHeader = val;});
     const passwordsMap = await getPasswordsMap();
     const cleanEmail = String(emailHeader || '').trim().toLowerCase();
     if (!cleanEmail || !Object.prototype.hasOwnProperty.call(passwordsMap, cleanEmail)) {
@@ -3744,17 +3813,17 @@ function sanitizeBugExplanation(raw) {
     let entries = [];
     try {
       let raw = null;
-      if (env.APEX_OVERRIDES) raw = await env.APEX_OVERRIDES.get('fanartEntries');
-      else raw = IN_MEMORY_FANART_FALLBACK;
+      if (env.APEX_OVERRIDES) raw = await env.APEX_OVERRIDES.get('fanartEntries');else
+      raw = IN_MEMORY_FANART_FALLBACK;
       if (raw) entries = JSON.parse(raw);
       if (!Array.isArray(entries)) entries = [];
     } catch {}
     const next = entries.filter((entry) => entry && entry.id !== entryId);
     try {
       const serialized = JSON.stringify(next);
-      if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('fanartEntries', serialized);
-      else IN_MEMORY_FANART_FALLBACK = serialized;
-    } catch (e) { return new Response(JSON.stringify({ error: `KV Write Failed: ${e.message}` }), { status: 500, headers: { 'Content-Type': 'application/json' } }); }
+      if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('fanartEntries', serialized);else
+      IN_MEMORY_FANART_FALLBACK = serialized;
+    } catch (e) {return new Response(JSON.stringify({ error: `KV Write Failed: ${e.message}` }), { status: 500, headers: { 'Content-Type': 'application/json' } });}
     return new Response(JSON.stringify({ success: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
 
@@ -3763,8 +3832,8 @@ function sanitizeBugExplanation(raw) {
   //      calling browser saves the new passcode; every OTHER device's saved
   //      login instantly fails auth. No session tables needed.
   if (path === '/logout-all' && request.method === 'POST') {
-    let passcode = null; let emailHeader = null;
-    authHeaders.forEach((val, key) => { const k = key.toLowerCase(); if (k === 'x-admin-passcode') passcode = val; if (k === 'x-admin-email') emailHeader = val; });
+    let passcode = null;let emailHeader = null;
+    authHeaders.forEach((val, key) => {const k = key.toLowerCase();if (k === 'x-admin-passcode') passcode = val;if (k === 'x-admin-email') emailHeader = val;});
     const passwordsMap = await getPasswordsMap();
     const cleanEmail = String(emailHeader || '').trim().toLowerCase();
     if (!cleanEmail || !Object.prototype.hasOwnProperty.call(passwordsMap, cleanEmail) || !passcode || passcode !== passwordsMap[cleanEmail]) {
@@ -3776,8 +3845,8 @@ function sanitizeBugExplanation(raw) {
     // BUGFIX: the old code wrote through `env.KV`, which is never bound , 
     // logout-all reported success but never persisted the rotation.
     const serializedPasswords = JSON.stringify(passwordsMap);
-    if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('adminPasswords', serializedPasswords);
-    else IN_MEMORY_PASSWORDS_FALLBACK = serializedPasswords;
+    if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('adminPasswords', serializedPasswords);else
+    IN_MEMORY_PASSWORDS_FALLBACK = serializedPasswords;
     invalidateCredentialCache();
     console.log(`[auth] Passcode rotated for ${cleanEmail} via logout-all`);
     return new Response(JSON.stringify({ success: true, passcode: randomPasscode, message: 'All other sessions logged out.' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
@@ -3791,8 +3860,8 @@ function sanitizeBugExplanation(raw) {
   if (dseg[0] === 'deletedunits' && dseg.length === 2 && (request.method === 'POST' || request.method === 'DELETE')) {
     const slug = decodeURIComponent(dseg[1]);
     if (!slug) return new Response(JSON.stringify({ error: 'Missing slug' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
-    let passcode = null; let emailHeader = null;
-    authHeaders.forEach((val, key) => { const k = key.toLowerCase(); if (k === 'x-admin-passcode') passcode = val; if (k === 'x-admin-email') emailHeader = val; });
+    let passcode = null;let emailHeader = null;
+    authHeaders.forEach((val, key) => {const k = key.toLowerCase();if (k === 'x-admin-passcode') passcode = val;if (k === 'x-admin-email') emailHeader = val;});
     const passwordsMap = await getPasswordsMap();
     const cleanEmail = String(emailHeader || '').trim().toLowerCase();
     if (!cleanEmail || !Object.prototype.hasOwnProperty.call(passwordsMap, cleanEmail) || !passcode || passcode !== passwordsMap[cleanEmail]) {
@@ -3815,7 +3884,7 @@ function sanitizeBugExplanation(raw) {
       slug,
       kind: request.method === 'POST' ? 'delete' : 'restore',
       before: bundle.wikiOverrides?.[slug] || null,
-      after: bundle.wikiOverrides?.[slug] || null,
+      after: bundle.wikiOverrides?.[slug] || null
     }], publicName(cleanEmail));
     if (wikiPayload) await dispatchDiscordWebhook(env, 'wiki', wikiPayload, ctx);
     await appendChangeLog(env, { id: crypto.randomUUID(), at: new Date().toISOString(), by: cleanEmail, byName: publicName(cleanEmail), section: 'wiki', slug, kind: request.method === 'POST' ? 'delete' : 'restore', detail: `${request.method === 'POST' ? 'Deleted' : 'Restored'} unit ${slug} site-wide` });
@@ -3832,8 +3901,8 @@ function sanitizeBugExplanation(raw) {
   // write, one change-log write and (at most BATCH_HISTORY_BUDGET) history
   // writes, and reports exactly how many puts it cost.
   if (seg[0] === 'overrides' && seg[1] === 'batch' && request.method === 'POST') {
-    let passcode = null; let emailHeader = null;
-    authHeaders.forEach((val, key) => { const k = key.toLowerCase(); if (k === 'x-admin-passcode') passcode = val; if (k === 'x-admin-email') emailHeader = val; });
+    let passcode = null;let emailHeader = null;
+    authHeaders.forEach((val, key) => {const k = key.toLowerCase();if (k === 'x-admin-passcode') passcode = val;if (k === 'x-admin-email') emailHeader = val;});
     const passwordsMap = await getPasswordsMap();
     const cleanEmail = String(emailHeader || '').trim().toLowerCase();
     if (!cleanEmail || !Object.prototype.hasOwnProperty.call(passwordsMap, cleanEmail) || !passcode || passcode !== passwordsMap[cleanEmail]) {
@@ -3874,16 +3943,16 @@ function sanitizeBugExplanation(raw) {
         const incoming = syncImageAliases(Object.fromEntries(Object.entries(item.row).filter(([, v]) => v !== undefined)));
         if (item.section === 'value' || item.section === 'item') incoming.updated_by_name = publicName(cleanEmail);
         const existing = bundle[item.sectionKey][item.slug];
-        bundle[item.sectionKey][item.slug] = existing && typeof existing === 'object' && !Array.isArray(existing)
-          ? { ...existing, ...incoming }
-          : { ...incoming };
+        bundle[item.sectionKey][item.slug] = existing && typeof existing === 'object' && !Array.isArray(existing) ?
+        { ...existing, ...incoming } :
+        { ...incoming };
       }
       records.push({
         section: item.section,
         slug: item.slug,
         kind: item.remove ? 'delete' : 'edit',
         before,
-        after: item.remove ? null : bundle[item.sectionKey][item.slug],
+        after: item.remove ? null : bundle[item.sectionKey][item.slug]
       });
     }
 
@@ -3917,7 +3986,7 @@ function sanitizeBugExplanation(raw) {
       section: record.section,
       slug: record.slug,
       kind: record.kind,
-      detail: record.kind === 'delete' ? `Deleted ${record.section} override` : `Updated ${record.section} override (batch of ${records.length})`,
+      detail: record.kind === 'delete' ? `Deleted ${record.section} override` : `Updated ${record.section} override (batch of ${records.length})`
     })));
 
     // Per-unit history is what the trend charts read, so the first N rows of a
@@ -3927,7 +3996,7 @@ function sanitizeBugExplanation(raw) {
       const stored = await appendUnitHistory(env, record.section, record.slug, {
         id: crypto.randomUUID(), at, by: cleanEmail, byName: publicName(cleanEmail),
         section: record.section, slug: record.slug, kind: record.kind,
-        before: record.before, after: record.after,
+        before: record.before, after: record.after
       });
       if (stored) historyWritten += 1;
     }
@@ -3939,7 +4008,7 @@ function sanitizeBugExplanation(raw) {
       writes: WRITES_IN_REQUEST,
       limit: { writes: KV_DAILY_WRITE_LIMIT, window: 'day (UTC)' },
       audit: { changeLog, unitHistory: historyWritten, unitHistorySkipped: Math.max(0, records.length - historyWritten) },
-      perRowCost: normalized.length ? Number((WRITES_IN_REQUEST / normalized.length).toFixed(2)) : 0,
+      perRowCost: normalized.length ? Number((WRITES_IN_REQUEST / normalized.length).toFixed(2)) : 0
     }), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   }
 
@@ -3950,8 +4019,8 @@ function sanitizeBugExplanation(raw) {
     if (!sectionKey) {
       return new Response(JSON.stringify({ error: 'Unknown section. Use value, wiki, map, crate, materials or item.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
     }
-    let passcode = null; let emailHeader = null;
-    authHeaders.forEach((val, key) => { const k = key.toLowerCase(); if (k === 'x-admin-passcode') passcode = val; if (k === 'x-admin-email') emailHeader = val; });
+    let passcode = null;let emailHeader = null;
+    authHeaders.forEach((val, key) => {const k = key.toLowerCase();if (k === 'x-admin-passcode') passcode = val;if (k === 'x-admin-email') emailHeader = val;});
     const passwordsMap = await getPasswordsMap();
     const cleanEmail = String(emailHeader || '').trim().toLowerCase();
     if (!cleanEmail || !Object.prototype.hasOwnProperty.call(passwordsMap, cleanEmail) || !passcode || passcode !== passwordsMap[cleanEmail]) {
@@ -3979,9 +4048,9 @@ function sanitizeBugExplanation(raw) {
       ));
       // Server-side byline: never trust a client-supplied display name.
       if (section === 'value' || section === 'item') incoming.updated_by_name = publicName(cleanEmail);
-      bundle[sectionKey][slug] = existing && typeof existing === 'object' && !Array.isArray(existing)
-        ? { ...existing, ...incoming }
-        : { ...incoming };
+      bundle[sectionKey][slug] = existing && typeof existing === 'object' && !Array.isArray(existing) ?
+      { ...existing, ...incoming } :
+      { ...incoming };
     }
     const writeError = await writeOverridesBundle(env, bundle);
     if (writeError) return writeError;
@@ -3994,7 +4063,7 @@ function sanitizeBugExplanation(raw) {
       section, slug,
       kind: request.method === 'DELETE' ? 'delete' : 'edit',
       before,
-      after: request.method === 'DELETE' ? null : bundle[sectionKey][slug],
+      after: request.method === 'DELETE' ? null : bundle[sectionKey][slug]
     };
     // WRITE BUDGET (rev 9): a per-unit history put is only worth a free-plan
     // write for VALUES, that is the only section whose trend chart reads it.
@@ -4017,8 +4086,8 @@ function sanitizeBugExplanation(raw) {
 
   // 12b. GET /changes - Shared recent-changes feed (admin-only)
   if (path === '/changes' && request.method === 'GET') {
-    let passcode = null; let emailHeader = null;
-    authHeaders.forEach((val, key) => { const k = key.toLowerCase(); if (k === 'x-admin-passcode') passcode = val; if (k === 'x-admin-email') emailHeader = val; });
+    let passcode = null;let emailHeader = null;
+    authHeaders.forEach((val, key) => {const k = key.toLowerCase();if (k === 'x-admin-passcode') passcode = val;if (k === 'x-admin-email') emailHeader = val;});
     const passwordsMap = await getPasswordsMap();
     const cleanEmail = String(emailHeader || '').trim().toLowerCase();
     if (!cleanEmail || !Object.prototype.hasOwnProperty.call(passwordsMap, cleanEmail) || !passcode || passcode !== passwordsMap[cleanEmail]) {
@@ -4034,7 +4103,7 @@ function sanitizeBugExplanation(raw) {
 
   // Archived shared feed is available only to authenticated team members.
   if (path === '/changes/archive' && request.method === 'GET') {
-    if (!await authenticatedAdmin()) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+    if (!(await authenticatedAdmin())) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
     if (!env.APEX_OVERRIDES?.list) return new Response(JSON.stringify({ error: 'Audit archive is unavailable.' }), { status: 503, headers: { 'Content-Type': 'application/json' } });
     try {
       const cursor = url.searchParams.get('cursor') || undefined;
@@ -4063,7 +4132,7 @@ function sanitizeBugExplanation(raw) {
         if (raw) history.push(JSON.parse(raw));
       }
       const privateView = url.searchParams.get('private') === '1';
-      if (privateView && !await authenticatedAdmin()) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+      if (privateView && !(await authenticatedAdmin())) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
       return new Response(JSON.stringify(privateView ? history : publicData(history)), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
     } catch {
       return new Response(JSON.stringify({ error: 'Unit history is unavailable.' }), { status: 503, headers: { 'Content-Type': 'application/json' } });
@@ -4072,7 +4141,7 @@ function sanitizeBugExplanation(raw) {
 
   // Team email addresses are not a public API.
   if (path === '/roles' && request.method === 'GET') {
-    if (!await authenticatedAdmin()) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+    if (!(await authenticatedAdmin())) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
     return new Response(JSON.stringify(TEAM_ROLES), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   }
 
@@ -4120,11 +4189,11 @@ function sanitizeBugExplanation(raw) {
         'POST /discord-bot/logs': 'Append sanitized bot moderation/honeypot/FAQ logs (X-Bot-Secret)',
         'DELETE /discord-bot/logs': 'Clear stored bot activity logs (Admin/Owner)',
         'GET /roles': 'Get team roles'
-      },
+      }
     }, null, 2),
     {
       status: 200,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' }
     }
   );
 }
@@ -4137,7 +4206,7 @@ function addCorsHeaders(request, response) {
   const origin = requestOrigin(request);
   // No wildcard + credentials. Unlisted browser origins get an opaque origin,
   // which browsers treat as a CORS failure for credentialed/admin requests.
-  newResponse.headers.set('Access-Control-Allow-Origin', origin ? (isAllowedOrigin(origin) ? origin : 'null') : '*');
+  newResponse.headers.set('Access-Control-Allow-Origin', origin ? isAllowedOrigin(origin) ? origin : 'null' : '*');
   newResponse.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   newResponse.headers.set('Access-Control-Allow-Headers', ADMIN_HEADERS);
   newResponse.headers.set('Access-Control-Max-Age', '600');
@@ -4154,7 +4223,7 @@ function addCorsHeaders(request, response) {
 function jsonRes(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extraHeaders },
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extraHeaders }
   });
 }
 
@@ -4184,7 +4253,7 @@ function apiEditDistance(a, b, max = 3) {
 const API_TYPO_CORPUS = {
   templebal: 'templeball', templebll: 'templeball', korupt: 'corrupt',
   malwere: 'malware', overclcoked: 'overclocked', wukon: 'wukong',
-  kyng: 'king', lasergun: 'laserminigunner', golen: 'golem', valeus: 'values',
+  kyng: 'king', lasergun: 'laserminigunner', golen: 'golem', valeus: 'values'
 };
 
 function apiNormalize(q) {
@@ -4202,9 +4271,9 @@ function apiFuzzyScore(query, text) {
   let best = 0;
   for (const w of t.split(/[\s\-_/'’(),]+/).filter(Boolean)) {
     const d = apiEditDistance(q, w, 2);
-    if (d === 0) best = Math.max(best, 88);
-    else if (d === 1) best = Math.max(best, 66);
-    else if (d === 2) best = Math.max(best, 44);
+    if (d === 0) best = Math.max(best, 88);else
+    if (d === 1) best = Math.max(best, 66);else
+    if (d === 2) best = Math.max(best, 44);
   }
   return best;
 }
@@ -4214,7 +4283,7 @@ async function readWikiDataset(env) {
   try {
     const raw = await env.APEX_OVERRIDES.get('wikiApiDataset');
     if (raw) return JSON.parse(raw);
-  } catch { /* fall through */ }
+  } catch {/* fall through */}
   return { units: [], items: [], dataset: 'partial' };
 }
 
@@ -4245,7 +4314,7 @@ async function wikiApiRoute(request, env, path) {
       api: 'apex-wiki-v2',
       dataset: dataset.dataset || 'full',
       counts: { units: (dataset.units || []).length, items: (dataset.items || []).length },
-      endpoints: ['/api/wiki/units', '/api/wiki/units/:slug', '/api/wiki/values/:slug', '/api/wiki/items/:group/:slug', '/api/wiki/search?q='],
+      endpoints: ['/api/wiki/units', '/api/wiki/units/:slug', '/api/wiki/values/:slug', '/api/wiki/items/:group/:slug', '/api/wiki/search?q=']
     }, 200, { 'Access-Control-Allow-Origin': '*' });
   }
 
@@ -4253,14 +4322,14 @@ async function wikiApiRoute(request, env, path) {
   if (seg[2] === 'search') {
     const q = url.searchParams.get('q') || '';
     const pool = [
-      ...(dataset.units || []).map((u) => ({ kind: 'unit', slug: u.slug, title: u.name || u.slug, rarity: u.rarity || '', to: `/wiki/units/${u.rarity}/${u.slug}` })),
-      ...(dataset.items || []).map((it) => ({ kind: 'item', slug: it.slug, title: it.name || it.slug, group: it.group || '', to: `/wiki/items/${it.group}/${it.slug}` })),
-    ];
-    const scored = pool
-      .map((e) => ({ ...e, score: Math.max(apiFuzzyScore(q, e.title), apiFuzzyScore(q, e.slug)) }))
-      .filter((e) => e.score >= 30)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 15);
+    ...(dataset.units || []).map((u) => ({ kind: 'unit', slug: u.slug, title: u.name || u.slug, rarity: u.rarity || '', to: `/wiki/units/${u.rarity}/${u.slug}` })),
+    ...(dataset.items || []).map((it) => ({ kind: 'item', slug: it.slug, title: it.name || it.slug, group: it.group || '', to: `/wiki/items/${it.group}/${it.slug}` }))];
+
+    const scored = pool.
+    map((e) => ({ ...e, score: Math.max(apiFuzzyScore(q, e.title), apiFuzzyScore(q, e.slug)) })).
+    filter((e) => e.score >= 30).
+    sort((a, b) => b.score - a.score).
+    slice(0, 15);
     return jsonRes({ ok: true, query: q, results: scored }, 200, { 'Access-Control-Allow-Origin': '*' });
   }
 
@@ -4270,7 +4339,7 @@ async function wikiApiRoute(request, env, path) {
     return jsonRes({
       ok: true,
       count: units.length,
-      units: units.map((u) => ({ slug: u.slug, name: u.name, rarity: u.rarity, type: u.type, released: u.released, shiny: u.shiny || false })),
+      units: units.map((u) => ({ slug: u.slug, name: u.name, rarity: u.rarity, type: u.type, released: u.released, shiny: u.shiny || false }))
     }, 200, { 'Access-Control-Allow-Origin': '*' });
   }
 
@@ -4299,7 +4368,7 @@ async function wikiApiRoute(request, env, path) {
       scarcity: live.scarcity ?? unit.scarcity ?? null,
       min_max_stats: live.min_max_stats || unit.min_max_stats || null,
       shiny: live.shiny || unit.shiny || null,
-      live: Boolean(overrides?.units?.[slug]),
+      live: Boolean(overrides?.units?.[slug])
     }, 200, { 'Access-Control-Allow-Origin': '*' });
   }
 
@@ -4344,7 +4413,7 @@ async function inventoryRoute(request, env) {
       name: String(it.name || '').slice(0, 120),
       rarity: String(it.rarity || '').slice(0, 60),
       count: Math.max(1, Math.min(9999, Number(it.count) || 1)),
-      imageUrl: it.imageUrl ? String(it.imageUrl).slice(0, 300) : null,
+      imageUrl: it.imageUrl ? String(it.imageUrl).slice(0, 300) : null
     }));
     try {
       await env.APEX_OVERRIDES.put(key, JSON.stringify({ items: safeItems, savedAt: new Date().toISOString() }));

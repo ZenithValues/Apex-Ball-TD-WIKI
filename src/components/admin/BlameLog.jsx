@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { iconText as __iconText } from "../IconText";import { useEffect, useMemo, useState } from 'react';
 import { APEX_KV_URL, fetchChangeLog, fetchArchivedChanges, getAdminHeaders } from '../../utils/apexClient';
 import { EXPECTED_WORKER_VERSION } from '../../config/workerVersion';
 import { isWorkerAtLeast } from '../../utils/workerCompatibility';
@@ -31,9 +31,9 @@ function EventDetail({ entry, onRevert }) {
       try {
         const idQuery = entry.id == null ? '?private=1' : `?private=1&id=${encodeURIComponent(String(entry.id))}`;
         const [response, version] = await Promise.all([
-          fetch(`${APEX_KV_URL}/history/${entry.section}/${encodeURIComponent(entry.slug)}${idQuery}`, { signal: controller.signal, cache: 'no-store', headers: getAdminHeaders() }),
-          fetch(`${APEX_KV_URL}/version`, { signal: controller.signal, cache: 'no-store' }).then((r) => r.ok ? r.json() : null).catch(() => null),
-        ]);
+        fetch(`${APEX_KV_URL}/history/${entry.section}/${encodeURIComponent(entry.slug)}${idQuery}`, { signal: controller.signal, cache: 'no-store', headers: getAdminHeaders() }),
+        fetch(`${APEX_KV_URL}/version`, { signal: controller.signal, cache: 'no-store' }).then((r) => r.ok ? r.json() : null).catch(() => null)]
+        );
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
         if (!Array.isArray(data)) throw new Error('Invalid history');
@@ -54,18 +54,18 @@ function EventDetail({ entry, onRevert }) {
   return (
     <div className="activity-diff" aria-label="Recorded field changes">
       <div className="activity-diff-head"><span>Field</span><span>Before</span><span>After</span></div>
-      {fields.map(({ key, before, after }) => (
-        <div className="activity-diff-row" key={key}>
+      {fields.map(({ key, before, after }) =>
+      <div className="activity-diff-row" key={key}>
           <strong>{key.replaceAll('_', ' ')}</strong>
           <span><small>Before</small>{displayAuditValue(before)}</span>
           <span><small>After</small>{displayAuditValue(after)}</span>
         </div>
-      ))}
+      )}
       {state.canRestore && state.record.before && typeof state.record.before === 'object' && typeof onRevert === 'function' && <button type="button" className="activity-refresh activity-restore" onClick={() => {
         if (window.confirm('Apply the previous field values for this record? Fields added later will not be removed. This publishes a new change.')) onRevert({ ...entry, before: state.record.before });
       }}>Apply previous field values</button>}
-    </div>
-  );
+    </div>);
+
 }
 
 export default function BlameLog({ onRevert }) {
@@ -92,24 +92,24 @@ export default function BlameLog({ onRevert }) {
         const y = Date.parse(b.at || '') || 0;
         return y - x;
       }));
-      setArchive([]); setArchiveCursor(null); setArchiveDone(false); setArchiveError('');
+      setArchive([]);setArchiveCursor(null);setArchiveDone(false);setArchiveError('');
       setStatus('ready');
     } catch (e) {
       setError(e?.message || 'Could not load the shared change feed.');
       setStatus('error');
     }
   }
-  useEffect(() => { load(); }, []);
+  useEffect(() => {load();}, []);
 
   async function loadArchive() {
-    setArchiveLoading(true); setArchiveError('');
+    setArchiveLoading(true);setArchiveError('');
     try {
       const page = await fetchArchivedChanges(archiveCursor);
       setArchive((prev) => [...prev, ...page.entries]);
       setArchiveCursor(page.cursor || null);
       setArchiveDone(page.complete);
-    } catch (e) { setArchiveError(e?.message || 'Could not load the archive.'); }
-    finally { setArchiveLoading(false); }
+    } catch (e) {setArchiveError(e?.message || 'Could not load the archive.');} finally
+    {setArchiveLoading(false);}
   }
   const allEntries = useMemo(() => {
     const seen = new Set();
@@ -134,8 +134,8 @@ export default function BlameLog({ onRevert }) {
   const sections = useMemo(() => [...new Set(allEntries.map((e) => e.section).filter(Boolean))], [allEntries]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return allEntries.filter((e) => (editor === 'all' || e.by === editor) && (section === 'all' || e.section === section) &&
-      (!q || `${e.slug || ''} ${e.detail || ''} ${e.kind || ''} ${editorName(e.by, e.byName)}`.toLowerCase().includes(q)));
+    return allEntries.filter((e) => (editor === 'all' || e.by === editor) && (section === 'all' || e.section === section) && (
+    !q || `${e.slug || ''} ${e.detail || ''} ${e.kind || ''} ${editorName(e.by, e.byName)}`.toLowerCase().includes(q)));
   }, [allEntries, editor, section, query]);
 
   return (
@@ -153,32 +153,32 @@ export default function BlameLog({ onRevert }) {
       <div className="activity-summary"><span>{status === 'ready' ? `${filtered.length} shown · ${allEntries.length} loaded` : status === 'loading' ? 'Loading records…' : 'Records unavailable'}</span><span>Newest recorded first</span></div>
       {error && <p className="activity-alert" role="alert">{error} Check the admin login and worker connection, then refresh.</p>}
       {status === 'ready' && !filtered.length && <p className="activity-empty">{allEntries.length ? 'No records match these filters.' : 'The server returned no recent recorded changes.'}</p>}
-      {status === 'ready' && filtered.length > 0 && (
-        <div className="activity-list" data-lenis-prevent>
+      {status === 'ready' && filtered.length > 0 &&
+      <div className="activity-list" data-lenis-prevent>
           {filtered.map((entry, index) => {
-            const key = `${entry.id ?? 'legacy'}-${entry.section ?? ''}-${entry.slug ?? ''}-${entry.at ?? index}`;
-            const expandable = Boolean(entry.slug && HISTORY_SECTIONS.has(entry.section));
-            const open = openKey === key;
-            const title = entry.detail || [entry.kind, entry.section, entry.slug].filter(Boolean).join(' · ') || 'Change (details not recorded)';
-            return (
-              <article className={`activity-row${open ? ' is-open' : ''}`} key={key}>
+          const key = `${entry.id ?? 'legacy'}-${entry.section ?? ''}-${entry.slug ?? ''}-${entry.at ?? index}`;
+          const expandable = Boolean(entry.slug && HISTORY_SECTIONS.has(entry.section));
+          const open = openKey === key;
+          const title = entry.detail || [entry.kind, entry.section, entry.slug].filter(Boolean).join(' · ') || 'Change (details not recorded)';
+          return (
+            <article className={`activity-row${open ? ' is-open' : ''}`} key={key}>
                 <div className="activity-row-main">
                   <span className="activity-marker" aria-hidden="true" />
-                  <div className="activity-row-copy"><strong>{title}</strong><span>{entry.slug || 'No unit recorded'} · {SECTION_LABELS[entry.section] || entry.section || 'Section not recorded'}</span></div>
+                  <div className="activity-row-copy"><strong>{__iconText(title)}</strong><span>{entry.slug || 'No unit recorded'} · {SECTION_LABELS[entry.section] || entry.section || 'Section not recorded'}</span></div>
                   <div className="activity-row-meta"><strong>{editorName(entry.by, entry.byName)}</strong><time dateTime={entry.at || undefined}>{formatTime(entry.at)}</time></div>
                   {expandable && <button type="button" className="activity-details-button" aria-expanded={open} onClick={() => setOpenKey(open ? null : key)}>{open ? 'Close' : 'Details'}</button>}
                 </div>
                 {open && <EventDetail entry={entry} onRevert={onRevert} />}
-              </article>
-            );
-          })}
+              </article>);
+
+        })}
         </div>
-      )}
+      }
       {status === 'ready' && <div className="activity-archive">
         {!archiveDone && <button type="button" className="activity-refresh" onClick={loadArchive} disabled={archiveLoading}>{archiveLoading ? 'Loading archive…' : 'Load older archived changes'}</button>}
         {archiveDone && <span>All available archived entries loaded.</span>}
         {archiveError && <span role="alert">{archiveError} Check that the updated shared worker is deployed.</span>}
       </div>}
-    </section>
-  );
+    </section>);
+
 }

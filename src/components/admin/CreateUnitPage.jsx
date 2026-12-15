@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { iconText as __iconText } from "../IconText";import { useState } from 'react';
 import { UNIT_RARITIES } from '../../data/taxonomy';
 import { cleanUnitInputName, unitSlugFromName } from '../../utils/slug';
 import { uploadUnitImage } from '../../utils/adminImage';
@@ -86,11 +86,11 @@ export default function CreateUnitPage({ session, onCreate, saving, existingSlug
         min_max_stats: {},
         upgrades: [],
         updated_at: new Date().toISOString(),
-        updated_by: session.user.email,
+        updated_by: session.user.email
       };
       await onCreate(payload);
-      setName(''); setRarity(BASE_RARITIES[0] || 'Normie'); setType('DPS');
-      setDescription(''); setObtainText(''); setImageFile(null);
+      setName('');setRarity(BASE_RARITIES[0] || 'Normie');setType('DPS');
+      setDescription('');setObtainText('');setImageFile(null);
     } catch (e) {
       setError(`Could not create the unit: ${e.message}`);
     } finally {
@@ -105,14 +105,14 @@ export default function CreateUnitPage({ session, onCreate, saving, existingSlug
       <div>
         {error && <div className="admin-message" role="alert">{error}</div>}
         <UnitFormFields name={name} setName={setName} rarity={rarity} setRarity={setRarity} type={type} setType={setType} category={category} setCategory={setCategory} description={description} setDescription={setDescription} obtainText={obtainText} setObtainText={setObtainText} imageFile={imageFile} handleImage={handleImage} working={working} submit={submit} slug={slug} slugClash={slugClash} />
-      </div>
-    );
+      </div>);
+
   }
 
   return (
     <section className="admin-editor card create-unit-page">
       <p className="admin-kicker">New unit</p>
-      <h2>✨ Create a Unit</h2>
+      <h2>{__iconText("\u2728")} Create a Unit</h2>
       <p className="admin-muted">
         Adds a real unit to the site, it gets its own WIKI page, a shiny variant, a Values entry and
         shows up in search, exactly like the built-in units. After creating it, you land in the WIKI
@@ -120,8 +120,8 @@ export default function CreateUnitPage({ session, onCreate, saving, existingSlug
       </p>
       {error && <div className="admin-message" role="alert">{error}</div>}
       <UnitFormFields name={name} setName={setName} rarity={rarity} setRarity={setRarity} type={type} setType={setType} category={category} setCategory={setCategory} description={description} setDescription={setDescription} obtainText={obtainText} setObtainText={setObtainText} imageFile={imageFile} handleImage={handleImage} working={working} submit={submit} slug={slug} slugClash={slugClash} />
-    </section>
-  );
+    </section>);
+
 }
 
 function UnitFormFields({ name, setName, rarity, setRarity, type, setType, category, setCategory, description, setDescription, obtainText, setObtainText, imageFile, handleImage, working, submit, slug, slugClash }) {
@@ -130,7 +130,7 @@ function UnitFormFields({ name, setName, rarity, setRarity, type, setType, categ
       <label className="admin-field">
         <span>Ball Name</span>
         <input className="admin-text-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ball" required />
-        {slug && <small className="admin-field-hint">Page: /wiki/units/{rarity}/{slug}{slugClash ? ', ⚠️ already exists!' : ''}</small>}
+        {__iconText(slug && <small className="admin-field-hint">Page: /wiki/units/{rarity}/{slug}{__iconText(slugClash ? ', ⚠️ already exists!' : '')}</small>)}
       </label>
       <div className="admin-field">
         <span>Rarity</span>
@@ -154,16 +154,16 @@ function UnitFormFields({ name, setName, rarity, setRarity, type, setType, categ
       </label>
       <div className="admin-field full">
         <label className="admin-upload-button">
-          🖼️ Unit Image (optional)
+          {__iconText("\uD83D\uDDBC\uFE0F")} Unit Image (optional)
           <input type="file" accept="image/*" onChange={(e) => handleImage(e.target.files?.[0])} />
         </label>
-        {imageFile && <small className="admin-field-hint">{imageFile.name} ready, auto-compressed before upload.</small>}
+        {imageFile && <small className="admin-field-hint">{__iconText(imageFile.name)} ready, auto-compressed before upload.</small>}
       </div>
       <div className="admin-field full">
         <button type="submit" className="filled" disabled={working}>
-          {working ? 'Creating…' : '✨ Create Unit'}
+          {__iconText(working ? 'Creating…' : '✨ Create Unit')}
         </button>
       </div>
-    </form>
-  );
+    </form>);
+
 }

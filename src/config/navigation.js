@@ -11,13 +11,7 @@ export const TOP_NAV_LINKS = [
     children: [
       { to: '/wiki', label: 'Wiki hub', desc: 'Overview & all rarity tiers', icon: 'hub' },
       { to: '/wiki/units/search', label: 'Search Units', desc: 'Find any unit across all rarities', icon: 'search' },
-      { to: '/wiki/units/Normie', label: 'Units (Normie → Secrets)', desc: 'Stats, upgrades & rarity tiers', icon: 'units' },
-      { to: '/wiki/units/Omegas', label: 'Omega Units', desc: 'Endgame stat sheets & scaling', icon: 'units' },
       { to: '/wiki/compare', label: 'Unit Comparison', desc: 'Side-by-side stat cards & ladders', icon: 'compare' },
-      { to: '/wiki/artifacts', label: 'Artifacts', desc: 'Keys & rare collectibles', icon: 'items' },
-      { to: '/wiki/gamepasses', label: 'Gamepasses', desc: 'Store passes & perks', icon: 'items' },
-      { to: '/wiki/materials', label: 'Materials', desc: 'Crafting & upgrade mats', icon: 'items' },
-      { to: '/wiki/crates', label: 'Crates', desc: 'Crate drops & odds', icon: 'items' },
     ],
   },
   {
@@ -27,16 +21,9 @@ export const TOP_NAV_LINKS = [
     children: [
       { to: '/values', label: 'Values Hub', desc: 'Overview & all rarity tiers', icon: 'hub' },
       { to: '/values/units/search', label: 'Search Unit Values', desc: 'Find any unit estimate & demand', icon: 'search' },
-      { to: '/values/units/Normie', label: 'Units (Normie → Secrets)', desc: 'Market estimates, demand & scarcity', icon: 'units' },
-      { to: '/values/units/Omegas', label: 'Omega Values', desc: 'High-tier market valuations', icon: 'units' },
       { to: '/values/calculator', label: 'Trade Calculator', desc: 'Compare values on both sides', icon: 'calculator' },
+      { to: '/values/ratio', label: 'Coin–Gem Ratio', desc: 'Convert coins and gems', icon: 'calculator' },
       { to: '/values/afford', label: 'What Can I Afford?', desc: 'Reverse budget unit finder', icon: 'afford' },
-      { to: '/values/inventory', label: 'Inventory Manager', desc: 'Your collection, saved per-IP', icon: 'items' },
-      { to: '/values/card', label: 'Trading Card Generator', desc: 'Custom cards: LF / NLF, export PNG', icon: 'items' },
-      { to: '/theme-editor?tab=shop', label: 'Rewards Shop', desc: 'Spend tips on themes & effects', icon: 'rewards' },
-      { to: '/values/artifacts', label: 'Artifacts', desc: 'Values for keys & artifacts', icon: 'items' },
-      { to: '/values/gamepasses', label: 'Gamepasses', desc: 'Values for store gamepasses', icon: 'items' },
-      { to: '/values/crates', label: 'Crates', desc: 'Values for collectible crates', icon: 'items' },
     ],
   },
   {
@@ -45,11 +32,6 @@ export const TOP_NAV_LINKS = [
     matchPaths: ['/minigames', '/achievements'],
     children: [
       { to: '/minigames', label: 'All Minigames', desc: 'Daily puzzles & Arcade hub', icon: 'minigames' },
-      { to: '/minigames/ball-knowledge', label: 'Ball Knowledge', desc: 'Guess the unit from upgrade clues', icon: 'knowledge' },
-      { to: '/minigames/ballonomics', label: 'Ballonomics', desc: 'Higher or lower trade value challenge', icon: 'ballonomics' },
-      { to: '/minigames/balling', label: 'Balling', desc: 'Identify the pixelated unit icon', icon: 'balling' },
-      { to: '/minigames/ballinionaire', label: "Ballinionaire's Show", desc: 'Daily 10-question stats trivia', icon: 'knowledge' },
-      { to: '/minigames/memory-match', label: 'Memory Match', desc: 'Daily 16-pair unit-art board', icon: 'balling' },
       { to: '/achievements', label: 'Achievements', desc: 'Trophies, streaks & theme rewards', icon: 'achievements' },
     ],
   },
@@ -57,6 +39,7 @@ export const TOP_NAV_LINKS = [
     to: '/theme-editor',
     label: 'Theme',
     children: [
+      { to: '/theme-editor?tab=shop', label: 'Rewards Shop', desc: 'Spend tips on themes, effects & finishes', icon: 'rewards' },
       { to: '/theme-editor', label: 'Theme Studio', desc: 'Full appearance customizer', icon: 'studio' },
       { to: '/theme-editor?tab=colors', label: 'Colors & Palette', desc: 'Presets, accents & harmony', icon: 'colors' },
       { to: '/theme-editor?tab=surfaces', label: 'Surfaces & Chrome', desc: 'Top bar style, glass & radii', icon: 'surfaces' },
@@ -99,12 +82,16 @@ export const SHORTCUT_ROUTES = {
 };
 
 // Kept as metadata exports only; sidebars were retired in favor of Top Bar navigation.
+// Tiers the operator asked to hide from the top-bar Wiki/Values menus. The
+// routes still exist (unit pages link to them), they are just not advertised.
+export const HIDDEN_TIER_ROWS = Object.freeze(['Omegas', 'Secrets']);
+
 export const WIKI_NAV = [
   {
     label: 'Units',
     base: '/wiki/units',
     searchPath: '/wiki/units/search',
-    children: UNIT_RARITIES.map((r) => ({ label: r, path: `/wiki/units/${encodeRouteParam(r)}` })),
+    children: UNIT_RARITIES.filter((r) => !HIDDEN_TIER_ROWS.includes(r)).map((r) => ({ label: r, path: `/wiki/units/${encodeRouteParam(r)}` })),
   },
   { label: 'Unit Comparison', base: '/wiki/compare', path: '/wiki/compare' },
   {
@@ -119,16 +106,7 @@ export const VALUES_NAV = [
     label: 'Units',
     base: '/values/units',
     searchPath: '/values/units/search',
-    children: UNIT_RARITIES.map((r) => ({ label: r, path: `/values/units/${encodeRouteParam(r)}` })),
-  },
-  {
-    label: 'Items & Gear',
-    base: '/values/items',
-    children: [
-      { label: 'Artifacts', path: '/values/artifacts' },
-      { label: 'Gamepasses', path: '/values/gamepasses' },
-      { label: 'Crates', path: '/values/crates' },
-    ],
+    children: UNIT_RARITIES.filter((r) => !HIDDEN_TIER_ROWS.includes(r)).map((r) => ({ label: r, path: `/values/units/${encodeRouteParam(r)}` })),
   },
   { label: 'Trade Calculator', base: '/values/calculator', path: '/values/calculator' },
   { label: 'What Can I Afford?', base: '/values/afford', path: '/values/afford' },

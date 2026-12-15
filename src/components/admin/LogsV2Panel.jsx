@@ -78,7 +78,7 @@ export default function LogsV2Panel() {
               <td>
                 <div className="lv2-pct"><span style={{ width: `${Math.min(100, c.editSharePct)}%` }} />{c.editSharePct}%</div>
               </td>
-              <td>{formatSiteNumber(c.valueMovement, { full: true })}</td>
+              <td>{formatSiteNumber(c.valueMovement)}</td>
               <td>
                 <div className="lv2-pct"><span style={{ width: `${Math.min(100, c.valueSharePct)}%` }} />{c.valueSharePct}%</div>
               </td>

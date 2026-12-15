@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import GlobalTooltip from './components/GlobalTooltip';
+import { iconText as __iconText } from "./components/IconText";import { useEffect, useState } from 'react';
 import UnitImageLightbox from './components/UnitImageLightbox';
 import { MotionConfig } from 'framer-motion';
 import useMotionPreference from './hooks/useMotionPreference';
@@ -16,13 +17,13 @@ import GlobalAnnouncement from './components/GlobalAnnouncement';
 import BackToTop from './components/BackToTop';
 import BugReportButton from './components/BugReportButton';
 import SearchMenuV2, { useSearchHotkey } from './components/SearchMenuV2';
-import BrainBallAssistant from './components/BrainBallAssistant';
 import PageLessons from './components/PageLessons';
 import { startBackgroundSync } from './utils/editOptimizer';
 import { OfflineValuesBanner } from './components/OfflineValuesControl';
 import ShortcutHelp from './components/ShortcutHelp';
 import RouteEffects from './components/RouteEffects';
 import FirstTimeTutorial from './components/FirstTimeTutorial';
+import TourAnchor from './components/tour/TourAnchor';
 import { openApexGuide } from './components/FirstTimeTutorial';
 import AchievementPopup from './components/AchievementPopup';
 import AppRoutes from './AppRoutes';
@@ -83,7 +84,7 @@ export default function App() {
     const unsubscribe = subscribeLiveStatus(apply);
     ensureLiveStatus(1500).then(async (status) => {
       if (!alive) return;
-      if (status) { apply(status); return; }
+      if (status) {apply(status);return;}
       const state = await fetchMaintenanceStatus();
       if (alive) {
         setMaintenance({ on: !!state.on, message: state.message || '', loading: false });
@@ -154,7 +155,7 @@ export default function App() {
       if (!h1) return '';
       const explicit = h1.getAttribute('data-page-title');
       if (explicit) return explicit.trim();
-      const raw = (typeof h1.innerText === 'string' && h1.innerText) || h1.textContent || '';
+      const raw = typeof h1.innerText === 'string' && h1.innerText || h1.textContent || '';
       return raw.replace(/\s+/g, ' ').trim();
     };
 
@@ -168,7 +169,7 @@ export default function App() {
       document.title = 'Apex WIKI & Values | Ball Tower Defense';
       return false;
     };
-    const raf = window.requestAnimationFrame(() => { syncTitle(); });
+    const raf = window.requestAnimationFrame(() => {syncTitle();});
     const timer = window.setTimeout(() => {
       if (!settled) syncTitle();
     }, 180);
@@ -176,11 +177,11 @@ export default function App() {
       obs?.disconnect();
     }, 1800);
     const rootEl = document.getElementById('root');
-    const obs = !syncTitle() && typeof MutationObserver !== 'undefined' && rootEl
-      ? new MutationObserver(() => {
-          if (syncTitle()) obs.disconnect();
-        })
-      : null;
+    const obs = !syncTitle() && typeof MutationObserver !== 'undefined' && rootEl ?
+    new MutationObserver(() => {
+      if (syncTitle()) obs.disconnect();
+    }) :
+    null;
     if (obs && rootEl) {
       obs.observe(rootEl, { childList: true, subtree: true });
     }
@@ -195,7 +196,7 @@ export default function App() {
   // One-time cleanup of the legacy chunk-reload guard (kept from the old
   // code-split reload loop fix).
   useEffect(() => {
-    try { sessionStorage.removeItem('apex-chunk-reload-v1'); } catch { /* storage may be blocked */ }
+    try {sessionStorage.removeItem('apex-chunk-reload-v1');} catch {/* storage may be blocked */}
   }, []);
 
   useEffect(() => {
@@ -246,11 +247,12 @@ export default function App() {
 
   return (
     <MotionConfig
-      reducedMotion={motionAllowed ? 'user' : 'always'}
+      reducedMotion={motionAllowed ? 'never' : 'always'}
       skipAnimations={!motionAllowed}
       transition={{ duration: animSpeed <= 0 ? 0 : 0.28 / Math.max(0.25, animSpeed), ease: [0.23, 1, 0.32, 1] }}
     >
     <SmoothScroll>
+      <GlobalTooltip />
       <RouteEffects />
       <ScrollReveal />
       <HoloBackground />
@@ -258,25 +260,25 @@ export default function App() {
       <MotionNotice />
       <RewardVfx />
       <GlobalAnnouncement />
-      {maintenance.on && isAdmin && !location.pathname.startsWith('/admin') && (
+      {maintenance.on && isAdmin && !location.pathname.startsWith('/admin') &&
         <div role="status" style={{ position: 'fixed', bottom: '14px', right: '14px', zIndex: 90, background: 'rgba(229, 72, 77, 0.15)', border: '1px solid rgba(229, 72, 77, 0.5)', color: '#ff9b9b', borderRadius: '12px', padding: '10px 14px', fontSize: '13px', maxWidth: '300px' }}>
-          🛠️ Maintenance mode is ON, visitors see the maintenance page. Manage it in the admin dashboard.
+          {__iconText("\uD83D\uDEE0\uFE0F")} Maintenance mode is ON, visitors see the maintenance page. Manage it in the admin dashboard.
         </div>
-      )}
+        }
       <a
-        className="skip-link"
-        href="#main-content"
-        onClick={(e) => {
-          // Focus, not just scroll: a skipped-to main must receive the
-          // keyboard, otherwise the next Tab is back in the header.
-          const target = document.getElementById('main-content');
-          if (!target) return;
-          e.preventDefault();
-          target.setAttribute('tabindex', '-1');
-          target.focus();
-          target.scrollIntoView({ block: 'start' });
-        }}
-      >
+          className="skip-link"
+          href="#main-content"
+          onClick={(e) => {
+            // Focus, not just scroll: a skipped-to main must receive the
+            // keyboard, otherwise the next Tab is back in the header.
+            const target = document.getElementById('main-content');
+            if (!target) return;
+            e.preventDefault();
+            target.setAttribute('tabindex', '-1');
+            target.focus();
+            target.scrollIntoView({ block: 'start' });
+          }}
+        >
         Skip to main content
       </a>
       <Header />
@@ -284,18 +286,20 @@ export default function App() {
       <ShortcutHelp open={shortcutOpen} onClose={() => setShortcutOpen(false)} isAdmin={isAdmin} />
       <BugReportButton />
       {/* SEARCH MENU V2, unified fuzzy/typo-tolerant engine replaces the
-          legacy command palette as the Ctrl+K surface (operator spec). */}
+             legacy command palette as the Ctrl+K surface (operator spec). */}
       {searchOpen && <SearchMenuV2 onClose={() => setSearchOpen(false)} />}
       <OfflineValuesBanner />
       <BackToTop />
       {!location.pathname.startsWith('/admin') && <FirstTimeTutorial />}
       {!location.pathname.startsWith('/admin') && <PageLessons />}
-      <BrainBallAssistant />
       <AchievementPopup />
       <UnitImageLightbox />
       <ErrorBoundary>
         <AppRoutes />
       </ErrorBoundary>
+      {/* Quick Start's fallback spotlight target: one global, always-present
+             anchor so a step can never resolve to "nothing to highlight". */}
+      <TourAnchor page={location.pathname} search={location.search} />
       <footer className="site-footer">
         <span>
           Apex WIKI &amp; Values | Unofficial companion for Ball Tower Defense. Not affiliated with Roblox Corporation or Cash Grab Studios.
@@ -320,18 +324,18 @@ export default function App() {
           <button type="button" className="footer-privacy-button" onClick={openApexGuide}>Quick start</button>
           <span aria-hidden="true">·</span>
           <button
-            type="button"
-            className="footer-privacy-button"
-            aria-pressed={sfxOn}
-            title={sfxOn ? 'Sound effects are on' : 'Sound effects are off (default)'}
-            onClick={() => { const next = !sfxOn; setSfxEnabled(next); setSfxOn(next); }}
-          >
+              type="button"
+              className="footer-privacy-button"
+              aria-pressed={sfxOn}
+              title={sfxOn ? 'Sound effects are on' : 'Sound effects are off (default)'}
+              onClick={() => {const next = !sfxOn;setSfxEnabled(next);setSfxOn(next);}}
+            >
             Sound: {sfxOn ? 'on' : 'off'}
           </button>
         </span>
       </footer>
       <PrivacyChoices />
     </SmoothScroll>
-    </MotionConfig>
-  );
+    </MotionConfig>);
+
 }

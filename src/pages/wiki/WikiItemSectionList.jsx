@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { iconText as __iconText } from "../../components/IconText";import { useMemo } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { decodeRouteParam } from '../../utils/routeParams';
 import PageShell from '../../components/PageShell';
@@ -17,7 +17,7 @@ const SECTION_ACCENTS = {
   gamepasses: '#7cd4ff',
   materials: '#7dd3fc',
   currencies: '#facc15',
-  crates: '#59d1ff',
+  crates: '#59d1ff'
 };
 
 const SECTION_BLURBS = {
@@ -25,7 +25,7 @@ const SECTION_BLURBS = {
   gamepasses: 'Store gamepasses and what each one unlocks.',
   materials: 'Crafting materials dropped by maps, bosses and events.',
   currencies: 'Gems, coins and tokens.',
-  crates: 'Every crate in the game, with its contents and pity.',
+  crates: 'Every crate in the game, with its contents and pity.'
 };
 
 /**
@@ -56,7 +56,7 @@ export default function WikiItemSectionList({ sectionPath = null }) {
         name: row.name || row.slug,
         // the public page reads `imageUrl`; the admin writes `image_url`
         imageUrl: row.imageUrl || row.image_url || null,
-        documented: true,
+        documented: true
       }));
       lane = [...rows, ...staticItems.filter((row) => row.group === 'Materials' && !(materialRowMap || {})[row.slug])];
     } else {
@@ -89,13 +89,13 @@ export default function WikiItemSectionList({ sectionPath = null }) {
         accent={accent}
         art={sectionArtFor(section.path)}
         actions={
-          <>
+        <>
             <Link to="/wiki/units/search" className="wsh-btn">Search Units</Link>
-            {hasValuePage && (
-              <Link to={`/values/${section.path}`} className="wsh-btn primary">
-                {section.label} Values →
+            {hasValuePage &&
+          <Link to={`/values/${section.path}`} className="wsh-btn primary">
+                {__iconText(section.label)} Values →
               </Link>
-            )}
+          }
           </>
         }
       />
@@ -108,6 +108,6 @@ export default function WikiItemSectionList({ sectionPath = null }) {
           emptyLabel={`No ${section.label.toLowerCase()} published yet.`}
         />
       </div>
-    </PageShell>
-  );
+    </PageShell>);
+
 }

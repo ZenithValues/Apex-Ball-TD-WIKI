@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { iconText as __iconText } from "../components/IconText";import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ALL_UNITS } from '../data/units';
 import { useData } from '../context/DataContext';
@@ -22,30 +22,30 @@ import './Home.css';
 
 const BASE_UNIT_COUNT = ALL_UNITS.filter((unit) => !isShinyRarity(unit.rarity)).length;
 const DESTINATIONS = [
-  { to: '/wiki', label: 'Wiki', text: 'Stats, upgrades and how to obtain each unit.', icon: wikiDecoration },
-  { to: '/values', label: 'Values', text: 'Browse estimates, demand and scarcity.', icon: valuesDecoration },
-  { to: '/minigames', label: 'Minigames', text: 'Put your Ball TD knowledge to the test.', icon: gamesDecoration },
-];
+{ to: '/wiki', label: 'Wiki', text: 'Stats, upgrades and how to obtain each unit.', icon: wikiDecoration },
+{ to: '/values', label: 'Values', text: 'Browse estimates, demand and scarcity.', icon: valuesDecoration },
+{ to: '/minigames', label: 'Minigames', text: 'Put your Ball TD knowledge to the test.', icon: gamesDecoration }];
+
 const COMMUNITY = [
-  { label: 'Credits', description: 'The people behind the wiki', to: '/credits' },
-  { label: 'Play Ball TD', description: 'Official Roblox experience', href: 'https://www.roblox.com/games/18343561950/Ball-Tower-Defense' },
-  { label: 'Official Discord', description: 'Ball Tower Defense community', href: 'https://discord.gg/Wze7JBrJFZ' },
-  { label: 'Cash Grab Studios', description: 'Official Roblox community', href: 'https://www.roblox.com/communities/32380537/Cash-Grab-Studios#!/about' },
-  { label: 'YouTube', description: 'Cash Grab Studios channel', href: 'https://www.youtube.com/@CashGrabStudios' },
-];
+{ label: 'Credits', description: 'The people behind the wiki', to: '/credits' },
+{ label: 'Play Ball TD', description: 'Official Roblox experience', href: 'https://www.roblox.com/games/18343561950/Ball-Tower-Defense' },
+{ label: 'Official Discord', description: 'Ball Tower Defense community', href: 'https://discord.gg/Wze7JBrJFZ' },
+{ label: 'Cash Grab Studios', description: 'Official Roblox community', href: 'https://www.roblox.com/communities/32380537/Cash-Grab-Studios#!/about' },
+{ label: 'YouTube', description: 'Cash Grab Studios channel', href: 'https://www.youtube.com/@CashGrabStudios' }];
+
 
 export default function Home() {
   const { unitValues } = useData();
   const unitCount = unitValues?.filter((u) => u.kind !== 'item' && !u.shiny && !isShinyRarity(u.rarity)).length || BASE_UNIT_COUNT;
 
-  const featuredValueUnits = useMemo(() => (unitValues || [])
-    .filter((u) => u.kind !== 'item' && u.hasValue && !u.shiny && !isShinyRarity(u.rarity) && Number.isFinite(u.tradeValue) && u.tradeValue > 0)
-    .sort((a, b) => b.tradeValue - a.tradeValue).slice(0, 4), [unitValues]);
-  const calculatorUnits = useMemo(() => (unitValues || [])
-    .filter((u) => u.kind !== 'item' && u.hasValue && !u.shiny && !isShinyRarity(u.rarity) && Number.isFinite(u.tradeValue) && u.tradeValue > 0)
-    .sort((a, b) => b.tradeValue - a.tradeValue).slice(0, 40), [unitValues]);
+  const featuredValueUnits = useMemo(() => (unitValues || []).
+  filter((u) => u.kind !== 'item' && u.hasValue && !u.shiny && !isShinyRarity(u.rarity) && Number.isFinite(u.tradeValue) && u.tradeValue > 0).
+  sort((a, b) => b.tradeValue - a.tradeValue).slice(0, 4), [unitValues]);
+  const calculatorUnits = useMemo(() => (unitValues || []).
+  filter((u) => u.kind !== 'item' && u.hasValue && !u.shiny && !isShinyRarity(u.rarity) && Number.isFinite(u.tradeValue) && u.tradeValue > 0).
+  sort((a, b) => b.tradeValue - a.tradeValue).slice(0, 40), [unitValues]);
   const { imageMap } = useWikiImageOverrides(
-    [...new Set([...featuredValueUnits.map((unit) => unit.slug), ...calculatorUnits.map((unit) => unit.slug)])],
+    [...new Set([...featuredValueUnits.map((unit) => unit.slug), ...calculatorUnits.map((unit) => unit.slug)])]
   );
 
   return (
@@ -62,7 +62,7 @@ export default function Home() {
             <div className="landing-destinations">
               {DESTINATIONS.map((item) => <Link key={item.to} to={item.to} className="landing-destination">
                 <ThemeCutout as="span" src={item.icon} className="landing-destination-art" />
-                <div><strong>{item.label}</strong><span>{item.text}</span></div>
+                <div><strong>{__iconText(item.label)}</strong><span>{item.text}</span></div>
                 <CoolIcon name="arrow-up-right" size={20} />
               </Link>)}
             </div>
@@ -79,15 +79,15 @@ export default function Home() {
               </div>
               <div className="landing-market-list" data-scroll-reveal>
                 <div className="landing-list-head"><strong>Highest-valued units</strong><Link to="/values/units/search">View all <CoolIcon name="arrow-up-right" size={15} /></Link></div>
-                {featuredValueUnits.length ? featuredValueUnits.map((unit, index) => (
-                  <Link key={unit.slug} className="landing-market-row" to={`/values/units/${encodeURIComponent(unit.rarity)}/${unit.slug}`}>
+                {featuredValueUnits.length ? featuredValueUnits.map((unit, index) =>
+                <Link key={unit.slug} className="landing-market-row" to={`/values/units/${encodeURIComponent(unit.rarity)}/${unit.slug}`}>
                     <span className="landing-row-number">{String(index + 1).padStart(2, '0')}</span>
                     <UnitIcon slug={unit.slug} name={unit.name} shiny={isShinyRarity(unit.rarity)} size={46} imageUrl={imageMap[unit.slug] || unit.imageUrl} />
-                    <span className="landing-unit-name"><strong>{unit.name}</strong><small>{unit.rarity} · {unit.demand || 'Normal'} demand</small></span>
+                    <span className="landing-unit-name"><strong>{__iconText(unit.name)}</strong><small>{unit.rarity} · {unit.demand || 'Normal'} demand</small></span>
                     <span className="showcase-unit-price">{formatCompactNumber(unit.tradeValue)}</span>
                     <CoolIcon name="arrow-up-right" size={16} />
                   </Link>
-                )) : <p className="landing-empty">Value estimates are not available right now.</p>}
+                ) : <p className="landing-empty">Value estimates are not available right now.</p>}
               </div>
             </div>
             <div className="landing-section-art" data-word="values" aria-hidden="true">
@@ -140,7 +140,7 @@ export default function Home() {
               </div>
               <div className="landing-community-links">
                 {COMMUNITY.map((item) => {
-                  const body = <><span><strong>{item.label}</strong><small>{item.description}</small></span><CoolIcon name="arrow-up-right" size={18} /></>;
+                  const body = <><span><strong>{__iconText(item.label)}</strong><small>{item.description}</small></span><CoolIcon name="arrow-up-right" size={18} /></>;
                   return item.to ? <Link key={item.label} to={item.to}>{body}</Link> : <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer">{body}</a>;
                 })}
               </div>
@@ -154,6 +154,6 @@ export default function Home() {
           <div className="landing-container"><AdSlot placement="native" /></div>
         </div>
       </main>
-    </div>
-  );
+    </div>);
+
 }

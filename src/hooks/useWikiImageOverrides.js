@@ -1,6 +1,6 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useData } from '../context/DataContext';
-import { loadCachedWikiImages, saveCachedWikiImage } from '../utils/wikiImageCache';
+import { loadCachedWikiImages} from '../utils/wikiImageCache';
 
 function makeSlugKey(slugs) {
   return [...new Set((slugs || []).filter(Boolean))].sort().join('|');

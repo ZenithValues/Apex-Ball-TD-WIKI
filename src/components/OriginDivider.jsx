@@ -1,4 +1,4 @@
-import './OriginDivider.css';
+import { iconText as __iconText } from "./IconText";import './OriginDivider.css';
 
 /**
  * Section divider used inside unit lists:
@@ -14,10 +14,10 @@ export default function OriginDivider({ label, color = '#a7b0bd' }) {
       <span className="origin-divider-line" aria-hidden="true" />
       <span className="origin-divider-label">
         <span className="origin-divider-slash" aria-hidden="true">//</span>
-        {label}
+        {__iconText(label)}
         <span className="origin-divider-slash" aria-hidden="true">//</span>
       </span>
       <span className="origin-divider-line" aria-hidden="true" />
-    </div>
-  );
+    </div>);
+
 }

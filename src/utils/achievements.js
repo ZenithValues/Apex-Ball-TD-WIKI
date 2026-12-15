@@ -13,11 +13,11 @@ const ALL_PAGES = [
   '/values', '/values/units/Normie', '/values/calculator',
   '/minigames', '/minigames/ball-knowledge', '/minigames/ballonomics', '/minigames/balling',
   '/minigames/ballinionaire', '/minigames/memory-match',
-  '/values/inventory', '/values/card', '/search',
+  '/search',
   '/achievements', '/credits',
 ];
 
-export const TIER_NAMES = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Master', 'Apex'];
+
 
 // Multi-tier chains group sequential milestones under unified tiered tracks
 // while keeping individual achievement IDs intact for unlock & reward compatibility.

@@ -31,13 +31,9 @@ export function getStatsChoice() {
   return getPrivacyChoice()?.localStats ?? null;
 }
 
-export function localStatsAllowed() {
-  return getStatsChoice() === true;
-}
 
-export function adsConsentAllowed() {
-  return getPrivacyChoice()?.ads === true;
-}
+
+
 
 export function savePrivacyChoice({ localStats = false, ads = false } = {}) {
   const choice = { version: 2, localStats: Boolean(localStats), ads: Boolean(ads), at: new Date().toISOString() };

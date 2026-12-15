@@ -83,8 +83,8 @@
   font-family: var(--font);
   overflow: hidden;
   transition:
-    transform 200ms var(--ease-out),
-    border-color 200ms var(--ease-out);
+    transform var(--motion-normal, 200ms) var(--ease-out),
+    border-color var(--motion-normal, 200ms) var(--ease-out);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), var(--surface-refraction);
 }
 

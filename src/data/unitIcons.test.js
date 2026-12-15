@@ -16,7 +16,9 @@ describe('original unit image mapping', () => {
   });
 
   it('uses supplied local artwork as a normal-unit fallback without leaking it to shiny units', () => {
-    for (const slug of ['baller', 'wukongball', 'nightmareball', 'jesterball', 'laserminigunner-lmg', 'overclockedoverlord-oco']) {
+    // Every supplied render must resolve, and shiny units must never inherit
+    // a normal unit's portrait implicitly.
+    for (const slug of ['baller', 'wukongball', 'jesterball', 'laserminigunner-lmg', 'the-frozen-one', 'scarecrowball', 'flying-dutchman', 'slicer']) {
       expect(getPublicUnitIcon(slug)).toBeTruthy();
       expect(getPublicUnitIcon(`shiny-${slug}`, true)).toBeNull();
     }

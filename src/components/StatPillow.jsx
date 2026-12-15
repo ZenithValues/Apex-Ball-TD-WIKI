@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { iconText as __iconText } from "./IconText";import { Fragment } from 'react';
 import { TermTip } from './StatMeta';
 import './ValuePillow.css';
 import './StatPillow.css';
@@ -22,21 +22,21 @@ export default function StatPillow({ rows = [], className = '' }) {
 
   return (
     <div className={`uv-stat-rows uv-pillow stat-pillow ${className}`.trim()} data-stat-pillow="">
-      {shown.map((row, index) => (
-        <Fragment key={`${row.term}:${index}`}>
+      {shown.map((row, index) =>
+      <Fragment key={`${row.term}:${index}`}>
           {index > 0 && <div className="uv-row-divider" aria-hidden="true" />}
           <div className="uv-stat-row" data-value-row={row.term}>
-            <TermTip term={row.term} className={`uv-stat-label uv-label-${row.term}`}>{row.label}</TermTip>
+            <TermTip term={row.term} className={`uv-stat-label uv-label-${row.term}`}>{__iconText(row.label)}</TermTip>
             <strong
-              className="uv-stat-amount"
-              style={row.color ? { color: row.color } : undefined}
-              title={row.title || undefined}
-            >
+            className="uv-stat-amount"
+            style={row.color ? { color: row.color } : undefined}
+            title={row.title || undefined}
+          >
               {row.value}
             </strong>
           </div>
         </Fragment>
-      ))}
-    </div>
-  );
+      )}
+    </div>);
+
 }

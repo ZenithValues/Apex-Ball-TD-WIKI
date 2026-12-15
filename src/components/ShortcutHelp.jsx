@@ -1,25 +1,25 @@
-import './ShortcutHelp.css';
+import { iconText as __iconText } from "./IconText";import './ShortcutHelp.css';
 
 import { useEffect, useRef } from 'react';
 
 const SHORTCUTS = [
-  ['/', 'Open unit search'],
-  ['W', 'WIKI home'],
-  ['V', 'Values home'],
-  ['C', 'Trade Calculator'],
-  ['B', 'Ball Knowledge'],
-  ['T', 'Theme Editor'],
-  ['?', 'Show / hide shortcuts'],
-  ['Esc', 'Close overlays'],
-];
+['/', 'Open unit search'],
+['W', 'WIKI home'],
+['V', 'Values home'],
+['C', 'Trade Calculator'],
+['B', 'Ball Knowledge'],
+['T', 'Theme Editor'],
+['?', 'Show / hide shortcuts'],
+['Esc', 'Close overlays']];
+
 
 const ADMIN_SHORTCUTS = [
-  ['Ctrl+S', 'Save the open editor form'],
-  ['Ctrl+Z', 'Undo the last saved change'],
-  ['Ctrl+Shift+Z', 'Redo an undone change'],
-  ['↑ ↓ Enter', 'Walk unit search results'],
-  ['Ctrl+V', 'Paste a screenshot into the image drop zone'],
-];
+['Ctrl+S', 'Save the open editor form'],
+['Ctrl+Z', 'Undo the last saved change'],
+['Ctrl+Shift+Z', 'Redo an undone change'],
+['↑ ↓ Enter', 'Walk unit search results'],
+['Ctrl+V', 'Paste a screenshot into the image drop zone']];
+
 
 export default function ShortcutHelp({ open, onClose, isAdmin = false }) {
   const panelRef = useRef(null);
@@ -37,8 +37,8 @@ export default function ShortcutHelp({ open, onClose, isAdmin = false }) {
       if (!focusables.length) return;
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      if (event.shiftKey && document.activeElement === first) {event.preventDefault();last.focus();} else
+      if (!event.shiftKey && document.activeElement === last) {event.preventDefault();first.focus();}
     }
     document.addEventListener('keydown', onKey, true);
     return () => {
@@ -57,27 +57,27 @@ export default function ShortcutHelp({ open, onClose, isAdmin = false }) {
           <button type="button" onClick={onClose}>✕</button>
         </div>
         <div className="shortcut-list">
-          {SHORTCUTS.map(([key, label]) => (
-            <div key={key} className="shortcut-row">
+          {SHORTCUTS.map(([key, label]) =>
+          <div key={key} className="shortcut-row">
               <kbd>{key}</kbd>
-              <span>{label}</span>
+              <span>{__iconText(label)}</span>
             </div>
-          ))}
+          )}
         </div>
-        {isAdmin && (
-          <>
+        {isAdmin &&
+        <>
             <h3 className="shortcut-group-title">Admin panel</h3>
             <div className="shortcut-list">
-              {ADMIN_SHORTCUTS.map(([key, label]) => (
-                <div key={key} className="shortcut-row">
+              {ADMIN_SHORTCUTS.map(([key, label]) =>
+            <div key={key} className="shortcut-row">
                   <kbd>{key}</kbd>
-                  <span>{label}</span>
+                  <span>{__iconText(label)}</span>
                 </div>
-              ))}
+            )}
             </div>
           </>
-        )}
+        }
       </div>
-    </div>
-  );
+    </div>);
+
 }

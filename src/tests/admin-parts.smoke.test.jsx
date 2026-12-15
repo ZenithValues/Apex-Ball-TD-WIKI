@@ -3,7 +3,6 @@ import { describe, it, expect } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthPanel, AdminMessage, UnitPicker, AdminImageDrop } from '../components/admin/AdminParts';
-import AdminSkinsSection from '../components/admin/AdminSkinsSection';
 import AdminMaterialsSection from '../components/admin/AdminMaterialsSection';
 import DiscordBotStudio from '../components/admin/DiscordBotStudio';
 import ShortcutHelp from '../components/ShortcutHelp';
@@ -68,11 +67,8 @@ describe('admin parts smoke render', () => {
     expect(admin).toContain('Ctrl+S');
   });
 
-  it('renders standardized AdminImageDrop, AdminSkinsSection, and AdminMaterialsSection cleanly', () => {
+  it('renders standardized AdminImageDrop and AdminMaterialsSection cleanly', () => {
     expect(renderToString(<AdminImageDrop label="Drop artwork" />)).toContain('Drop artwork');
-    const skinsHtml = renderToString(<MemoryRouter><DataProvider><AdminSkinsSection /></DataProvider></MemoryRouter>);
-    expect(skinsHtml).toContain('admin-content-layout');
-    expect(skinsHtml).toContain('New Skin');
     const materialsHtml = renderToString(
       <MemoryRouter>
         <DataProvider>

@@ -62,13 +62,30 @@ describe('balling, duplicate shiny artwork / duplicate names', () => {
     expect(isCorrectGuess(broken[2], broken[0], groups)).toBe(false);
   });
 
-  it('ignores entries without data-URI art and non-unit entries', () => {
+  it('accepts any real art URL, between the entry, the WIKI map and bundled art', () => {
+    // The old rule demanded a data: URI, which dropped roughly half the roster
+    // even though every one of those units has a perfectly good portrait.
+    const pool = eligiblePool(
+      [
+        entry('a', 'A', ART_NORMAL),
+        { slug: 'b', name: 'B', kind: 'unit', image_url: '/images/b.png' },
+        { slug: 'c', name: 'C', kind: 'unit', image_url: null },
+        { slug: 'd', name: 'D', kind: 'unit', image_url: null },
+        { slug: 'e', name: 'E', kind: 'item', image_url: ART_SHINY },
+        { slug: 'f', name: 'F', kind: 'unit', image_url: null },
+      ],
+      { c: 'https://wiki.example/c.png' },
+      { f: '/assets/units/provided/f.png' },
+    );
+    expect(pool.map((e) => e.slug)).toEqual(['a', 'b', 'c', 'f']);
+  });
+
+  it('still drops units that have no picture anywhere', () => {
     const pool = eligiblePool([
-      entry('a', 'A', ART_NORMAL),
-      { slug: 'b', name: 'B', kind: 'unit', image_url: '/images/b.png' },
-      { slug: 'c', name: 'C', kind: 'item', image_url: ART_SHINY },
+      { slug: 'ghost', name: 'Ghost', kind: 'unit', image_url: null },
+      { slug: 'item', name: 'Item', kind: 'item', image_url: '/images/i.png' },
     ]);
-    expect(pool.map((e) => e.slug)).toEqual(['a']);
+    expect(pool).toEqual([]);
   });
 });
 

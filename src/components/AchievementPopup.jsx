@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { iconText as __iconText } from "./IconText";import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { playSfx } from '../utils/sfx';
 import './AchievementPopup.css';
@@ -46,41 +46,41 @@ export default function AchievementPopup() {
   return (
     <div className="ach-pop-container" aria-live="polite">
       <AnimatePresence>
-        {queue.map((ach, idx) => (
-          <motion.div
-            key={ach.id}
-            className="ach-pop"
-            style={{ '--tier': tierColor(ach) }}
-            initial={{ opacity: 0, x: 80, scale: 0.85, rotate: 1.5 }}
-            animate={{ opacity: 1, x: 0, scale: 1, rotate: 0, y: idx * -8 }}
-            exit={{ opacity: 0, x: 120, scale: 0.8, transition: { duration: 0.28 } }}
-            transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-            role="status"
-            onClick={() => dismiss(ach.id)}
-          >
+        {__iconText(queue.map((ach, idx) =>
+        <motion.div
+          key={ach.id}
+          className="ach-pop"
+          style={{ '--tier': tierColor(ach) }}
+          initial={{ opacity: 0, x: 80, scale: 0.85, rotate: 1.5 }}
+          animate={{ opacity: 1, x: 0, scale: 1, rotate: 0, y: idx * -8 }}
+          exit={{ opacity: 0, x: 120, scale: 0.8, transition: { duration: 0.28 } }}
+          transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+          role="status"
+          onClick={() => dismiss(ach.id)}
+        >
             <div className="ach-pop-rail" />
             <div className="ach-pop-iconwrap">
               <div className="ach-pop-ring" />
-              <span className="ach-pop-icon">{ach.icon || '🏆'}</span>
+              <span className="ach-pop-icon">{__iconText(ach.icon || '🏆')}</span>
               <div className="ach-pop-sweep" />
             </div>
             <div className="ach-pop-text">
               <span className="ach-pop-kicker">Achievement Unlocked{ach.tierLabel ? ` · ${ach.tierLabel}` : ''}</span>
-              <span className="ach-pop-name">{ach.name}</span>
+              <span className="ach-pop-name">{__iconText(ach.name)}</span>
               <span className="ach-pop-desc">{ach.desc}</span>
-              {typeof ach.progress === 'number' && (
-                <div className="ach-pop-progress">
+              {typeof ach.progress === 'number' &&
+            <div className="ach-pop-progress">
                   <span style={{ width: `${Math.min(100, ach.progress * 100)}%` }} />
                 </div>
-              )}
+            }
             </div>
-            <button type="button" className="ach-pop-close" aria-label="Dismiss" onClick={(e) => { e.stopPropagation(); dismiss(ach.id); }}>×</button>
+            <button type="button" className="ach-pop-close" aria-label="Dismiss" onClick={(e) => {e.stopPropagation();dismiss(ach.id);}}>×</button>
             <div className="ach-pop-sparks" aria-hidden="true">
               {[...Array(6)].map((_, i) => <i key={i} style={{ '--sp': i }} />)}
             </div>
           </motion.div>
         ))}
       </AnimatePresence>
-    </div>
-  );
+    </div>);
+
 }

@@ -1,4 +1,4 @@
-import React from 'react';
+import { iconText as __iconText } from "../IconText";import React from 'react';
 import { AdminImageDrop, AdminMessage } from './AdminParts';
 import Dropdown from '../Dropdown';
 
@@ -15,7 +15,7 @@ export default function AdminMaterialsSection({
   saveMaterial,
   saving,
   message,
-  messageAction,
+  messageAction
 }) {
   return (
     <section className="admin-content-layout">
@@ -44,29 +44,29 @@ export default function AdminMaterialsSection({
             placeholder="Filter materials…"
             aria-label="Search materials"
           />
-          {materialQuery && (
-            <button type="button" className="admin-search-clear" onClick={() => setMaterialQuery('')} aria-label="Clear search">✕</button>
-          )}
+          {materialQuery &&
+          <button type="button" className="admin-search-clear" onClick={() => setMaterialQuery('')} aria-label="Clear search">✕</button>
+          }
         </div>
         <div className="admin-unit-list" data-lenis-prevent>
-          {materialList.map((m) => (
-            <button
-              type="button"
-              key={m.slug}
-              className={m.slug === selectedMaterial?.slug ? 'admin-unit active' : 'admin-unit'}
-              onClick={() => setMaterialSlug(m.slug)}
-            >
+          {materialList.map((m) =>
+          <button
+            type="button"
+            key={m.slug}
+            className={m.slug === selectedMaterial?.slug ? 'admin-unit active' : 'admin-unit'}
+            onClick={() => setMaterialSlug(m.slug)}
+          >
               <span className="admin-unit-text">
-                <strong>{m.name}</strong>
+                <strong>{__iconText(m.name)}</strong>
                 <small>{m.slug}{m.documented ? '' : ' · stub'}</small>
               </span>
             </button>
-          ))}
+          )}
         </div>
       </aside>
       <section className="admin-editor card">
         <p className="admin-kicker">Material</p>
-        <h2>🧪 {selectedMaterial?.name || 'Material'}</h2>
+        <h2>{__iconText("\uD83E\uDDEA")} {selectedMaterial?.name || 'Material'}</h2>
         <AdminMessage message={message} action={messageAction} />
         <AdminImageDrop
           file={materialImageFile}
@@ -124,10 +124,10 @@ export default function AdminMaterialsSection({
             onClick={saveMaterial}
             disabled={saving}
           >
-            {saving ? 'Saving…' : '💾 Save Material'}
+            {__iconText(saving ? 'Saving…' : '💾 Save Material')}
           </button>
         </div>
       </section>
-    </section>
-  );
+    </section>);
+
 }

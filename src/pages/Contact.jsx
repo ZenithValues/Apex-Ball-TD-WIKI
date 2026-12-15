@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { iconText as __iconText } from "../components/IconText";import { Link } from 'react-router-dom';
 import { OPERATOR, LAST_UPDATED } from '../data/operator';
 import './Legal.css';
 import KineticText from '../components/KineticText';
@@ -22,7 +22,7 @@ export default function Contact() {
 
       <section id="email" className="legal-section">
         <h2>1. Operator and email</h2>
-        <p><strong>Operator:</strong> {OPERATOR.name}, {OPERATOR.entity}, based in {OPERATOR.jurisdiction}.</p>
+        <p><strong>Operator:</strong> {__iconText(OPERATOR.name)}, {OPERATOR.entity}, based in {OPERATOR.jurisdiction}.</p>
         <p><strong>Private contact:</strong> <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>. This mailbox is monitored by the operator, not by a support team or a third-party service.</p>
         <p>We do not publish a physical postal address. Where a legal formality requires one, it is supplied privately in the course of that request.</p>
       </section>
@@ -50,6 +50,6 @@ export default function Contact() {
         <p><Link to="/about">About this site</Link> · <Link to="/privacy">Privacy policy</Link> · <Link to="/cookies">Cookie notice</Link> · <Link to="/terms">Terms of use</Link> · <Link to="/disclaimer">Fan-content &amp; IP disclaimer</Link> · <Link to="/credits">Credits</Link>.</p>
         <p>Use "Privacy choices" in the footer to change optional on-device settings at any time; that does not require contacting us.</p>
       </section>
-    </main>
-  );
+    </main>);
+
 }

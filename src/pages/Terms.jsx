@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { iconText as __iconText } from "../components/IconText";import { Link } from 'react-router-dom';
 import { OPERATOR } from '../data/operator';
 import './Legal.css';
 import KineticText from '../components/KineticText';
@@ -24,7 +24,7 @@ export default function Terms() {
 
       <section id="acceptance" className="legal-section">
         <h2>1. Who we are and acceptance</h2>
-        <p>Apex WIKI &amp; Values is operated by {OPERATOR.name} ({OPERATOR.entity}, {OPERATOR.jurisdiction}). By using the site you accept these terms. If you do not agree, please stop using it. Contact: <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>.</p>
+        <p>Apex WIKI &amp; Values is operated by {__iconText(OPERATOR.name)} ({OPERATOR.entity}, {OPERATOR.jurisdiction}). By using the site you accept these terms. If you do not agree, please stop using it. Contact: <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>.</p>
         <p>These terms are governed by the laws of the Federative Republic of Brazil. Nothing here limits rights that cannot lawfully be limited, including consumer and data-protection rights.</p>
       </section>
 
@@ -54,6 +54,6 @@ export default function Terms() {
         <p>The site and its information are provided as available and may change or become unavailable at any time. Links to Roblox, Discord, YouTube and other services are provided for convenience; those services have their own terms and privacy practices and we are not responsible for them.</p>
         <p>We may update these terms. The “Last updated” date above always reflects the current version. See the <Link to="/privacy">Privacy policy</Link> and <Link to="/cookies">Cookie notice</Link> for data practices and consent controls.</p>
       </section>
-    </main>
-  );
+    </main>);
+
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { iconText as __iconText } from "../components/IconText";import { useState, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -15,10 +15,11 @@ import {
   saveTheme,
   saveThemeToVault,
   SHADOW_DEPTHS,
-  THEME_PRESETS,
-} from '../config/theme';
+  THEME_PRESETS } from
+'../config/theme';
 import { hsvToHex, contrastBadge } from '../utils/themeColor';
 import PageShell from '../components/PageShell';
+import CoolIcon from '../components/CoolIcon';
 import KineticText from '../components/KineticText';
 import DepthScene from '../components/DepthScene';
 import ShopPanel from '../components/ShopPanel';
@@ -39,70 +40,70 @@ import {
   SURFACE_STYLES,
   systemReducedMotion,
   UI_DENSITIES,
-  UX_DEFAULTS,
-} from '../utils/uxSettings';
+  UX_DEFAULTS } from
+'../utils/uxSettings';
 import { motionPauseReason } from '../utils/motionPreference';
 import { incrementStat } from '../utils/achievements';
 import { REWARD_MODES, getUnlockedRewards, isRewardAllowed, remainingFor } from '../utils/themeUnlocks';
 import './ThemeStudio.css';
 
 const ACCENT_SWATCHES = [
-  '#ffffff', '#38bdf8', '#00e5ff', '#2eff7a', '#a3e635',
-  '#ffc94d', '#fb923c', '#ff2e4c', '#ec4899', '#a855f7',
-  '#818cf8', '#f4a2b8',
-];
+'#ffffff', '#38bdf8', '#00e5ff', '#2eff7a', '#a3e635',
+'#ffc94d', '#fb923c', '#ff2e4c', '#ec4899', '#a855f7',
+'#818cf8', '#f4a2b8'];
+
 
 const PARTICLE_GLYPHS = ['?', '❓', '🧠', '💡', '📚', '⭐', '💎', '🔥', '🎯', '👑'];
 
 const COLOR_FIELDS = [
-  ['accent', 'Accent'],
-  ['accentInverse', 'Accent Text'],
-  ['bg', 'Background'],
-  ['bgElevated', 'Panels'],
-  ['bgCard', 'Cards'],
-  ['bgCardHover', 'Card Hover'],
-  ['border', 'Border'],
-  ['borderStrong', 'Strong Border'],
-  ['text', 'Primary Text'],
-  ['textDim', 'Dim Text'],
-  ['textFaint', 'Faint Text'],
-  ['success', 'Success'],
-  ['danger', 'Danger'],
-  ['youColor', 'Calculator You'],
-  ['themColor', 'Calculator Them'],
-];
+['accent', 'Accent'],
+['accentInverse', 'Accent Text'],
+['bg', 'Background'],
+['bgElevated', 'Panels'],
+['bgCard', 'Cards'],
+['bgCardHover', 'Card Hover'],
+['border', 'Border'],
+['borderStrong', 'Strong Border'],
+['text', 'Primary Text'],
+['textDim', 'Dim Text'],
+['textFaint', 'Faint Text'],
+['success', 'Success'],
+['danger', 'Danger'],
+['youColor', 'Calculator You'],
+['themColor', 'Calculator Them']];
+
 
 const EFFECT_FIELDS = [
-  ['glow', 'Card glow', 0, 0.75, 0.01],
-  ['scanlines', 'Scanlines', 0, 0.35, 0.01],
-  ['grid', 'Background grid', 0, 0.22, 0.01],
-  ['vfx', 'Effect strength', 0, 2, 0.05],
-];
+['glow', 'Card glow', 0, 0.75, 0.01],
+['scanlines', 'Scanlines', 0, 0.35, 0.01],
+['grid', 'Background grid', 0, 0.22, 0.01],
+['vfx', 'Effect strength', 0, 2, 0.05]];
+
 
 const PRESET_CATEGORIES = [
-  { id: 'all', label: 'All' },
-  { id: 'dark', label: 'Dark' },
-  { id: 'neon', label: 'Neon' },
-  { id: 'light', label: 'Light' },
-  { id: 'minimal', label: 'Minimal' },
-];
+{ id: 'all', label: 'All' },
+{ id: 'dark', label: 'Dark' },
+{ id: 'neon', label: 'Neon' },
+{ id: 'light', label: 'Light' },
+{ id: 'minimal', label: 'Minimal' }];
+
 
 const SECTION_TABS = [
-  { id: 'colors', label: '🎨 Colors & Palette' },
-  { id: 'surfaces', label: '🖼️ Surfaces & Chrome' },
-  { id: 'shop', label: '🛍️ Rewards Shop' },
-  { id: 'motion', label: '✨ Motion & FX' },
-  { id: 'access', label: '♿ Accessibility' },
-  { id: 'advanced', label: '🏆 Rewards & FX' },
-  { id: 'vault', label: '💾 Vault & Share' },
-];
+{ id: 'colors', label: 'Colors & Palette' },
+{ id: 'surfaces', label: 'Surfaces & Chrome' },
+{ id: 'shop', label: 'Rewards Shop' },
+{ id: 'motion', label: 'Motion & FX' },
+{ id: 'access', label: 'Accessibility' },
+{ id: 'advanced', label: 'Rewards & FX' },
+{ id: 'vault', label: 'Vault & Share' }];
+
 
 const PREVIEW_TABS = [
-  { id: 'showcase', label: 'Showcase' },
-  { id: 'topbar', label: 'Top Bar' },
-  { id: 'calculator', label: 'Calculator' },
-  { id: 'contrast', label: 'Contrast' },
-];
+{ id: 'showcase', label: 'Showcase' },
+{ id: 'topbar', label: 'Top Bar' },
+{ id: 'calculator', label: 'Calculator' },
+{ id: 'contrast', label: 'Contrast' }];
+
 
 export default function ThemeStudio() {
   const [searchParams] = useSearchParams();
@@ -150,12 +151,12 @@ export default function ThemeStudio() {
   useEffect(() => {
     const onExternalTheme = (e) => {
       if (e.detail) {
-        setTheme((prev) => (JSON.stringify(prev) === JSON.stringify(e.detail) ? prev : e.detail));
+        setTheme((prev) => JSON.stringify(prev) === JSON.stringify(e.detail) ? prev : e.detail);
       }
     };
     const onExternalUx = (e) => {
       if (e.detail) {
-        setUXSettings((prev) => (JSON.stringify(prev) === JSON.stringify(e.detail) ? prev : e.detail));
+        setUXSettings((prev) => JSON.stringify(prev) === JSON.stringify(e.detail) ? prev : e.detail);
       }
     };
     window.addEventListener('apex-theme-updated', onExternalTheme);
@@ -247,7 +248,7 @@ export default function ThemeStudio() {
       ...preset,
       effects: { ...prev.effects },
       rewards: { ...prev.rewards },
-      custom: { ...prev.custom },
+      custom: { ...prev.custom }
     }), `Applied "${preset.name}", sliders kept.`);
   }
 
@@ -260,8 +261,8 @@ export default function ThemeStudio() {
         ...prev.colors,
         accent: hex,
         accentInverse: autoContrastColor(hex),
-        borderStrong: hex,
-      },
+        borderStrong: hex
+      }
     }), `Accent set to ${hex.toUpperCase()}`);
     incrementStat('themes_created', 1);
   }
@@ -272,7 +273,7 @@ export default function ThemeStudio() {
     commitTheme({
       ...built,
       rewards: { ...theme.rewards },
-      custom: { ...theme.custom },
+      custom: { ...theme.custom }
     }, `✨ Built full ${polarity} palette from ${accentHex.toUpperCase()}`);
     incrementStat('themes_created', 1);
   }
@@ -293,8 +294,8 @@ export default function ThemeStudio() {
           ...prev.colors,
           text: contrastRatio(c.text, c.bg) >= 7 ? c.text : safeText,
           textDim: contrastRatio(c.textDim, c.bgCard) >= 4.5 ? c.textDim : safeDim,
-          accentInverse: safeInverse,
-        },
+          accentInverse: safeInverse
+        }
       };
     }, '✨ Adjusted text & inverse contrast for WCAG AA+ legibility.');
   }
@@ -304,7 +305,7 @@ export default function ThemeStudio() {
       ...prev,
       id: 'custom',
       name: 'Custom Theme',
-      colors: { ...prev.colors, [key]: hex },
+      colors: { ...prev.colors, [key]: hex }
     }));
     incrementStat('themes_created', 1);
   }
@@ -312,14 +313,14 @@ export default function ThemeStudio() {
   function handleEffectChange(key, val) {
     commitTheme((prev) => ({
       ...prev,
-      effects: { ...prev.effects, [key]: Number(val) },
+      effects: { ...prev.effects, [key]: Number(val) }
     }));
   }
 
   function handleCustomChange(key, val) {
     commitTheme((prev) => ({
       ...prev,
-      custom: { ...DEFAULT_THEME.custom, ...(prev.custom || {}), [key]: val },
+      custom: { ...DEFAULT_THEME.custom, ...(prev.custom || {}), [key]: val }
     }));
   }
 
@@ -431,10 +432,10 @@ export default function ThemeStudio() {
         try {
           raw = decodeURIComponent(atob(raw));
         } catch {
+
+
           // ignore
-        }
-      }
-      const parsed = JSON.parse(raw);
+        }}const parsed = JSON.parse(raw);
       const incomingTheme = parsed.theme?.colors ? parsed.theme : parsed;
       if (!incomingTheme.colors || !incomingTheme.effects) {
         throw new Error('Missing colors or effects object');
@@ -445,7 +446,7 @@ export default function ThemeStudio() {
         id: 'custom-imported',
         name: incomingTheme.name || 'Imported Theme',
         colors: { ...DEFAULT_THEME.colors, ...incomingTheme.colors },
-        effects: { ...DEFAULT_THEME.effects, ...incomingTheme.effects },
+        effects: { ...DEFAULT_THEME.effects, ...incomingTheme.effects }
       });
       if (parsed.uxSettings) {
         commitUX({ ...UX_DEFAULTS, ...parsed.uxSettings });
@@ -470,12 +471,12 @@ export default function ThemeStudio() {
     const accentHex = hsvToHex(
       isMono ? baseHue : accentHue,
       isMono ? 0.32 : isLight ? 0.78 : isNeon ? 0.94 : 0.84,
-      isLight ? 0.72 : 1.0,
+      isLight ? 0.72 : 1.0
     );
     const built = generateThemeFromAccent(
       accentHex,
       isLight ? 'light' : isNeon ? 'neon' : 'dark',
-      theme,
+      theme
     );
 
     if (!isLight && !isMono) {
@@ -503,8 +504,8 @@ export default function ThemeStudio() {
         glow: isLight ? 0.12 : Number((0.35 + Math.random() * 0.3).toFixed(2)),
         scanlines: isLight ? 0 : Number((0.06 + Math.random() * 0.14).toFixed(2)),
         grid: Number((0.06 + Math.random() * 0.12).toFixed(2)),
-        vfx: Number((0.9 + Math.random() * 0.35).toFixed(2)),
-      },
+        vfx: Number((0.9 + Math.random() * 0.35).toFixed(2))
+      }
     }, `🎲 Generated ${style} harmony theme!`);
   }
 
@@ -524,7 +525,7 @@ export default function ThemeStudio() {
     commitTheme((prev) => ({
       ...DEFAULT_THEME,
       effects: { ...prev.effects },
-      rewards: { ...prev.rewards },
+      rewards: { ...prev.rewards }
     }), '✓ Reset colors to Apex Classic, personal sliders kept.');
   }
 
@@ -550,13 +551,13 @@ export default function ThemeStudio() {
   const contrastScores = useMemo(() => {
     const c = theme.colors || DEFAULT_THEME.colors;
     return [
-      { label: 'Text on BG', ratio: contrastRatio(c.text, c.bg), fg: c.text, bg: c.bg },
-      { label: 'Dim on BG', ratio: contrastRatio(c.textDim, c.bg), fg: c.textDim, bg: c.bg },
-      { label: 'Text on Card', ratio: contrastRatio(c.text, c.bgCard), fg: c.text, bg: c.bgCard },
-      { label: 'Inverse on Accent', ratio: contrastRatio(c.accentInverse, c.accent), fg: c.accentInverse, bg: c.accent },
-      { label: 'Success on Card', ratio: contrastRatio(c.success, c.bgCard), fg: c.success, bg: c.bgCard },
-      { label: 'Danger on Card', ratio: contrastRatio(c.danger, c.bgCard), fg: c.danger, bg: c.bgCard },
-    ];
+    { label: 'Text on BG', ratio: contrastRatio(c.text, c.bg), fg: c.text, bg: c.bg },
+    { label: 'Dim on BG', ratio: contrastRatio(c.textDim, c.bg), fg: c.textDim, bg: c.bg },
+    { label: 'Text on Card', ratio: contrastRatio(c.text, c.bgCard), fg: c.text, bg: c.bgCard },
+    { label: 'Inverse on Accent', ratio: contrastRatio(c.accentInverse, c.accent), fg: c.accentInverse, bg: c.accent },
+    { label: 'Success on Card', ratio: contrastRatio(c.success, c.bgCard), fg: c.success, bg: c.bgCard },
+    { label: 'Danger on Card', ratio: contrastRatio(c.danger, c.bgCard), fg: c.danger, bg: c.bgCard }];
+
   }, [theme.colors]);
 
   const currentRadiusPx = Number(theme.custom?.radius ?? 14);
@@ -567,31 +568,30 @@ export default function ThemeStudio() {
       <section className="ts-hero">
         <DepthScene className="ts-hero-depth" />
         <div className="ts-hero-copy">
-          <p className="ts-kicker">APPEARANCE LAB, STUDIO PRO</p>
+          <p className="ts-kicker">YOUR WORKSPACE</p>
           {/* data-page-title drives document.title (App.jsx) so the split-line
-              kinetic heading cannot produce "Themeeditor." in the tab. */}
+                kinetic heading cannot produce "Themeeditor." in the tab. */}
           <h1 className="ts-hero-title" data-page-title="Theme Studio">
-            <KineticText text={'Theme\neditor.'} />
+            <KineticText text={'Theme editor'} />
           </h1>
           <p className="ts-sub">
-            Sculpt colors, top bar style, glass materials, backdrop patterns, cursor aura,
-            motion physics, and personal vault themes, all live sitewide.
+            Adjust your colors, layout and effects. Changes appear across the site as you make them.
           </p>
           <div className="ts-hero-toolbar">
             <button type="button" className="ts-tool-btn" onClick={handleUndo} disabled={historyIdx <= 0} title="Undo last change">
-              ↩️ Undo
+              <CoolIcon name="arrow-left" size={16} /> Undo
             </button>
             <button type="button" className="ts-tool-btn" onClick={handleRedo} disabled={historyIdx >= history.length - 1} title="Redo change">
-              ↪️ Redo
+              <CoolIcon name="arrow-right" size={16} /> Redo
             </button>
             <button type="button" className="ts-tool-btn accent" onClick={() => handleRandomHarmony('balanced')}>
-              🎲 Harmony
+              <CoolIcon name="dice" size={16} /> Harmony
             </button>
             <button type="button" className="ts-tool-btn" onClick={handleAutoFixContrast}>
-              ✨ Auto-Contrast
+              <CoolIcon name="activity" size={16} /> Auto-contrast
             </button>
             <button type="button" className="ts-tool-btn danger" onClick={handleResetDefault}>
-              ⚡ Reset Colors
+              <CoolIcon name="refresh" size={16} /> Reset colors
             </button>
           </div>
         </div>
@@ -606,32 +606,32 @@ export default function ThemeStudio() {
         </div>
       </section>
 
-      {statusMsg && (
-        <motion.div
-          className="badge filled"
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          style={{ background: 'var(--accent)', color: 'var(--accent-inverse)', alignSelf: 'flex-start', padding: '8px 16px', fontSize: '0.85rem', marginBottom: 12 }}
-        >
-          {statusMsg}
+      {statusMsg &&
+      <motion.div
+        className="badge filled"
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        style={{ background: 'var(--accent)', color: 'var(--accent-inverse)', alignSelf: 'flex-start', padding: '8px 16px', fontSize: '0.85rem', marginBottom: 12 }}
+      >
+          {__iconText(statusMsg)}
         </motion.div>
-      )}
+      }
 
       <div className="theme-studio-page">
         <div className="theme-studio-tabs" role="tablist" aria-label="Theme editor sections">
-          {SECTION_TABS.map((tab, i) => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={activeSection === tab.id}
-              className={activeSection === tab.id ? 'active' : ''}
-              onClick={() => setActiveSection(tab.id)}
-            >
+          {SECTION_TABS.map((tab, i) =>
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={activeSection === tab.id}
+            className={activeSection === tab.id ? 'active' : ''}
+            onClick={() => setActiveSection(tab.id)}
+          >
               <span className="ts-tab-num">{String(i + 1).padStart(2, '0')}</span>
-              <span className="ts-tab-label">{tab.label}</span>
+              <CoolIcon name={{ colors: 'palette', surfaces: 'box', shop: 'bag', motion: 'activity', access: 'users', advanced: 'sparkles', vault: 'save' }[tab.id]} size={15} /><span className="ts-tab-label">{__iconText(tab.label)}</span>
             </button>
-          ))}
+          )}
         </div>
 
         <div className="theme-studio-grid">
@@ -648,30 +648,30 @@ export default function ThemeStudio() {
               <div className="theme-quick-row">
                 <span className="theme-quick-label">Quick Accents</span>
                 <div className="accent-swatches">
-                  {ACCENT_SWATCHES.map((hex) => (
-                    <button
-                      key={hex}
-                      type="button"
-                      className={`accent-swatch${(theme.colors?.accent || '').toLowerCase() === hex.toLowerCase() ? ' active' : ''}`}
-                      style={{ background: hex, color: hex }}
-                      aria-label={`Set accent color ${hex}`}
-                      onClick={() => handleQuickAccent(hex)}
-                    />
-                  ))}
+                  {ACCENT_SWATCHES.map((hex) =>
+                  <button
+                    key={hex}
+                    type="button"
+                    className={`accent-swatch${(theme.colors?.accent || '').toLowerCase() === hex.toLowerCase() ? ' active' : ''}`}
+                    style={{ background: hex, color: hex }}
+                    aria-label={`Set accent color ${hex}`}
+                    onClick={() => handleQuickAccent(hex)}
+                  />
+                  )}
                 </div>
               </div>
               <div className="theme-actions-bar">
                 <button type="button" className="theme-btn primary" onClick={() => handleBuildFromAccent('dark')}>
-                  🌑 Build Dark Theme from Accent
+                  {__iconText("\uD83C\uDF11")} Build Dark Theme from Accent
                 </button>
                 <button type="button" className="theme-btn" onClick={() => handleBuildFromAccent('neon')}>
-                  ⚡ Build Neon Theme
+                  {__iconText("\u26A1")} Build Neon Theme
                 </button>
                 <button type="button" className="theme-btn" onClick={() => handleBuildFromAccent('light')}>
-                  ☀️ Build Light Theme
+                  {__iconText("\u2600\uFE0F")} Build Light Theme
                 </button>
                 <button type="button" className="theme-btn" onClick={handleAutoFixContrast}>
-                  ✨ Fix Readability Contrast
+                  {__iconText("\u2728")} Fix Readability Contrast
                 </button>
               </div>
             </div>
@@ -681,16 +681,16 @@ export default function ThemeStudio() {
               <p className="theme-card-hint">Filter 20 curated studio palettes. Your effect sliders, surface layout, and accessibility settings are preserved.</p>
               <div className="ts-filter-bar">
                 <div className="ts-cat-pills">
-                  {PRESET_CATEGORIES.map((cat) => (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      className={presetCategory === cat.id ? 'preset-chip active' : 'preset-chip'}
-                      onClick={() => setPresetCategory(cat.id)}
-                    >
-                      {cat.label}
+                  {PRESET_CATEGORIES.map((cat) =>
+                  <button
+                    key={cat.id}
+                    type="button"
+                    className={presetCategory === cat.id ? 'preset-chip active' : 'preset-chip'}
+                    onClick={() => setPresetCategory(cat.id)}
+                  >
+                      {__iconText(cat.label)}
                     </button>
-                  ))}
+                  )}
                 </div>
                 <input
                   type="search"
@@ -715,9 +715,9 @@ export default function ThemeStudio() {
                         <span className="preset-dot" style={{ background: p.colors.bg }} />
                         <span className="preset-dot" style={{ background: p.colors.accent }} />
                       </span>
-                      <span>{p.name}</span>
-                    </button>
-                  );
+                      <span>{__iconText(p.name)}</span>
+                    </button>);
+
                 })}
               </div>
             </div>
@@ -726,35 +726,35 @@ export default function ThemeStudio() {
               <h2><KineticText text="Effects & backdrop aura" step={0.06} /></h2>
               <p className="theme-card-hint">Dial in glow intensity, scanlines, background grid, ambient gradients, and edge vignette depth.</p>
               <div className="theme-sliders-list">
-                {EFFECT_FIELDS.map(([key, label, min, max, step]) => (
-                  <div key={key} className="theme-slider-item">
+                {EFFECT_FIELDS.map(([key, label, min, max, step]) =>
+                <div key={key} className="theme-slider-item">
                     <div className="theme-slider-head">
-                      <span>{label}</span>
+                      <span>{__iconText(label)}</span>
                       <strong>{theme.effects?.[key] ?? 0}</strong>
                     </div>
                     <input
-                      type="range"
-                      min={min}
-                      max={max}
-                      step={step}
-                      value={theme.effects?.[key] ?? min}
-                      onChange={(e) => handleEffectChange(key, e.target.value)}
-                    />
+                    type="range"
+                    min={min}
+                    max={max}
+                    step={step}
+                    value={theme.effects?.[key] ?? min}
+                    onChange={(e) => handleEffectChange(key, e.target.value)}
+                  />
                   </div>
-                ))}
+                )}
                 <div className="theme-slider-item">
                   <div className="theme-slider-head"><span>Ambient Gradient Overlay</span></div>
                   <div className="ts-chip-row">
-                    {BG_GRADIENTS.map((g) => (
-                      <button
-                        key={g.value}
-                        type="button"
-                        className={(theme.custom?.bgGradient || 'aurora') === g.value ? 'preset-chip active' : 'preset-chip'}
-                        onClick={() => handleCustomChange('bgGradient', g.value)}
-                      >
-                        {g.label}
+                    {BG_GRADIENTS.map((g) =>
+                    <button
+                      key={g.value}
+                      type="button"
+                      className={(theme.custom?.bgGradient || 'aurora') === g.value ? 'preset-chip active' : 'preset-chip'}
+                      onClick={() => handleCustomChange('bgGradient', g.value)}
+                    >
+                        {__iconText(g.label)}
                       </button>
-                    ))}
+                    )}
                   </div>
                 </div>
                 <div className="theme-slider-item">
@@ -783,10 +783,10 @@ export default function ThemeStudio() {
                   const badge = contrastBadge(item.ratio);
                   return (
                     <span key={item.label} className={`ts-contrast-pill ${badge.cls}`}>
-                      <span>{item.label}</span>
+                      <span>{__iconText(item.label)}</span>
                       <strong>{item.ratio.toFixed(1)}:1 · {badge.grade}</strong>
-                    </span>
-                  );
+                    </span>);
+
                 })}
               </div>
               <div className="theme-colors-grid">
@@ -794,7 +794,7 @@ export default function ThemeStudio() {
                   const val = theme.colors?.[key] || '#ffffff';
                   return (
                     <div key={key} className="color-picker-row">
-                      <span className="color-picker-label">{label}</span>
+                      <span className="color-picker-label">{__iconText(label)}</span>
                       <div className="color-picker-wrap">
                         <input
                           type="color"
@@ -807,8 +807,8 @@ export default function ThemeStudio() {
                           onChange={(e) => handleColorChange(key, e.target.value)}
                         />
                       </div>
-                    </div>
-                  );
+                    </div>);
+
                 })}
               </div>
             </div>
@@ -821,17 +821,17 @@ export default function ThemeStudio() {
                 <div className="theme-slider-item">
                   <div className="theme-slider-head"><span>Header Layout</span><strong>{HEADER_STYLES.find((h) => h.value === (uxSettings.headerStyle || 'dock'))?.label || 'Floating Dock'}</strong></div>
                   <div className="ts-chip-row">
-                    {HEADER_STYLES.map((h) => (
-                      <button
-                        key={h.value}
-                        type="button"
-                        className={(uxSettings.headerStyle || 'dock') === h.value ? 'preset-chip active' : 'preset-chip'}
-                        onClick={() => updateUX('headerStyle', h.value)}
-                        title={h.hint}
-                      >
-                        {h.label}
+                    {HEADER_STYLES.map((h) =>
+                    <button
+                      key={h.value}
+                      type="button"
+                      className={(uxSettings.headerStyle || 'dock') === h.value ? 'preset-chip active' : 'preset-chip'}
+                      onClick={() => updateUX('headerStyle', h.value)}
+                      title={h.hint}
+                    >
+                        {__iconText(h.label)}
                       </button>
-                    ))}
+                    )}
                   </div>
                 </div>
                 <div className="theme-slider-item">
@@ -854,21 +854,21 @@ export default function ThemeStudio() {
                 <div className="theme-slider-item">
                   <div className="theme-slider-head"><span>Surface Material</span></div>
                   <div className="ts-chip-row">
-                    {SURFACE_STYLES.map((s) => (
-                      <button
-                        key={s.value}
-                        type="button"
-                        className={(uxSettings.surfaceStyle || 'obsidian') === s.value ? 'preset-chip active' : 'preset-chip'}
-                        onClick={() => updateUX('surfaceStyle', s.value)}
-                      >
-                        {s.label}
+                    {SURFACE_STYLES.map((s) =>
+                    <button
+                      key={s.value}
+                      type="button"
+                      className={(uxSettings.surfaceStyle || 'obsidian') === s.value ? 'preset-chip active' : 'preset-chip'}
+                      onClick={() => updateUX('surfaceStyle', s.value)}
+                    >
+                        {__iconText(s.label)}
                       </button>
-                    ))}
+                    )}
                   </div>
                 </div>
 
-                {(uxSettings.surfaceStyle || 'obsidian') === 'glass' && (
-                  <>
+                {(uxSettings.surfaceStyle || 'obsidian') === 'glass' &&
+                <>
                     <div className="theme-slider-item">
                       <div className="theme-slider-head"><span>Glass Opacity</span><strong>{Math.round((uxSettings.glassOpacity ?? 0.75) * 100)}%</strong></div>
                       <input aria-label="Glass opacity" type="range" min={0.25} max={0.95} step={0.05} value={uxSettings.glassOpacity ?? 0.75} onChange={(e) => updateUX('glassOpacity', Number(e.target.value))} />
@@ -880,24 +880,24 @@ export default function ThemeStudio() {
                       <p className="theme-card-hint">Controls backdrop frosting blur on Liquid Glass surfaces.</p>
                     </div>
                   </>
-                )}
+                }
 
                 <div className="theme-slider-item">
                   <div className="theme-slider-head"><span>Corner Radius Presets</span><strong>{currentRadiusPx}px</strong></div>
                   <div className="ts-chip-row">
-                    {CARD_RADII.map((r) => (
-                      <button
-                        key={r.value}
-                        type="button"
-                        className={currentRadiusKey === r.value ? 'preset-chip active' : 'preset-chip'}
-                        onClick={() => {
-                          handleCustomChange('radius', r.px);
-                          updateUX('cardRadius', r.value === 'pill' ? 'sculpted' : r.value);
-                        }}
-                      >
-                        {r.label}
+                    {CARD_RADII.map((r) =>
+                    <button
+                      key={r.value}
+                      type="button"
+                      className={currentRadiusKey === r.value ? 'preset-chip active' : 'preset-chip'}
+                      onClick={() => {
+                        handleCustomChange('radius', r.px);
+                        updateUX('cardRadius', r.value === 'pill' ? 'sculpted' : r.value);
+                      }}
+                    >
+                        {__iconText(r.label)}
                       </button>
-                    ))}
+                    )}
                   </div>
                 </div>
 
@@ -920,48 +920,48 @@ export default function ThemeStudio() {
                 <div className="theme-slider-item">
                   <div className="theme-slider-head"><span>Card Shadow Depth</span></div>
                   <div className="ts-chip-row">
-                    {SHADOW_DEPTHS.map((d) => (
-                      <button
-                        key={d.value}
-                        type="button"
-                        className={(theme.custom?.shadowDepth || 'subtle') === d.value ? 'preset-chip active' : 'preset-chip'}
-                        onClick={() => handleCustomChange('shadowDepth', d.value)}
-                      >
-                        {d.label}
+                    {SHADOW_DEPTHS.map((d) =>
+                    <button
+                      key={d.value}
+                      type="button"
+                      className={(theme.custom?.shadowDepth || 'subtle') === d.value ? 'preset-chip active' : 'preset-chip'}
+                      onClick={() => handleCustomChange('shadowDepth', d.value)}
+                    >
+                        {__iconText(d.label)}
                       </button>
-                    ))}
+                    )}
                   </div>
                 </div>
 
                 <div className="theme-slider-item">
                   <div className="theme-slider-head"><span>Border Style</span></div>
                   <div className="ts-chip-row">
-                    {BORDER_STYLES.map((b) => (
-                      <button
-                        key={b.value}
-                        type="button"
-                        className={(uxSettings.borderStyle || 'hairline') === b.value ? 'preset-chip active' : 'preset-chip'}
-                        onClick={() => updateUX('borderStyle', b.value)}
-                      >
-                        {b.label}
+                    {BORDER_STYLES.map((b) =>
+                    <button
+                      key={b.value}
+                      type="button"
+                      className={(uxSettings.borderStyle || 'hairline') === b.value ? 'preset-chip active' : 'preset-chip'}
+                      onClick={() => updateUX('borderStyle', b.value)}
+                    >
+                        {__iconText(b.label)}
                       </button>
-                    ))}
+                    )}
                   </div>
                 </div>
 
                 <div className="theme-slider-item">
                   <div className="theme-slider-head"><span>UI Spacing Density</span></div>
                   <div className="ts-chip-row">
-                    {UI_DENSITIES.map((d) => (
-                      <button
-                        key={d.value}
-                        type="button"
-                        className={(uxSettings.uiDensity || 'comfortable') === d.value ? 'preset-chip active' : 'preset-chip'}
-                        onClick={() => updateUX('uiDensity', d.value)}
-                      >
-                        {d.label}
+                    {UI_DENSITIES.map((d) =>
+                    <button
+                      key={d.value}
+                      type="button"
+                      className={(uxSettings.uiDensity || 'comfortable') === d.value ? 'preset-chip active' : 'preset-chip'}
+                      onClick={() => updateUX('uiDensity', d.value)}
+                    >
+                        {__iconText(d.label)}
                       </button>
-                    ))}
+                    )}
                   </div>
                 </div>
 
@@ -984,16 +984,16 @@ export default function ThemeStudio() {
                 <div className="theme-slider-item">
                   <div className="theme-slider-head"><span>Display Tracking (Montserrat)</span></div>
                   <div className="ts-chip-row">
-                    {HEADING_STYLES.map((h) => (
-                      <button
-                        key={h.value}
-                        type="button"
-                        className={(uxSettings.headingStyle || 'editorial') === h.value ? 'preset-chip active' : 'preset-chip'}
-                        onClick={() => updateUX('headingStyle', h.value)}
-                      >
-                        {h.label}
+                    {HEADING_STYLES.map((h) =>
+                    <button
+                      key={h.value}
+                      type="button"
+                      className={(uxSettings.headingStyle || 'editorial') === h.value ? 'preset-chip active' : 'preset-chip'}
+                      onClick={() => updateUX('headingStyle', h.value)}
+                    >
+                        {__iconText(h.label)}
                       </button>
-                    ))}
+                    )}
                   </div>
                 </div>
               </div>
@@ -1006,23 +1006,23 @@ export default function ThemeStudio() {
                 <div className="theme-slider-item">
                   <div className="theme-slider-head"><span>Background Pattern</span></div>
                   <div className="ts-chip-row">
-                    {BG_PATTERNS.map((p) => (
-                      <button key={p.value} type="button" className={uxSettings.bgPattern === p.value ? 'preset-chip active' : 'preset-chip'} onClick={() => updateUX('bgPattern', p.value)}>
-                        {p.label}
+                    {BG_PATTERNS.map((p) =>
+                    <button key={p.value} type="button" className={uxSettings.bgPattern === p.value ? 'preset-chip active' : 'preset-chip'} onClick={() => updateUX('bgPattern', p.value)}>
+                        {__iconText(p.label)}
                       </button>
-                    ))}
+                    )}
                   </div>
                 </div>
-                {uxSettings.bgPattern !== 'none' && (
-                  <>
+                {uxSettings.bgPattern !== 'none' &&
+                <>
                     <div className="theme-slider-item">
                       <div className="theme-slider-head"><span>Pattern Color</span><strong>{uxSettings.bgPatternColor || '#ffffff'}</strong></div>
                       <input
-                        type="color"
-                        value={/^#[0-9a-fA-F]{6}$/.test(uxSettings.bgPatternColor) ? uxSettings.bgPatternColor : '#ffffff'}
-                        onChange={(e) => updateUX('bgPatternColor', e.target.value)}
-                        style={{ width: 52, height: 32, padding: 0, border: '1px solid var(--border)', borderRadius: 8, background: 'none', cursor: 'pointer' }}
-                      />
+                      type="color"
+                      value={/^#[0-9a-fA-F]{6}$/.test(uxSettings.bgPatternColor) ? uxSettings.bgPatternColor : '#ffffff'}
+                      onChange={(e) => updateUX('bgPatternColor', e.target.value)}
+                      style={{ width: 52, height: 32, padding: 0, border: '1px solid var(--border)', borderRadius: 8, background: 'none', cursor: 'pointer' }}
+                    />
                     </div>
                     <div className="theme-slider-item">
                       <div className="theme-slider-head"><span>Pattern Opacity</span><strong>{Math.round((uxSettings.bgPatternOpacity ?? 1) * 100)}%</strong></div>
@@ -1033,7 +1033,7 @@ export default function ThemeStudio() {
                       <input aria-label="Pattern scale" type="range" min={0.6} max={2.0} step={0.05} value={uxSettings.bgPatternScale ?? 1} onChange={(e) => updateUX('bgPatternScale', Number(e.target.value))} />
                     </div>
                   </>
-                )}
+                }
               </div>
             </div>
 
@@ -1046,33 +1046,33 @@ export default function ThemeStudio() {
                   <div className="theme-slider-head"><span>Motion mode</span><strong>{uxSettings.motionOverride === 'on' ? 'Forced on' : uxSettings.motionOverride === 'off' ? 'Forced off' : 'Automatic'}</strong></div>
                   <div className="ts-chip-row">
                     {[
-                      { value: 'auto', label: 'Automatic' },
-                      { value: 'on', label: 'Force smooth motion' },
-                      { value: 'off', label: 'Always reduce' },
-                    ].map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        aria-label={`Motion mode: ${option.label}`}
-                        className={(uxSettings.motionOverride || 'auto') === option.value ? 'preset-chip active' : 'preset-chip'}
-                        onClick={() => {
-                          commitUX((prev) => {
-                            const next = { ...prev, motionOverride: option.value };
-                            if (option.value === 'on') {
-                              next.reducedMotion = false;
-                              next.smoothScroll = true;
-                              if (!Number(next.animSpeed)) next.animSpeed = 1;
-                            }
-                            return next;
-                          });
-                        }}
-                      >{option.label}</button>
-                    ))}
+                    { value: 'auto', label: 'Automatic' },
+                    { value: 'on', label: 'Force smooth motion' },
+                    { value: 'off', label: 'Always reduce' }].
+                    map((option) =>
+                    <button
+                      key={option.value}
+                      type="button"
+                      aria-label={`Motion mode: ${option.label}`}
+                      className={(uxSettings.motionOverride || 'auto') === option.value ? 'preset-chip active' : 'preset-chip'}
+                      onClick={() => {
+                        commitUX((prev) => {
+                          const next = { ...prev, motionOverride: option.value };
+                          if (option.value === 'on') {
+                            next.reducedMotion = false;
+                            next.smoothScroll = true;
+                            if (!Number(next.animSpeed)) next.animSpeed = 1;
+                          }
+                          return next;
+                        });
+                      }}
+                    >{__iconText(option.label)}</button>
+                    )}
                   </div>
                   <p className="theme-card-hint">
-                    {motionPauseReason(uxSettings, systemReducedMotion())
-                      ? `Currently paused: ${motionPauseReason(uxSettings, systemReducedMotion())}`
-                      : 'Motion is active. Changes apply immediately.'}
+                    {motionPauseReason(uxSettings, systemReducedMotion()) ?
+                    `Currently paused: ${motionPauseReason(uxSettings, systemReducedMotion())}` :
+                    'Motion is active. Changes apply immediately.'}
                   </p>
                 </div>
                 <div className="theme-slider-item">
@@ -1150,7 +1150,7 @@ export default function ThemeStudio() {
                     <input
                       type="color"
                       aria-label="Custom cursor glow color"
-                      value={/^#[0-9a-fA-F]{6}$/.test(uxSettings.cursorGlowColor) ? uxSettings.cursorGlowColor : (theme.colors?.accent || '#38bdf8')}
+                      value={/^#[0-9a-fA-F]{6}$/.test(uxSettings.cursorGlowColor) ? uxSettings.cursorGlowColor : theme.colors?.accent || '#38bdf8'}
                       onChange={(e) => updateUX('cursorGlowColor', e.target.value)}
                       style={{ width: 46, height: 34, padding: 0, border: '1px solid var(--border)', borderRadius: 8, background: 'none', cursor: 'pointer' }}
                     />
@@ -1180,17 +1180,17 @@ export default function ThemeStudio() {
                 <div className="theme-slider-item">
                   <div className="theme-slider-head"><span>Font Size</span></div>
                   <div className="ts-chip-row">
-                    {FONT_SIZES.map((f) => (
-                      <button key={f.value} type="button" className={uxSettings.fontSize === f.value ? 'preset-chip active' : 'preset-chip'} onClick={() => updateUX('fontSize', f.value)}>{f.label}</button>
-                    ))}
+                    {FONT_SIZES.map((f) =>
+                    <button key={f.value} type="button" className={uxSettings.fontSize === f.value ? 'preset-chip active' : 'preset-chip'} onClick={() => updateUX('fontSize', f.value)}>{__iconText(f.label)}</button>
+                    )}
                   </div>
                 </div>
                 <div className="theme-slider-item">
                   <div className="theme-slider-head"><span>Colourblind Mode</span></div>
                   <div className="ts-chip-row">
-                    {COLORBLIND_MODES.map((c) => (
-                      <button key={c.value} type="button" className={uxSettings.colorblind === c.value ? 'preset-chip active' : 'preset-chip'} onClick={() => updateUX('colorblind', c.value)}>{c.label}</button>
-                    ))}
+                    {COLORBLIND_MODES.map((c) =>
+                    <button key={c.value} type="button" className={uxSettings.colorblind === c.value ? 'preset-chip active' : 'preset-chip'} onClick={() => updateUX('colorblind', c.value)}>{__iconText(c.label)}</button>
+                    )}
                   </div>
                 </div>
                 <div className="theme-slider-item">
@@ -1210,10 +1210,10 @@ export default function ThemeStudio() {
               <h2><KineticText text="Harmony generators" step={0.06} /></h2>
               <p className="theme-card-hint">Generate cohesive palettes in one click using different color-theory algorithms.</p>
               <div className="theme-actions-bar">
-                <button type="button" className="theme-btn primary" onClick={() => handleRandomHarmony('balanced')}>🎲 Golden Harmony</button>
-                <button type="button" className="theme-btn" onClick={() => handleRandomHarmony('neon')}>⚡ Cyber Neon</button>
-                <button type="button" className="theme-btn" onClick={() => handleRandomHarmony('mono')}>🌑 Monochrome Blend</button>
-                <button type="button" className="theme-btn" onClick={() => handleRandomHarmony('light')}>☀️ Daylight Harmony</button>
+                <button type="button" className="theme-btn primary" onClick={() => handleRandomHarmony('balanced')}>Golden Harmony</button>
+                <button type="button" className="theme-btn" onClick={() => handleRandomHarmony('neon')}>Cyber Neon</button>
+                <button type="button" className="theme-btn" onClick={() => handleRandomHarmony('mono')}>Monochrome Blend</button>
+                <button type="button" className="theme-btn" onClick={() => handleRandomHarmony('light')}>Daylight Harmony</button>
               </div>
             </div>
 
@@ -1221,10 +1221,10 @@ export default function ThemeStudio() {
               <h2><KineticText text="Reward effects" step={0.06} /></h2>
               <p className="theme-card-hint">Special looks earned by completing achievement sets, still fully customizable. Team admins unlock everything.</p>
               <div className="theme-presets-grid">
-                {REWARD_MODES.map((mode) => {
+                {__iconText(REWARD_MODES.map((mode) => {
                   const allowed = isRewardAllowed(mode.id, rewardUnlocks);
                   const active = theme.rewards.mode === mode.id;
-                  const remaining = allowed ? 0 : (rewardRemaining[mode.id] || 0);
+                  const remaining = allowed ? 0 : rewardRemaining[mode.id] || 0;
                   return (
                     <button
                       type="button"
@@ -1233,16 +1233,16 @@ export default function ThemeStudio() {
                       onClick={() => handleRewardMode(mode)}
                       title={allowed ? mode.desc : mode.adminOnly ? 'Team admins only' : `Complete every ${mode.category} achievement (${remaining} to go)`}
                     >
-                      <span>{mode.icon}</span>
-                      <span>{mode.label}</span>
-                      {!allowed && mode.id !== 'none' && (
-                        <span className="reward-lock">{mode.adminOnly ? '🎩' : `🔒${remaining}`}</span>
-                      )}
-                    </button>
-                  );
-                })}
+                      <span>{__iconText(mode.icon)}</span>
+                      <span>{__iconText(mode.label)}</span>
+                      {!allowed && mode.id !== 'none' &&
+                      <span className="reward-lock">{__iconText(mode.adminOnly ? '🎩' : `🔒${remaining}`)}</span>
+                      }
+                    </button>);
+
+                }))}
               </div>
-              {(() => {
+              {__iconText((() => {
                 const mode = REWARD_MODES.find((m) => m.id === theme.rewards.mode);
                 if (!mode || mode.id === 'none') return null;
                 return (
@@ -1253,7 +1253,7 @@ export default function ThemeStudio() {
                       <div className="ts-chip-row" style={{ alignItems: 'center' }}>
                         <input
                           type="color"
-                          value={/^#[0-9a-fA-F]{6}$/.test(theme.rewards.color) ? theme.rewards.color : (mode.color || '#ffd166')}
+                          value={/^#[0-9a-fA-F]{6}$/.test(theme.rewards.color) ? theme.rewards.color : mode.color || '#ffd166'}
                           onChange={(e) => handleRewardChange('color', e.target.value)}
                           style={{ width: 52, height: 32, padding: 0, border: '1px solid var(--border)', borderRadius: 8, background: 'none', cursor: 'pointer' }}
                         />
@@ -1280,54 +1280,54 @@ export default function ThemeStudio() {
                       </div>
                       <input type="range" min={0} max={1} step={0.05} value={theme.rewards.intensity} onChange={(e) => handleRewardChange('intensity', Number(e.target.value))} />
                     </div>
-                    {mode.id === 'retro' && (
-                      <div className="theme-slider-item">
+                    {mode.id === 'retro' &&
+                    <div className="theme-slider-item">
                         <div className="theme-slider-head">
                           <span>Pixel Arcade Font</span>
                           <strong>{theme.rewards.pixelFont !== false ? '8-Bit ON' : 'Montserrat'}</strong>
                         </div>
                         <button
-                          type="button"
-                          className={theme.rewards.pixelFont !== false ? 'preset-chip active' : 'preset-chip'}
-                          onClick={() => handleRewardChange('pixelFont', theme.rewards.pixelFont === false)}
-                        >
+                        type="button"
+                        className={theme.rewards.pixelFont !== false ? 'preset-chip active' : 'preset-chip'}
+                        onClick={() => handleRewardChange('pixelFont', theme.rewards.pixelFont === false)}
+                      >
                           {theme.rewards.pixelFont !== false ? 'Press Start 2P Active' : 'Switch to 8-bit Pixel Font'}
                         </button>
                       </div>
-                    )}
-                    {mode.particles && (
-                      <div className="theme-slider-item">
+                    }
+                    {mode.particles &&
+                    <div className="theme-slider-item">
                         <div className="theme-slider-head"><span>Particle Glyph</span></div>
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-                          {PARTICLE_GLYPHS.map((g) => {
-                            const effective = theme.rewards.glyph || (mode.id === 'admin' ? '👑' : mode.id === 'completionist' ? '✦' : '?');
-                            return (
-                              <button
-                                type="button"
-                                key={g}
-                                className={effective === g ? 'preset-chip active' : 'preset-chip'}
-                                onClick={() => handleRewardChange('glyph', g)}
-                                style={{ fontSize: '1rem', padding: '4px 9px' }}
-                              >
+                          {__iconText(PARTICLE_GLYPHS.map((g) => {
+                          const effective = theme.rewards.glyph || (mode.id === 'admin' ? '👑' : mode.id === 'completionist' ? '✦' : '?');
+                          return (
+                            <button
+                              type="button"
+                              key={g}
+                              className={effective === g ? 'preset-chip active' : 'preset-chip'}
+                              onClick={() => handleRewardChange('glyph', g)}
+                              style={{ fontSize: '1rem', padding: '4px 9px' }}
+                            >
                                 {g}
-                              </button>
-                            );
-                          })}
+                              </button>);
+
+                        }))}
                           <input
-                            type="text"
-                            value={theme.rewards.glyph}
-                            placeholder="custom…"
-                            maxLength={8}
-                            onChange={(e) => handleRewardChange('glyph', e.target.value)}
-                            style={{ width: 90, padding: '5px 9px', border: '1px solid var(--border)', borderRadius: 8, background: 'var(--bg-elevated)', color: 'var(--text)', fontSize: '0.85rem' }}
-                          />
+                          type="text"
+                          value={theme.rewards.glyph}
+                          placeholder="custom…"
+                          maxLength={8}
+                          onChange={(e) => handleRewardChange('glyph', e.target.value)}
+                          style={{ width: 90, padding: '5px 9px', border: '1px solid var(--border)', borderRadius: 8, background: 'var(--bg-elevated)', color: 'var(--text)', fontSize: '0.85rem' }}
+                        />
                         </div>
                         <p className="theme-card-hint" style={{ margin: '6px 0 0' }}>Pick or type any emoji, particles get painted in your Reward Color.</p>
                       </div>
-                    )}
-                  </div>
-                );
-              })()}
+                    }
+                  </div>);
+
+              })())}
             </div>
 
             {/* ---- SECTION 06: VAULT & SHARE ---- */}
@@ -1343,15 +1343,15 @@ export default function ThemeStudio() {
                   onChange={(e) => setVaultName(e.target.value)}
                 />
                 <button type="button" className="theme-btn primary" onClick={handleSaveToVault}>
-                  💾 Save to Vault
+                  {__iconText("\uD83D\uDCBE")} Save to Vault
                 </button>
               </div>
-              {vault.length === 0 ? (
-                <p className="theme-card-hint">No saved themes yet. Tweak any colors above and save your first custom preset!</p>
-              ) : (
-                <div className="ts-vault-list">
-                  {vault.map((entry) => (
-                    <div key={entry.vaultId} className="ts-vault-item">
+              {vault.length === 0 ?
+              <p className="theme-card-hint">No saved themes yet. Tweak any colors above and save your first custom preset!</p> :
+
+              <div className="ts-vault-list">
+                  {vault.map((entry) =>
+                <div key={entry.vaultId} className="ts-vault-item">
                       <div className="ts-vault-swatches">
                         <span style={{ background: entry.theme.colors.bg }} />
                         <span style={{ background: entry.theme.colors.bgCard }} />
@@ -1359,30 +1359,30 @@ export default function ThemeStudio() {
                         <span style={{ background: entry.theme.colors.youColor }} />
                       </div>
                       <div className="ts-vault-info">
-                        <strong>{entry.theme.name}</strong>
+                        <strong>{__iconText(entry.theme.name)}</strong>
                         <span>{entry.theme.colors.accent}</span>
                       </div>
                       <div className="ts-vault-actions">
                         <button
-                          type="button"
-                          className="theme-btn"
-                          onClick={() => commitTheme({ ...entry.theme }, `Loaded "${entry.theme.name}" from Vault.`)}
-                        >
+                      type="button"
+                      className="theme-btn"
+                      onClick={() => commitTheme({ ...entry.theme }, `Loaded "${entry.theme.name}" from Vault.`)}
+                    >
                           Load
                         </button>
                         <button
-                          type="button"
-                          className="theme-btn danger"
-                          onClick={() => handleDeleteVaultItem(entry.vaultId)}
-                          aria-label={`Delete ${entry.theme.name}`}
-                        >
+                      type="button"
+                      className="theme-btn danger"
+                      onClick={() => handleDeleteVaultItem(entry.vaultId)}
+                      aria-label={`Delete ${entry.theme.name}`}
+                    >
                           ✕
                         </button>
                       </div>
                     </div>
-                  ))}
+                )}
                 </div>
-              )}
+              }
             </div>
 
             <div className="theme-section-card theme-section-vault">
@@ -1390,16 +1390,16 @@ export default function ThemeStudio() {
               <p className="theme-card-hint">Copy shareable codes, raw CSS custom properties, or download/upload full studio `.json` backups.</p>
               <div className="theme-actions-bar">
                 <button type="button" className="theme-btn primary" onClick={handleExportBase64}>
-                  📋 Export Base64
+                  {__iconText("\uD83D\uDCCB")} Export Base64
                 </button>
                 <button type="button" className="theme-btn" onClick={handleExportJson}>
-                  💾 Export JSON
+                  {__iconText("\uD83D\uDCBE")} Export JSON
                 </button>
                 <button type="button" className="theme-btn" onClick={handleExportCss}>
-                  🎨 Export CSS Vars
+                  {__iconText("\uD83C\uDFA8")} Export CSS Vars
                 </button>
                 <button type="button" className="theme-btn" onClick={handleDownloadFile}>
-                  ⬇️ Download .json
+                  {__iconText("\u2B07\uFE0F")} Download .json
                 </button>
               </div>
               <div className="theme-import-box">
@@ -1410,10 +1410,10 @@ export default function ThemeStudio() {
                 />
                 <div className="theme-actions-bar">
                   <button type="button" className="theme-btn" onClick={handleImport}>
-                    📥 Import Theme Code
+                    {__iconText("\uD83D\uDCE5")} Import Theme Code
                   </button>
                   <button type="button" className="theme-btn" onClick={() => fileInputRef.current?.click()}>
-                    📂 Upload .json File
+                    {__iconText("\uD83D\uDCC2")} Upload .json File
                   </button>
                   <input
                     ref={fileInputRef}
@@ -1426,7 +1426,7 @@ export default function ThemeStudio() {
               </div>
               <div className="theme-actions-bar" style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: 14 }}>
                 <button type="button" className="theme-btn danger" onClick={handleResetDefault}>
-                  ⚡ Reset Colors
+                  <CoolIcon name="refresh" size={16} /> Reset colors
                 </button>
                 <button type="button" className="theme-btn danger" onClick={handleResetUX}>
                   Reset Surfaces &amp; UX
@@ -1442,28 +1442,28 @@ export default function ThemeStudio() {
           <div className="theme-studio-preview">
             <div className="theme-section-card theme-section-preview">
               <div className="ts-preview-head">
-                <h2>👀 Live Preview</h2>
+                <h2>Live Preview</h2>
                 <div className="ts-preview-tabs" role="tablist" aria-label="Preview view">
-                  {PREVIEW_TABS.map((pt) => (
-                    <button
-                      key={pt.id}
-                      type="button"
-                      className={previewMode === pt.id ? 'active' : ''}
-                      onClick={() => setPreviewMode(pt.id)}
-                    >
-                      {pt.label}
+                  {PREVIEW_TABS.map((pt) =>
+                  <button
+                    key={pt.id}
+                    type="button"
+                    className={previewMode === pt.id ? 'active' : ''}
+                    onClick={() => setPreviewMode(pt.id)}
+                  >
+                      {__iconText(pt.label)}
                     </button>
-                  ))}
+                  )}
                 </div>
               </div>
               <p className="theme-card-hint">Real components with your theme applied, updates as you tweak.</p>
 
               <div className="live-preview-box">
-                {previewMode === 'showcase' && (
-                  <>
+                {previewMode === 'showcase' &&
+                <>
                     <div style={{ background: 'var(--accent)', color: 'var(--accent-inverse)', padding: '10px 16px', borderRadius: 'var(--radius-pill)', fontWeight: 800, fontSize: '0.8rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                      <span>⚡ LIVE BROADCAST: Global Market Update Live!</span>
-                      <span style={{ background: 'rgba(0,0,0,0.2)', padding: '2px 8px', borderRadius: '999px', fontSize: '0.68rem' }}>NEW</span>
+                      <span>LIVE BROADCAST: Global Market Update Live!</span>
+                      <span style={{ background: 'rgba(0,0,0,0.2)', padding: '2px 8px', borderRadius: '999px', fontSize: 'max(11px, 0.68rem)' }}>NEW</span>
                     </div>
                     <div className="preview-badge-row">
                       <span className="badge filled">MYTHIC</span>
@@ -1477,10 +1477,10 @@ export default function ThemeStudio() {
                       {actualUnits.mythic && <UnitValueCard unit={actualUnits.mythic} linkBase="/values/units/Mythics" />}
                     </div>
                   </>
-                )}
+                }
 
-                {previewMode === 'topbar' && (
-                  <div className="ts-mini-header-wrap">
+                {previewMode === 'topbar' &&
+                <div className="ts-mini-header-wrap">
                     <div className={`ts-mini-header style-${uxSettings.headerStyle || 'dock'}`}>
                       <span className="ts-mini-brand">
                         <i style={{ background: 'var(--accent)' }} />
@@ -1501,10 +1501,10 @@ export default function ThemeStudio() {
                       {' · '}Material: <strong>{SURFACE_STYLES.find((s) => s.value === (uxSettings.surfaceStyle || 'obsidian'))?.label}</strong>
                     </p>
                   </div>
-                )}
+                }
 
-                {previewMode === 'calculator' && (
-                  <>
+                {previewMode === 'calculator' &&
+                <>
                     <div className="preview-calc-row">
                       <div>
                         <span style={{ fontSize: '0.72rem', color: 'var(--text-faint)', display: 'block', textTransform: 'uppercase' }}>YOU GIVE</span>
@@ -1518,29 +1518,29 @@ export default function ThemeStudio() {
                     </div>
                     {actualUnits.legendary && <UnitValueCard unit={actualUnits.legendary} linkBase="/values/units/Legendaries" />}
                   </>
-                )}
+                }
 
-                {previewMode === 'contrast' && (
-                  <div className="ts-contrast-matrix">
+                {previewMode === 'contrast' &&
+                <div className="ts-contrast-matrix">
                     {contrastScores.map((item) => {
-                      const badge = contrastBadge(item.ratio);
-                      return (
-                        <div key={item.label} className="ts-contrast-card" style={{ background: item.bg, color: item.fg }}>
+                    const badge = contrastBadge(item.ratio);
+                    return (
+                      <div key={item.label} className="ts-contrast-card" style={{ background: item.bg, color: item.fg }}>
                           <div>
-                            <small>{item.label}</small>
+                            <small>{__iconText(item.label)}</small>
                             <strong>Sample Text Aa</strong>
                           </div>
                           <span className={`ts-contrast-pill ${badge.cls}`}>{item.ratio.toFixed(1)}:1 · {badge.grade}</span>
-                        </div>
-                      );
-                    })}
+                        </div>);
+
+                  })}
                   </div>
-                )}
+                }
               </div>
             </div>
           </div>
         </div>
       </div>
-    </PageShell>
-  );
+    </PageShell>);
+
 }

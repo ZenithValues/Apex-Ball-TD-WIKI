@@ -1,7 +1,5 @@
 import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
 import { clearApexLocalData, getStatsChoice, saveStatsChoice } from './privacyChoices';
-import { getAnalyticsStats, trackPageView, trackSearch } from './analytics';
-import { loadRecentSearches, saveRecentSearch } from './searchHistory';
 import { trackDailyVisit, trackPageVisit } from './achievements';
 
 function storage() {
@@ -25,14 +23,10 @@ afterEach(() => vi.unstubAllGlobals());
 describe('local privacy choices', () => {
   it('does not record optional statistics or recent searches before opt-in', () => {
     expect(getStatsChoice()).toBeNull();
-    trackPageView('/');
-    trackSearch('unit');
-    saveRecentSearch('unit');
     trackDailyVisit();
     trackPageVisit('/wiki');
     expect(localStorage.getItem('apex-analytics-v1')).toBeNull();
     expect(localStorage.getItem('apex-recent-searches-v1')).toBeNull();
-    expect(getAnalyticsStats().totalSearches).toBe(0);
   });
 
   // rev 8 (operator): achievement progress is SITE STATE, not analytics, so it
@@ -50,16 +44,13 @@ describe('local privacy choices', () => {
     expect(localStorage.getItem('apex-recent-searches-v1')).toBeNull();
   });
 
-  it('records when allowed, and removes optional history but preserves game progress after rejection', () => {
+  it('removes old optional history but preserves game progress after rejection', () => {
     localStorage.setItem('apex-achievement-progress-v1', JSON.stringify({ bk_correct: 9 }));
     saveStatsChoice(true);
-    trackPageView('/wiki');
-    trackSearch('ball');
-    saveRecentSearch('Ball');
+    localStorage.setItem('apex-analytics-v1', JSON.stringify({ searches: ['ball'] }));
+    localStorage.setItem('apex-recent-searches-v1', JSON.stringify(['Ball']));
     trackDailyVisit();
     trackPageVisit('/wiki');
-    expect(getAnalyticsStats().totalSearches).toBe(1);
-    expect(loadRecentSearches()).toEqual(['Ball']);
     saveStatsChoice(false);
     expect(getStatsChoice()).toBe(false);
     expect(localStorage.getItem('apex-analytics-v1')).toBeNull();

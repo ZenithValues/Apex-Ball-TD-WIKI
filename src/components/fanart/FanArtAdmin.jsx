@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { iconText as __iconText } from "../IconText";import { useState } from 'react';
 import { APEX_KV_URL, getAdminHeaders } from '../../utils/apexClient';
 
 export default function FanArtAdmin({ onChange }) {
@@ -10,7 +10,7 @@ export default function FanArtAdmin({ onChange }) {
     title: '',
     artist_name: '',
     image_url: '',
-    description: '',
+    description: ''
   });
   const [saving, setSaving] = useState(false);
 
@@ -24,9 +24,9 @@ export default function FanArtAdmin({ onChange }) {
       } else {
         const all = await response.json();
         setPendingEntries(
-          (Array.isArray(all) ? all : [])
-            .filter((entry) => entry && !entry.approved)
-            .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')))
+          (Array.isArray(all) ? all : []).
+          filter((entry) => entry && !entry.approved).
+          sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')))
         );
         setMessage('');
       }
@@ -41,7 +41,7 @@ export default function FanArtAdmin({ onChange }) {
     const response = await fetch(`${APEX_KV_URL}/fanart`, {
       method: 'POST',
       headers: getAdminHeaders(),
-      body: JSON.stringify({ ...entry, approved: true }),
+      body: JSON.stringify({ ...entry, approved: true })
     }).catch(() => null);
 
     if (!response || !response.ok) {
@@ -60,7 +60,7 @@ export default function FanArtAdmin({ onChange }) {
     const response = await fetch(`${APEX_KV_URL}/fanart/delete`, {
       method: 'POST',
       headers: getAdminHeaders(),
-      body: JSON.stringify({ id: entry.id }),
+      body: JSON.stringify({ id: entry.id })
     }).catch(() => null);
 
     if (!response || !response.ok) {
@@ -89,8 +89,8 @@ export default function FanArtAdmin({ onChange }) {
         artist_name: form.artist_name,
         image_url: form.image_url,
         description: form.description || null,
-        approved: true, // Admins create directly as approved
-      }),
+        approved: true // Admins create directly as approved
+      })
     }).catch(() => null);
 
     if (!response || !response.ok) {
@@ -116,58 +116,58 @@ export default function FanArtAdmin({ onChange }) {
         </button>
       </div>
 
-      {message && (
-        <div className="pending-flag" style={{ marginBottom: 16 }}>
-          {message}
+      {message &&
+      <div className="pending-flag" style={{ marginBottom: 16 }}>
+          {__iconText(message)}
         </div>
-      )}
+      }
 
-      {showCreate && (
-        <form onSubmit={createEntry} className="card" style={{ marginBottom: 24, padding: 20 }}>
+      {showCreate &&
+      <form onSubmit={createEntry} className="card" style={{ marginBottom: 24, padding: 20 }}>
           <h3 style={{ margin: '0 0 16px' }}>Create New FanArt Entry</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ fontSize: '0.8rem', color: 'var(--text-faint)' }}>Title *</span>
               <input
-                type="text"
-                value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
-                placeholder="Artwork title"
-                required
-                style={{ padding: '8px 12px', background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', color: 'var(--text)' }}
-              />
+              type="text"
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              placeholder="Artwork title"
+              required
+              style={{ padding: '8px 12px', background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', color: 'var(--text)' }}
+            />
             </label>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ fontSize: '0.8rem', color: 'var(--text-faint)' }}>Artist Name *</span>
               <input
-                type="text"
-                value={form.artist_name}
-                onChange={(e) => setForm({ ...form, artist_name: e.target.value })}
-                placeholder="Your name or username"
-                required
-                style={{ padding: '8px 12px', background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', color: 'var(--text)' }}
-              />
+              type="text"
+              value={form.artist_name}
+              onChange={(e) => setForm({ ...form, artist_name: e.target.value })}
+              placeholder="Your name or username"
+              required
+              style={{ padding: '8px 12px', background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', color: 'var(--text)' }}
+            />
             </label>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ fontSize: '0.8rem', color: 'var(--text-faint)' }}>Image URL *</span>
               <input
-                type="url"
-                value={form.image_url}
-                onChange={(e) => setForm({ ...form, image_url: e.target.value })}
-                placeholder="https://example.com/artwork.jpg"
-                required
-                style={{ padding: '8px 12px', background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', color: 'var(--text)' }}
-              />
+              type="url"
+              value={form.image_url}
+              onChange={(e) => setForm({ ...form, image_url: e.target.value })}
+              placeholder="https://example.com/artwork.jpg"
+              required
+              style={{ padding: '8px 12px', background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', color: 'var(--text)' }}
+            />
             </label>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ fontSize: '0.8rem', color: 'var(--text-faint)' }}>Description (optional)</span>
               <textarea
-                value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
-                placeholder="Brief description of the artwork"
-                rows={3}
-                style={{ padding: '8px 12px', background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', color: 'var(--text)', resize: 'vertical' }}
-              />
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              placeholder="Brief description of the artwork"
+              rows={3}
+              style={{ padding: '8px 12px', background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', color: 'var(--text)', resize: 'vertical' }}
+            />
             </label>
             <div style={{ display: 'flex', gap: 12 }}>
               <button type="submit" className="filled" disabled={saving}>
@@ -177,31 +177,31 @@ export default function FanArtAdmin({ onChange }) {
             </div>
           </div>
         </form>
-      )}
+      }
 
-      {pendingEntries.length > 0 && (
-        <section style={{ marginTop: 24 }}>
+      {pendingEntries.length > 0 &&
+      <section style={{ marginTop: 24 }}>
           <h3 style={{ marginBottom: 16 }}>Pending Submissions ({pendingEntries.length})</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {pendingEntries.map((entry) => (
-              <div key={entry.id} className="card" style={{ display: 'flex', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-                {entry.image_url && (
-                  <img
-                    src={entry.image_url}
-                    alt={entry.title}
-                    style={{ width: 120, height: 80, objectFit: 'cover', borderRadius: 'var(--radius)', flexShrink: 0 }}
-                  />
-                )}
+            {pendingEntries.map((entry) =>
+          <div key={entry.id} className="card" style={{ display: 'flex', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                {entry.image_url &&
+            <img
+              src={entry.image_url}
+              alt={entry.title}
+              style={{ width: 120, height: 80, objectFit: 'cover', borderRadius: 'var(--radius)', flexShrink: 0 }}
+            />
+            }
                 <div style={{ flex: 1, minWidth: 200 }}>
-                  <h4 style={{ margin: '0 0 4px' }}>{entry.title}</h4>
+                  <h4 style={{ margin: '0 0 4px' }}>{__iconText(entry.title)}</h4>
                   <p style={{ color: 'var(--text-dim)', fontSize: '0.85rem', margin: '0 0 8px' }}>
                     by {entry.artist_name}
                   </p>
-                  {entry.description && (
-                    <p style={{ color: 'var(--text-faint)', fontSize: '0.82rem', margin: 0 }}>
+                  {entry.description &&
+              <p style={{ color: 'var(--text-faint)', fontSize: '0.82rem', margin: 0 }}>
                       {entry.description}
                     </p>
-                  )}
+              }
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
                   <button type="button" className="filled" onClick={() => approveEntry(entry)}>
@@ -212,16 +212,16 @@ export default function FanArtAdmin({ onChange }) {
                   </button>
                 </div>
               </div>
-            ))}
+          )}
           </div>
         </section>
-      )}
+      }
 
-      {pendingEntries.length === 0 && !loadingPending && !message && (
-        <p style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}>
+      {pendingEntries.length === 0 && !loadingPending && !message &&
+      <p style={{ color: 'var(--text-faint)', fontStyle: 'italic' }}>
           No pending submissions. Click "Load Pending Submissions" to check again.
         </p>
-      )}
-    </section>
-  );
+      }
+    </section>);
+
 }

@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { iconText as __iconText } from "../IconText";import { useId, useState } from 'react';
 import CoolIcon from '../CoolIcon';
 import './CollapsiblePanel.css';
 
@@ -13,7 +13,7 @@ export default function CollapsiblePanel({
   badge = null,
   defaultOpen = true,
   className = '',
-  children,
+  children
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const id = useId().replaceAll(':', '');
@@ -26,9 +26,9 @@ export default function CollapsiblePanel({
         aria-controls={`admin-collapse-${id}`}
         onClick={() => setOpen((prev) => !prev)}
       >
-        <span className="admin-collapse-icon" aria-hidden="true">{icon}</span>
+        <span className="admin-collapse-icon" aria-hidden="true">{__iconText(icon)}</span>
         <span className="admin-collapse-text">
-          <strong>{title}</strong>
+          <strong>{__iconText(title)}</strong>
           {subtitle && <small>{subtitle}</small>}
         </span>
         {badge != null && <span className="admin-collapse-badge">{badge}</span>}
@@ -37,6 +37,6 @@ export default function CollapsiblePanel({
       <div id={`admin-collapse-${id}`} className="admin-collapse-body" hidden={!open}>
         {children}
       </div>
-    </section>
-  );
+    </section>);
+
 }

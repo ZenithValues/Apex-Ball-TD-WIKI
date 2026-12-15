@@ -1,14 +1,10 @@
 import { useEffect, useState } from 'react';
-import { canEditValue, canEditWiki } from '../utils/roles';
+
 import { TEAM_MEMBERS, registerRuntimeTeamMember } from '../utils/teamMembers';
 import { APEX_KV_URL, getAdminHeaders } from '../utils/apexClient';
 import { getAdminCredentials, getAdminRole, getAdminSessionToken, saveAdminRole } from '../utils/adminSession';
 
-const ADMIN_ROLES = new Set(['owner', 'admin_plus', 'admin', 'lead_value_editor', 'lead_wiki_editor', 'value_editor', 'wiki_editor', 'editor']);
-export function isAdminRole(role) {
-  if (!role) return false;
-  return ADMIN_ROLES.has(role.toLowerCase()) || canEditValue(role) || canEditWiki(role);
-}
+
 
 const NOT_LOGGED_IN = { loading: false, isAdmin: false, role: null, email: null };
 const CHECK_INTERVAL_MS = 60000;
@@ -25,9 +21,9 @@ async function verifySavedCredentials() {
     const credentials = getAdminCredentials();
     email = credentials.email;
     passcode = credentials.passcode;
-  } catch { return NOT_LOGGED_IN; }
+  } catch {return NOT_LOGGED_IN;}
   const token = getAdminSessionToken();
-  if (!email || (!token && (!passcode || passcode === 'apex2026'))) return NOT_LOGGED_IN;
+  if (!email || !token && (!passcode || passcode === 'apex2026')) return NOT_LOGGED_IN;
   const cachedRole = getAdminRole();
   const staticRole = TEAM_MEMBERS[email]?.roleKey || null;
   const key = `${email}\0${token || passcode}\0${cachedRole || ''}`;
@@ -47,7 +43,7 @@ async function verifySavedCredentials() {
       const rolesMap = await rolesRes.json().catch(() => null);
       if (rolesMap && typeof rolesMap === 'object' && !Array.isArray(rolesMap)) {
         const normalized = Object.fromEntries(
-          Object.entries(rolesMap).map(([k, v]) => [String(k).trim().toLowerCase(), String(v || '').trim().toLowerCase()]),
+          Object.entries(rolesMap).map(([k, v]) => [String(k).trim().toLowerCase(), String(v || '').trim().toLowerCase()])
         );
         const liveRole = normalized[email];
         if (liveRole) {
@@ -73,7 +69,7 @@ async function verifySavedCredentials() {
 
     cached = { key, result, expires: Date.now() + (verified ? CHECK_INTERVAL_MS : 5000) };
     return result;
-  })().finally(() => { if (verification?.key === key) verification = null; });
+  })().finally(() => {if (verification?.key === key) verification = null;});
   verification = { key, promise };
   return promise;
 }

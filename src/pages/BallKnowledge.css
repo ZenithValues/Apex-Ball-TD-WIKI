@@ -1,8 +1,9 @@
 .bk-page {
+  /* Frame now comes from .mg-page (shared minigame chrome). Only the reading
+     measure is bespoke, because clue cards are text blocks. */
   width: 100%;
   max-width: 1080px;
   margin: 0 auto;
-  padding: 56px 24px 96px;
 }
 
 .bk-hero {
@@ -90,46 +91,107 @@
 .bk-clues {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
 }
 
+/* A clue cell is a dossier slot: label + state chip on top, value below, and a
+   lock meter underneath while it is still sealed. */
 .bk-clue {
-  min-height: 92px;
-  padding: 14px 16px;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.015);
+  position: relative;
+  min-height: 96px;
+  padding: 13px 15px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.028), transparent 70%),
+    rgba(255, 255, 255, 0.012);
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  gap: 6px;
+  overflow: hidden;
+  transition: border-color var(--motion-normal, 160ms) var(--ease-out), background var(--motion-normal, 160ms) var(--ease-out);
+}
+
+.bk-clue.locked {
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.008);
 }
 
 .bk-clue.revealed {
-  border-style: solid;
-  background: var(--bg-elevated);
-  box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.025);
+  border-color: color-mix(in srgb, var(--mg-game-tint, #7c8cff) 40%, var(--border));
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--mg-game-tint, #7c8cff) 10%, transparent), transparent 74%),
+    rgba(255, 255, 255, 0.012);
+}
+.bk-clue.revealed::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--mg-game-tint, #7c8cff);
+}
+
+.bk-clue-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .bk-clue-label {
   color: var(--text-faint);
-  font-size: 0.72rem;
+  font-size: max(11px, 0.7rem);
   font-weight: 900;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  margin-bottom: 6px;
+}
+
+.bk-clue-state {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-faint);
+  font-size: max(11px, 0.66rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bk-clue-state.on {
+  border-color: color-mix(in srgb, var(--mg-game-tint, #7c8cff) 45%, transparent);
+  color: color-mix(in srgb, var(--mg-game-tint, #7c8cff) 60%, white);
+  background: color-mix(in srgb, var(--mg-game-tint, #7c8cff) 12%, transparent);
 }
 
 .bk-clue-value {
   color: var(--text);
-  font-size: 1rem;
+  font-size: 1.02rem;
   font-weight: 800;
-  line-height: 1.45;
+  line-height: 1.4;
+  margin-top: auto;
 }
 
-.bk-clue:not(.revealed) .bk-clue-value {
+.bk-clue.locked .bk-clue-value {
   color: var(--text-faint);
-  font-size: 0.86rem;
+  font-size: 0.84rem;
+  font-weight: 600;
 }
+
+/* Unlock meter: one pip per wrong guess still needed. */
+.bk-clue-meter {
+  display: flex;
+  gap: 3px;
+  margin-top: 2px;
+}
+.bk-clue-meter i {
+  width: 14px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.bk-clue-meter i.done { background: var(--mg-game-tint, #7c8cff); }
 
 .bk-guess-form {
   position: relative;
@@ -667,4 +729,23 @@
 .mg-sug-img.fallback {
   background: radial-gradient(circle at 35% 30%, #fff 0%, #9a9a9a 60%, #222 100%);
   border: none;
+}
+
+/* Endless guess header: label + the shared tip wallet on one line, above the
+   combobox. The old layout stacked the wallet on the field itself. */
+.bk-guess-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.bk-guess-label {
+  display: block;
+  color: var(--text-faint);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }

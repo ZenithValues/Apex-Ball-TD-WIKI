@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { iconText as __iconText } from "./IconText";import { useState, useEffect } from 'react';
 import { fetchUnitHistory } from '../utils/apexClient';
 import './ValueTrendGraph.css';
 
@@ -7,10 +7,10 @@ const LEGACY_KEY = 'apex-value-history-v1';
 const MAX_ENTRIES = 1000;
 
 const METRICS = [
-  { id: 'value', label: 'Value', icon: '💎', color: '#4d9dff' },
-  { id: 'gems', label: 'Gems', icon: '🔷', color: '#c04dff' },
-  { id: 'coins', label: 'Coins', icon: '🟡', color: '#ffc94d' },
-];
+{ id: 'value', label: 'Value', icon: '💎', color: '#4d9dff' },
+{ id: 'gems', label: 'Gems', icon: '🔷', color: '#c04dff' },
+{ id: 'coins', label: 'Coins', icon: '🟡', color: '#ffc94d' }];
+
 
 /**
  * Record a value change for a unit. `next` may be a number (legacy: value
@@ -22,13 +22,13 @@ export function recordValueChange(slug, oldValue, next) {
     const history = raw ? JSON.parse(raw) : {};
     if (!history[slug]) history[slug] = [];
 
-    const entry = typeof next === 'number'
-      ? { value: next, gems: null, coins: null }
-      : {
-          value: Number(next?.value) || 0,
-          gems: next?.gems === null || next?.gems === undefined ? null : Number(next.gems) || 0,
-          coins: next?.coins === null || next?.coins === undefined ? null : Number(next.coins) || 0,
-        };
+    const entry = typeof next === 'number' ?
+    { value: next, gems: null, coins: null } :
+    {
+      value: Number(next?.value) || 0,
+      gems: next?.gems === null || next?.gems === undefined ? null : Number(next.gems) || 0,
+      coins: next?.coins === null || next?.coins === undefined ? null : Number(next.coins) || 0
+    };
     entry.oldValue = Number(oldValue) || 0;
     entry.timestamp = Date.now();
 
@@ -45,7 +45,7 @@ export function recordValueChange(slug, oldValue, next) {
       }
     }
     localStorage.setItem(TREND_KEY, JSON.stringify(history));
-  } catch { /* ignore */ }
+  } catch {/* ignore */}
 }
 
 export function getValueHistory(slug) {
@@ -62,7 +62,7 @@ export function getValueHistory(slug) {
       }
     }
     return entries;
-  } catch { return []; }
+  } catch {return [];}
 }
 
 export function formatCompact(n) {
@@ -84,10 +84,10 @@ export default function ValueTrendGraph({ slug, currentValue, currentGems, curre
 
   useEffect(() => {
     let alive = true;
-    fetchUnitHistory('value', slug)
-      .then((entries) => { if (alive && Array.isArray(entries)) setServerHistory(entries); })
-      .catch(() => {});
-    return () => { alive = false; };
+    fetchUnitHistory('value', slug).
+    then((entries) => {if (alive && Array.isArray(entries)) setServerHistory(entries);}).
+    catch(() => {});
+    return () => {alive = false;};
   }, [slug]);
 
   useEffect(() => {
@@ -96,7 +96,7 @@ export default function ValueTrendGraph({ slug, currentValue, currentGems, curre
       value: Number(currentValue) || 0,
       gems: currentGems === null || currentGems === undefined ? null : Number(currentGems) || 0,
       coins: currentCoins === null || currentCoins === undefined ? null : Number(currentCoins) || 0,
-      timestamp: Date.now(),
+      timestamp: Date.now()
     };
     setHistory([...data, current]);
   }, [slug, currentValue, currentGems, currentCoins]);
@@ -106,24 +106,24 @@ export default function ValueTrendGraph({ slug, currentValue, currentGems, curre
     gems: h?.after?.gems === null || h?.after?.gems === undefined ? null : Number(h.after.gems) || 0,
     coins: h?.after?.coins === null || h?.after?.coins === undefined ? null : Number(h.after.coins) || 0,
     timestamp: new Date(h?.at || 0).getTime() || 0,
-    shared: true,
+    shared: true
   }));
 
-  const combined = [...serverPoints, ...history]
-    .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0))
-    .slice(-50);
+  const combined = [...serverPoints, ...history].
+  sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0)).
+  slice(-50);
 
-  const points = combined
-    .map((h) => ({ ...h, v: Number(h[metric]) || 0 }))
-    .filter((h) => h[metric] !== null && h[metric] !== undefined);
+  const points = combined.
+  map((h) => ({ ...h, v: Number(h[metric]) || 0 })).
+  filter((h) => h[metric] !== null && h[metric] !== undefined);
 
   if (points.length < 2) {
     return (
       <div className="vtg-empty">
-        <span>📈</span>
+        <span>{__iconText("\uD83D\uDCC8")}</span>
         <p>Not enough data yet. Every save records Value, Gems and Coins, switch metrics above once history builds up.</p>
-      </div>
-    );
+      </div>);
+
   }
 
   const values = points.map((h) => h.v);
@@ -135,8 +135,8 @@ export default function ValueTrendGraph({ slug, currentValue, currentGems, curre
   const height = 60;
 
   const coords = points.map((h, i) => ({
-    x: (i / (points.length - 1)) * width,
-    y: height - ((h.v - min) / range) * (height - 8) - 4,
+    x: i / (points.length - 1) * width,
+    y: height - (h.v - min) / range * (height - 8) - 4
   }));
 
   const trend = values[values.length - 1] > values[0] ? 'rising' : values[values.length - 1] < values[0] ? 'falling' : 'stable';
@@ -147,22 +147,22 @@ export default function ValueTrendGraph({ slug, currentValue, currentGems, curre
     <div className="vtg-container">
       <div className="vtg-header">
         <div className="vtg-metrics">
-          {serverHistory.length > 0 && (
-            <span className="vtg-shared" title="Trend history is shared across all editors via the live database">
-              🌐 {serverHistory.length} shared records
+          {serverHistory.length > 0 &&
+          <span className="vtg-shared" title="Trend history is shared across all editors via the live database">
+              {__iconText("\uD83C\uDF10")} {serverHistory.length} shared records
             </span>
-          )}
-          {METRICS.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              className={metric === m.id ? 'vtg-metric active' : 'vtg-metric'}
-              style={metric === m.id ? { borderColor: m.color, color: m.color } : undefined}
-              onClick={() => setMetric(m.id)}
-            >
-              {m.icon} {m.label}
+          }
+          {METRICS.map((m) =>
+          <button
+            key={m.id}
+            type="button"
+            className={metric === m.id ? 'vtg-metric active' : 'vtg-metric'}
+            style={metric === m.id ? { borderColor: m.color, color: m.color } : undefined}
+            onClick={() => setMetric(m.id)}
+          >
+              {__iconText(m.icon)} {__iconText(m.label)}
             </button>
-          ))}
+          )}
         </div>
         <span className="vtg-trend" style={{ color: trendColor }}>{trendLabel}</span>
       </div>
@@ -174,10 +174,10 @@ export default function ValueTrendGraph({ slug, currentValue, currentGems, curre
             <stop offset="100%" stopColor={meta.color} stopOpacity="0" />
           </linearGradient>
         </defs>
-        {[0.25, 0.5, 0.75].map((pct) => (
-          <line key={pct} x1="0" y1={height * pct} x2={width} y2={height * pct}
-            stroke="rgba(255,255,255,0.06)" strokeWidth="0.5" />
-        ))}
+        {[0.25, 0.5, 0.75].map((pct) =>
+        <line key={pct} x1="0" y1={height * pct} x2={width} y2={height * pct}
+        stroke="rgba(255,255,255,0.06)" strokeWidth="0.5" />
+        )}
         <polygon
           points={`0,${height} ${coords.map((c) => `${c.x},${c.y}`).join(' ')} ${width},${height}`}
           fill={`url(#vtg-fill-${metric})`}
@@ -198,6 +198,6 @@ export default function ValueTrendGraph({ slug, currentValue, currentGems, curre
         <span>avg {formatCompact(avg)}</span>
         <span>high {formatCompact(max)}</span>
       </div>
-    </div>
-  );
+    </div>);
+
 }

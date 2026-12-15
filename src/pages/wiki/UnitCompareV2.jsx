@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { iconText as __iconText } from "../../components/IconText";import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useData } from '../../context/DataContext';
@@ -30,13 +30,13 @@ import KineticText from '../../components/KineticText';
 
 function parseNumericish(value) {
   if (value === null || value === undefined) return null;
-  const head = String(value)
-    .split('→')[0]
-    .split('->')[0]
-    .split('/')[0]
-    .split('-')[0]
-    .trim()
-    .replace(/[$,\s%]/g, '');
+  const head = String(value).
+  split('→')[0].
+  split('->')[0].
+  split('/')[0].
+  split('-')[0].
+  trim().
+  replace(/[$,\s%]/g, '');
   const match = head.match(/^([+-]?\d*\.?\d+)([kmbt])?$/i);
   if (!match) return null;
   const multipliers = { k: 1e3, m: 1e6, b: 1e9, t: 1e12 };
@@ -73,7 +73,7 @@ const MIN_MAX_LABELS = {
   Bullets: 'Bullets',
   Cooldown: 'Cooldown',
   Damage: 'Damage',
-  DPS: 'DPS',
+  DPS: 'DPS'
 };
 
 function statLabel(key) {
@@ -89,16 +89,16 @@ const LOWER_IS_BETTER = /cooldown/i;
 function UnitSearchBox({ label, side, value, onChange, query, setQuery, units }) {
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const pool = q
-      ? units.filter((unit) => unit.name?.toLowerCase().includes(q) || unit.slug?.includes(q) || unit.rarity?.toLowerCase().includes(q))
-      : units.filter((unit) => !unit.shiny).slice(0, 14);
+    const pool = q ?
+    units.filter((unit) => unit.name?.toLowerCase().includes(q) || unit.slug?.includes(q) || unit.rarity?.toLowerCase().includes(q)) :
+    units.filter((unit) => !unit.shiny).slice(0, 14);
     return pool.slice(0, 14);
   }, [query, units]);
 
   return (
     <div className={`cmp-picker cmp-picker-${side}`}>
       <div className="cmp-picker-head">
-        <span className="cmp-picker-slot">{label}</span>
+        <span className="cmp-picker-slot">{__iconText(label)}</span>
         {value && <button type="button" className="cmp-clear" onClick={() => onChange(null)}>Clear</button>}
       </div>
       <input
@@ -109,30 +109,30 @@ function UnitSearchBox({ label, side, value, onChange, query, setQuery, units })
         aria-label={`Search ${label}`}
       />
       <div className="cmp-results">
-        {results.map((unit) => (
-          <button
-            type="button"
-            key={unit.slug}
-            className={value === unit.slug ? 'cmp-option active' : 'cmp-option'}
-            onClick={() => { onChange(unit.slug); setQuery(''); }}
-          >
+        {results.map((unit) =>
+        <button
+          type="button"
+          key={unit.slug}
+          className={value === unit.slug ? 'cmp-option active' : 'cmp-option'}
+          onClick={() => {onChange(unit.slug);setQuery('');}}
+        >
             <UnitIcon
-              slug={unit.slug}
-              name={unit.name}
-              glowColor={getRarityGlow(unit.rarity)}
-              shiny={isShinyRarity(unit.rarity)}
-              size={26}
-              imageUrl={unit.imageUrl}
-            />
-            <span className="cmp-option-name">{unit.name}</span>
+            slug={unit.slug}
+            name={unit.name}
+            glowColor={getRarityGlow(unit.rarity)}
+            shiny={isShinyRarity(unit.rarity)}
+            size={26}
+            imageUrl={unit.imageUrl}
+          />
+            <span className="cmp-option-name">{__iconText(unit.name)}</span>
             <span className="cmp-option-rarity" style={{ color: getCardGlow(unit) }}>{unit.rarity}</span>
           </button>
-        ))}
+        )}
         {!results.length && <span className="cmp-empty">No unit matches that.</span>}
         {value && !query.trim() && <span className="cmp-empty">Use Clear to pick a different unit.</span>}
       </div>
-    </div>
-  );
+    </div>);
+
 }
 
 function CardVersus({ unit, other, side }) {
@@ -140,8 +140,8 @@ function CardVersus({ unit, other, side }) {
     return (
       <div className="cmp-card cmp-card-empty">
         <span>Pick a unit on the {side === 'a' ? 'left' : 'right'}</span>
-      </div>
-    );
+      </div>);
+
   }
   const glow = getCardGlow(unit);
   const shiny = isShinyRarity(unit.rarity);
@@ -159,61 +159,61 @@ function CardVersus({ unit, other, side }) {
 
   const winColor = '#a3e635';
   const statRows = [
-    stats?.damage != null && {
-      term: 'damage',
-      label: 'Damage',
-      value: String(stats.damage),
-      color: isBetter(stats.damage, otherStats?.damage) ? winColor : undefined,
-    },
-    stats?.cooldown != null && {
-      term: 'cooldown',
-      label: 'Cooldown',
-      value: `${stats.cooldown}s`,
-      color: isBetter(stats.cooldown, otherStats?.cooldown, true) ? winColor : undefined,
-    },
-    stats?.range != null && {
-      term: 'range',
-      label: 'Range',
-      value: String(stats.range),
-      color: isBetter(stats.range, otherStats?.range) ? winColor : undefined,
-    },
-    dpsInfo?.dps != null && {
-      term: 'dps',
-      label: 'DPS',
-      value: formatSiteNumber(dpsInfo.dps),
-      color: isBetter(dpsInfo.dps, otherDps?.dps) ? winColor : undefined,
-    },
-    dpsInfo?.costPerDps != null && {
-      term: 'costPerDps',
-      label: '$/DPS',
-      value: formatSiteNumber(dpsInfo.costPerDps),
-      color: isBetter(dpsInfo.costPerDps, otherDps?.costPerDps, true) ? winColor : undefined,
-    },
-    stats?.placementLimit != null && {
-      term: 'placement',
-      label: 'Placement',
-      value: String(stats.placementLimit),
-      color: isBetter(stats.placementLimit, otherStats?.placementLimit) ? winColor : undefined,
-    },
-    unit.totalCost != null && {
-      term: 'placement',
-      label: 'Total Cost',
-      value: formatCompactNumber(unit.totalCost),
-      color: isBetter(unit.totalCost, other?.totalCost, true) ? winColor : undefined,
-    },
-    Array.isArray(unit.upgrades) && unit.upgrades.length > 0 && {
-      term: 'dps',
-      label: 'Upgrades',
-      value: `${unit.upgrades.length} lvls`,
-    },
-  ].filter(Boolean);
+  stats?.damage != null && {
+    term: 'damage',
+    label: 'Damage',
+    value: String(stats.damage),
+    color: isBetter(stats.damage, otherStats?.damage) ? winColor : undefined
+  },
+  stats?.cooldown != null && {
+    term: 'cooldown',
+    label: 'Cooldown',
+    value: `${stats.cooldown}s`,
+    color: isBetter(stats.cooldown, otherStats?.cooldown, true) ? winColor : undefined
+  },
+  stats?.range != null && {
+    term: 'range',
+    label: 'Range',
+    value: String(stats.range),
+    color: isBetter(stats.range, otherStats?.range) ? winColor : undefined
+  },
+  dpsInfo?.dps != null && {
+    term: 'dps',
+    label: 'DPS',
+    value: formatSiteNumber(dpsInfo.dps),
+    color: isBetter(dpsInfo.dps, otherDps?.dps) ? winColor : undefined
+  },
+  dpsInfo?.costPerDps != null && {
+    term: 'costPerDps',
+    label: '$/DPS',
+    value: formatSiteNumber(dpsInfo.costPerDps),
+    color: isBetter(dpsInfo.costPerDps, otherDps?.costPerDps, true) ? winColor : undefined
+  },
+  stats?.placementLimit != null && {
+    term: 'placement',
+    label: 'Placement',
+    value: String(stats.placementLimit),
+    color: isBetter(stats.placementLimit, otherStats?.placementLimit) ? winColor : undefined
+  },
+  unit.totalCost != null && {
+    term: 'placement',
+    label: 'Total Cost',
+    value: formatCompactNumber(unit.totalCost),
+    color: isBetter(unit.totalCost, other?.totalCost, true) ? winColor : undefined
+  },
+  Array.isArray(unit.upgrades) && unit.upgrades.length > 0 && {
+    term: 'dps',
+    label: 'Upgrades',
+    value: `${unit.upgrades.length} lvls`
+  }].
+  filter(Boolean);
 
   return (
     <article
       className={`cmp-card unit-card uv-card uv-wiki-card ${shiny ? 'unit-card-shiny' : ''}`}
       style={{
         '--rarity-border': `linear-gradient(90deg, ${getRarityPalette(unit.rarity).join(', ')})`,
-        '--rarity-glow': glow,
+        '--rarity-glow': glow
       }}
     >
       <div className="unit-card-stripe" />
@@ -223,16 +223,16 @@ function CardVersus({ unit, other, side }) {
           <UnitIcon slug={unit.slug} name={unit.name} glowColor={glow} shiny={shiny} size={72} imageUrl={unit.imageUrl} />
         </div>
         <div className="uv-card-head-text">
-          <div className="unit-card-name">{unit.name}</div>
+          <div className="unit-card-name">{__iconText(unit.name)}</div>
           <div className="uv-card-rarity" style={{ color: glow }}>{unit.rarity}</div>
         </div>
       </div>
       <div className="unit-card-body uv-card-body">
-        {statRows.length ? (
-          <StatPillow rows={statRows} />
-        ) : (
-          <div className="uv-no-data">No stats recorded yet</div>
-        )}
+        {statRows.length ?
+        <StatPillow rows={statRows} /> :
+
+        <div className="uv-no-data">No stats recorded yet</div>
+        }
         <div className="uv-card-foot">
           <div className="uv-card-foot-rule" aria-hidden="true" />
           <div className="uv-card-foot-row cmp-card-foot">
@@ -242,8 +242,8 @@ function CardVersus({ unit, other, side }) {
           </div>
         </div>
       </div>
-    </article>
-  );
+    </article>);
+
 }
 
 function MinMaxRail({ range, other, lowerIsBetter, side }) {
@@ -259,13 +259,13 @@ function MinMaxRail({ range, other, lowerIsBetter, side }) {
         <span className="cmp-rail-arrow" aria-hidden="true">{same ? '' : '→'}</span>
         <strong className={best ? 'cmp-win' : ''}>{formatCompactNumber(max)}</strong>
       </span>
-      {!same && (
-        <span className="cmp-rail-track" aria-hidden="true">
+      {!same &&
+      <span className="cmp-rail-track" aria-hidden="true">
           <span className="cmp-rail-fill" />
         </span>
-      )}
-    </span>
-  );
+      }
+    </span>);
+
 }
 
 function UpgradeLadder({ unit, other, side }) {
@@ -285,13 +285,13 @@ function UpgradeLadder({ unit, other, side }) {
             <span className="cmp-level-name">{level.label || `Upgrade ${index}`}</span>
             <span className="cmp-level-cost">{level.costRaw || (level.cost != null ? formatCompactNumber(level.cost) : '·')}</span>
             <span className="cmp-level-dps" title="DPS at this level">
-              {dps != null ? formatCompactNumber(dps) : (level.dps?.DPS || '·')}
+              {dps != null ? formatCompactNumber(dps) : level.dps?.DPS || '·'}
             </span>
-          </li>
-        );
+          </li>);
+
       })}
-    </ol>
-  );
+    </ol>);
+
 }
 
 /* ---------- page ---------------------------------------------------------- */
@@ -311,9 +311,9 @@ export default function UnitCompareV2() {
   const minMaxRows = useMemo(() => {
     if (!unitA || !unitB) return [];
     const keys = new Set([
-      ...Object.keys(unitA.minMaxStats || {}),
-      ...Object.keys(unitB.minMaxStats || {}),
-    ]);
+    ...Object.keys(unitA.minMaxStats || {}),
+    ...Object.keys(unitB.minMaxStats || {})]
+    );
     const fallback = (unit, patterns) => {
       for (const pattern of patterns) {
         const found = rangeFromUpgrades(unit, (level) => {
@@ -333,7 +333,7 @@ export default function UnitCompareV2() {
       key,
       label: statLabel(key),
       a: parseRange(unitA.minMaxStats?.[key]),
-      b: parseRange(unitB.minMaxStats?.[key]),
+      b: parseRange(unitB.minMaxStats?.[key])
     }));
 
     if (!rows.length) {
@@ -341,13 +341,13 @@ export default function UnitCompareV2() {
         { key: 'damage', label: 'Damage', a: fallback(unitA, ['damage']), b: fallback(unitB, ['damage']) },
         { key: 'cooldown', label: 'Cooldown', a: fallback(unitA, ['cooldown']), b: fallback(unitB, ['cooldown']) },
         { key: 'range', label: 'Range', a: fallback(unitA, ['range']), b: fallback(unitB, ['range']) },
-        { key: 'dps', label: 'DPS', a: fallback(unitA, ['dps']), b: fallback(unitB, ['dps']) },
+        { key: 'dps', label: 'DPS', a: fallback(unitA, ['dps']), b: fallback(unitB, ['dps']) }
       );
     }
 
-    return rows
-      .filter((row) => row.a || row.b)
-      .map((row) => ({ ...row, lower: LOWER_IS_BETTER.test(row.key) }));
+    return rows.
+    filter((row) => row.a || row.b).
+    map((row) => ({ ...row, lower: LOWER_IS_BETTER.test(row.key) }));
   }, [unitA, unitB]);
 
   const quickStats = useMemo(() => {
@@ -357,13 +357,13 @@ export default function UnitCompareV2() {
     const dpsA = getUnitDps(unitA);
     const dpsB = getUnitDps(unitB);
     return [
-      { term: 'damage', label: 'Base damage', a: statsA.damage, b: statsB.damage },
-      { term: 'cooldown', label: 'Base cooldown', a: statsA.cooldown, b: statsB.cooldown, suffix: 's', lower: true },
-      { term: 'range', label: 'Base range', a: statsA.range, b: statsB.range },
-      { term: 'dps', label: 'DPS', a: dpsA?.dps, b: dpsB?.dps },
-      { term: 'costPerDps', label: '$ / DPS', a: dpsA?.costPerDps, b: dpsB?.costPerDps, lower: true, money: true },
-      { term: 'placement', label: 'Total cost', a: unitA.totalCost, b: unitB.totalCost },
-    ].filter((row) => row.a != null || row.b != null);
+    { term: 'damage', label: 'Base damage', a: statsA.damage, b: statsB.damage },
+    { term: 'cooldown', label: 'Base cooldown', a: statsA.cooldown, b: statsB.cooldown, suffix: 's', lower: true },
+    { term: 'range', label: 'Base range', a: statsA.range, b: statsB.range },
+    { term: 'dps', label: 'DPS', a: dpsA?.dps, b: dpsB?.dps },
+    { term: 'costPerDps', label: '$ / DPS', a: dpsA?.costPerDps, b: dpsB?.costPerDps, lower: true, money: true },
+    { term: 'placement', label: 'Total cost', a: unitA.totalCost, b: unitB.totalCost }].
+    filter((row) => row.a != null || row.b != null);
   }, [unitA, unitB]);
 
   const both = Boolean(unitA && unitB);
@@ -397,19 +397,19 @@ export default function UnitCompareV2() {
           </div>
           <div className="cmp-arena-center">
             <div className="cmp-arena-vs" aria-hidden="true"><span>VS</span></div>
-            {(unitA || unitB) && (
-              <button
-                type="button"
-                className="cmp-swap-btn"
-                title="Swap Slot A and Slot B"
-                onClick={() => {
-                  setSlugA(slugB);
-                  setSlugB(slugA);
-                }}
-              >
+            {(unitA || unitB) &&
+            <button
+              type="button"
+              className="cmp-swap-btn"
+              title="Swap Slot A and Slot B"
+              onClick={() => {
+                setSlugA(slugB);
+                setSlugB(slugA);
+              }}
+            >
                 ⇄ Swap
               </button>
-            )}
+            }
           </div>
           <div className="cmp-side cmp-side-b">
             <UnitSearchBox
@@ -425,114 +425,114 @@ export default function UnitCompareV2() {
           </div>
         </div>
 
-        {both && (
-          <>
+        {both &&
+        <>
             <motion.section
-              className="cmp-panel card"
-              initial={{ opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-              aria-label="Quick stats"
-            >
+            className="cmp-panel card"
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+            aria-label="Quick stats"
+          >
               <header className="cmp-panel-head">
                 <h2><span className="cmp-panel-num" aria-hidden="true">01</span><KineticText text="At a glance" step={0.07} /></h2>
                 <span>Base level values, straight from the WIKI</span>
               </header>
               <div className="cmp-quick">
                 {quickStats.map((row) => {
-                  const aNum = parseNumericish(row.a);
-                  const bNum = parseNumericish(row.b);
-                  const aWins = aNum != null && bNum != null && (row.lower ? aNum < bNum : aNum > bNum);
-                  const bWins = aNum != null && bNum != null && (row.lower ? bNum < aNum : bNum > aNum);
-                  const fmt = (value) => {
-                    if (value == null || value === '') return '·';
-                    if (typeof value === 'number') return formatCompactNumber(value);
-                    return String(value);
-                  };
-                  const sum = aNum != null && bNum != null && aNum + bNum > 0 ? aNum + bNum : null;
-                  const shareA = sum != null ? Math.round((row.lower ? bNum : aNum) / sum * 100) : null;
-                  return (
-                    <div
-                      key={row.term}
-                      className="cmp-quick-row"
-                      data-stat={row.term}
-                      style={shareA != null ? { '--a-share': `${shareA}%` } : undefined}
-                    >
+                const aNum = parseNumericish(row.a);
+                const bNum = parseNumericish(row.b);
+                const aWins = aNum != null && bNum != null && (row.lower ? aNum < bNum : aNum > bNum);
+                const bWins = aNum != null && bNum != null && (row.lower ? bNum < aNum : bNum > aNum);
+                const fmt = (value) => {
+                  if (value == null || value === '') return '·';
+                  if (typeof value === 'number') return formatCompactNumber(value);
+                  return String(value);
+                };
+                const sum = aNum != null && bNum != null && aNum + bNum > 0 ? aNum + bNum : null;
+                const shareA = sum != null ? Math.round((row.lower ? bNum : aNum) / sum * 100) : null;
+                return (
+                  <div
+                    key={row.term}
+                    className="cmp-quick-row"
+                    data-stat={row.term}
+                    style={shareA != null ? { '--a-share': `${shareA}%` } : undefined}
+                  >
                       <span className={aWins ? 'cmp-quick-val win' : 'cmp-quick-val'}>
                         {fmt(row.a)}{row.suffix && row.a != null ? row.suffix : ''}
                       </span>
-                      <span className="cmp-quick-label">{row.label}</span>
+                      <span className="cmp-quick-label">{__iconText(row.label)}</span>
                       <span className={bWins ? 'cmp-quick-val win' : 'cmp-quick-val'}>
                         {fmt(row.b)}{row.suffix && row.b != null ? row.suffix : ''}
                       </span>
-                    </div>
-                  );
-                })}
+                    </div>);
+
+              })}
               </div>
             </motion.section>
 
             <motion.section
-              className="cmp-panel card"
-              initial={{ opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-              aria-label="Minimum to maximum stats"
-            >
+            className="cmp-panel card"
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+            aria-label="Minimum to maximum stats"
+          >
               <header className="cmp-panel-head">
                 <h2><span className="cmp-panel-num" aria-hidden="true">02</span><KineticText text="Min → max" step={0.07} /></h2>
                 <span>Where each stat starts and where it ends when fully upgraded</span>
               </header>
               <div className="cmp-minmax">
                 <div className="cmp-minmax-legend">
-                  <span style={{ color: getCardGlow(unitA) }}>{unitA.name}</span>
+                  <span style={{ color: getCardGlow(unitA) }}>{__iconText(unitA.name)}</span>
                   <span>Stat</span>
-                  <span style={{ color: getCardGlow(unitB) }}>{unitB.name}</span>
+                  <span style={{ color: getCardGlow(unitB) }}>{__iconText(unitB.name)}</span>
                 </div>
-                {minMaxRows.map((row) => (
-                  <div key={row.key} className="cmp-minmax-row">
+                {minMaxRows.map((row) =>
+              <div key={row.key} className="cmp-minmax-row">
                     <MinMaxRail range={row.a || row.b} other={row.b || row.a} lowerIsBetter={row.lower} side="a" />
                     <span className="cmp-minmax-label">
-                      {row.label}
+                      {__iconText(row.label)}
                       {row.lower && <small>lower is better</small>}
                     </span>
                     <MinMaxRail range={row.b || row.a} other={row.a || row.b} lowerIsBetter={row.lower} side="b" />
                   </div>
-                ))}
+              )}
                 {!minMaxRows.length && <p className="cmp-empty">Neither unit has recorded stat ranges yet.</p>}
               </div>
             </motion.section>
 
             <motion.section
-              className="cmp-panel card"
-              initial={{ opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-              aria-label="Upgrade paths"
-            >
+            className="cmp-panel card"
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+            aria-label="Upgrade paths"
+          >
               <header className="cmp-panel-head">
                 <h2><span className="cmp-panel-num" aria-hidden="true">03</span><KineticText text="Upgrade path" step={0.07} /></h2>
                 <span>Level, price and DPS, the highlighted levels are where this unit pulls ahead</span>
               </header>
               <div className="cmp-ladders">
                 <div className="cmp-ladder-col">
-                  <h3 style={{ color: getCardGlow(unitA) }}>{unitA.name}</h3>
+                  <h3 style={{ color: getCardGlow(unitA) }}>{__iconText(unitA.name)}</h3>
                   <UpgradeLadder unit={unitA} other={unitB} side="a" />
                 </div>
                 <div className="cmp-ladder-col">
-                  <h3 style={{ color: getCardGlow(unitB) }}>{unitB.name}</h3>
+                  <h3 style={{ color: getCardGlow(unitB) }}>{__iconText(unitB.name)}</h3>
                   <UpgradeLadder unit={unitB} other={unitA} side="b" />
                 </div>
               </div>
             </motion.section>
           </>
-        )}
+        }
 
-        {!both && (
-          <p className="cmp-hint">
+        {!both &&
+        <p className="cmp-hint">
             Pick two units above, the comparison fills in as soon as both slots are set.
           </p>
-        )}
+        }
       </div>
-    </PageShell>
-  );
+    </PageShell>);
+
 }

@@ -97,7 +97,7 @@ input[type="radio"],
 a {
   color: inherit;
   text-decoration: none;
-  transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out), opacity 160ms var(--ease-out);
+  transition: color var(--motion-normal, 160ms) var(--ease-out), border-color var(--motion-normal, 160ms) var(--ease-out), opacity var(--motion-normal, 160ms) var(--ease-out);
 }
 
 /* ============================================================
@@ -176,11 +176,11 @@ button,
   text-decoration: none;
   white-space: nowrap;
   transition:
-    transform 150ms var(--ease-out),
-    border-color 180ms var(--ease-out),
-    background-color 180ms var(--ease-out),
-    color 180ms var(--ease-out),
-    box-shadow 180ms var(--ease-out);
+    transform var(--motion-fast, 150ms) var(--ease-out),
+    border-color var(--motion-normal, 180ms) var(--ease-out),
+    background-color var(--motion-normal, 180ms) var(--ease-out),
+    color var(--motion-normal, 180ms) var(--ease-out),
+    box-shadow var(--motion-normal, 180ms) var(--ease-out);
 }
 
 button:hover,
@@ -198,7 +198,7 @@ button:active,
 .hero-btn:active,
 [role="button"]:active {
   transform: scale(0.97);
-  transition-duration: 90ms;
+  transition-duration: var(--motion-fast, 90ms);
 }
 
 button:disabled {
@@ -294,9 +294,9 @@ button.filled:active,
   border-radius: var(--radius-lg);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), var(--surface-refraction);
   transition:
-    transform 200ms var(--ease-out),
-    border-color 200ms var(--ease-out),
-    background-color 200ms var(--ease-out);
+    transform var(--motion-normal, 200ms) var(--ease-out),
+    border-color var(--motion-normal, 200ms) var(--ease-out),
+    background-color var(--motion-normal, 200ms) var(--ease-out);
 }
 
 .card:hover {
@@ -309,7 +309,7 @@ button.filled:active,
 
 .card:active {
   transform: translateY(0) scale(0.99);
-  transition-duration: 90ms;
+  transition-duration: var(--motion-fast, 90ms);
 }
 
 .pending-flag {
@@ -334,7 +334,7 @@ select,
 textarea {
   font-family: var(--font);
   font-weight: 600;
-  transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out), background-color 160ms var(--ease-out);
+  transition: border-color var(--motion-normal, 160ms) var(--ease-out), box-shadow var(--motion-normal, 160ms) var(--ease-out), background-color var(--motion-normal, 160ms) var(--ease-out);
 }
 
 :focus-visible {
@@ -368,7 +368,7 @@ textarea:focus-visible,
   font-weight: 800;
   font-size: var(--fs-mini);
   text-decoration: none;
-  transition: transform 160ms var(--ease-out, ease-out);
+  transition: transform var(--motion-normal, 160ms) var(--ease-out, ease-out);
 }
 .skip-link:focus-visible,
 .skip-link:focus {
@@ -423,7 +423,7 @@ textarea:focus-visible,
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
-    transition-duration: 0.001ms !important;
+    transition-duration: var(--motion-fast, 0.001ms) !important;
   }
 }
 
@@ -473,9 +473,9 @@ html[data-anim-speed="none"] .skeleton::after { animation: none; }
   border-radius: var(--radius-lg, 18px);
   overflow: hidden;
   transition:
-    transform 200ms var(--ease-out),
-    border-color 200ms var(--ease-out),
-    background-color 200ms var(--ease-out);
+    transform var(--motion-normal, 200ms) var(--ease-out),
+    border-color var(--motion-normal, 200ms) var(--ease-out),
+    background-color var(--motion-normal, 200ms) var(--ease-out);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), var(--surface-refraction);
   font-family: var(--font);
 }
@@ -487,7 +487,7 @@ html[data-anim-speed="none"] .skeleton::after { animation: none; }
 
 .unit-card:active {
   transform: translateY(-1px) scale(0.985);
-  transition-duration: 90ms;
+  transition-duration: var(--motion-fast, 90ms);
 }
 
 .unit-card-highlight {
@@ -526,7 +526,7 @@ html[data-anim-speed="none"] .skeleton::after { animation: none; }
   align-items: center;
   justify-content: center;
   padding: 3px;
-  transition: transform 220ms var(--ease-out), border-color 220ms var(--ease-out);
+  transition: transform var(--motion-normal, 220ms) var(--ease-out), border-color var(--motion-normal, 220ms) var(--ease-out);
 }
 
 .unit-card:hover .unit-card-icon-wrap {
@@ -628,7 +628,7 @@ html[data-anim-speed="none"] .skeleton::after { animation: none; }
   );
   transform: translate3d(-12%, 0, 0);
   opacity: 0.42;
-  transition: transform 650ms var(--ease-out), opacity 420ms var(--ease-out);
+  transition: transform var(--motion-slow, 650ms) var(--ease-out), opacity var(--motion-slow, 420ms) var(--ease-out);
 }
 
 .unit-card-shiny:hover .card-shiny-fx::before,
@@ -748,7 +748,7 @@ html[data-anim-speed="none"] .card-shiny-fx::before { opacity: 0; }
   border-bottom: 1px dotted color-mix(in srgb, currentColor 34%, transparent);
   outline: none;
   touch-action: manipulation;
-  transition: border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+  transition: border-color var(--motion-normal, 160ms) var(--ease-out), color var(--motion-normal, 160ms) var(--ease-out);
 }
 
 .term-tip[aria-expanded="true"] {
@@ -767,7 +767,7 @@ html[data-anim-speed="none"] .card-shiny-fx::before { opacity: 0; }
 
 .term-tip .stat-icon {
   opacity: 0.8;
-  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out), color 150ms var(--ease-out);
+  transition: opacity var(--motion-fast, 150ms) var(--ease-out), transform var(--motion-fast, 150ms) var(--ease-out), color var(--motion-fast, 150ms) var(--ease-out);
 }
 
 .term-tip:hover,
@@ -823,7 +823,7 @@ html[data-anim-speed="none"] .card-shiny-fx::before { opacity: 0; }
   pointer-events: none;
   transform: translateX(-50%) translateY(7px) scale(0.97);
   transform-origin: bottom center;
-  transition: opacity 170ms var(--ease-out), transform 170ms var(--ease-out);
+  transition: opacity var(--motion-normal, 170ms) var(--ease-out), transform var(--motion-normal, 170ms) var(--ease-out);
   z-index: 90;
 }
 
@@ -954,7 +954,7 @@ html[data-anim-speed="none"] .term-tip-pop-fixed { animation: none; }
   color: var(--text-dim);
   font-weight: 600;
   text-decoration: none;
-  transition: color 150ms var(--ease-out);
+  transition: color var(--motion-fast, 150ms) var(--ease-out);
 }
 
 .site-footer a:hover {
@@ -1024,10 +1024,10 @@ html[data-anim-speed="none"] .term-tip-pop-fixed { animation: none; }
   color: var(--text-dim);
   text-decoration: none;
   transition:
-    background-color 180ms var(--ease-out),
-    color 180ms var(--ease-out),
-    transform 150ms var(--ease-out),
-    box-shadow 180ms var(--ease-out);
+    background-color var(--motion-normal, 180ms) var(--ease-out),
+    color var(--motion-normal, 180ms) var(--ease-out),
+    transform var(--motion-fast, 150ms) var(--ease-out),
+    box-shadow var(--motion-normal, 180ms) var(--ease-out);
 }
 
 .shiny-toggle-side:hover {
@@ -1140,7 +1140,7 @@ html[data-anim-speed="none"] .term-tip-pop-fixed { animation: none; }
     transparent 70%
   );
   will-change: transform;
-  transition: opacity 480ms ease;
+  transition: opacity var(--motion-slow, 480ms) ease;
 }
 
 /* Reworked Surface Materials: Obsidian Matte, Brushed Chrome, Liquid Glass, Neon Wireframe */
@@ -1495,7 +1495,55 @@ html[data-privacy-banner="open"] body { padding-bottom: 120px; }
   mask-composite: exclude;
   pointer-events: none;
   z-index: 1;
-  transition: opacity 180ms var(--ease-out);
+  transition: opacity var(--motion-normal, 180ms) var(--ease-out);
 }
 
 .admin-save-live:hover::before { opacity: 0.85; }
+
+/* Shared motion scale for new and migrated UI. The existing site motion
+   setting may explicitly override the system preference. */
+:root {
+  --motion-fast: 120ms;
+  --motion-normal: 200ms;
+  --motion-slow: 350ms;
+  --motion-ease: cubic-bezier(.2, .7, .2, 1);
+}
+html[data-motion="off"] {
+  --motion-fast: 0ms;
+  --motion-normal: 0ms;
+  --motion-slow: 0ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="on"]) {
+    --motion-fast: 0ms;
+    --motion-normal: 0ms;
+    --motion-slow: 0ms;
+  }
+}
+
+/* Guard dynamic names and text in cards; do not wrap numeric inputs. */
+.hub-tier-title-row h3, .ue-featured-name, .unit-card-name,
+.unit-header h1, .wiki-portal-text strong, .ratio-result strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+  .hub-tier-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wiki-browse-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .theme-studio-grid { min-width: 0; }
+}
+.cool-icon.text-icon { display: inline-block; vertical-align: -.18em; flex: 0 0 auto; }
+/* The same motion budget applies to legacy styles, new components, and OS
+   reduced-motion preferences. Explicit site "on" remains the opt-in override. */
+html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after {
+  animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+  transition-duration: 0ms !important; scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="on"]) *, html:not([data-motion="on"]) *::before, html:not([data-motion="on"]) *::after {
+    animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important; scroll-behavior: auto !important;
+  }
+}
+.apex-global-tooltip { --tip-accent: var(--accent, #fff); transform: translate(-50%, -100%); width: max-content; max-width: min(264px, calc(100vw - 24px)); pointer-events: none; }
+.apex-global-tooltip.is-below { transform: translate(-50%, 0); }

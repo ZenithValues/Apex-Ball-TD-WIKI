@@ -105,7 +105,7 @@ describe('balling logic', () => {
   });
 
   it('PIXEL_STAGES is ascending and ends at full resolution', () => {
-    expect(PIXEL_STAGES[0]).toBe(6);
+    expect(PIXEL_STAGES[0]).toBe(4);
     expect(PIXEL_STAGES[PIXEL_STAGES.length - 1]).toBe(0);
     for (let i = 1; i < PIXEL_STAGES.length - 1; i += 1) {
       expect(PIXEL_STAGES[i]).toBeGreaterThan(PIXEL_STAGES[i - 1]);
@@ -137,7 +137,7 @@ describe('balling logic', () => {
 
   it('share text includes the pixel size', () => {
     const text = ballingShare({ dayKey: '2026-09-02', solved: true, stageIndex: 2, guesses: 1, streak: 2 });
-    expect(text).toContain('Solved at 13px');
+    expect(text).toContain('Solved at 8px');
     expect(text).toContain('Streak: 2');
   });
 });
@@ -186,15 +186,15 @@ describe('ballonomics endless ramp', () => {
   const POOL = UNITS.filter((u) => u.kind === 'unit' && u.tradeValue);
 
   it('band tightens monotonically to the 1.15 floor', () => {
-    expect(endlessBand(0)).toBe(4);
+    expect(endlessBand(0)).toBe(3);
     let prev = endlessBand(0);
     for (let s = 1; s <= 60; s += 1) {
       const v = endlessBand(s);
       expect(v).toBeLessThanOrEqual(prev + 1e-12);
-      expect(v).toBeGreaterThanOrEqual(1.15);
+      expect(v).toBeGreaterThanOrEqual(1.08);
       prev = v;
     }
-    expect(endlessBand(500)).toBe(1.15);
+    expect(endlessBand(500)).toBe(1.08);
   });
 
   it('nextEndlessPair is deterministic, distinct and tie-free', () => {

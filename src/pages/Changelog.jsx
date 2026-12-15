@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { iconText as __iconText } from "../components/IconText";import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CHANGELOG, TAG_META } from '../data/changelog';
 import { fetchUpdateLogs } from '../utils/apexClient';
@@ -12,15 +12,15 @@ import KineticText from '../components/KineticText';
 
 const fadeUp = {
   initial: { opacity: 0, y: 16 },
-  animate: (delay = 0) => ({ opacity: 1, y: 0, transition: { duration: 0.35, delay } }),
+  animate: (delay = 0) => ({ opacity: 1, y: 0, transition: { duration: 0.35, delay } })
 };
 
 function fmtDate(iso) {
   if (!iso) return 'Recent';
   const d = new Date(`${String(iso).slice(0, 10)}T12:00:00`);
-  return Number.isFinite(d.getTime())
-    ? d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
-    : 'Recent';
+  return Number.isFinite(d.getTime()) ?
+  d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) :
+  'Recent';
 }
 
 export default function Changelog() {
@@ -28,10 +28,10 @@ export default function Changelog() {
 
   useEffect(() => {
     let alive = true;
-    fetchUpdateLogs()
-      .then((rows) => { if (alive && Array.isArray(rows)) setLiveEntries(rows); })
-      .catch(() => {});
-    return () => { alive = false; };
+    fetchUpdateLogs().
+    then((rows) => {if (alive && Array.isArray(rows)) setLiveEntries(rows);}).
+    catch(() => {});
+    return () => {alive = false;};
   }, []);
 
   const entries = useMemo(() => {
@@ -51,14 +51,14 @@ export default function Changelog() {
       </motion.section>
 
       <div className="changelog-timeline">
-        {entries.length === 0 && (
-          <article className="changelog-entry card">
+        {entries.length === 0 &&
+        <article className="changelog-entry card">
             <h2>Everything is up to date</h2>
             <p className="changelog-sub" style={{ margin: '6px 0 0' }}>
               Player-friendly update notes will appear here whenever new site improvements go live.
             </p>
           </article>
-        )}
+        }
         {entries.map((entry, i) => {
           const tag = TAG_META[entry.tag] || TAG_META.site;
           return (
@@ -73,23 +73,23 @@ export default function Changelog() {
               <div className="changelog-entry-head">
                 <span className="changelog-date">{fmtDate(entry.date)}</span>
                 <span className="changelog-tag" style={{ color: tag.color, borderColor: `color-mix(in srgb, ${tag.color} 45%, transparent)`, background: `color-mix(in srgb, ${tag.color} 12%, transparent)` }}>
-                  {tag.label}
+                  {__iconText(tag.label)}
                 </span>
                 {entry.version && <span className="changelog-version">{entry.version}</span>}
               </div>
-              <h2>{entry.title}</h2>
+              <h2>{__iconText(entry.title)}</h2>
               {entry.summary && <p style={{ margin: '0 0 8px', color: 'var(--text-dim)', fontSize: '0.92rem' }}>{entry.summary}</p>}
-              {Array.isArray(entry.items) && entry.items.length > 0 && (
-                <ul>
-                  {entry.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
+              {Array.isArray(entry.items) && entry.items.length > 0 &&
+              <ul>
+                  {entry.items.map((item) =>
+                <li key={item}>{item}</li>
+                )}
                 </ul>
-              )}
-            </motion.article>
-          );
+              }
+            </motion.article>);
+
         })}
       </div>
-    </main>
-  );
+    </main>);
+
 }

@@ -50,7 +50,7 @@
 }
 .ach-pop-progress span {
   display: block; height: 100%; border-radius: 999px;
-  background: var(--tier, #cd7f32); transition: width 0.5s ease;
+  background: var(--tier, #cd7f32); transition: width var(--motion-slow, 0.5s) ease;
 }
 .ach-pop-close {
   position: absolute; top: 8px; right: 10px; width: 24px; height: 24px;

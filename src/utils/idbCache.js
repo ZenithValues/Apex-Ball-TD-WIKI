@@ -70,5 +70,5 @@ export async function idbPutBundle(bundle, version = null) {
   });
 }
 
-export const readCachedBundleIDB = idbGetBundle;
-export const writeCachedBundleIDB = idbPutBundle;
+
+

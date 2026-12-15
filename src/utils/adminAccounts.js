@@ -48,9 +48,7 @@ export function resetAdminPasscode(email) {
 }
 
 /** One-time first-deploy bootstrap, only if the operator configured it. */
-export function bootstrapAdminAccount(secret) {
-  return request('/admin/bootstrap', { method: 'POST', body: { secret }, auth: false });
-}
+
 
 /** Sign-in probe used by the gate: parses the worker's actionable error code. */
 export async function probeAdminLogin(email, passcode) {

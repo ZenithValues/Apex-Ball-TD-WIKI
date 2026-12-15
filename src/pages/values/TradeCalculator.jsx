@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { iconText as __iconText } from "../../components/IconText";import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSearchParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import PageShell from '../../components/PageShell';
+import { APEX_KV_URL } from '../../utils/apexClient';
 import SectionSubnav from '../../components/SectionSubnav';
 import { VALUES_NAV } from '../../config/navigation';
 import { getCardGlow, unitIsShiny } from '../../data/taxonomy';
@@ -15,7 +16,7 @@ import ThemeCutout from '../../components/ThemeCutout';
 import KineticText from '../../components/KineticText';
 import ValueEntryPicker from '../../components/ValueEntryPicker';
 import { CURRENCIES, CURRENCY_BY_SLUG, clampQuantity, isCurrencySlug } from '../../data/currency';
-import { formatCompactNumber, formatFullNumber, parseCompactValue, formatSiteDate } from '../../utils/formatNumber';
+import { formatCompactNumber, parseCompactValue, formatSiteDate } from '../../utils/formatNumber';
 import { incrementStat } from '../../utils/achievements';
 import { renderTradeCard, canvasToBlob, downloadCanvas } from '../../utils/tradeCardRender';
 import calculatorDecoration from '../../assets/units/provided/hephaestusball.png';
@@ -51,9 +52,9 @@ function saveStoredList(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
+
     // ignore blocked storage
-  }
-}
+  }}
 
 function resolveEntry(entry, valueEntries) {
   // Currency rows (gems / coins): picked from the top of the add-picker like
@@ -73,10 +74,10 @@ function resolveEntry(entry, valueEntries) {
       imageUrl: meta.icon,
       image_url: meta.icon,
       amount,
-      unitValue: amount ? (isGems ? valueFromGems(amount) : valueFromCoins(amount)) : 0,
-      tradeValue: amount ? (isGems ? valueFromGems(amount) : valueFromCoins(amount)) : 0,
-      unitValueMax: amount ? (isGems ? valueFromGems(amount) : valueFromCoins(amount)) : 0,
-      tradeValueMax: amount ? (isGems ? valueFromGems(amount) : valueFromCoins(amount)) : 0,
+      unitValue: amount ? isGems ? valueFromGems(amount) : valueFromCoins(amount) : 0,
+      tradeValue: amount ? isGems ? valueFromGems(amount) : valueFromCoins(amount) : 0,
+      unitValueMax: amount ? isGems ? valueFromGems(amount) : valueFromCoins(amount) : 0,
+      tradeValueMax: amount ? isGems ? valueFromGems(amount) : valueFromCoins(amount) : 0
     };
   }
   const source = valueEntries.find((valueEntry) => valueEntry.slug === entry.slug);
@@ -95,7 +96,7 @@ function resolveEntry(entry, valueEntries) {
       unitValue: 0,
       tradeValue: 0,
       tradeValueMax: 0,
-      specialValue: source.specialValue,
+      specialValue: source.specialValue
     };
   }
   const unitValue = source.tradeValue ?? 0;
@@ -111,7 +112,7 @@ function resolveEntry(entry, valueEntries) {
     unitValue,
     unitValueMax: Math.max(unitValue, Number(source.tradeValueMax) || 0),
     tradeValue: unitValue * entry.quantity,
-    tradeValueMax: Math.max(unitValue, Number(source.tradeValueMax) || 0) * entry.quantity,
+    tradeValueMax: Math.max(unitValue, Number(source.tradeValueMax) || 0) * entry.quantity
   };
 }
 
@@ -121,9 +122,9 @@ function serializeSide(entries) {
 
 function deserializeSide(data) {
   if (!Array.isArray(data)) return [];
-  return data
-    .filter((row) => Array.isArray(row) && row[0])
-    .map(([slug, quantity]) => makeLinkedEntry(slug, quantity));
+  return data.
+  filter((row) => Array.isArray(row) && row[0]).
+  map(([slug, quantity]) => makeLinkedEntry(slug, quantity));
 }
 
 export default function TradeCalculator() {
@@ -131,6 +132,10 @@ export default function TradeCalculator() {
   const [sideA, setSideA] = useState([]);
   const [sideB, setSideB] = useState([]);
   const [copied, setCopied] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportConfirmed, setReportConfirmed] = useState(false);
+  const [reportMessage, setReportMessage] = useState('');
+  const [reportBusy, setReportBusy] = useState(false);
   const [imageCopied, setImageCopied] = useState(false);
   const [pngSaved, setPngSaved] = useState(false);
   const [history, setHistory] = useState(() => loadStoredList(HISTORY_KEY));
@@ -193,7 +198,7 @@ export default function TradeCalculator() {
       aMin: sum(computedA, 'tradeValue'), aMax: sum(computedA, 'tradeValueMax'),
       bMin: sum(computedB, 'tradeValue'), bMax: sum(computedB, 'tradeValueMax'),
       aSpecial: markers(computedA),
-      bSpecial: markers(computedB),
+      bSpecial: markers(computedB)
     };
   }, [computedA, computedB]);
   const demandYou = useMemo(() => averageDemandPercent(computedA), [computedA]);
@@ -202,6 +207,22 @@ export default function TradeCalculator() {
     () => recentSlugs.map((slug) => allValueEntries.find((entry) => entry.slug === slug)).filter(Boolean),
     [recentSlugs, allValueEntries]
   );
+
+  async function submitConfirmedTrade(event) {
+    event.preventDefault();
+    if (!reportConfirmed || !sideA.length || !sideB.length) return;
+    setReportBusy(true);setReportMessage('');
+    try {
+      const pack = (side) => side.map(({ slug, quantity }) => ({ slug, quantity }));
+      const response = await fetch(`${APEX_KV_URL}/confirmed-trades`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confirmed: true, a: pack(sideA), b: pack(sideB) })
+      });
+      if (!response.ok) {const payload = await response.json().catch(() => ({}));throw new Error(payload.error || 'Could not submit the report.');}
+      setReportMessage('Sent to the values team for review. Thank you!');setReportConfirmed(false);setReportOpen(false);
+    } catch (error) {setReportMessage(error.message || 'Could not submit the report.');} finally
+    {setReportBusy(false);}
+  }
 
   function swapSides() {
     setSideA(sideB);
@@ -214,9 +235,9 @@ export default function TradeCalculator() {
       const existing = prev.find((e) => e.slug === currency.slug);
       if (existing) {
         // A second pick of the same currency adds to the existing row.
-        return prev.map((e) => (e.slug === currency.slug
-          ? { ...e, quantity: clampQuantity(currency.slug, (Number(e.quantity) || 0) + amount) }
-          : e));
+        return prev.map((e) => e.slug === currency.slug ?
+        { ...e, quantity: clampQuantity(currency.slug, (Number(e.quantity) || 0) + amount) } :
+        e);
       }
       return [...prev, { id: nextId(), slug: currency.slug, quantity: clampQuantity(currency.slug, amount) }];
     });
@@ -257,7 +278,7 @@ export default function TradeCalculator() {
       state,
       result,
       sideA: computedA.map((e) => ({ name: e.name, quantity: e.quantity, tradeValue: e.tradeValue })),
-      sideB: computedB.map((e) => ({ name: e.name, quantity: e.quantity, tradeValue: e.tradeValue })),
+      sideB: computedB.map((e) => ({ name: e.name, quantity: e.quantity, tradeValue: e.tradeValue }))
     };
     setHistory((prev) => {
       const next = [entry, ...prev].slice(0, MAX_HISTORY);
@@ -299,7 +320,7 @@ export default function TradeCalculator() {
       downloadCanvas(canvas);
       setPngSaved(true);
     }
-    setTimeout(() => { setImageCopied(false); setPngSaved(false); }, 1800);
+    setTimeout(() => {setImageCopied(false);setPngSaved(false);}, 1800);
   }
 
   async function downloadTradeCard() {
@@ -342,9 +363,9 @@ export default function TradeCalculator() {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
+
       // clipboard unavailable, silently ignore
-    }
-  }
+    }}
 
   return (
     <PageShell sidebarTitle="VALUES" navTree={VALUES_NAV}>
@@ -369,22 +390,22 @@ export default function TradeCalculator() {
           <button type="button" className="calc-swap" onClick={swapSides}>
             ⇄ Swap
           </button>
-          {(sideA.length > 0 || sideB.length > 0) && (
-            <button type="button" className="calc-action-btn calc-action-danger" onClick={() => { setSideA([]); setSideB([]); }}>
+          {(sideA.length > 0 || sideB.length > 0) &&
+          <button type="button" className="calc-action-btn calc-action-danger" onClick={() => {setSideA([]);setSideB([]);}}>
               ✕ Clear Both
             </button>
-          )}
+          }
           <button type="button" className="calc-share" onClick={saveCurrentTrade}>
-            💾 Save
+            {__iconText("\uD83D\uDCBE")} Save
           </button>
           <button type="button" className="calc-share" onClick={exportTradeCard}>
-            {imageCopied ? '✓ Copied Image!' : '🖼️ Export Image'}
+            {__iconText(imageCopied ? '✓ Copied Image!' : '🖼️ Export Image')}
           </button>
           <button type="button" className="calc-share" onClick={downloadTradeCard}>
-            {pngSaved ? '✓ Saved!' : '⬇️ Save PNG'}
+            {__iconText(pngSaved ? '✓ Saved!' : '⬇️ Save PNG')}
           </button>
           <button type="button" className="calc-share" onClick={copyShareLink}>
-            {copied ? '✓ Copied!' : '🔗 Share Trade'}
+            {__iconText(copied ? '✓ Copied!' : '🔗 Share Trade')}
           </button>
         </div>
       </div>
@@ -419,22 +440,33 @@ export default function TradeCalculator() {
         />
       </div>
 
+      <section className="confirmed-trade-report" aria-label="Report a completed trade">
+        <h2>Completed this trade?</h2>
+        <p>If this exact trade went through in game, send it to the values team for review. Do not submit declined offers or checks.</p>
+        {!reportOpen && <button type="button" className="calc-share" onClick={() => setReportOpen(true)} disabled={!sideA.length || !sideB.length}>Report completed trade</button>}
+        {reportOpen && <form onSubmit={submitConfirmedTrade}>
+          <label><input type="checkbox" checked={reportConfirmed} onChange={(event) => setReportConfirmed(event.target.checked)} /> I confirm this trade was completed, with the sides shown above.</label>
+          <div><button type="submit" className="calc-share" disabled={!reportConfirmed || reportBusy}> {reportBusy ? 'Sending…' : 'Send to values team'} </button>{' '}<button type="button" className="calc-share" onClick={() => setReportOpen(false)}>Cancel</button></div>
+        </form>}
+        {reportMessage && <p role="status">{reportMessage}</p>}
+      </section>
+
       <TradeHistory history={history} onLoad={loadHistoryTrade} onDelete={deleteHistoryTrade} />
 
-      {currencyModal && (
-        <CurrencyAmountModal
-          sideLabel={currencyModal.side === 'A' ? 'YOU' : 'THEY'}
-          currency={currencyModal.currency}
-          existingAmount={(currencyModal.side === 'A' ? sideA : sideB).find((e) => e.slug === currencyModal.currency.slug)?.quantity || 0}
-          onClose={() => setCurrencyModal(null)}
-          onConfirm={(amount) => {
-            addCurrencyAmount(currencyModal.side, currencyModal.currency, amount);
-            setCurrencyModal(null);
-          }}
-        />
-      )}
-    </PageShell>
-  );
+      {currencyModal &&
+      <CurrencyAmountModal
+        sideLabel={currencyModal.side === 'A' ? 'YOU' : 'THEY'}
+        currency={currencyModal.currency}
+        existingAmount={(currencyModal.side === 'A' ? sideA : sideB).find((e) => e.slug === currencyModal.currency.slug)?.quantity || 0}
+        onClose={() => setCurrencyModal(null)}
+        onConfirm={(amount) => {
+          addCurrencyAmount(currencyModal.side, currencyModal.currency, amount);
+          setCurrencyModal(null);
+        }}
+      />
+      }
+    </PageShell>);
+
 }
 
 function rangeLabel(min, max, specialMarkers = []) {
@@ -453,21 +485,21 @@ function formatDemand(value) {
 function MeterRow({ label, value, display, max, colorVar, rangeMax }) {
   const safeMax = Math.max(1, Number(max) || 1);
   const current = Number(value) || 0;
-  const percent = current <= 0 ? 0 : Math.max(3, Math.min(100, (current / safeMax) * 100));
+  const percent = current <= 0 ? 0 : Math.max(3, Math.min(100, current / safeMax * 100));
   const top = Number(rangeMax) || current;
-  const rangePercent = top <= 0 ? 0 : Math.max(percent, Math.min(100, (top / safeMax) * 100));
+  const rangePercent = top <= 0 ? 0 : Math.max(percent, Math.min(100, top / safeMax * 100));
   return (
     <div className="calc-meter-row" style={{ '--meter-color': `var(${colorVar})` }}>
       <div className="calc-meter-head">
-        <span className="calc-meter-label">{label}</span>
+        <span className="calc-meter-label">{__iconText(label)}</span>
         <span className="calc-meter-number">{display}</span>
       </div>
       <div className="calc-meter-track">
         <div className="calc-meter-range" style={{ width: `${rangePercent}%` }} />
         <div className="calc-meter-fill" style={{ width: `${percent}%` }} />
       </div>
-    </div>
-  );
+    </div>);
+
 }
 
 function overpayLabel(result) {
@@ -486,7 +518,7 @@ function VerdictColumn({ result, balanceAmounts, onBalance, ranges, demandYou, d
   // The top-up lands on the LIGHTER side (diff>0 means THEY give more).
   const topUpSide = result.diff > 0 ? 'YOUR' : 'THEIR';
   const sumAB = result.totalA + result.totalB;
-  const youShare = sumAB > 0 ? Math.max(4, Math.min(96, (result.totalA / sumAB) * 100)) : 50;
+  const youShare = sumAB > 0 ? Math.max(4, Math.min(96, result.totalA / sumAB * 100)) : 50;
   const themShare = 100 - youShare;
   const hasSpecialSides = (ranges?.aSpecial?.length || 0) > 0 || (ranges?.bSpecial?.length || 0) > 0;
   const allSpecialMarkers = [...new Set([...(ranges?.aSpecial || []), ...(ranges?.bSpecial || [])])];
@@ -502,16 +534,16 @@ function VerdictColumn({ result, balanceAmounts, onBalance, ranges, demandYou, d
       >
         {result.verdict}
       </motion.div>
-      {result.diff !== 0 && (
-        <div className="calc-verdict-diff">
+      {result.diff !== 0 &&
+      <div className="calc-verdict-diff">
           {overpayLabel(result)}
         </div>
-      )}
-      {hasSpecialSides && (
-        <div className="calc-verdict-diff">
+      }
+      {hasSpecialSides &&
+      <div className="calc-verdict-diff">
           Includes {allSpecialMarkers.join(' / ')} items (no fixed numeric value), check O/C rank &amp; demand manually.
         </div>
-      )}
+      }
       <div className="calc-tug-wrap" aria-label="Offer balance bar">
         <div className="calc-tug-labels">
           <span className="you">YOU {Math.round(youShare)}%</span>
@@ -523,18 +555,18 @@ function VerdictColumn({ result, balanceAmounts, onBalance, ranges, demandYou, d
         </div>
       </div>
       {/* Four directly comparable bars: YOU value, YOU demand, THEY value,
-          THEY demand. Value ranges are drawn on the value bar itself (a
-          lighter min->max segment) instead of a separate text block. */}
+           THEY demand. Value ranges are drawn on the value bar itself (a
+           lighter min->max segment) instead of a separate text block. */}
       <div className="calc-verdict-bars" data-calc-range data-calc-demand>
         <MeterRow label="VALUE" colorVar="--you-color"
-          value={result.totalA} rangeMax={ranges?.aMax ?? result.totalA}
-          max={Math.max(result.totalA, result.totalB, ranges?.aMax || 0, ranges?.bMax || 0, 1)}
-          display={rangeLabel(ranges?.aMin ?? result.totalA, ranges?.aMax ?? result.totalA, ranges?.aSpecial)} />
+        value={result.totalA} rangeMax={ranges?.aMax ?? result.totalA}
+        max={Math.max(result.totalA, result.totalB, ranges?.aMax || 0, ranges?.bMax || 0, 1)}
+        display={rangeLabel(ranges?.aMin ?? result.totalA, ranges?.aMax ?? result.totalA, ranges?.aSpecial)} />
         <MeterRow label="DEMAND" colorVar="--you-color" value={demandYou || 0} max={100} display={formatDemand(demandYou)} />
         <MeterRow label="VALUE" colorVar="--them-color"
-          value={result.totalB} rangeMax={ranges?.bMax ?? result.totalB}
-          max={Math.max(result.totalA, result.totalB, ranges?.aMax || 0, ranges?.bMax || 0, 1)}
-          display={rangeLabel(ranges?.bMin ?? result.totalB, ranges?.bMax ?? result.totalB, ranges?.bSpecial)} />
+        value={result.totalB} rangeMax={ranges?.bMax ?? result.totalB}
+        max={Math.max(result.totalA, result.totalB, ranges?.aMax || 0, ranges?.bMax || 0, 1)}
+        display={rangeLabel(ranges?.bMin ?? result.totalB, ranges?.bMax ?? result.totalB, ranges?.bSpecial)} />
         <MeterRow label="DEMAND" colorVar="--them-color" value={demandThem || 0} max={100} display={formatDemand(demandThem)} />
       </div>
       <div className="calc-w-summary">
@@ -543,39 +575,39 @@ function VerdictColumn({ result, balanceAmounts, onBalance, ranges, demandYou, d
         {result.favors === 'you' ? 'Value W for YOU' : result.favors === 'them' ? 'Value W for THEM' : 'Value even'}
         {' · '}{demandVerdict(demandYou, demandThem)}
       </div>
-      {result.diff !== 0 && balanceAmounts && (
-        <div className="calc-balance-block">
+      {result.diff !== 0 && balanceAmounts &&
+      <div className="calc-balance-block">
           <span className="calc-balance-label">Close the gap</span>
           <div className="calc-balance-buttons">
-            {balanceAmounts.gems > 0 && (
-              <button
-                type="button"
-                className="calc-balance-btn"
-                onClick={() => onBalance('gems')}
-                title={`Adds ${formatFullNumber(balanceAmounts.gems)} gems to ${topUpSide} side`}
-              >
+            {balanceAmounts.gems > 0 &&
+          <button
+            type="button"
+            className="calc-balance-btn"
+            onClick={() => onBalance('gems')}
+            title={`Adds ${formatCompactNumber(balanceAmounts.gems)} gems to ${topUpSide} side`}
+          >
                 <img src={gemsMeta.icon} alt="" />
                 <span className="calc-balance-amount">+{formatCompactNumber(balanceAmounts.gems)}</span>
                 <span className="calc-balance-name">Gems</span>
               </button>
-            )}
-            {balanceAmounts.coins > 0 && (
-              <button
-                type="button"
-                className="calc-balance-btn"
-                onClick={() => onBalance('coins')}
-                title={`Adds ${formatFullNumber(balanceAmounts.coins)} coins to ${topUpSide} side`}
-              >
+          }
+            {balanceAmounts.coins > 0 &&
+          <button
+            type="button"
+            className="calc-balance-btn"
+            onClick={() => onBalance('coins')}
+            title={`Adds ${formatCompactNumber(balanceAmounts.coins)} coins to ${topUpSide} side`}
+          >
                 <img src={coinsMeta.icon} alt="" />
                 <span className="calc-balance-amount">+{formatCompactNumber(balanceAmounts.coins)}</span>
                 <span className="calc-balance-name">Coins</span>
               </button>
-            )}
+          }
           </div>
         </div>
-      )}
-    </div>
-  );
+      }
+    </div>);
+
 }
 
 function verdictClass(result) {
@@ -591,8 +623,8 @@ function TradeHistory({ history, onLoad, onDelete }) {
     <section className="calc-history">
       <KineticText as="h2" text="Recent Trades" />
       <div className="calc-history-grid">
-        {history.map((entry) => (
-          <div key={entry.id} className="calc-history-card">
+        {history.map((entry) =>
+        <div key={entry.id} className="calc-history-card">
             <div className="calc-history-head">
               <span>{formatSiteDate(entry.savedAt)}</span>
               <b>{entry.result?.verdict || 'Trade'}</b>
@@ -606,30 +638,30 @@ function TradeHistory({ history, onLoad, onDelete }) {
               <button type="button" onClick={() => onDelete(entry.id)}>Delete</button>
             </div>
           </div>
-        ))}
+        )}
       </div>
-    </section>
-  );
+    </section>);
+
 }
 
 function HistorySide({ label, rows }) {
   return (
     <div>
-      <strong>{label}</strong>
-      {(rows || []).slice(0, 3).map((row, index) => (
-        <span key={`${row.name}-${index}`}>{row.quantity}× {row.name}</span>
-      ))}
+      <strong>{__iconText(label)}</strong>
+      {(rows || []).slice(0, 3).map((row, index) =>
+      <span key={`${row.name}-${index}`}>{row.quantity}× {__iconText(row.name)}</span>
+      )}
       {(rows || []).length > 3 && <em>+{rows.length - 3} more</em>}
-    </div>
-  );
+    </div>);
+
 }
 
 function TradeSide({ side, label, entries, setEntries, computed, valueEntries, recentEntries, rememberRecent, onPickCurrency }) {
   const total = computed.reduce((sum, e) => sum + (e.tradeValue || 0), 0);
   const specialMarkers = [...new Set(computed.map((e) => e?.specialValue).filter(Boolean))];
-  const totalDisplay = specialMarkers.length
-    ? (total > 0 ? `${formatCompactNumber(total)} + ${specialMarkers.join('/')}` : specialMarkers.join(' / '))
-    : formatCompactNumber(total);
+  const totalDisplay = specialMarkers.length ?
+  total > 0 ? `${formatCompactNumber(total)} + ${specialMarkers.join('/')}` : specialMarkers.join(' / ') :
+  formatCompactNumber(total);
   const sideClass = side === 'A' ? 'calc-side-you' : 'calc-side-them';
 
   // Currency amounts are typed as free text (K/M/B/T), so partial input like
@@ -650,15 +682,15 @@ function TradeSide({ side, label, entries, setEntries, computed, valueEntries, r
       setQuantityDrafts((prev) => ({ ...prev, [id]: raw }));
       if (parseCompactValue(raw) === null) return; // still typing a decimal/suffix
     }
-    setEntries((prev) => prev.map((e) => (e.id !== id ? e : { ...e, quantity: clampQuantity(e.slug, raw) })));
+    setEntries((prev) => prev.map((e) => e.id !== id ? e : { ...e, quantity: clampQuantity(e.slug, raw) }));
   };
 
   const stepQuantity = (id, delta) => {
     clearQuantityDraft(id);
-    setEntries((prev) => prev.map((e) => (e.id !== id ? e : {
+    setEntries((prev) => prev.map((e) => e.id !== id ? e : {
       ...e,
-      quantity: clampQuantity(e.slug, (Number(e.quantity) || 0) + delta),
-    })));
+      quantity: clampQuantity(e.slug, (Number(e.quantity) || 0) + delta)
+    }));
   };
 
   const addLinked = (valueEntry) => {
@@ -666,7 +698,7 @@ function TradeSide({ side, label, entries, setEntries, computed, valueEntries, r
     setEntries((prev) => {
       const existing = prev.find((e) => e.slug === valueEntry.slug);
       if (existing) {
-        return prev.map((e) => (e.slug === valueEntry.slug ? { ...e, quantity: clampQuantity(valueEntry.slug, e.quantity + 1) } : e));
+        return prev.map((e) => e.slug === valueEntry.slug ? { ...e, quantity: clampQuantity(valueEntry.slug, e.quantity + 1) } : e);
       }
       return [...prev, makeLinkedEntry(valueEntry.slug, 1)];
     });
@@ -679,21 +711,21 @@ function TradeSide({ side, label, entries, setEntries, computed, valueEntries, r
     <div className={`calc-side ${sideClass}`}>
       <div className="calc-side-header">
         <div className="calc-side-id">
-          <h2 className="calc-side-title">{label}</h2>
+          <h2 className="calc-side-title">{__iconText(label)}</h2>
           <span className="calc-side-count">{entries.length} {entries.length === 1 ? 'slot' : 'slots'}</span>
         </div>
         <div className="calc-side-header-right">
           <span
             className="calc-side-total"
-            title={specialMarkers.length ? `${formatFullNumber(total)} + ${specialMarkers.join(' / ')}` : `${formatFullNumber(total)} exact`}
+            title={specialMarkers.length ? `${formatCompactNumber(total)} + ${specialMarkers.join(' / ')}` : `${formatCompactNumber(total)}`}
           >
             {totalDisplay}
           </span>
-          {entries.length > 0 && (
-            <button type="button" className="calc-clear" onClick={clearSide}>
+          {entries.length > 0 &&
+          <button type="button" className="calc-clear" onClick={clearSide}>
               Clear
             </button>
-          )}
+          }
         </div>
       </div>
 
@@ -706,37 +738,37 @@ function TradeSide({ side, label, entries, setEntries, computed, valueEntries, r
       />
 
       <div className="calc-currency-shortcuts" aria-label={`Add currency to ${label}`}>
-        {CURRENCIES.map((currency) => (
-          <button
-            key={currency.slug}
-            type="button"
-            className="calc-currency-shortcut"
-            onClick={() => onPickCurrency(currency)}
-          >
+        {CURRENCIES.map((currency) =>
+        <button
+          key={currency.slug}
+          type="button"
+          className="calc-currency-shortcut"
+          onClick={() => onPickCurrency(currency)}
+        >
             <img src={currency.icon} alt="" aria-hidden="true" />
-            + {currency.name}
+            + {__iconText(currency.name)}
           </button>
-        ))}
+        )}
       </div>
 
-      {recentEntries?.length > 0 && (
-        <div className="calc-quick-adds">
+      {recentEntries?.length > 0 &&
+      <div className="calc-quick-adds">
           <span>Recent</span>
-          {recentEntries.slice(0, 5).map((entry) => (
-            <button type="button" key={entry.slug} onClick={() => addLinked(entry)}>
-              + {entry.name}
+          {recentEntries.slice(0, 5).map((entry) =>
+        <button type="button" key={entry.slug} onClick={() => addLinked(entry)}>
+              + {__iconText(entry.name)}
             </button>
-          ))}
+        )}
         </div>
-      )}
+      }
 
       <div className="calc-entries">
-        {entries.length === 0 && (
-          <div className="calc-empty-tray">
-            <strong>{label} offer is empty</strong>
+        {entries.length === 0 &&
+        <div className="calc-empty-tray">
+            <strong>{__iconText(label)} offer is empty</strong>
             <span>Search units above or tap + Gems / + Coins to build this side.</span>
           </div>
-        )}
+        }
         <AnimatePresence initial={false}>
           {entries.map((entry, idx) => {
             const resolved = computed[idx];
@@ -761,26 +793,26 @@ function TradeSide({ side, label, entries, setEntries, computed, valueEntries, r
                 }}
                 title="Drag sideways to remove"
               >
-                {isCurrency ? (
-                  <img className="calc-currency-badge" src={resolved.currencyIcon} alt="" aria-hidden="true" />
-                ) : (
-                  <UnitIcon
-                    slug={entry.slug}
-                    name={resolved.name}
-                    glowColor={glow}
-                    shiny={unitIsShiny(resolved)}
-                    size={44}
-                    imageUrl={resolved.imageUrl}
-                  />
-                )}
+                {isCurrency ?
+                <img className="calc-currency-badge" src={resolved.currencyIcon} alt="" aria-hidden="true" /> :
+
+                <UnitIcon
+                  slug={entry.slug}
+                  name={resolved.name}
+                  glowColor={glow}
+                  shiny={unitIsShiny(resolved)}
+                  size={44}
+                  imageUrl={resolved.imageUrl}
+                />
+                }
                 <div className="calc-entry-text">
-                  <span className="calc-entry-name">{resolved.name}</span>
-                  {isCurrency ? (
-                    <span className="calc-entry-meta">
-                      {formatFullNumber(resolved.amount)}, converted at market ratio
-                    </span>
-                  ) : (
-                    <>
+                  <span className="calc-entry-name">{__iconText(resolved.name)}</span>
+                  {isCurrency ?
+                  <span className="calc-entry-meta">
+                      {formatCompactNumber(resolved.amount)}, converted at market ratio
+                    </span> :
+
+                  <>
                   <span className="calc-entry-meta" style={{ color: glow }}>
                     {resolved.rarity}
                   </span>
@@ -788,7 +820,7 @@ function TradeSide({ side, label, entries, setEntries, computed, valueEntries, r
                     Demand: {resolved.demand || '·'} · Scarcity: {resolved.scarcity || '·'}
                   </span>
                     </>
-                  )}
+                  }
                 </div>
 
                 <div className="calc-qty-control">
@@ -807,7 +839,7 @@ function TradeSide({ side, label, entries, setEntries, computed, valueEntries, r
                     min={isCurrency ? undefined : 1}
                     max={isCurrency ? undefined : 9999}
                     step={isCurrency ? undefined : 1}
-                    value={isCurrency ? (quantityDrafts[entry.id] ?? entry.quantity) : entry.quantity}
+                    value={isCurrency ? quantityDrafts[entry.id] ?? entry.quantity : entry.quantity}
                     onChange={(e) => updateQuantity(entry.id, e.target.value)}
                     onBlur={() => clearQuantityDraft(entry.id)}
                     aria-label={isCurrency ? `Amount for ${resolved.name}` : `Quantity for ${resolved.name}`}
@@ -824,12 +856,12 @@ function TradeSide({ side, label, entries, setEntries, computed, valueEntries, r
 
                 <div
                   className="calc-entry-value"
-                  title={resolved.specialValue ? `${resolved.specialValue}, no fixed numeric trade value` : `${formatFullNumber(resolved.tradeValue || 0)} exact`}
+                  title={resolved.specialValue ? `${resolved.specialValue}, no fixed numeric trade value` : `${formatCompactNumber(resolved.tradeValue || 0)}`}
                 >
                   {resolved.specialValue || formatCompactNumber(resolved.tradeValue || 0)}
-                  {!resolved.specialValue && resolved.tradeValueMax > resolved.tradeValue && (
-                    <small className="calc-entry-range">-{formatCompactNumber(resolved.tradeValueMax)}</small>
-                  )}
+                  {!resolved.specialValue && resolved.tradeValueMax > resolved.tradeValue &&
+                  <small className="calc-entry-range">-{formatCompactNumber(resolved.tradeValueMax)}</small>
+                  }
                 </div>
 
                 <button
@@ -840,15 +872,15 @@ function TradeSide({ side, label, entries, setEntries, computed, valueEntries, r
                 >
                   ✕
                 </button>
-              </motion.div>
-            );
+              </motion.div>);
+
           })}
         </AnimatePresence>
 
 
       </div>
-    </div>
-  );
+    </div>);
+
 }
 
 // Amount prompt for Gems / Coins, opens when a currency is picked from the
@@ -858,9 +890,9 @@ function CurrencyAmountModal({ sideLabel, currency, existingAmount = 0, onClose,
   const [raw, setRaw] = useState('');
   const parsed = parseCompactValue(raw);
   const amount = Math.floor(parsed ?? 0);
-  const preview = amount > 0
-    ? (currency.kind === 'gems' ? valueFromGems(amount) : valueFromCoins(amount))
-    : 0;
+  const preview = amount > 0 ?
+  currency.kind === 'gems' ? valueFromGems(amount) : valueFromCoins(amount) :
+  0;
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -872,78 +904,78 @@ function CurrencyAmountModal({ sideLabel, currency, existingAmount = 0, onClose,
     if (amount > 0) onConfirm(amount);
   }
 
-  const modal = (
-    <div
-      className="cam-overlay"
-      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Add ${currency.name} amount`}
-    >
+  const modal =
+  <div
+    className="cam-overlay"
+    onMouseDown={(e) => {if (e.target === e.currentTarget) onClose();}}
+    role="dialog"
+    aria-modal="true"
+    aria-label={`Add ${currency.name} amount`}
+  >
       <div className="cam-card">
         <div className="cam-head">
           <img className="cam-icon" src={currency.icon} alt="" />
           <div className="cam-head-text">
-            <h3>Add {currency.name}</h3>
+            <h3>Add {__iconText(currency.name)}</h3>
             <p>to {sideLabel}&apos;s side</p>
           </div>
           <button type="button" className="cam-close" onClick={onClose} aria-label="Close">✕</button>
         </div>
 
         <input
-          ref={inputRef}
-          className="cam-input"
-          type="text"
-          inputMode="text"
-          placeholder={`Amount of ${currency.name}, e.g. 20M`}
-          value={raw}
-          onChange={(e) => setRaw(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') { e.preventDefault(); submit(); }
-            if (e.key === 'Escape') onClose();
-          }}
-          aria-label={`${currency.name} amount`}
-        />
-        <small className="cam-suffix-hint">K / M / B / T accepted · 20M = {formatFullNumber(20_000_000)}</small>
+        ref={inputRef}
+        className="cam-input"
+        type="text"
+        inputMode="text"
+        placeholder={`Amount of ${currency.name}, e.g. 20M`}
+        value={raw}
+        onChange={(e) => setRaw(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {e.preventDefault();submit();}
+          if (e.key === 'Escape') onClose();
+        }}
+        aria-label={`${currency.name} amount`}
+      />
+        <small className="cam-suffix-hint">K / M / B / T accepted · e.g. 20M</small>
 
         <div className="cam-quick">
-          {currency.quickAmounts.map((value) => (
-            <button
-              type="button"
-              key={value}
-              className={amount === value && raw ? 'cam-chip on' : 'cam-chip'}
-              onClick={() => setRaw(formatCompactNumber(value))}
-            >
+          {currency.quickAmounts.map((value) =>
+        <button
+          type="button"
+          key={value}
+          className={amount === value && raw ? 'cam-chip on' : 'cam-chip'}
+          onClick={() => setRaw(formatCompactNumber(value))}
+        >
               {formatCompactNumber(value)}
             </button>
-          ))}
+        )}
         </div>
 
         <div className="cam-preview">
-          {amount > 0 ? (
-            <>
+          {amount > 0 ?
+        <>
               <span className="cam-preview-value">≈ {formatCompactNumber(preview)} value at market ratio</span>
-              {existingAmount > 0 && (
-                <span className="cam-preview-sub">adds to your {formatFullNumber(existingAmount)}, total {formatFullNumber(existingAmount + amount)}</span>
-              )}
-            </>
-          ) : (
-            <span className="cam-preview-sub">
+              {existingAmount > 0 &&
+          <span className="cam-preview-sub">adds to your {formatCompactNumber(existingAmount)}, total {formatCompactNumber(existingAmount + amount)}</span>
+          }
+            </> :
+
+        <span className="cam-preview-sub">
               Type an amount or tap a quick size
-              {existingAmount > 0 ? `, you already have ${formatFullNumber(existingAmount)} ${currency.name} on this side` : ''}
+              {existingAmount > 0 ? `, you already have ${formatCompactNumber(existingAmount)} ${currency.name} on this side` : ''}
             </span>
-          )}
+        }
         </div>
 
         <div className="cam-actions">
           <button type="button" className="cam-cancel" onClick={onClose}>Cancel</button>
           <button type="button" className="cam-add" onClick={submit} disabled={amount <= 0}>
-            Add {currency.name}
+            Add {__iconText(currency.name)}
           </button>
         </div>
       </div>
-    </div>
-  );
+    </div>;
+
 
   return typeof document !== 'undefined' ? createPortal(modal, document.body) : modal;
 }

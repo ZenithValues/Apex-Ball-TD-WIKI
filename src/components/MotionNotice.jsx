@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { iconText as __iconText } from "./IconText";import { useEffect, useState } from 'react';
 import { applyUXSettings, loadUXSettings, saveUXSettings, systemReducedMotion } from '../utils/uxSettings';
 import './MotionNotice.css';
 
@@ -16,7 +16,7 @@ export default function MotionNotice() {
   const evaluate = () => {
     const settings = loadUXSettings();
     let dismissed = false;
-    try { dismissed = sessionStorage.getItem(DISMISS_KEY) === '1'; } catch { /* ignore */ }
+    try {dismissed = sessionStorage.getItem(DISMISS_KEY) === '1';} catch {/* ignore */}
     setShow(systemReducedMotion() && settings.motionOverride !== 'on' && !dismissed);
   };
 
@@ -40,7 +40,7 @@ export default function MotionNotice() {
       motionOverride: 'on',
       reducedMotion: false,
       animSpeed: 1,
-      smoothScroll: true,
+      smoothScroll: true
     };
     saveUXSettings(next);
     applyUXSettings(next);
@@ -48,19 +48,19 @@ export default function MotionNotice() {
   }
 
   function dismiss() {
-    try { sessionStorage.setItem(DISMISS_KEY, '1'); } catch { /* ignore */ }
+    try {sessionStorage.setItem(DISMISS_KEY, '1');} catch {/* ignore */}
     setShow(false);
   }
 
   return (
     <div className="apex-motion-notice" role="status">
-      <span className="apex-motion-notice-icon" aria-hidden="true">✨</span>
+      <span className="apex-motion-notice-icon" aria-hidden="true">{__iconText("\u2728")}</span>
       <div className="apex-motion-notice-copy">
         <strong>Animations are paused</strong>
         <small>Your computer asks sites to reduce motion. Turn smooth motion back on here.</small>
       </div>
       <button type="button" className="apex-motion-notice-cta" onClick={enable}>Enable smooth motion</button>
       <button type="button" className="apex-motion-notice-x" onClick={dismiss} aria-label="Dismiss">✕</button>
-    </div>
-  );
+    </div>);
+
 }

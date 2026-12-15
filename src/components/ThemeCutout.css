@@ -13,7 +13,7 @@
   pointer-events: none;
   isolation: isolate;
   filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.72));
-  transition: transform 360ms var(--ease-out);
+  transition: transform var(--motion-slow, 360ms) var(--ease-out);
 }
 
 .theme-cutout.is-floating {

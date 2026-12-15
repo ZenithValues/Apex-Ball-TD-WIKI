@@ -19,7 +19,7 @@ import { LevelingHandler } from './leveling.js';
 import { MemberCounter, countHumans } from './memberCounter.js';
 import { ModerationHandler } from './moderation.js';
 import { StarboardHandler } from './starboard.js';
-import { SLASH_COMMANDS, handleAutocomplete, handleSlashCommand } from './slashCommands.js';
+import { SLASH_COMMANDS, handleAutocomplete, handleSlashCommand, handleAffordButton } from './slashCommands.js';
 
 const DISCORD_TOKEN = process.env.DISCORD_TOKEN || '';
 const DISCORD_CLIENT_ID = process.env.DISCORD_CLIENT_ID || '';
@@ -286,6 +286,10 @@ client.on(Events.MessageDelete, (message) => {
 
 client.on(Events.InteractionCreate, async (interaction) => {
   try {
+    if (interaction.isButton() && interaction.customId?.startsWith('afford:')) {
+      await handleAffordButton(interaction, sync);
+      return;
+    }
     if (interaction.isAutocomplete()) {
       await handleAutocomplete(interaction, sync);
       return;

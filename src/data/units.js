@@ -1,4 +1,3 @@
-import { UNIT_RARITIES } from './taxonomy';
 import { GENERATED_UNITS } from './generated/units.generated';
 import { slugify } from '../utils/slug';
 import { normalizeAttacks } from '../utils/attacks';
@@ -1637,19 +1636,11 @@ export const BASE_UNITS = RAW_BASE_UNITS.map(withUnitDisplayName);
 export const SHINY_UNITS = [...RAW_BASE_UNITS.map(createShinyUnit), ...EXTRA_STATIC_SHINY_UNITS.map(applyOverrides)].map(withUnitDisplayName);
 export const ALL_UNITS = [...BASE_UNITS, ...SHINY_UNITS];
 
-export const UNITS_BY_RARITY = Object.fromEntries(
-  UNIT_RARITIES.map((rarity) => [rarity, ALL_UNITS.filter((u) => u.rarity === rarity)])
-);
-
 export function getUnitBySlug(slug) {
   const normalized = slugify(slug);
   return ALL_UNITS.find((u) => u.slug === normalized);
 }
 
-export function getUnitsByType(type) {
-  return ALL_UNITS.filter((u) => u.type === type);
-}
 
-export function getUnitsByCategory(category) {
-  return ALL_UNITS.filter((u) => u.category === category);
-}
+
+

@@ -46,7 +46,7 @@
 .landing-destination div { display: flex; flex-direction: column; gap: 5px; }
 .landing-destination strong { font-size: .9rem; }
 .landing-destination div span { max-width: 25ch; color: var(--text-dim); font-size: .73rem; line-height: 1.55; }
-.landing-destination > .cool-icon { justify-self: end; color: var(--text-dim); transition: transform .2s ease, color .2s ease; }
+.landing-destination > .cool-icon { justify-self: end; color: var(--text-dim); transition: transform var(--motion-normal, .2s) ease, color var(--motion-normal, .2s) ease; }
 .landing-destination:hover > .cool-icon { color: var(--text); transform: translate(3px, -3px); }
 
 /* Balanced 2-column sections */
@@ -99,7 +99,7 @@
 .landing-community-copy p { margin-bottom: 0; }
 
 .landing-text-link { display: inline-flex; align-items: center; gap: 18px; min-height: 44px; padding: 0 0 3px; border-bottom: 1px solid color-mix(in srgb, var(--text) 55%, transparent); font-size: .79rem; font-weight: 750; color: var(--text); }
-.landing-text-link .cool-icon { transition: transform .2s ease; }
+.landing-text-link .cool-icon { transition: transform var(--motion-normal, .2s) ease; }
 .landing-text-link:hover .cool-icon { transform: translate(3px, -3px); }
 
 .landing-market-list { padding-top: 4px; }
@@ -114,7 +114,7 @@
 .landing-unit-name strong { font-size: .8rem; line-height: 1.35; }
 .landing-unit-name small { color: var(--text-dim); font-size: max(11px, 0.72rem); line-height: 1.4; }
 .showcase-unit-price { color: var(--text); font-family: var(--font); font-size: .9rem; font-weight: 800; white-space: nowrap; }
-.landing-market-row > .cool-icon { color: var(--text-faint); transition: transform .2s ease, color .2s ease; }
+.landing-market-row > .cool-icon { color: var(--text-faint); transition: transform var(--motion-normal, .2s) ease, color var(--motion-normal, .2s) ease; }
 .landing-market-row:hover > .cool-icon { color: var(--text); transform: translate(3px, -3px); }
 .landing-empty { padding: 18px 0; color: var(--text-dim); font-size: .8rem; }
 
@@ -189,7 +189,7 @@
 .landing-community-links > a > span { display: flex; flex-direction: column; gap: 4px; }
 .landing-community-links strong { font-size: .8rem; }
 .landing-community-links small { color: var(--text-dim); font-size: max(11px, 0.72rem); }
-.landing-community-links .cool-icon { color: var(--text-faint); transition: transform .2s ease, color .2s ease; }
+.landing-community-links .cool-icon { color: var(--text-faint); transition: transform var(--motion-normal, .2s) ease, color var(--motion-normal, .2s) ease; }
 .landing-community-links a:hover .cool-icon { color: var(--text); transform: translate(3px, -3px); }
 
 /* Section Art Hero (shared across Values, Trade, Community on the right) */

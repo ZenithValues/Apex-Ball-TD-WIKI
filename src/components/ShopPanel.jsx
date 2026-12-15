@@ -1,12 +1,14 @@
-import { useState } from 'react';
-import { COSMETIC_CATALOG, loadTips, buyCosmetic, loadCosmetics, awardTips } from '../utils/tips';
+import { iconText as __iconText } from "./IconText";import { useEffect, useState } from 'react';
+import { COSMETIC_CATALOG, loadTips, buyCosmetic, loadCosmetics, TIPS_EVENT } from '../utils/tips';
 import { playSfx, isSfxEnabled, setSfxEnabled } from '../utils/sfx';
 import '../styles/site-panels.css';
 import './ShopPanel.css';
 
-// REWARDS SHOP. Lives inside the Theme Editor (operator placement).
-// Tips come from every minigame except endless modes. Tips unlock themes,
-// effects and special finishes.
+// REWARDS SHOP. Owns the cosmetic economy: tips, themes, effects, finishes.
+// Lives under THEME (first entry) and is still reachable at
+// /theme-editor?tab=shop for old links. It is NOT part of VALUES: values are
+// market data, cosmetics are rewards, and mixing them made the Values menu
+// look like a storefront.
 
 const SWATCH = {
   'theme-rose-neon': ['#1a0b12', '#fb7185'],
@@ -20,11 +22,22 @@ const SWATCH = {
   'sfx-gold': ['#201a08', '#fbbf24'],
   'sfx-levelup': ['#1b0f28', '#a78bfa'],
   'special-card-foil': ['#241a06', '#fde68a'],
-  'special-kinetic-rainbow': ['#1c0d22', '#fb7185'],
+  'special-kinetic-rainbow': ['#1c0d22', '#fb7185']
 };
 
 export default function ShopPanel() {
   const [tips, setTips] = useState(() => loadTips());
+  // Tips are earned in the games and spent here, one wallet: keep the header
+  // counter live so a run finished in another tab is already accounted for.
+  useEffect(() => {
+    const sync = () => setTips(loadTips());
+    window.addEventListener(TIPS_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(TIPS_EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
   const [owned, setOwned] = useState(() => loadCosmetics());
   const [msg, setMsg] = useState('');
   const [sfxOn, setSfxOn] = useState(() => isSfxEnabled());
@@ -58,16 +71,9 @@ export default function ShopPanel() {
           <button
             type="button"
             className="apx-tool-btn"
-            onClick={() => { setSfxEnabled(!sfxOn); setSfxOn(!sfxOn); }}
+            onClick={() => {setSfxEnabled(!sfxOn);setSfxOn(!sfxOn);}}
           >
             SFX {sfxOn ? 'on' : 'off'}
-          </button>
-          <button
-            type="button"
-            className="apx-tool-btn"
-            onClick={() => { awardTips(5); setTips(loadTips()); playSfx('coin'); }}
-          >
-            +5 tips
           </button>
         </div>
       </div>
@@ -76,17 +82,17 @@ export default function ShopPanel() {
       {msg && <p className="shop-v2-msg">{msg}</p>}
 
       <div className="shop-v2-grid">
-        {COSMETIC_CATALOG.map((item) => {
+        {__iconText(COSMETIC_CATALOG.map((item) => {
           const has = owned.includes(item.id);
           const [swBg, swAccent] = SWATCH[item.id] || ['#141420', '#fb7185'];
           return (
             <article key={item.id} className={`apx-panel shop-v2-card ${has ? 'owned' : ''}`}>
               <div className="shop-v2-swatch" style={{ background: `radial-gradient(120% 120% at 20% 15%, ${swAccent}55, ${swBg} 68%)`, borderColor: `${swAccent}66` }}>
-                <span style={{ color: swAccent }}>{item.kind === 'theme' ? '🎨' : item.kind === 'effect' ? '✨' : '⭐'}</span>
+                <span style={{ color: swAccent }}>{__iconText(item.kind === 'theme' ? '🎨' : item.kind === 'effect' ? '✨' : '⭐')}</span>
               </div>
               <div className="shop-v2-info">
                 <span className="apx-pill" style={{ '--pill-glow': swAccent }}>{item.kind}</span>
-                <h3>{item.label}</h3>
+                <h3>{__iconText(item.label)}</h3>
               </div>
               <button
                 type="button"
@@ -96,10 +102,10 @@ export default function ShopPanel() {
               >
                 {has ? 'Owned' : `Unlock · ${item.price}`}
               </button>
-            </article>
-          );
-        })}
+            </article>);
+
+        }))}
       </div>
-    </section>
-  );
+    </section>);
+
 }

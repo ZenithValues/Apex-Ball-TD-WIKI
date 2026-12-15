@@ -5,21 +5,56 @@ import {
 } from './heroCarousel';
 
 const expectedSlugs = [
-  'wukong', 'shadow-prince', 'jester', 'brainball', 'fancyball', 'hephaestus', 'autumn', 'baller',
-  'showman', 'omega-knight', 'golem', 'dictator', 'plasma', 'mummy',
-  'frutiger', 'king-ball', 'laser-minigunner', 'party-man', 'elf-commander',
-  'overclocked-overlord', 'hacker-ball', 'forest-ball',
-  'golden-monkey', 'rich-ball', 'mecha-ball', 'ad-ball', 'angel-ball', 'temple-ball', 'piercer', 'geode-ball', 'heartworm-ball', 'robo-santa', 'tartarus-ball', 'frost-angel', 'tango-ball', 'mafia-monkey', 'zeus-ball', 'moonlight-ball',
+  'wukong',
+  'zeus-ball',
+  'shadow-prince',
+  'jester',
+  'brainball',
+  'fancyball',
+  'hephaestus',
+  'autumn',
+  'baller',
+  'showman',
+  'omega-knight',
+  'blizzard-ball',
+  'golem',
+  'dictator',
+  'plasma',
+  'frutiger',
+  'king-ball',
+  'laser-minigunner',
+  'party-man',
+  'elf-commander',
+  'moonlight-ball',
+  'the-frozen-one',
+  'slicer',
+  'scarecrow',
+  'geode-ball',
+  'golden-monkey',
+  'forest-ball',
+  'rich-ball',
+  'mecha-ball',
+  'angel-ball',
+  'frost-angel',
+  'temple-ball',
+  'piercer',
+  'tartarus-ball',
+  'tango-ball',
+  'robo-santa',
+  'mafia-monkey',
+  'flying-dutchman',
 ];
 
 describe('supplied artwork rotation', () => {
-  it('contains only the thirty-eight supplied hero images, in their provided order', () => {
+  it('contains only the supplied hero images, in their provided order', () => {
     expect(HERO_ARTWORK.map((item) => item.slug)).toEqual(expectedSlugs);
     expect(new Set(HERO_ARTWORK.map((item) => item.image)).size).toBe(38);
-    expect(HERO_ARTWORK.every((item) => item.image.includes('/provided/') && item.name)).toBe(true);
+    expect(HERO_ARTWORK.every((item) => (item.image.includes('/provided/') || item.image.includes('/hero-source/')) && item.name)).toBe(true);
     expect(new Set(HERO_ARTWORK.map((item) => item.desktopImage)).size).toBe(38);
     expect(HERO_ARTWORK.every((item) => item.desktopImage.includes('/hero-desktop/')
-      && item.desktopImage.split('/').at(-1).replace(/\.webp$/, '') === item.image.split('/').at(-1).replace(/\.png$/, ''))).toBe(true);
+      && (item.slug === 'omega-knight' || item.desktopImage.split('/').at(-1).replace(/\.webp$/, '') === item.image.split('/').at(-1).replace(/\.png$/, '')))).toBe(true);
+    expect(HERO_ARTWORK.find((item) => item.slug === 'omega-knight').image).toContain('/hero-source/omegaknight-new.png');
+    expect(HERO_ARTWORK.find((item) => item.slug === 'blizzard-ball').image).toContain('/hero-source/blizzardball.png');
     expect(HERO_ROTATION_MS).toBe(5000);
   });
 

@@ -1,0 +1,64 @@
+/* Quick Start tour anchor.
+   Invisible unless the tour is driving; then it becomes a small labelled strip
+   at the bottom of the page body, so the spotlight always has something real to
+   land on (and the visitor can see which page they were taken to). */
+.tour-anchor {
+  display: none;
+  position: fixed;
+  left: 16px;
+  bottom: 88px;
+  z-index: 1;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px 8px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent, #7cc4ff) 45%, transparent);
+  background: color-mix(in srgb, var(--bg-elevated, #101319) 94%, transparent);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+html[data-tour-active='true'] .tour-anchor {
+  display: inline-flex;
+}
+
+.tour-anchor-art {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex: none;
+}
+
+.tour-anchor-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.tour-anchor-kicker {
+  font-family: var(--font-mono, monospace);
+  font-size: max(9px, 0.6rem);
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--accent, #7cc4ff);
+}
+
+.tour-anchor-page {
+  font-size: max(11px, 0.74rem);
+  font-weight: 800;
+  color: var(--text, #fff);
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .tour-anchor {
+    bottom: 92px;
+    left: 12px;
+    padding: 6px 11px 6px 8px;
+  }
+  .tour-anchor-art {
+    width: 22px;
+    height: 22px;
+  }
+}

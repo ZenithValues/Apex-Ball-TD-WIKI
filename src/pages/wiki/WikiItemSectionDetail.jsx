@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { iconText as __iconText } from "../../components/IconText";import { useMemo } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { decodeRouteParam } from '../../utils/routeParams';
 import PageShell from '../../components/PageShell';
@@ -14,7 +14,7 @@ const SECTION_ACCENTS = {
   gamepasses: '#7cd4ff',
   materials: '#7dd3fc',
   currencies: '#facc15',
-  crates: '#59d1ff',
+  crates: '#59d1ff'
 };
 
 function asLines(value) {
@@ -103,7 +103,7 @@ export default function WikiItemSectionDetail({ sectionPath = null }) {
         rows: pity.map((line) => {
           const [label, ...rest] = line.split(':');
           return [label.trim(), rest.join(':').trim() || '·'];
-        }),
+        })
       });
     }
   } else {
@@ -117,27 +117,27 @@ export default function WikiItemSectionDetail({ sectionPath = null }) {
     <PageShell sidebarTitle="WIKI" navTree={WIKI_NAV}>
       <SectionSubnav mode="wiki" activeSection={section.path} />
       <WikiEntryDetail
-        crumb={<p className="crumb"><Link to="/wiki">WIKI</Link> / <Link to={base}>{section.label}</Link> / {item.name}</p>}
+        crumb={<p className="crumb"><Link to="/wiki">WIKI</Link> / <Link to={base}>{__iconText(section.label)}</Link> / {__iconText(item.name)}</p>}
         kicker={section.label}
         title={item.name}
         image={image}
         accent={accent}
         badges={[
-          item.rarity ? { label: item.rarity, color: accent } : null,
-          { label: isCrate ? 'Crate' : (item.group || section.label) },
-        ]}
+        item.rarity ? { label: item.rarity, color: accent } : null,
+        { label: isCrate ? 'Crate' : item.group || section.label }]
+        }
         summary={isCrate ? null : item.description || null}
         facts={facts}
         sections={sections}
         emptyNote={`No data yet for ${item.name}. An editor can add it from the admin panel.`}
-        footer={(
-          <>
+        footer={
+        <>
             <Link to={base}>All {section.label.toLowerCase()}</Link>
             <span aria-hidden="true">·</span>
             <Link to="/wiki">WIKI home</Link>
           </>
-        )}
+        }
       />
-    </PageShell>
-  );
+    </PageShell>);
+
 }

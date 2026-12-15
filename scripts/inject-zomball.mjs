@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import path from 'node:path';
+import 'node:path';
 
 const targetPath = 'public/overrides/staticOverrides.json';
 const imagePath = '/home/user/uploads/image.png';

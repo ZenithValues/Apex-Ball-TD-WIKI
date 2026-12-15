@@ -26,32 +26,13 @@ export const UNIT_RARITIES = [
   'Shiny ???',
 ];
 
-export const ALL_UNIT_RARITIES = [
-  'Normie',
-  'Shiny Normie',
-  'Odds',
-  'Shiny Odds',
-  'Rares',
-  'Shiny Rares',
-  'Awesome',
-  'Shiny Awesome',
-  'Legendaries',
-  'Shiny Legendaries',
-  'Mythics',
-  'Shiny Mythics',
-  'Transcendents',
-  'Shiny Transcendents',
-  'Omegas',
-  'Shiny Omegas',
-  '???',
-  'Shiny ???',
-];
+
 
 // Unit "type" classification (gameplay role)
-export const UNIT_TYPES = ['DPS', 'Economy', 'Support', 'Summoner'];
+
 
 // Unit category tags (obtainability / event status)
-export const UNIT_CATEGORIES = ['Standard', 'Seasonal', 'Exclusive', 'Unobtainable'];
+
 
 // Items
 // Consumables were DELETED (operator, rev 8: "Delete Consumables"). The only
@@ -63,7 +44,7 @@ export const ITEM_ARTIFACTS = [
   'Hard Frost Key',
 ];
 
-export const ITEM_GAMEPASSES = [];
+
 
 export const ITEM_MATERIALS = [
   "Horseman's Cloak",
@@ -144,37 +125,10 @@ export const MAPS = [
 ];
 
 // Traits
-export const TRAITS = [
-  'Strength',
-  'Sizeup2x',
-  'Sizeup',
-  'Shiny',
-  'Reflexes',
-  'Ranger',
-  'Party Hat',
-  'Money Printer',
-  'Money Bags',
-  'Merged',
-  'Melee',
-  'Lightning',
-  'Explody',
-  'Divine',
-  "Crone's eye",
-  'Cool',
-  'Binoculars',
-];
+
 
 // Skins (per-rarity skin lists; identical lists reused for Shiny Skins)
-export const SKIN_CATEGORIES = [
-  'Normie',
-  'Odd',
-  'Rare',
-  'Awesome',
-  'Legendary',
-  'Mythic',
-  'Deluxe',
-  '???',
-];
+
 
 // SKIN RARITY COLOURS (operator rev 8: "make each skin rarity have different
 // colors"). Skins are their own ladder, a skin rarity shares the NAME of a
@@ -190,87 +144,9 @@ export const SKIN_RARITY_COLORS = {
   '???': '#FFFFFF',      // white
 };
 
-export function getSkinRarityColor(category) {
-  return SKIN_RARITY_COLORS[category] || '#c084fc';
-}
 
-export const SKINS = {
-  Normie: [
-    'Alaballster',
-    'Battle Scarred Ball',
-    'Bone Psycho',
-    'Chimney Ball',
-    'DaZomby',
-    'Enlightened Ball',
-    'Fallen Angel Ball',
-    'Franken Grug',
-    'Goop Ball',
-    'Holy Water Ball',
-    'IcySurvivor',
-    "Jack O' Ball",
-    'Jolly Ball',
-    'Poison Bauballe',
-    'Polluted Beach Ball',
-    'Snow Globall',
-    'Spooky Lights Ball',
-    'Super Scary Ball',
-  ],
-  Odd: [
-    'Abandoned CyborgBall',
-    'Ball but with a huge hat',
-    'Chained Overseer',
-    'Covid Ball',
-    'Desert Rose',
-    'Hiker',
-    'Ice Noob',
-    'M80 Firecracker',
-    'Mini the MiniBaller',
-    'Party Clown',
-    'Role Reversal',
-    'Snowman Snowman Builder',
-    'Toy Cadet',
-    'Wreath Man',
-  ],
-  Rare: [
-    'Disco Contender',
-    'Dummy Man',
-    'Frost Demon',
-    'Frycook',
-    'Heartbreaker',
-    'Jolly Chimp',
-    'Love Master',
-    'Meat Ball',
-    'Pilot 2.0',
-    'Sinister MB',
-    'Wilted Ball',
-    'Witch of Misfortune',
-    'Zombrain Ball',
-  ],
-  Awesome: ['Crypt Pumpking', 'Darkness Ball', 'Healing Ball', 'Mime Jester', 'Trampoline Kid'],
-  Legendary: [
-    'Abominable Snow Golem',
-    'Backwoodsman',
-    'Blood Moon Ball',
-    'Dusty Rose',
-    'Mausoleum Ball',
-    'Xenon Crusader',
-    'Puppet Man',
-    'Queen Of Shattered Hearts',
-    'The Roaring Ball',
-    'Sinister Drill MechaBall',
-    'Sinister LMG',
-  ],
-  Mythic: [
-    'Bit Crusher',
-    'Creeking Whisp',
-    'Cursed King',
-    'Mecha Santa',
-    'Soul Collector',
-    'The Ghastly One',
-  ],
-  Deluxe: ['God Of Hats', 'Hat Bank', 'Hat Trick'],
-  '???': ['Chud Worm', 'Mr. Clark', 'Present Of Doom', 'The Spoon Man', 'True Ooze Master'],
-};
+
+
 
 // Legacy tier weights are retained for compatibility and label ordering only.
 // The current calculator uses the entered base value directly; these weights

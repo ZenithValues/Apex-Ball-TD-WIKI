@@ -619,3 +619,31 @@ describe('truthful audit storage', () => {
     expect(afterDel.logs).toHaveLength(0);
   });
 });
+
+describe('coin–gem ratio', () => {
+  it('only lets authenticated team members publish a valid positive ratio', async () => {
+    expect((await (await call('/coin-gem-ratio')).json()).ratio).toBeNull();
+    expect((await call('/coin-gem-ratio', { method: 'POST', body: JSON.stringify({ coinsPerGem: 5 }) })).status).toBe(401);
+    expect((await call('/coin-gem-ratio', { method: 'POST', headers: auth, body: JSON.stringify({ coinsPerGem: -1 }) })).status).toBe(400);
+    expect((await call('/coin-gem-ratio', { method: 'POST', headers: auth, body: JSON.stringify({ coinsPerGem: 5 }) })).status).toBe(200);
+    expect((await (await call('/coin-gem-ratio')).json()).ratio.coinsPerGem).toBe(5);
+  });
+});
+
+describe('reported completed trades', () => {
+  it('requires an explicit confirmation and keeps reports private to the team', async () => {
+    env.APEX_OVERRIDES.list = vi.fn(async ({ prefix }) => ({ keys: [...database.keys()].filter((key) => key.startsWith(prefix)).map((name) => ({ name })), list_complete: true }));
+    const trade = { a: [{ slug: 'ball', quantity: 1 }], b: [{ slug: 'currency:gems', quantity: 20000 }] };
+    expect((await call('/confirmed-trades', { method: 'POST', body: JSON.stringify(trade) })).status).toBe(400);
+    expect((await call('/confirmed-trades', { method: 'POST', body: JSON.stringify({ ...trade, confirmed: true }) })).status).toBe(201);
+    expect((await call('/confirmed-trades')).status).toBe(401);
+    const data = await (await call('/confirmed-trades', { headers: auth })).json();
+    expect(data.reports).toHaveLength(1);
+    expect(data.reports[0].b[0].slug).toBe('currency:gems');
+    expect(data.reports[0].status).toBe('pending');
+    expect((await call('/confirmed-trades/review', { method: 'POST', body: JSON.stringify({ id: data.reports[0].id, status: 'reviewed' }) })).status).toBe(401);
+    expect((await call('/confirmed-trades/review', { method: 'POST', headers: auth, body: JSON.stringify({ id: data.reports[0].id, status: 'reviewed' }) })).status).toBe(200);
+    const after = await (await call('/confirmed-trades', { headers: auth })).json();
+    expect(after.reports[0].status).toBe('reviewed');
+  });
+});

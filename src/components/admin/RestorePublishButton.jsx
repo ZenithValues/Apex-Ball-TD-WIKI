@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { iconText as __iconText } from "../IconText";import { useState } from 'react';
 import { restoreOverridesBackup } from '../../utils/apexClient';
 
 /**
@@ -39,9 +39,9 @@ export default function RestorePublishButton({ onDone, className = '' }) {
         disabled={busy}
         title="Undo the last publish, restores the previous saved database"
       >
-        {busy ? 'Restoring…' : '↩︎ Undo last publish'}
+        {__iconText(busy ? 'Restoring…' : '↩︎ Undo last publish')}
       </button>
       {note && <small className="admin-restore-note">{note}</small>}
-    </span>
-  );
+    </span>);
+
 }

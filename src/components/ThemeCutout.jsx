@@ -22,7 +22,7 @@ export const CUTOUT_MAP = Object.freeze({
 export const RARITY_CUTOUT_MAP = {
   Normie: 'baller',
   Odds: 'elf-commander',
-  Rares: 'mummy',
+  Rares: 'scarecrow',
   Awesome: 'showman',
   Legendaries: 'fancyball',
   Mythics: 'hephaestus',

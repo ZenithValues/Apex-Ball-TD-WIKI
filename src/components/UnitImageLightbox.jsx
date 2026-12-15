@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { iconText as __iconText } from "./IconText";import { useEffect, useState } from 'react';
 import './UnitImageLightbox.css';
 
 /**
@@ -20,7 +20,7 @@ export default function UnitImageLightbox() {
       event.stopPropagation();
       setView({ src, name: img.alt || 'Unit image' });
     }
-    function onKey(event) { if (event.key === 'Escape') setView(null); }
+    function onKey(event) {if (event.key === 'Escape') setView(null);}
     document.addEventListener('click', onClick, true);
     document.addEventListener('keydown', onKey);
     return () => {
@@ -35,8 +35,8 @@ export default function UnitImageLightbox() {
       <button type="button" className="apex-img-lightbox-close" onClick={() => setView(null)} aria-label="Close image">✕</button>
       <figure onClick={(event) => event.stopPropagation()}>
         <img src={view.src} alt={view.name} />
-        <figcaption>{view.name}</figcaption>
+        <figcaption>{__iconText(view.name)}</figcaption>
       </figure>
-    </div>
-  );
+    </div>);
+
 }

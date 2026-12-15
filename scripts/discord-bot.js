@@ -107,13 +107,13 @@ export default {
   },
 };
 
-async function handleRequest(request, env, ctx) {
+async function handleRequest(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
 
   // Clear global commands (fix doubled commands)
   if (path === '/clear-global') {
-    const response = await fetch(`${DISCORD_API}/applications/${env.DISCORD_APPLICATION_ID}/commands`, {
+    await fetch(`${DISCORD_API}/applications/${env.DISCORD_APPLICATION_ID}/commands`, {
       method: 'PUT',
       headers: {
         'Authorization': `Bot ${env.DISCORD_BOT_TOKEN}`,

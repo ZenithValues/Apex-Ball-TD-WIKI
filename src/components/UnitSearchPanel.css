@@ -29,7 +29,7 @@
   background: #000000;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--radius-sm, 12px);
-  transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+  transition: border-color var(--motion-normal, 160ms) var(--ease-out), box-shadow var(--motion-normal, 160ms) var(--ease-out);
 }
 
 .usp-search-wrap:focus-within {
@@ -95,7 +95,7 @@
   font-size: 0.82rem;
   cursor: pointer;
   box-shadow: none;
-  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+  transition: background-color var(--motion-fast, 150ms) var(--ease-out), color var(--motion-fast, 150ms) var(--ease-out);
 }
 
 .usp-view-btn.active {
@@ -188,9 +188,9 @@
   background: #08080c;
   cursor: pointer;
   transition:
-    border-color 160ms var(--ease-out),
-    background-color 160ms var(--ease-out),
-    transform 150ms var(--ease-out);
+    border-color var(--motion-normal, 160ms) var(--ease-out),
+    background-color var(--motion-normal, 160ms) var(--ease-out),
+    transform var(--motion-fast, 150ms) var(--ease-out);
 }
 
 .usp-card:hover {
@@ -244,7 +244,7 @@
   border-radius: var(--radius-sm, 10px);
   background: transparent;
   cursor: pointer;
-  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+  transition: background-color var(--motion-fast, 140ms) var(--ease-out), border-color var(--motion-fast, 140ms) var(--ease-out);
   width: 100%;
   text-align: left;
   box-shadow: none;
@@ -296,7 +296,7 @@
   color: var(--text-faint);
   flex-shrink: 0;
   opacity: 0;
-  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+  transition: opacity var(--motion-fast, 150ms) var(--ease-out), transform var(--motion-fast, 150ms) var(--ease-out);
 }
 
 .usp-row:hover .usp-row-arrow {

@@ -66,10 +66,20 @@ describe('items removal, pending badges, materials hiding, and bylines', () => {
     expect(artifactsValuesHtml).not.toContain('href="/values/materials"');
     expect(artifactsValuesHtml).not.toContain('href="/values/items"');
     expect(artifactsValuesHtml).toContain('href="/values/artifacts"');
+    // Operator directive: the top-bar WIKI/Values menus no longer advertise
+    // Gamepasses, Crates, Materials or Artifacts. The routes themselves stay
+    // reachable (hub cards still link to them), so only the menu is asserted.
     const navPaths = VALUES_NAV.flatMap((s) => s.children || []).map((c) => c.path);
-    expect(navPaths).toContain('/values/artifacts');
-    expect(navPaths).toContain('/values/gamepasses');
-    expect(navPaths).toContain('/values/crates');
+    for (const hidden of ['/values/artifacts', '/values/gamepasses', '/values/crates']) {
+      expect(navPaths).not.toContain(hidden);
+    }
+  });
+
+  it('hides Omega and Secrets tier rows from the menu while keeping the routes', () => {
+    const navPaths = [...WIKI_NAV, ...VALUES_NAV].flatMap((s) => s.children || []).map((c) => c.path);
+    expect(navPaths.some((path) => /\/Omegas$/.test(path))).toBe(false);
+    expect(navPaths.some((path) => /\/Secrets$/.test(path))).toBe(false);
+    expect(navPaths.some((path) => /\/Normie$/.test(path))).toBe(true);
   });
 
   it('omits Pending badge on completed items while retaining Pending on genuine undocumented stubs', () => {

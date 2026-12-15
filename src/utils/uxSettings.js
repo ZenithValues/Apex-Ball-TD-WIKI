@@ -196,14 +196,9 @@ export const HEADING_STYLES = [
   { value: 'uppercase', label: 'All Caps' },
 ];
 
-export const FONT_STYLES = [{ value: 'sans', label: 'Montserrat' }];
 
-export const METAL_FINISHES = [
-  { value: 'chrome', label: 'Liquid Chrome' },
-  { value: 'titanium', label: 'Brushed Titanium' },
-  { value: 'mercury', label: 'Dark Mercury' },
-  { value: 'prismatic', label: 'Prismatic Alloy' },
-];
+
+
 
 export const ANIM_SPEED_LABELS = { fast: 1.5, normal: 1, slow: 0.5, none: 0 };
 

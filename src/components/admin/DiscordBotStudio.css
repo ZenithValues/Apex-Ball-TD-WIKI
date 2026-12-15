@@ -76,7 +76,7 @@
   font-weight: 600;
   font-size: 0.86rem;
   cursor: pointer;
-  transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+  transition: background-color var(--motion-normal, 0.16s), border-color var(--motion-normal, 0.16s), color var(--motion-normal, 0.16s);
 }
 
 .bot-subtab.active {

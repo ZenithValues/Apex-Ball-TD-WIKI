@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { iconText as __iconText } from "./IconText";import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import UnitIcon from './UnitIcon';
 import CoolIcon from './CoolIcon';
@@ -22,14 +22,14 @@ export function pickFairDefaultSides(priced) {
     if (res.outcome !== 'fair') return;
     const totalSum = res.totalA + res.totalB;
     const rel = res.percentDiff;
-    const countPenalty = (aUnits.length + bUnits.length) >= 3 ? 0 : 1.5;
+    const countPenalty = aUnits.length + bUnits.length >= 3 ? 0 : 1.5;
     const score = rel + countPenalty;
-    if (!best || score < best.score || (score === best.score && totalSum > best.totalSum)) {
+    if (!best || score < best.score || score === best.score && totalSum > best.totalSum) {
       best = {
         sideA: aUnits.map((u) => u.slug),
         sideB: bUnits.map((u) => u.slug),
         score,
-        totalSum,
+        totalSum
       };
     }
   };
@@ -69,7 +69,7 @@ export function pickFairDefaultSides(priced) {
   let minDiff = Infinity;
   for (let i = 0; i < pool.length - 1; i++) {
     const d = Math.abs(pool[i].tradeValue - pool[i + 1].tradeValue) / Math.max(pool[i].tradeValue, 1);
-    if (d < minDiff) { minDiff = d; closestIdx = i; }
+    if (d < minDiff) {minDiff = d;closestIdx = i;}
   }
   return [[pool[closestIdx].slug], [pool[closestIdx + 1].slug]];
 }
@@ -82,10 +82,10 @@ export function pickFairDefaultSides(priced) {
  * sharing and saved trades stay in the full calculator.
  */
 export default function LandingCalculator({ unitValues = [], imageMap = {} }) {
-  const priced = useMemo(() => (unitValues || [])
-    .filter((u) => u.kind !== 'item' && u.hasValue && !u.shiny
-      && !isShinyRarity(u.rarity) && Number.isFinite(u.tradeValue) && u.tradeValue > 0)
-    .sort((a, b) => b.tradeValue - a.tradeValue), [unitValues]);
+  const priced = useMemo(() => (unitValues || []).
+  filter((u) => u.kind !== 'item' && u.hasValue && !u.shiny &&
+  !isShinyRarity(u.rarity) && Number.isFinite(u.tradeValue) && u.tradeValue > 0).
+  sort((a, b) => b.tradeValue - a.tradeValue), [unitValues]);
 
   const [sideA, setSideA] = useState([]);
   const [sideB, setSideB] = useState([]);
@@ -101,7 +101,7 @@ export default function LandingCalculator({ unitValues = [], imageMap = {} }) {
     if (userEdited || priced.length < 2) return;
     const currentRes = evaluateTrade(
       sideA.map((s) => bySlug.get(s)).filter(Boolean).map((u) => ({ tradeValue: u.tradeValue })),
-      sideB.map((s) => bySlug.get(s)).filter(Boolean).map((u) => ({ tradeValue: u.tradeValue })),
+      sideB.map((s) => bySlug.get(s)).filter(Boolean).map((u) => ({ tradeValue: u.tradeValue }))
     );
     if (sideA.length > 0 && sideB.length > 0 && currentRes.outcome === 'fair') return;
     const [defaultA, defaultB] = pickFairDefaultSides(priced);
@@ -115,7 +115,7 @@ export default function LandingCalculator({ unitValues = [], imageMap = {} }) {
     if (!slug || !bySlug.has(slug)) return;
     setUserEdited(true);
     const set = side === 'A' ? setSideA : setSideB;
-    set((current) => (current.length >= MAX_PER_SIDE || current.includes(slug) ? current : [...current, slug]));
+    set((current) => current.length >= MAX_PER_SIDE || current.includes(slug) ? current : [...current, slug]);
     setPicking(null);
   }
 
@@ -136,7 +136,7 @@ export default function LandingCalculator({ unitValues = [], imageMap = {} }) {
     return (
       <div className={`landing-calc-side landing-calc-side-${side === 'A' ? 'you' : 'them'}`}>
         <div className="landing-calc-side-head">
-          <span>{label}</span>
+          <span>{__iconText(label)}</span>
           <strong title="Total trade value">{formatCompactNumber(total)}</strong>
         </div>
         <div className="landing-calc-rows">
@@ -152,45 +152,45 @@ export default function LandingCalculator({ unitValues = [], imageMap = {} }) {
                   glowColor={getRarityGlow(unit.rarity)}
                   imageUrl={imageMap[unit.slug] || unit.imageUrl}
                 />
-                <span className="landing-calc-row-name">{unit.name}</span>
+                <span className="landing-calc-row-name">{__iconText(unit.name)}</span>
                 <span className="landing-calc-row-value">{formatCompactNumber(unit.tradeValue)}</span>
                 <button type="button" onClick={() => remove(side, slug)} aria-label={`Remove ${unit.name}`}>✕</button>
-              </div>
-            );
+              </div>);
+
           })}
           {slugs.length === 0 && <p className="landing-calc-empty">No units added yet.</p>}
         </div>
         {slugs.length < MAX_PER_SIDE && (
-          picking === side ? (
-            /* A real searchable unit picker (icons, rarity, price) instead of
-               the browser's native <select>, same dropdown as the rest of the
-               site, so the landing preview feels like the product. */
-            <div className="landing-calc-picker-wrap">
+        picking === side ? (
+        /* A real searchable unit picker (icons, rarity, price) instead of
+           the browser's native <select>, same dropdown as the rest of the
+           site, so the landing preview feels like the product. */
+        <div className="landing-calc-picker-wrap">
               <Dropdown
-                className="landing-calc-picker"
-                value=""
-                searchable
-                searchPlaceholder="Search units…"
-                placeholder="Choose a unit…"
-                ariaLabel={`Add a unit to ${label}`}
-                onChange={(slug) => add(side, slug)}
-                groups={[{
-                  label: 'Prized units',
-                  options: priced.slice(0, 80).filter((u) => !slugs.includes(u.slug)).map((u) => ({
-                    value: u.slug,
-                    label: `${u.name}, ${formatCompactNumber(u.tradeValue)}`,
-                    icon: imageMap[u.slug] || u.imageUrl || undefined,
-                  })),
-                }]}
-              />
+            className="landing-calc-picker"
+            value=""
+            searchable
+            searchPlaceholder="Search units…"
+            placeholder="Choose a unit…"
+            ariaLabel={`Add a unit to ${label}`}
+            onChange={(slug) => add(side, slug)}
+            groups={[{
+              label: 'Prized units',
+              options: priced.slice(0, 80).filter((u) => !slugs.includes(u.slug)).map((u) => ({
+                value: u.slug,
+                label: `${u.name}, ${formatCompactNumber(u.tradeValue)}`,
+                icon: imageMap[u.slug] || u.imageUrl || undefined
+              }))
+            }]}
+          />
               <button type="button" className="landing-calc-cancel" onClick={() => setPicking(null)} aria-label="Cancel adding a unit">✕</button>
-            </div>
-          ) : (
-            <button type="button" className="landing-calc-add" onClick={() => setPicking(side)}>+ Add unit</button>
-          )
-        )}
-      </div>
-    );
+            </div>) :
+
+        <button type="button" className="landing-calc-add" onClick={() => setPicking(side)}>+ Add unit</button>)
+
+        }
+      </div>);
+
   };
 
   return (
@@ -211,14 +211,14 @@ export default function LandingCalculator({ unitValues = [], imageMap = {} }) {
           </span>
         </div>
         <div className="landing-calc-bars">
-          <div className="landing-calc-bar-track"><div className="landing-calc-bar you" style={{ width: `${(result.totalA / maxTotal) * 100}%` }} /></div>
-          <div className="landing-calc-bar-track"><div className="landing-calc-bar them" style={{ width: `${(result.totalB / maxTotal) * 100}%` }} /></div>
+          <div className="landing-calc-bar-track"><div className="landing-calc-bar you" style={{ width: `${result.totalA / maxTotal * 100}%` }} /></div>
+          <div className="landing-calc-bar-track"><div className="landing-calc-bar them" style={{ width: `${result.totalB / maxTotal * 100}%` }} /></div>
         </div>
       </div>
       <div className="landing-calc-foot">
         <span>Quick preview · up to 3 units each side</span>
         <Link to="/values/calculator" className="landing-calc-open">Open full calculator <CoolIcon name="arrow-up-right" size={16} /></Link>
       </div>
-    </div>
-  );
+    </div>);
+
 }

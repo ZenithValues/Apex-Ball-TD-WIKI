@@ -1,0 +1,47 @@
+/* Shared Wiki/Values page language across hubs, detail pages and tools. */
+[data-catalog-section] { --catalog-accent: #8eb6ff; }
+[data-catalog-section="values"] { --catalog-accent: #71e4bf; }
+[data-catalog-section] .page-content { min-width: 0; }
+[data-catalog-section] :is(.page-intro,.rarity-list-header,.unit-header,.calc-page-head) {
+  border: 1px solid color-mix(in srgb,var(--catalog-accent) 25%,var(--border));
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--catalog-accent) 13%,transparent),transparent 60%),var(--bg-card);
+  box-shadow: none;
+}
+[data-catalog-section] :is(.page-intro,.rarity-list-header,.unit-header,.calc-page-head) :is(h1,h2) {
+  letter-spacing: -.045em; overflow-wrap: anywhere; text-wrap: balance;
+}
+[data-catalog-section] :is(.page-intro,.rarity-list-header,.unit-header) { padding: clamp(22px,3vw,38px); }
+[data-catalog-section] .calc-page-head { padding: clamp(20px,3vw,32px); }
+[data-catalog-section] :is(.crumb,.page-intro-body,.rarity-list-sub) { line-height: 1.55; }
+[data-catalog-section] :is(.entity-card,.unit-card,.uv-card,.cmp-card,.cmp-picker-slot,.upgrade-card,.unit-section,.wxd-panel,.value-item-card,.afford-controls,.calc-side,.calc-verdict,.ratio-panel) {
+  border-radius: 16px;
+  border-color: color-mix(in srgb,var(--catalog-accent) 15%,var(--border));
+  box-shadow: none;
+}
+[data-catalog-section] :is(.entity-card,.unit-card,.uv-card,.cmp-card,.cmp-picker-slot,.upgrade-card,.unit-section,.wxd-panel,.value-item-card) {
+  background-color: var(--bg-card);
+}
+[data-catalog-section] :is(.entity-card,.unit-card,.uv-card,.value-item-card):hover {
+  border-color: color-mix(in srgb,var(--catalog-accent) 55%,var(--border));
+}
+[data-catalog-section] :is(.sec-subnav,.cmp-v2,.vud-page,.unit-section,.afford-controls,.calc-arena) { min-width: 0; }
+[data-catalog-section] :is(.sec-subnav-tab,.rarity-list-btn,.unit-crosslink-btn,.calc-share,.hub-tier-btn,.wsh-btn) {
+  border-radius: 10px; transition-duration: var(--motion-fast);
+}
+[data-catalog-section] :is(.unit-title-copy,.unit-card-name,.entity-card-name,.uv-name,.cmp-option-name,.value-item-card-text,.calc-entry-name,.rarity-list-title-group) {
+  min-width: 0; overflow-wrap: anywhere; word-break: normal;
+}
+[data-catalog-section] :is(.entity-grid,.unit-card-grid,.uv-grid,.value-item-grid) > * { min-width: 0; }
+@media (min-width: 768px) and (max-width: 1024px) {
+  [data-catalog-section] :is(.entity-grid,.unit-card-grid,.uv-grid,.value-item-grid) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  [data-catalog-section] :is(.unit-header,.rarity-list-header) { padding: 24px; }
+  [data-catalog-section] :is(.calc-arena,.cmp-arena) { gap: 12px; }
+}
+@media (max-width: 767px) {
+  [data-catalog-section] :is(.page-intro,.rarity-list-header,.unit-header,.calc-page-head) { border-radius: 16px; padding: 20px; }
+  [data-catalog-section] .sec-subnav-row { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+  [data-catalog-section] :is(.sec-subnav-tab,.rarity-list-btn) { flex-shrink: 0; }
+  [data-catalog-section] :is(.unit-title-copy,.value-item-card-text,.calc-head-title-block) { overflow-wrap: anywhere; }
+  [data-catalog-section] :is(.calc-page-actions,.unit-header-actions,.rarity-list-actions) { flex-wrap: wrap; }
+}

@@ -45,7 +45,7 @@ function distractor(value, rng, allValues) {
   return Math.max(1, Math.round(value * factor));
 }
 
-function formatValue(v, answerString) {
+function formatValue(v) {
   // Keep close to the game's own formatting when possible.
   if (v >= 1e6) return `${Math.round(v / 1e5) / 10}M`;
   if (v >= 1e3) return `${Math.round(v / 1e2) / 10}k`;

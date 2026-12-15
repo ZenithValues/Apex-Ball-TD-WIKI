@@ -1,0 +1,92 @@
+/* ============================================================================
+   TIP WALLET  ·  one currency control for every minigame
+   The token icon is drawn (see TipWallet.jsx), so it inherits the game tint and
+   stays crisp at any size. Replaces three separate hint-button styles.
+   ========================================================================== */
+
+.tip-wallet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tip-wallet-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 13px 0 11px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--mg-game-tint, #4d9dff) 42%, rgba(255, 255, 255, 0.12));
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--mg-game-tint, #4d9dff) 15%, transparent), transparent 80%),
+    rgba(255, 255, 255, 0.02);
+  color: color-mix(in srgb, var(--mg-game-tint, #4d9dff) 55%, white);
+}
+
+.tip-wallet-count .tip-icon { flex: none; }
+
+.tip-wallet-count strong {
+  font-size: 1.02rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--text, #fff);
+  line-height: 1;
+}
+
+.tip-wallet-word {
+  font-size: max(11px, 0.68rem);
+  font-weight: 850;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-faint, #75757f);
+}
+
+.tip-wallet-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.tip-wallet-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text, #fff);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform var(--motion-fast, 140ms) var(--ease-out), border-color var(--motion-fast, 140ms) var(--ease-out), background var(--motion-fast, 140ms) var(--ease-out);
+}
+
+.tip-wallet-btn em {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mg-game-tint, #4d9dff) 26%, transparent);
+  color: color-mix(in srgb, var(--mg-game-tint, #4d9dff) 65%, white);
+  font-style: normal;
+  font-size: max(11px, 0.66rem);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.tip-wallet-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--mg-game-tint, #4d9dff) 60%, rgba(255, 255, 255, 0.2));
+  background: color-mix(in srgb, var(--mg-game-tint, #4d9dff) 12%, transparent);
+}
+
+.tip-wallet-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.tip-wallet-btn:focus-visible { outline: 2px solid color-mix(in srgb, var(--mg-game-tint, #4d9dff) 70%, white); outline-offset: 2px; }
+
+@media (max-width: 520px) {
+  .tip-wallet-word { display: none; }
+}

@@ -49,10 +49,10 @@
   text-transform: uppercase;
   text-decoration: none;
   transition:
-    border-color 160ms var(--ease-out),
-    color 160ms var(--ease-out),
-    background-color 160ms var(--ease-out),
-    transform 160ms var(--ease-out);
+    border-color var(--motion-normal, 160ms) var(--ease-out),
+    color var(--motion-normal, 160ms) var(--ease-out),
+    background-color var(--motion-normal, 160ms) var(--ease-out),
+    transform var(--motion-normal, 160ms) var(--ease-out);
 }
 
 .hub-quick-link:hover {
@@ -85,9 +85,9 @@
     0 16px 38px rgba(0, 0, 0, 0.68),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
   transition:
-    transform 200ms var(--ease-out),
-    border-color 200ms var(--ease-out),
-    box-shadow 200ms var(--ease-out);
+    transform var(--motion-normal, 200ms) var(--ease-out),
+    border-color var(--motion-normal, 200ms) var(--ease-out),
+    box-shadow var(--motion-normal, 200ms) var(--ease-out);
 }
 
 .hub-tier-card:hover {
@@ -107,7 +107,7 @@
   opacity: 0.3;
   pointer-events: none;
   z-index: 0;
-  transition: opacity 240ms var(--ease-out), transform 280ms var(--ease-out);
+  transition: opacity var(--motion-normal, 240ms) var(--ease-out), transform var(--motion-normal, 280ms) var(--ease-out);
 }
 
 .hub-tier-card:hover .hub-tier-cutout {
@@ -221,9 +221,9 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   text-decoration: none;
   transition:
-    transform 160ms var(--ease-out),
-    border-color 160ms var(--ease-out),
-    background-color 160ms var(--ease-out);
+    transform var(--motion-normal, 160ms) var(--ease-out),
+    border-color var(--motion-normal, 160ms) var(--ease-out),
+    background-color var(--motion-normal, 160ms) var(--ease-out);
 }
 
 .values-market-chip:hover {
@@ -282,9 +282,9 @@
     linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.75) 100%);
   text-decoration: none;
   transition:
-    transform 180ms var(--ease-out),
-    border-color 180ms var(--ease-out),
-    background-color 180ms var(--ease-out);
+    transform var(--motion-normal, 180ms) var(--ease-out),
+    border-color var(--motion-normal, 180ms) var(--ease-out),
+    background-color var(--motion-normal, 180ms) var(--ease-out);
 }
 
 .wiki-portal-tile:hover {
@@ -391,10 +391,10 @@
   letter-spacing: 0.03em;
   text-decoration: none;
   transition:
-    background-color 160ms var(--ease-out),
-    border-color 160ms var(--ease-out),
-    color 160ms var(--ease-out),
-    transform 160ms var(--ease-out);
+    background-color var(--motion-normal, 160ms) var(--ease-out),
+    border-color var(--motion-normal, 160ms) var(--ease-out),
+    color var(--motion-normal, 160ms) var(--ease-out),
+    transform var(--motion-normal, 160ms) var(--ease-out);
 }
 
 .hub-tier-btn.primary {
@@ -455,10 +455,10 @@
   letter-spacing: 0.06em;
   cursor: pointer;
   transition:
-    transform 180ms var(--ease-out),
-    box-shadow 220ms var(--ease-out),
-    border-color 180ms var(--ease-out),
-    background-color 180ms var(--ease-out);
+    transform var(--motion-normal, 180ms) var(--ease-out),
+    box-shadow var(--motion-normal, 220ms) var(--ease-out),
+    border-color var(--motion-normal, 180ms) var(--ease-out),
+    background-color var(--motion-normal, 180ms) var(--ease-out);
 }
 
 .hero-btn:active {
@@ -503,7 +503,7 @@
   border: 1px solid rgba(255,255,255,.12);
   background: linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.012));
   font-size: 20px;
-  transition: transform 220ms var(--ease-out), border-color 220ms var(--ease-out);
+  transition: transform var(--motion-normal, 220ms) var(--ease-out), border-color var(--motion-normal, 220ms) var(--ease-out);
 }
 .hub-quick-link:hover { transform: translateY(-2px); border-color: var(--accent, #fff); }
 .hub-quick-link strong { font-size: 12px; font-weight: 900; }

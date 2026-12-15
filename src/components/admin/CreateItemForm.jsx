@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { iconText as __iconText } from "../IconText";import { useMemo, useState } from 'react';
 import { pushKvEntry, deleteKvEntry } from '../../utils/apexClient';
 import { useData } from '../../context/DataContext';
 import { isEntryDocumented } from '../../utils/documented';
@@ -6,8 +6,8 @@ import './CreateItemForm.css';
 
 import Dropdown from '../Dropdown';
 export const ITEM_GROUPS = [
-  'Gamepass', 'Artifact', 'Key', 'Crate', 'Material',
-];
+'Gamepass', 'Artifact', 'Key', 'Crate', 'Material'];
+
 const RARITIES = ['', 'Normie', 'Odd', 'Rare', 'Awesome', 'Legendary', 'Mythical', 'Transcendent', 'Ultra'];
 const blank = { name: '', group: 'Gamepass', rarity: '', description: '', effect: '', obtain: '', imageUrl: '', baseValue: '' };
 
@@ -33,37 +33,37 @@ export default function CreateItemForm() {
     return map;
   }, [itemRows]);
 
-  function set(key, value) { setForm((prev) => ({ ...prev, [key]: value })); }
+  function set(key, value) {setForm((prev) => ({ ...prev, [key]: value }));}
 
   function edit(row) {
     setEditing(row.slug);
     setForm({
       name: row.name || '', group: row.group && ITEM_GROUPS.includes(row.group) ? row.group : 'Artifact', rarity: row.rarity || '',
       description: row.description || '', effect: row.effect || '', obtain: row.obtain || '',
-      imageUrl: row.imageUrl || row.image_url || '', baseValue: row.baseValue ?? '',
+      imageUrl: row.imageUrl || row.image_url || '', baseValue: row.baseValue ?? ''
     });
     setNote('');
   }
 
-  function reset() { setEditing(null); setForm(blank); setNote(''); }
+  function reset() {setEditing(null);setForm(blank);setNote('');}
 
   async function save() {
     const name = form.name.trim();
-    if (!name) { setNote('Give the item a name.'); return; }
+    if (!name) {setNote('Give the item a name.');return;}
     const slug = editing || slugify(name);
-    if (!slug) { setNote('That name cannot be turned into a URL slug.'); return; }
-    setBusy(true); setNote('');
+    if (!slug) {setNote('That name cannot be turned into a URL slug.');return;}
+    setBusy(true);setNote('');
     const payload = {
       name, slug, group: form.group, rarity: form.rarity || null,
       description: form.description || null, effect: form.effect || null,
       obtain: form.obtain || null, image_url: form.imageUrl || null,
       baseValue: form.baseValue === '' ? null : Number(form.baseValue),
-      updated_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
     };
     payload.documented = isEntryDocumented(payload);
     const res = await pushKvEntry('item', slug, payload);
-    setNote(res.ok ? `✓ ${name} saved to ${form.group}.` : (res.error || 'Could not save. Are you signed in?'));
-    if (res.ok) { reset(); await refresh?.(); }
+    setNote(res.ok ? `✓ ${name} saved to ${form.group}.` : res.error || 'Could not save. Are you signed in?');
+    if (res.ok) {reset();await refresh?.();}
     setBusy(false);
   }
 
@@ -71,37 +71,37 @@ export default function CreateItemForm() {
     if (!window.confirm(`Delete ${slug} from the database?`)) return;
     setBusy(true);
     const res = await deleteKvEntry('item', slug);
-    setNote(res.ok ? '✓ Deleted.' : (res.error || 'Could not delete.'));
-    if (res.ok) { if (editing === slug) reset(); await refresh?.(); }
+    setNote(res.ok ? '✓ Deleted.' : res.error || 'Could not delete.');
+    if (res.ok) {if (editing === slug) reset();await refresh?.();}
     setBusy(false);
   }
 
   const fields = [
-    ['name', 'Name'], ['rarity', 'Rarity'], ['description', 'Description'],
-    ['effect', 'Effect'], ['obtain', 'Obtain / drop source'], ['imageUrl', 'Image URL'],
-    ['baseValue', 'Value (optional)'],
-  ];
+  ['name', 'Name'], ['rarity', 'Rarity'], ['description', 'Description'],
+  ['effect', 'Effect'], ['obtain', 'Obtain / drop source'], ['imageUrl', 'Image URL'],
+  ['baseValue', 'Value (optional)']];
+
 
   return (
     <div className="cif-wrap">
       <div className="cif-form">
-        {fields.map(([key, label]) => (
-          <label key={key} className="cif-field">
-            <span>{label}</span>
-            {key === 'rarity' ? (
-              <Dropdown
-                ariaLabel="Rarity"
-                value={form[key]}
-                onChange={(v) => set(key, v)}
-                options={RARITIES.map((r) => ({ value: r, label: r || '(none)' }))}
-              />
-            ) : key === 'description' || key === 'effect' ? (
-              <textarea value={form[key]} onChange={(e) => set(key, e.target.value)} rows={2} />
-            ) : (
-              <input value={form[key]} onChange={(e) => set(key, e.target.value)} />
-            )}
+        {fields.map(([key, label]) =>
+        <label key={key} className="cif-field">
+            <span>{__iconText(label)}</span>
+            {key === 'rarity' ?
+          <Dropdown
+            ariaLabel="Rarity"
+            value={form[key]}
+            onChange={(v) => set(key, v)}
+            options={RARITIES.map((r) => ({ value: r, label: r || '(none)' }))}
+          /> :
+          key === 'description' || key === 'effect' ?
+          <textarea value={form[key]} onChange={(e) => set(key, e.target.value)} rows={2} /> :
+
+          <input value={form[key]} onChange={(e) => set(key, e.target.value)} />
+          }
           </label>
-        ))}
+        )}
         <label className="cif-field">
           <span>Type</span>
           <Dropdown
@@ -112,7 +112,7 @@ export default function CreateItemForm() {
           />
         </label>
         <div className="cif-actions">
-          <button type="button" className="filled" onClick={save} disabled={busy}>{busy ? 'Saving…' : editing ? '💾 Save changes' : '➕ Create item'}</button>
+          <button type="button" className="filled" onClick={save} disabled={busy}>{__iconText(busy ? 'Saving…' : editing ? '💾 Save changes' : '➕ Create item')}</button>
           {editing && <button type="button" onClick={reset}>Cancel edit</button>}
         </div>
         {note && <p className="cif-note">{note}</p>}
@@ -121,21 +121,21 @@ export default function CreateItemForm() {
       <div className="cif-list">
         <h3>Existing items <small>{(itemRows || []).length}</small></h3>
         {Object.entries(grouped).length === 0 && <p className="cif-empty">Nothing here yet, create the first one.</p>}
-        {Object.entries(grouped).map(([group, rows]) => (
-          <div key={group} className="cif-group">
+        {Object.entries(grouped).map(([group, rows]) =>
+        <div key={group} className="cif-group">
             <strong>{group}</strong>
-            {rows.map((row) => (
-              <div key={row.slug} className={`cif-row ${editing === row.slug ? 'editing' : ''}`}>
-                <span>{row.name}</span>
+            {rows.map((row) =>
+          <div key={row.slug} className={`cif-row ${editing === row.slug ? 'editing' : ''}`}>
+                <span>{__iconText(row.name)}</span>
                 <span className="cif-row-actions">
                   <button type="button" onClick={() => edit(row)}>Edit</button>
                   <button type="button" className="danger" onClick={() => remove(row.slug)}>✕</button>
                 </span>
               </div>
-            ))}
+          )}
           </div>
-        ))}
+        )}
       </div>
-    </div>
-  );
+    </div>);
+
 }

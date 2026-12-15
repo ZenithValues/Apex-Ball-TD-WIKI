@@ -29,7 +29,7 @@
   flex: none; cursor: pointer; border: 0; border-radius: var(--radius-sm, 9px); padding: 7px 10px;
   background: #fff; color: #000; font-size: max(11px, 0.72rem); font-weight: 800;
   white-space: nowrap;
-  transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+  transition: transform var(--motion-normal, 200ms) var(--ease-out), opacity var(--motion-normal, 200ms) var(--ease-out);
 }
 .apex-motion-notice-cta:hover { transform: translateY(-1px); opacity: 0.9; }
 .apex-motion-notice-x {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { iconText as __iconText } from "../../components/IconText";import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import PageShell from '../../components/PageShell';
 import SectionSubnav from '../../components/SectionSubnav';
@@ -27,13 +27,13 @@ function ValueItemArt({ item, fallbackLabel }) {
   const src = candidates[idx] || null;
   return (
     <div className="value-item-art" aria-hidden="true">
-      {src ? (
-        <img key={src} src={src} alt="" loading="lazy" onError={() => setIdx((i) => i + 1)} />
-      ) : (
-        <span className="value-item-glyph"><CoolIcon name={itemIconFor(item.group || fallbackLabel, 'box')} size={26} /></span>
-      )}
-    </div>
-  );
+      {src ?
+      <img key={src} src={src} alt="" loading="lazy" onError={() => setIdx((i) => i + 1)} /> :
+
+      <span className="value-item-glyph"><CoolIcon name={itemIconFor(item.group || fallbackLabel, 'box')} size={26} /></span>
+      }
+    </div>);
+
 }
 
 /**
@@ -46,13 +46,13 @@ function ValueItemArt({ item, fallbackLabel }) {
 const SECTION_ACCENTS = {
   artifacts: '#ffd24d',
   gamepasses: '#7cd4ff',
-  crates: '#59d1ff',
+  crates: '#59d1ff'
 };
 
 const SECTION_BLURBS = {
   artifacts: 'Artifacts and keys, everything that opens something else in the game.',
   gamepasses: 'Store gamepasses and what each one unlocks.',
-  crates: 'Every crate in the game, with its live trade value.',
+  crates: 'Every crate in the game, with its live trade value.'
 };
 
 const BYLINE_SECTIONS = new Set(['artifacts', 'gamepasses']);
@@ -61,7 +61,7 @@ const HIDDEN_VALUE_SECTIONS = new Set(['currencies', 'materials', 'items']);
 /** Merge the sources a section can live in (same rule as the WIKI page). */
 function collectSectionItems(section, { itemRows, crates }) {
   const staticItems = (section.staticGroups || []).flatMap((group) =>
-    ALL_ITEMS.filter((item) => item.group === group)
+  ALL_ITEMS.filter((item) => item.group === group)
   );
   const custom = (itemRows || []).filter((row) => section.adminGroups.includes(row.group));
 
@@ -76,7 +76,7 @@ function collectSectionItems(section, { itemRows, crates }) {
     bySlug.set(item.slug, { ...(bySlug.get(item.slug) || {}), ...item });
   });
   return [...bySlug.values()].sort((a, b) =>
-    String(a.name || a.slug).localeCompare(String(b.name || b.slug), undefined, { numeric: true, sensitivity: 'base' })
+  String(a.name || a.slug).localeCompare(String(b.name || b.slug), undefined, { numeric: true, sensitivity: 'base' })
   );
 }
 
@@ -113,30 +113,30 @@ export default function ValueItemSectionList({ sectionPath = null, section: sect
         art={sectionArtFor(section.path)}
         cutoutVariant="poseidon"
         actions={
-          <Link to={`/wiki/${section.path}`} className="wsh-btn primary">
-            {section.label} WIKI →
+        <Link to={`/wiki/${section.path}`} className="wsh-btn primary">
+            {__iconText(section.label)} WIKI →
           </Link>
         }
       />
       <SectionSubnav mode="values" activeSection={section.path} />
 
-      {items.length === 0 ? (
-        <div className="empty-state">Nothing in this section yet, create one in the admin panel.</div>
-      ) : (
-        <div className="value-item-grid">
-          {items.map((item) => {
-            const updatedAt = showByline
-              ? (item.entry?.updatedAt || item.entry?.updated_at || item.updatedAt || item.updated_at || null)
-              : null;
-            const authorRow = showByline
-              ? (publicDisplayName(item.entry) ? item.entry : item)
-              : null;
-            const bylineText = showByline && updatedAt
-              ? updatedByline(authorRow, updatedAt, formatRelativeTime(updatedAt), { label: 'Last updated' })
-              : null;
+      {items.length === 0 ?
+      <div className="empty-state">Nothing in this section yet, create one in the admin panel.</div> :
 
-            return (
-              <article key={item.slug} className="value-item-card card" data-item-slug={item.slug}>
+      <div className="value-item-grid">
+          {items.map((item) => {
+          const updatedAt = showByline ?
+          item.entry?.updatedAt || item.entry?.updated_at || item.updatedAt || item.updated_at || null :
+          null;
+          const authorRow = showByline ?
+          publicDisplayName(item.entry) ? item.entry : item :
+          null;
+          const bylineText = showByline && updatedAt ?
+          updatedByline(authorRow, updatedAt, formatRelativeTime(updatedAt), { label: 'Last updated' }) :
+          null;
+
+          return (
+            <article key={item.slug} className="value-item-card card" data-item-slug={item.slug}>
                 <div className="value-item-card-head">
                   <ValueItemArt item={item} fallbackLabel={section.label} />
                   <div className="value-item-card-text">
@@ -145,14 +145,14 @@ export default function ValueItemSectionList({ sectionPath = null, section: sect
                   </div>
                 </div>
 
-                {item.entry ? (
-                  <ValuePillow unit={item.entry} />
-                ) : (
-                  <div className="uv-no-data">No market data yet</div>
-                )}
+                {item.entry ?
+              <ValuePillow unit={item.entry} /> :
 
-                {bylineText && (
-                  <div className="uv-card-foot">
+              <div className="uv-no-data">No market data yet</div>
+              }
+
+                {bylineText &&
+              <div className="uv-card-foot">
                     <div className="uv-card-foot-rule" aria-hidden="true" />
                     <div className="uv-card-foot-row">
                       <span className="uv-updated" title={formatSiteDate(updatedAt)}>
@@ -160,12 +160,12 @@ export default function ValueItemSectionList({ sectionPath = null, section: sect
                       </span>
                     </div>
                   </div>
-                )}
-              </article>
-            );
-          })}
+              }
+              </article>);
+
+        })}
         </div>
-      )}
-    </PageShell>
-  );
+      }
+    </PageShell>);
+
 }

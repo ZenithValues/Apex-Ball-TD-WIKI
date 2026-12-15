@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { iconText as __iconText } from "../components/IconText";import { Link } from 'react-router-dom';
 import { OPERATOR } from '../data/operator';
 import './Legal.css';
 import KineticText from '../components/KineticText';
@@ -36,8 +36,8 @@ export default function Disclaimer() {
 
       <section className="legal-section">
         <h2>5. Contact</h2>
-        <p>Operator: {OPERATOR.name}, {OPERATOR.entity}, {OPERATOR.jurisdiction}. See the <Link to="/privacy">Privacy policy</Link>, <Link to="/cookies">Cookie notice</Link> and <Link to="/terms">Terms of use</Link>.</p>
+        <p>Operator: {__iconText(OPERATOR.name)}, {OPERATOR.entity}, {OPERATOR.jurisdiction}. See the <Link to="/privacy">Privacy policy</Link>, <Link to="/cookies">Cookie notice</Link> and <Link to="/terms">Terms of use</Link>.</p>
       </section>
-    </main>
-  );
+    </main>);
+
 }

@@ -83,11 +83,11 @@
   max-height: min(76vh, 480px);
   overflow: auto;
   background: linear-gradient(180deg, color-mix(in srgb, var(--bg-elevated, #181a24) 97%, transparent), color-mix(in srgb, var(--bg-card, #0a0b10) 99%, transparent));
-  border: 1.5px solid color-mix(in srgb, var(--accent, #7cc4ff) 52%, rgba(255, 255, 255, 0.18));
-  border-radius: var(--radius-lg, 18px);
-  padding: 18px 20px 16px;
+  border: 1px solid color-mix(in srgb, var(--text, #fff) 14%, transparent);
+  border-radius: var(--radius-md, 14px);
+  padding: 16px 18px 14px;
   text-align: left;
-  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
 }
 
 /* Speech-balloon tail connecting Brain Ball to the dialog bubble */
@@ -98,8 +98,8 @@
   width: 16px;
   height: 16px;
   background: color-mix(in srgb, var(--bg-card, #0a0b10) 98%, transparent);
-  border-left: 1.5px solid color-mix(in srgb, var(--accent, #7cc4ff) 52%, rgba(255, 255, 255, 0.18));
-  border-bottom: 1.5px solid color-mix(in srgb, var(--accent, #7cc4ff) 52%, rgba(255, 255, 255, 0.18));
+  border-left: 1px solid color-mix(in srgb, var(--text, #fff) 14%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--text, #fff) 14%, transparent);
   transform: rotate(45deg);
 }
 
@@ -109,7 +109,17 @@
   gap: 10px;
 }
 
+/* Text column of the card header. Without min-width:0 the long chapter
+   kicker forced the header wider than the card on narrow phones and the
+   mascot was clipped at the screen edge. */
+.apex-guide-head > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .apex-guide-inline-mascot {
+  /* Desktop uses the big floating mascot beside the card; the inline one only
+     appears at the mobile breakpoint, so it stays out of the flow until then. */
   display: none;
   width: 48px;
   height: 48px;
@@ -120,55 +130,34 @@
 
 .apex-guide-kicker {
   display: block;
-  font-size: max(11px, 0.72rem);
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  color: var(--accent, #7cc4ff);
+  font-size: max(10px, 0.66rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-faint, #8f93a4);
 }
 
 .apex-guide-head h2 {
-  margin: 4px 0 0;
-  font-size: 17px;
-  font-weight: 900;
-  letter-spacing: -0.02em;
+  margin: 3px 0 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 .apex-guide-intro {
-  margin: 10px 0 8px;
+  margin: 8px 0 6px;
   font-size: 12.5px;
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--text-dim, #b8b8c6);
 }
 
-.apex-guide-hint {
-  margin: 0 0 8px;
-  padding: 7px 10px;
-  border-radius: var(--radius-xs, 8px);
-  background: color-mix(in srgb, var(--accent, #7cc4ff) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent, #7cc4ff) 30%, transparent);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--text, #fff);
-}
 
-.apex-guide-dots {
-  display: flex;
-  gap: 5px;
-  margin-top: 12px;
-}
 
-.apex-guide-dot {
-  width: 14px;
-  height: 4px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  transition: background-color 180ms ease, width 180ms ease;
-}
 
-.apex-guide-dot.active {
-  width: 24px;
-  background: var(--accent, #7cc4ff);
-}
+
+
+
+
 
 .apex-guide-foot {
   display: flex;
@@ -179,10 +168,29 @@
 }
 
 .apex-guide-counter {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: var(--text-faint, #8f93a4);
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* Plain progress pips. The old 14px dot row plus a chapter tablist plus a
+   "n / 27" readout was three progress indicators arguing with each other. */
+.apex-guide-pips {
+  display: flex;
+  gap: 5px;
+}
+
+.apex-guide-pip {
+  width: 14px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  transition: background-color var(--motion-normal, 180ms) ease, width var(--motion-normal, 180ms) ease;
+}
+
+.apex-guide-pip.on {
+  width: 20px;
+  background: var(--accent, #7cc4ff);
 }
 
 .apex-guide-nav {
@@ -237,19 +245,86 @@ html[data-motion="off"] .apex-guide-mascot {
 }
 
 /* Quick start chip (feature branding, image-3 design) */
-.apex-guide-chip {
+
+
+/* ---- Quick start v4: chapters + page label ------------------------------- */
+.apex-guide-kicker-sep { opacity: 0.5; }
+
+.apex-guide-page {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-mono, monospace);
+  font-size: max(10px, 0.64rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--text-faint, #8f93a4);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+/* 27 dots were unreadable; chapters are the honest unit of progress. */
+@media (max-width: 560px) {
+  /* Keep the chapter row readable on a phone: the chapter name and its step
+     count stay on one line instead of wrapping mid-pill. */
+  .apex-guide-chapter {
+    white-space: nowrap;
+  }
+}
+
+.apex-guide-chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.apex-guide-chapter {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
-  margin: 0 8px 4px 0;
+  gap: 6px;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: var(--text-dim, #a1a1aa);
-  font-family: var(--font-mono, monospace);
-  font-size: max(11px, 0.72rem);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.16));
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-dim, #b8b8c6);
+  font-family: inherit;
+  font-size: max(11px, 0.68rem);
   font-weight: 800;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  vertical-align: middle;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: color var(--motion-fast, 140ms) ease, border-color var(--motion-fast, 140ms) ease, background-color var(--motion-fast, 140ms) ease;
 }
+
+.apex-guide-chapter:hover,
+.apex-guide-chapter:focus-visible {
+  color: var(--text, #fff);
+  border-color: color-mix(in srgb, var(--accent, #7cc4ff) 55%, transparent);
+}
+
+.apex-guide-chapter.active {
+  color: var(--accent-inverse, #07090e);
+  background: var(--accent, #7cc4ff);
+  border-color: var(--accent, #7cc4ff);
+}
+
+.apex-guide-chapter-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+  font-size: max(9px, 0.58rem);
+  font-weight: 900;
+}
+
+.apex-guide-chapter.active .apex-guide-chapter-count {
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--accent-inverse, #07090e);
+}
+
+.apex-guide-btn[aria-busy='true'] { opacity: 0.72; cursor: progress; }

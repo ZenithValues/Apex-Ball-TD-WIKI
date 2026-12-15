@@ -10,7 +10,7 @@ import '../styles/site-panels.css';
 export default function SearchPage() {
   return (
     <PageShell>
-      <div className="search-page-main">
+      <div className="search-page-main" data-tur-search>
         <PageIntro
           eyebrow="Unified search"
           title="Search everything"

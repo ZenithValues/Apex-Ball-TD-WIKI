@@ -1,6 +1,6 @@
 import { readdirSync, unlinkSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { dirname, resolve } from 'node:path';
+import 'node:path';
 import { buildRouteManifest, cardSpecFor } from './route-manifest.mjs';
 
 const ROOT = process.env.APEX_PROJECT_ROOT || process.cwd();

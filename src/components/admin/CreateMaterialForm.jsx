@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { iconText as __iconText } from "../IconText";import { useState } from 'react';
 import { slugify } from '../../utils/slug';
 import { uploadUnitImage } from '../../utils/adminImage';
 import { compressImage } from '../../utils/adminSafety';
@@ -29,9 +29,9 @@ export default function CreateMaterialForm({ session, onCreate, saving, existing
       slug, name: name.trim(), kind: 'material',
       description: description.trim(), effect: effect.trim(),
       obtain: obtainText.split('\n').map((l) => l.trim()).filter(Boolean),
-      image_url: imageUrl,
+      image_url: imageUrl
     });
-    setName(''); setDescription(''); setEffect(''); setObtainText(''); setImageFile(null);
+    setName('');setDescription('');setEffect('');setObtainText('');setImageFile(null);
   }
 
   return (
@@ -40,7 +40,7 @@ export default function CreateMaterialForm({ session, onCreate, saving, existing
       <label className="admin-field">
         <span>Material Name</span>
         <input className="admin-text-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Frost Shard" required />
-        {slug && <small className="admin-field-hint">Slug: {slug}{clash ? ', ⚠️ already exists!' : ''}</small>}
+        {__iconText(slug && <small className="admin-field-hint">Slug: {slug}{__iconText(clash ? ', ⚠️ already exists!' : '')}</small>)}
       </label>
       <label className="admin-field full">
         <span>Description</span>
@@ -65,8 +65,8 @@ export default function CreateMaterialForm({ session, onCreate, saving, existing
         />
       </div>
       <div className="admin-field full">
-        <button type="submit" className="filled" disabled={saving}>🧪 Create Material</button>
+        <button type="submit" className="filled" disabled={saving}>{__iconText("\uD83E\uDDEA")} Create Material</button>
       </div>
-    </form>
-  );
+    </form>);
+
 }

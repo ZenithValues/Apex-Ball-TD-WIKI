@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useLayoutEffect } from 'react';
+import { iconText as __iconText } from "./IconText";import { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { fetchActiveAnnouncements, deleteAnnouncement } from '../utils/apexClient';
 import { subscribeLiveStatus, ensureLiveStatus, refreshLiveStatus } from '../utils/liveStatus';
@@ -27,14 +27,14 @@ export function useGlobalAnnouncements() {
     // request. Legacy workers fall back to the original endpoint once.
     ensureLiveStatus(1500).then(async (status) => {
       if (!alive) return;
-      if (status) { apply(status); return; }
+      if (status) {apply(status);return;}
       const list = await fetchActiveAnnouncements();
       if (alive) setAnnouncements(Array.isArray(list) ? list : []);
     });
 
     const onUpdated = () => refreshLiveStatus();
     window.addEventListener('apex-announcements-updated', onUpdated);
-    const onVisible = () => { if (document.visibilityState === 'visible') refreshLiveStatus(); };
+    const onVisible = () => {if (document.visibilityState === 'visible') refreshLiveStatus();};
     document.addEventListener('visibilitychange', onVisible);
 
     return () => {
@@ -78,7 +78,7 @@ export default function GlobalAnnouncement() {
 
   function dismiss(key) {
     const next = [...new Set([...loadDismissed(), key])].slice(-MAX_DISMISSED);
-    try { localStorage.setItem(DISMISSED_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+    try {localStorage.setItem(DISMISSED_KEY, JSON.stringify(next));} catch {/* ignore */}
     setDismissed(next);
   }
 
@@ -118,14 +118,14 @@ export default function GlobalAnnouncement() {
     info: { bg: 'rgba(77, 157, 255, 0.1)', border: 'var(--c-info)', text: 'var(--c-info)' },
     warning: { bg: 'rgba(255, 200, 50, 0.1)', border: 'var(--c-warning)', text: 'var(--c-warning)' },
     success: { bg: 'rgba(0, 255, 145, 0.1)', border: 'var(--c-success)', text: 'var(--c-success)' },
-    error: { bg: 'rgba(255, 77, 77, 0.1)', border: 'var(--c-danger)', text: 'var(--c-danger)' },
+    error: { bg: 'rgba(255, 77, 77, 0.1)', border: 'var(--c-danger)', text: 'var(--c-danger)' }
   };
   const icons = { info: '📢', warning: '⚠️', success: '✅', error: '🚨' };
 
   return (
     <div ref={stackRef} className="global-announcement-stack">
       <AnimatePresence>
-        {visible.map((a) => {
+        {__iconText(visible.map((a) => {
           const key = announcementKey(a);
           const c = colors[a.type] || colors.info;
           return (
@@ -140,26 +140,26 @@ export default function GlobalAnnouncement() {
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.3 }}
             >
-              <span className="ga-icon">{icons[a.type] || '📢'}</span>
+              <span className="ga-icon">{__iconText(icons[a.type] || '📢')}</span>
               <span className="ga-message">
-                {a.title ? <strong>{a.title}: </strong> : null}
+                {a.title ? <strong>{__iconText(a.title)}: </strong> : null}
                 {a.message}
               </span>
-              {isAdmin && (
-                <button
-                  type="button"
-                  className="ga-trash"
-                  onClick={() => handleDelete(a.id)}
-                  disabled={deletingId === a.id}
-                  title={deletingId === a.id ? 'Deleting…' : 'Delete this announcement for everyone'}
-                  aria-label="Delete announcement for everyone"
-                >🗑️</button>
-              )}
+              {isAdmin &&
+              <button
+                type="button"
+                className="ga-trash"
+                onClick={() => handleDelete(a.id)}
+                disabled={deletingId === a.id}
+                title={deletingId === a.id ? 'Deleting…' : 'Delete this announcement for everyone'}
+                aria-label="Delete announcement for everyone"
+              >{__iconText("\uD83D\uDDD1\uFE0F")}</button>
+              }
               <button type="button" className="ga-dismiss" onClick={() => dismiss(key)} aria-label="Dismiss announcement">✕</button>
-            </motion.div>
-          );
-        })}
+            </motion.div>);
+
+        }))}
       </AnimatePresence>
-    </div>
-  );
+    </div>);
+
 }

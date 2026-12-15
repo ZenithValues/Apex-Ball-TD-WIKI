@@ -2,9 +2,37 @@
 // sharpens per WRONG GUESS (no timer); art is real unit imagery (data URIs).
 
 import { rngFromSeed, randInt } from './minigameRandom';
+import { HERO_ARTWORK } from '../data/heroArtwork';
+import { getUnitIcon, getPublicUnitIcon } from '../data/unitIcons';
+
+// Bundled portraits shipped with the site, keyed by the names the roster uses.
+// Built lazily (this module is imported by a few routes) and only once.
+let localArtCache = null;
+
+function slugKey(value) {
+  return String(value ?? '').toLowerCase().replace(/^shiny[\s:_-]+/, '').replace(/[^a-z0-9]/g, '');
+}
+
+/** slug -> bundled art URL, from the 38 self-hosted character renders. */
+export function buildLocalArtMap() {
+  if (localArtCache) return localArtCache;
+  const map = {};
+  for (const art of HERO_ARTWORK) {
+    if (!art?.image) continue;
+    map[art.slug] = art.image;
+    const key = slugKey(art.name);
+    if (key) map[key] = art.image;
+    map[slugKey(art.slug)] = art.image;
+  }
+  localArtCache = map;
+  return map;
+}
 
 /** Canvas pixel sizes over time; 0 = full resolution. Lower index = harder. */
-export const PIXEL_STAGES = [6, 9, 13, 19, 27, 39, 56, 80, 120, 0];
+// Harder ladder: the recognisable stages now arrive later, and the budget is
+// shorter. 4 -> 6 -> 8 -> 12 -> 18 -> 26 -> 38 -> 56 -> full. At 4px you get a
+// colour blob, not a silhouette, and there are three fewer guesses than before.
+export const PIXEL_STAGES = [4, 6, 8, 12, 18, 26, 38, 56, 0];
 
 /** A wrong guess advances the pixel stage; this maps a wrong guess at
  *  `stageIndex` to the next state. A wrong guess at the cap stage loses the
@@ -55,14 +83,47 @@ function isShinyEntry(entry) {
   return /^shiny-/i.test(entry?.slug || '') || /\bshiny\b/i.test(entry?.rarity || '');
 }
 
-export function eligiblePool(allValueEntries) {
+const HAS_ART = (url) => typeof url === 'string' && url.trim().length > 0;
+
+/**
+ * Resolve art for a pool entry. `imageMap` (slug -> url) comes from the WIKI
+ * overrides, which is where most units keep their portrait; `localArt` covers
+ * the self-hosted artwork shipped with the site.
+ *
+ * BUGFIX: this used to require `data:` URIs, so only the units that happened to
+ * be inlined in the baked override file were playable (roughly half the roster).
+ * Every unit with a normal https or bundled asset URL was silently dropped, which
+ * is why Balling felt like it was missing half the game.
+ */
+export function resolveArt(entry, imageMap = null, localArt = null) {
+  const direct = entry?.image_url || entry?.imageUrl;
+  if (HAS_ART(direct)) return direct;
+  const slug = entry?.slug;
+  if (slug && imageMap && HAS_ART(imageMap[slug])) return imageMap[slug];
+  const local = localArt || buildLocalArtMap();
+  if (local) {
+    // Try the exact slug, then the name, then a punctuation-insensitive key so
+    // "omega-knight" finds the bundled "omegaknight-omk" style filenames.
+    const candidates = [
+      entry?.slug, entry?.name,
+      slugKey(entry?.slug), slugKey(entry?.name),
+      entry?.slug ? String(entry.slug).replace(/-/g, '') : null,
+    ];
+    for (const candidate of candidates) {
+      if (candidate && HAS_ART(local[candidate])) return local[candidate];
+    }
+  }
+  // Last resort: the hand-drawn unit icon table (every roster unit has one of
+  // these, so Balling can show the entire roster rather than a filtered slice).
+  const icon = getUnitIcon(entry?.slug) || getPublicUnitIcon(entry?.slug);
+  return icon || null;
+}
+
+export function eligiblePool(allValueEntries, imageMap = null, localArt = null) {
   const withArt = (allValueEntries || [])
-    .filter(
-      (entry) => entry.kind === 'unit'
-        && typeof (entry.image_url || entry.imageUrl) === 'string'
-        && (entry.image_url || entry.imageUrl).startsWith('data:')
-    )
-    .map((entry) => ({ ...entry, image_url: entry.image_url || entry.imageUrl }));
+    .filter((entry) => entry.kind === 'unit')
+    .map((entry) => ({ ...entry, image_url: resolveArt(entry, imageMap, localArt) }))
+    .filter((entry) => HAS_ART(entry.image_url));
 
   // ONE answer per unique artwork. The WIKI data has shiny rows that reuse the
   // normal unit's render AND its name (a known data bug): both would show the

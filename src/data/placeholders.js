@@ -16,9 +16,7 @@ export function buildStub(name, extra = {}) {
 }
 
 /** Turns a flat array of names into an array of stub entries. */
-export function buildStubList(names, extraPerItem = {}) {
-  return names.map((name) => buildStub(name, extraPerItem));
-}
+
 
 /**
  * Merges curated "override" data (real, researched/provided info) on top of

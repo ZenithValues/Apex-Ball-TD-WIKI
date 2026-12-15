@@ -1,11 +1,11 @@
-import { Link } from 'react-router-dom';
+import { iconText as __iconText } from "../components/IconText";import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { clearApexLocalData, openPrivacyChoices } from '../utils/privacyChoices';
 import { OPERATOR, LAST_UPDATED } from '../data/operator';
 import './Legal.css';
 import KineticText from '../components/KineticText';
 
-const External = ({ href, children }) => <a href={href} target="_blank" rel="noopener noreferrer">{children} ↗</a>;
+
 // Re-export keeps the other legal pages' existing imports working.
 export { OPERATOR, LAST_UPDATED } from '../data/operator';
 
@@ -32,7 +32,7 @@ export default function Privacy() {
       <section id="operator" className="legal-section">
         <h2>1. Who is responsible</h2>
         <p>Apex WIKI &amp; Values is an unofficial, independently operated, fan-made companion for the Roblox experience Ball Tower Defense. It is not affiliated with, endorsed by, or sponsored by Roblox Corporation, Cash Grab Studios, or the game’s creators.</p>
-        <p><strong>Controller / operator:</strong> {OPERATOR.name}, {OPERATOR.entity}, based in {OPERATOR.jurisdiction}. No physical postal address is published; please use the private contact channel below. Where a legal formality requires a guardian’s involvement it is handled privately and does not change who operates the site.</p>
+        <p><strong>Controller / operator:</strong> {__iconText(OPERATOR.name)}, {OPERATOR.entity}, based in {OPERATOR.jurisdiction}. No physical postal address is published; please use the private contact channel below. Where a legal formality requires a guardian’s involvement it is handled privately and does not change who operates the site.</p>
         <p><strong>Private contact for privacy, parental, copyright and removal requests:</strong> <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>. This mailbox is monitored by the operator. Do not post personal information in public bug reports or community channels.</p>
         <p><strong>Response time:</strong> we acknowledge requests immediately and answer every request within <strong>{OPERATOR.sla}</strong>, free of charge, worldwide. This single deadline is applied to all visitors regardless of where they live.</p>
       </section>
@@ -94,6 +94,6 @@ export default function Privacy() {
         <p>To exercise any right, email <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a> with the subject “Privacy request”. We answer within {OPERATOR.sla}. You may also complain to the Brazilian ANPD, the UK ICO, your EEA supervisory authority, the U.S. FTC, or your state attorney general.</p>
         <p>See also the <Link to="/terms">Terms of use</Link>, the <Link to="/cookies">Cookie notice</Link> and the <Link to="/disclaimer">Fan-content &amp; IP disclaimer</Link>.</p>
       </section>
-    </main>
-  );
+    </main>);
+
 }

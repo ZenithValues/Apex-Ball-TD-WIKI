@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { iconText as __iconText } from "../IconText";import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   clearDiscordBotLogs,
   fetchDiscordBotConfig,
   fetchDiscordBotState,
-  saveDiscordBotConfig,
-} from '../../utils/apexClient';
+  saveDiscordBotConfig } from
+'../../utils/apexClient';
 import Dropdown from '../Dropdown';
 import './DiscordBotStudio.css';
 import { formatSiteDate } from '../../utils/formatNumber';
@@ -26,9 +26,9 @@ const DEFAULT_CONFIG = {
     exemptRoleIds: [],
     dmTitle: 'Security Notice: Automated Honeypot Triggered',
     dmAdvice: [
-      'You posted in an automated anti-compromise honeypot channel and were removed from the server to protect members from hijacked-account spam.',
-      'If your account was compromised: 1) Change your Discord password immediately. 2) Enable or verify Two-Factor Authentication (2FA). 3) Remove suspicious Authorized Apps and sign out unknown Devices in Discord Settings. 4) Scan your device for malware before rejoining.',
-    ].join('\n\n'),
+    'You posted in an automated anti-compromise honeypot channel and were removed from the server to protect members from hijacked-account spam.',
+    'If your account was compromised: 1) Change your Discord password immediately. 2) Enable or verify Two-Factor Authentication (2FA). 3) Remove suspicious Authorized Apps and sign out unknown Devices in Discord Settings. 4) Scan your device for malware before rejoining.'].
+    join('\n\n')
   },
   moderation: {
     enabled: true,
@@ -42,7 +42,7 @@ const DEFAULT_CONFIG = {
     antiSpamEnabled: true,
     spamMaxMessages: 6,
     spamWindowSeconds: 8,
-    timeoutMinutes: 10,
+    timeoutMinutes: 10
   },
   autoAnswer: {
     enabled: true,
@@ -52,18 +52,18 @@ const DEFAULT_CONFIG = {
     replyOnQuestionOnly: true,
     allowValueQueries: true,
     allowWikiQueries: true,
-    faqRules: [],
+    faqRules: []
   },
   autoReact: {
     enabled: true,
     wflEnabled: true,
     wflEmojis: ['🇼', '🇫', '🇱'],
-    rules: [],
+    rules: []
   },
   starboard: {
     enabled: true,
     channelId: '1531181687415771288',
-    threshold: 5,
+    threshold: 5
   },
   leveling: {
     enabled: true,
@@ -72,18 +72,18 @@ const DEFAULT_CONFIG = {
     xpCooldownSeconds: 60,
     levelUpChannelId: '',
     allowedChannelIds: [],
-    ignoredChannelIds: [],
+    ignoredChannelIds: []
   },
   autoEmbeds: {
     enabled: true,
     refreshSeconds: 60,
     targets: [
-      { id: 'embed-1', channelId: '1530347147885674589', messageId: '1530511326005166263', enabled: true },
-      { id: 'embed-2', channelId: '1530347093045149917', messageId: '1530515936581517443', enabled: true },
-      { id: 'embed-3', channelId: '1530347545547636796', messageId: '1530384554425192569', enabled: true },
-      { id: 'embed-4', channelId: '1530351986879238154', messageId: '1530382920433406064', enabled: true },
-    ],
-  },
+    { id: 'embed-1', channelId: '1530347147885674589', messageId: '1530511326005166263', enabled: true },
+    { id: 'embed-2', channelId: '1530347093045149917', messageId: '1530515936581517443', enabled: true },
+    { id: 'embed-3', channelId: '1530347545547636796', messageId: '1530384554425192569', enabled: true },
+    { id: 'embed-4', channelId: '1530351986879238154', messageId: '1530382920433406064', enabled: true }]
+
+  }
 };
 
 function mergeConfig(incoming) {
@@ -101,8 +101,8 @@ function mergeConfig(incoming) {
     autoEmbeds: {
       ...DEFAULT_CONFIG.autoEmbeds,
       ...(src.autoEmbeds || {}),
-      targets: Array.isArray(src.autoEmbeds?.targets) ? src.autoEmbeds.targets : DEFAULT_CONFIG.autoEmbeds.targets,
-    },
+      targets: Array.isArray(src.autoEmbeds?.targets) ? src.autoEmbeds.targets : DEFAULT_CONFIG.autoEmbeds.targets
+    }
   };
 }
 
@@ -119,32 +119,32 @@ function formatUptime(seconds) {
 function ChannelPicker({ label, value, onChange, channels = [], placeholder = 'Discord Channel ID (17-22 digits)' }) {
   return (
     <div className="bot-field">
-      <label>{label}</label>
-      {channels.length > 0 && (
-        <Dropdown
-          ariaLabel="Synced channel"
-          value={channels.some((c) => c.id === value) ? value : ''}
-          onChange={(v) => onChange(v)}
-          placeholder="Select synced channel or paste ID below"
-          searchable
-          searchPlaceholder="Search channels…"
-          options={[
-            { value: '', label: '— none —' },
-            ...channels.map((ch) => ({
-              value: ch.id,
-              label: `#${ch.name}${ch.parentName ? ` (${ch.parentName})` : ''}`,
-            })),
-          ]}
-        />
-      )}
+      <label>{__iconText(label)}</label>
+      {channels.length > 0 &&
+      <Dropdown
+        ariaLabel="Synced channel"
+        value={channels.some((c) => c.id === value) ? value : ''}
+        onChange={(v) => onChange(v)}
+        placeholder="Select synced channel or paste ID below"
+        searchable
+        searchPlaceholder="Search channels…"
+        options={[
+        { value: '', label: '— none —' },
+        ...channels.map((ch) => ({
+          value: ch.id,
+          label: `#${ch.name}${ch.parentName ? ` (${ch.parentName})` : ''}`
+        }))]
+        }
+      />
+      }
       <input
         type="text"
         value={value || ''}
         onChange={(e) => onChange(e.target.value.trim())}
         placeholder={placeholder}
       />
-    </div>
-  );
+    </div>);
+
 }
 
 function SnowflakeChipsField({ label, ids = [], onChange, items = [], itemPrefix = '', placeholder = 'Paste Discord ID and press Add' }) {
@@ -162,24 +162,24 @@ function SnowflakeChipsField({ label, ids = [], onChange, items = [], itemPrefix
 
   return (
     <div className="bot-field">
-      <span>{label}</span>
+      <span>{__iconText(label)}</span>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {items.length > 0 && (
-          <div style={{ flex: '1 1 200px' }}>
+        {items.length > 0 &&
+        <div style={{ flex: '1 1 200px' }}>
             <Dropdown
-              ariaLabel="Add from synced server list"
-              value={picked}
-              onChange={(val) => { setPicked(val); if (val) addId(val); }}
-              placeholder="+ Add from synced server list…"
-              searchable
-              searchPlaceholder="Search server items…"
-              options={[
-                { value: '', label: '— none —' },
-                ...items.map((it) => ({ value: it.id, label: it.name || it.id })),
-              ]}
-            />
+            ariaLabel="Add from synced server list"
+            value={picked}
+            onChange={(val) => {setPicked(val);if (val) addId(val);}}
+            placeholder="+ Add from synced server list…"
+            searchable
+            searchPlaceholder="Search server items…"
+            options={[
+            { value: '', label: '— none —' },
+            ...items.map((it) => ({ value: it.id, label: it.name || it.id }))]
+            }
+          />
           </div>
-        )}
+        }
         <input
           type="text"
           value={draft}
@@ -191,18 +191,18 @@ function SnowflakeChipsField({ label, ids = [], onChange, items = [], itemPrefix
           Add ID
         </button>
       </div>
-      {ids.length > 0 && (
-        <div className="bot-chips">
-          {ids.map((id) => (
-            <span key={id} className="bot-chip">
+      {ids.length > 0 &&
+      <div className="bot-chips">
+          {ids.map((id) =>
+        <span key={id} className="bot-chip">
               {itemPrefix}{nameMap.get(id) || id}
               <button type="button" aria-label={`Remove ${id}`} onClick={() => onChange(ids.filter((x) => x !== id))}>×</button>
             </span>
-          ))}
+        )}
         </div>
-      )}
-    </div>
-  );
+      }
+    </div>);
+
 }
 
 export default function DiscordBotStudio({ onStatus }) {
@@ -238,7 +238,7 @@ export default function DiscordBotStudio({ onStatus }) {
           online: stateRes.online,
           state: stateRes.state,
           logs: stateRes.logs,
-          botSecretConfigured: stateRes.botSecretConfigured,
+          botSecretConfigured: stateRes.botSecretConfigured
         });
       }
     } finally {
@@ -300,40 +300,40 @@ export default function DiscordBotStudio({ onStatus }) {
             <span className={`bot-pill ${botState.botSecretConfigured ? 'online' : 'danger'}`}>
               {botState.botSecretConfigured ? 'Worker Secret Set' : 'Missing DISCORD_BOT_SECRET'}
             </span>
-            {botState.state?.guildName && (
-              <span className="bot-pill">
-                🏠 {botState.state.guildName} · {botState.state.memberCount || 0} members
+            {botState.state?.guildName &&
+            <span className="bot-pill">
+                {__iconText("\uD83C\uDFE0")} {botState.state.guildName} · {botState.state.memberCount || 0} members
               </span>
-            )}
-            {botState.state?.stats?.dbEntryCount > 0 && (
-              <span className="bot-pill">
-                🗄️ {botState.state.stats.dbEntryCount} live apex-db entries
+            }
+            {botState.state?.stats?.dbEntryCount > 0 &&
+            <span className="bot-pill">
+                {__iconText("\uD83D\uDDC4\uFE0F")} {botState.state.stats.dbEntryCount} live apex-db entries
               </span>
-            )}
-            {botState.state?.uptimeSeconds > 0 && (
-              <span className="bot-pill">⏱️ Uptime {formatUptime(botState.state.uptimeSeconds)}</span>
-            )}
+            }
+            {botState.state?.uptimeSeconds > 0 &&
+            <span className="bot-pill">{__iconText("\u23F1\uFE0F")} Uptime {formatUptime(botState.state.uptimeSeconds)}</span>
+            }
           </div>
           <small className="admin-muted">
             {botState.state?.botTag ? `Connected as ${botState.state.botTag} · ` : ''}
-            {updatedMeta.updatedAt
-              ? `Last config save: ${formatSiteDate(updatedMeta.updatedAt)}${updatedMeta.updatedByName ? ` by ${updatedMeta.updatedByName}` : ''}`
-              : 'No saved config override yet, using safe defaults'}
+            {updatedMeta.updatedAt ?
+            `Last config save: ${formatSiteDate(updatedMeta.updatedAt)}${updatedMeta.updatedByName ? ` by ${updatedMeta.updatedByName}` : ''}` :
+            'No saved config override yet, using safe defaults'}
           </small>
         </div>
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button type="button" onClick={() => setShowSetup((v) => !v)}>
-            {showSetup ? 'Hide Setup Guide' : '⚙️ Setup Guide'}
+            {__iconText(showSetup ? 'Hide Setup Guide' : '⚙️ Setup Guide')}
           </button>
           <button type="button" onClick={loadAll} disabled={loading}>
-            {loading ? 'Refreshing…' : '🔄 Refresh Status'}
+            {__iconText(loading ? 'Refreshing…' : '🔄 Refresh Status')}
           </button>
         </div>
       </div>
 
-      {(showSetup || !botState.botSecretConfigured) && (
-        <div className="card bot-panel">
+      {(showSetup || !botState.botSecretConfigured) &&
+      <div className="card bot-panel">
           <h3>24/7 Gateway Bot Connection Checklist</h3>
           <ol style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 6, fontSize: '0.88rem', lineHeight: 1.5 }}>
             <li>Generate a shared secret and add it to Cloudflare Workers: <code>npx wrangler secret put DISCORD_BOT_SECRET</code></li>
@@ -342,13 +342,13 @@ export default function DiscordBotStudio({ onStatus }) {
             <li>Once the bot connects, your Discord channels and roles automatically populate in the dropdowns below.</li>
           </ol>
         </div>
-      )}
+      }
 
-      {error && (
-        <div className="admin-message" role="alert">
-          ⚠️ {error}
+      {error &&
+      <div className="admin-message" role="alert">
+          {__iconText("\u26A0\uFE0F")} {error}
         </div>
-      )}
+      }
 
       <div className="card bot-panel">
         <div className="bot-toggle-row">
@@ -392,29 +392,29 @@ export default function DiscordBotStudio({ onStatus }) {
       </div>
 
       <div className="bot-subtabs" role="tablist" aria-label="Discord bot feature modules">
-        {[
-          { id: 'honeypot', label: '🍯 Honeypot' },
-          { id: 'moderation', label: '🛡️ Automod' },
-          { id: 'autoAnswer', label: '💬 Auto-Answer & FAQ' },
-          { id: 'autoReact', label: '⚡ Auto-Reactions' },
-          { id: 'systems', label: '⭐ Server Systems' },
-          { id: 'logs', label: `📜 Activity Logs (${botState.logs.length})` },
-        ].map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.id}
-            className={`bot-subtab ${tab === item.id ? 'active' : ''}`}
-            onClick={() => setTab(item.id)}
-          >
-            {item.label}
+        {__iconText([
+        { id: 'honeypot', label: '🍯 Honeypot' },
+        { id: 'moderation', label: '🛡️ Automod' },
+        { id: 'autoAnswer', label: '💬 Auto-Answer & FAQ' },
+        { id: 'autoReact', label: '⚡ Auto-Reactions' },
+        { id: 'systems', label: '⭐ Server Systems' },
+        { id: 'logs', label: `📜 Activity Logs (${botState.logs.length})` }].
+        map((item) =>
+        <button
+          key={item.id}
+          type="button"
+          role="tab"
+          aria-selected={tab === item.id}
+          className={`bot-subtab ${tab === item.id ? 'active' : ''}`}
+          onClick={() => setTab(item.id)}
+        >
+            {__iconText(item.label)}
           </button>
         ))}
       </div>
 
-      {tab === 'honeypot' && (
-        <div className="card bot-panel">
+      {tab === 'honeypot' &&
+      <div className="card bot-panel">
           <div className="bot-safety-note">
             <strong>Built-In Safety Guarantees:</strong> Bots, webhooks, the Server Owner, Administrators, staff with moderation permissions (<code>ManageMessages</code>, <code>ModerateMembers</code>, <code>KickMembers</code>, <code>BanMembers</code>), and any role listed in <strong>Exempt Roles</strong> are <strong>strictly immune</strong> and will never be kicked or deleted by the honeypot.
           </div>
@@ -425,34 +425,34 @@ export default function DiscordBotStudio({ onStatus }) {
               <small>Any non-exempt account posting inside the trap channel has their message deleted, receives a security DM BEFORE removal, and is removed automatically.</small>
             </div>
             <input
-              type="checkbox"
-              checked={form.honeypot.enabled}
-              onChange={(e) => updateSection('honeypot', { enabled: e.target.checked })}
-              aria-label="Enable Automatic Honeypot"
-            />
+            type="checkbox"
+            checked={form.honeypot.enabled}
+            onChange={(e) => updateSection('honeypot', { enabled: e.target.checked })}
+            aria-label="Enable Automatic Honeypot"
+          />
           </div>
 
           <div className="bot-grid-2">
             <ChannelPicker
-              label="Honeypot Trap Channel"
-              value={form.honeypot.channelId}
-              onChange={(val) => updateSection('honeypot', { channelId: val })}
-              channels={channels}
-              placeholder="Dedicated trap channel ID"
-            />
+            label="Honeypot Trap Channel"
+            value={form.honeypot.channelId}
+            onChange={(val) => updateSection('honeypot', { channelId: val })}
+            channels={channels}
+            placeholder="Dedicated trap channel ID"
+          />
             <div className="bot-field">
               <label>Enforcement Mode</label>
               <Dropdown
-                ariaLabel="Enforcement mode"
-                value={form.honeypot.mode}
-                onChange={(v) => updateSection('honeypot', { mode: v })}
-                options={[
-                  { value: 'kick_dm', label: 'Delete + Security DM → Kick account' },
-                  { value: 'timeout_dm', label: 'Delete + Security DM → 1-hour timeout' },
-                  { value: 'ban_dm', label: 'Delete + Security DM → Soft/hard ban' },
-                  { value: 'log_only', label: 'Log only (no kick/ban/timeout)' },
-                ]}
-              />
+              ariaLabel="Enforcement mode"
+              value={form.honeypot.mode}
+              onChange={(v) => updateSection('honeypot', { mode: v })}
+              options={[
+              { value: 'kick_dm', label: 'Delete + Security DM → Kick account' },
+              { value: 'timeout_dm', label: 'Delete + Security DM → 1-hour timeout' },
+              { value: 'ban_dm', label: 'Delete + Security DM → Soft/hard ban' },
+              { value: 'log_only', label: 'Log only (no kick/ban/timeout)' }]
+              }
+            />
             </div>
           </div>
 
@@ -462,55 +462,55 @@ export default function DiscordBotStudio({ onStatus }) {
               <small>Turn this off during a safe log-only test if you want the test message to remain visible.</small>
             </span>
             <input
-              type="checkbox"
-              checked={form.honeypot.deleteMessages !== false}
-              onChange={(e) => updateSection('honeypot', { deleteMessages: e.target.checked })}
-              aria-label="Delete the triggering honeypot message"
-            />
+            type="checkbox"
+            checked={form.honeypot.deleteMessages !== false}
+            onChange={(e) => updateSection('honeypot', { deleteMessages: e.target.checked })}
+            aria-label="Delete the triggering honeypot message"
+          />
           </label>
 
           <SnowflakeChipsField
-            label="Exempt Role IDs (never targeted by Honeypot)"
-            ids={form.honeypot.exemptRoleIds}
-            onChange={(next) => updateSection('honeypot', { exemptRoleIds: next })}
-            items={roles}
-            itemPrefix="@"
-            placeholder="Paste Role ID"
-          />
+          label="Exempt Role IDs (never targeted by Honeypot)"
+          ids={form.honeypot.exemptRoleIds}
+          onChange={(next) => updateSection('honeypot', { exemptRoleIds: next })}
+          items={roles}
+          itemPrefix="@"
+          placeholder="Paste Role ID"
+        />
 
           <div className="bot-field">
             <label>Security DM Title (sent BEFORE kick)</label>
             <input
-              type="text"
-              value={form.honeypot.dmTitle}
-              onChange={(e) => updateSection('honeypot', { dmTitle: e.target.value })}
-            />
+            type="text"
+            value={form.honeypot.dmTitle}
+            onChange={(e) => updateSection('honeypot', { dmTitle: e.target.value })}
+          />
           </div>
 
           <div className="bot-field">
             <label>Security DM Message & Recovery Steps</label>
             <textarea
-              rows={4}
-              value={form.honeypot.dmAdvice}
-              onChange={(e) => updateSection('honeypot', { dmAdvice: e.target.value })}
-            />
+            rows={4}
+            value={form.honeypot.dmAdvice}
+            onChange={(e) => updateSection('honeypot', { dmAdvice: e.target.value })}
+          />
           </div>
         </div>
-      )}
+      }
 
-      {tab === 'moderation' && (
-        <div className="card bot-panel">
+      {tab === 'moderation' &&
+      <div className="card bot-panel">
           <div className="bot-toggle-row">
             <div className="bot-toggle-copy">
               <strong>Enable Automod Guard</strong>
               <small>Protects public channels against scam links, spam floods, mass pings, and a built-in profanity/explicit-content filter (staff and exempt roles/channels are bypassed).</small>
             </div>
             <input
-              type="checkbox"
-              checked={form.moderation.enabled}
-              onChange={(e) => updateSection('moderation', { enabled: e.target.checked })}
-              aria-label="Enable Automod Guard"
-            />
+            type="checkbox"
+            checked={form.moderation.enabled}
+            onChange={(e) => updateSection('moderation', { enabled: e.target.checked })}
+            aria-label="Enable Automod Guard"
+          />
           </div>
 
           <div className="bot-safety-note">
@@ -524,10 +524,10 @@ export default function DiscordBotStudio({ onStatus }) {
                 <small>Blocks lookalike Discord/Steam/Roblox gift lures.</small>
               </span>
               <input
-                type="checkbox"
-                checked={form.moderation.blockScamLinks}
-                onChange={(e) => updateSection('moderation', { blockScamLinks: e.target.checked })}
-              />
+              type="checkbox"
+              checked={form.moderation.blockScamLinks}
+              onChange={(e) => updateSection('moderation', { blockScamLinks: e.target.checked })}
+            />
             </label>
             <label className="bot-toggle-row">
               <span className="bot-toggle-copy">
@@ -535,10 +535,10 @@ export default function DiscordBotStudio({ onStatus }) {
                 <small>Deletes unauthorized <code>discord.gg</code> links.</small>
               </span>
               <input
-                type="checkbox"
-                checked={form.moderation.blockDiscordInvites}
-                onChange={(e) => updateSection('moderation', { blockDiscordInvites: e.target.checked })}
-              />
+              type="checkbox"
+              checked={form.moderation.blockDiscordInvites}
+              onChange={(e) => updateSection('moderation', { blockDiscordInvites: e.target.checked })}
+            />
             </label>
             <label className="bot-toggle-row">
               <span className="bot-toggle-copy">
@@ -546,10 +546,10 @@ export default function DiscordBotStudio({ onStatus }) {
                 <small>Filters a short list of current brainrot phrases without blocking common words like “rizz” by themselves.</small>
               </span>
               <input
-                type="checkbox"
-                checked={form.moderation.blockInternetSlop !== false}
-                onChange={(e) => updateSection('moderation', { blockInternetSlop: e.target.checked })}
-              />
+              type="checkbox"
+              checked={form.moderation.blockInternetSlop !== false}
+              onChange={(e) => updateSection('moderation', { blockInternetSlop: e.target.checked })}
+            />
             </label>
           </div>
 
@@ -557,42 +557,42 @@ export default function DiscordBotStudio({ onStatus }) {
             <div className="bot-field">
               <label>Max Mentions per Message</label>
               <input
-                type="number"
-                min={2}
-                max={30}
-                value={form.moderation.maxMentions}
-                onChange={(e) => updateSection('moderation', { maxMentions: Number(e.target.value) || 5 })}
-              />
+              type="number"
+              min={2}
+              max={30}
+              value={form.moderation.maxMentions}
+              onChange={(e) => updateSection('moderation', { maxMentions: Number(e.target.value) || 5 })}
+            />
             </div>
             <div className="bot-field">
               <label>Violation Timeout (minutes)</label>
               <input
-                type="number"
-                min={1}
-                max={40320}
-                value={form.moderation.timeoutMinutes}
-                onChange={(e) => updateSection('moderation', { timeoutMinutes: Number(e.target.value) || 10 })}
-              />
+              type="number"
+              min={1}
+              max={40320}
+              value={form.moderation.timeoutMinutes}
+              onChange={(e) => updateSection('moderation', { timeoutMinutes: Number(e.target.value) || 10 })}
+            />
             </div>
             <div className="bot-field">
               <label>Anti-Spam Max Messages</label>
               <input
-                type="number"
-                min={3}
-                max={20}
-                value={form.moderation.spamMaxMessages}
-                onChange={(e) => updateSection('moderation', { spamMaxMessages: Number(e.target.value) || 6 })}
-              />
+              type="number"
+              min={3}
+              max={20}
+              value={form.moderation.spamMaxMessages}
+              onChange={(e) => updateSection('moderation', { spamMaxMessages: Number(e.target.value) || 6 })}
+            />
             </div>
             <div className="bot-field">
               <label>Anti-Spam Window (seconds)</label>
               <input
-                type="number"
-                min={3}
-                max={60}
-                value={form.moderation.spamWindowSeconds}
-                onChange={(e) => updateSection('moderation', { spamWindowSeconds: Number(e.target.value) || 8 })}
-              />
+              type="number"
+              min={3}
+              max={60}
+              value={form.moderation.spamWindowSeconds}
+              onChange={(e) => updateSection('moderation', { spamWindowSeconds: Number(e.target.value) || 8 })}
+            />
             </div>
           </div>
 
@@ -600,61 +600,61 @@ export default function DiscordBotStudio({ onStatus }) {
             <span>Blocked Words / Phrases</span>
             <div style={{ display: 'flex', gap: 8 }}>
               <input
-                type="text"
-                value={wordDraft}
-                onChange={(e) => setWordDraft(e.target.value)}
-                placeholder="Add blocked word or domain…"
-              />
+              type="text"
+              value={wordDraft}
+              onChange={(e) => setWordDraft(e.target.value)}
+              placeholder="Add blocked word or domain…"
+            />
               <button
-                type="button"
-                onClick={() => {
-                  const clean = wordDraft.trim().toLowerCase();
-                  if (clean.length < 2) return;
-                  if (!form.moderation.blockedWords.includes(clean)) {
-                    updateSection('moderation', { blockedWords: [...form.moderation.blockedWords, clean] });
-                  }
-                  setWordDraft('');
-                }}
-              >
+              type="button"
+              onClick={() => {
+                const clean = wordDraft.trim().toLowerCase();
+                if (clean.length < 2) return;
+                if (!form.moderation.blockedWords.includes(clean)) {
+                  updateSection('moderation', { blockedWords: [...form.moderation.blockedWords, clean] });
+                }
+                setWordDraft('');
+              }}
+            >
                 Add
               </button>
             </div>
-            {form.moderation.blockedWords.length > 0 && (
-              <div className="bot-chips">
-                {form.moderation.blockedWords.map((word) => (
-                  <span key={word} className="bot-chip">
+            {form.moderation.blockedWords.length > 0 &&
+          <div className="bot-chips">
+                {form.moderation.blockedWords.map((word) =>
+            <span key={word} className="bot-chip">
                     {word}
                     <button
-                      type="button"
-                      onClick={() => updateSection('moderation', { blockedWords: form.moderation.blockedWords.filter((w) => w !== word) })}
-                    >
+                type="button"
+                onClick={() => updateSection('moderation', { blockedWords: form.moderation.blockedWords.filter((w) => w !== word) })}
+              >
                       ×
                     </button>
                   </span>
-                ))}
-              </div>
             )}
+              </div>
+          }
           </div>
 
           <SnowflakeChipsField
-            label="Automod Exempt Roles"
-            ids={form.moderation.exemptRoleIds}
-            onChange={(next) => updateSection('moderation', { exemptRoleIds: next })}
-            items={roles}
-            itemPrefix="@"
-          />
+          label="Automod Exempt Roles"
+          ids={form.moderation.exemptRoleIds}
+          onChange={(next) => updateSection('moderation', { exemptRoleIds: next })}
+          items={roles}
+          itemPrefix="@"
+        />
           <SnowflakeChipsField
-            label="Automod Exempt Channels"
-            ids={form.moderation.exemptChannelIds}
-            onChange={(next) => updateSection('moderation', { exemptChannelIds: next })}
-            items={channels}
-            itemPrefix="#"
-          />
+          label="Automod Exempt Channels"
+          ids={form.moderation.exemptChannelIds}
+          onChange={(next) => updateSection('moderation', { exemptChannelIds: next })}
+          items={channels}
+          itemPrefix="#"
+        />
         </div>
-      )}
+      }
 
-      {tab === 'autoAnswer' && (
-        <div className="card bot-panel">
+      {tab === 'autoAnswer' &&
+      <div className="card bot-panel">
           <div className="bot-safety-note">
             <strong>Live, deterministic replies:</strong> Unit/item lookups read your <code>apex-db</code> database first; built-in shortcuts link every public site page and rarity list, and custom verified FAQ rules are checked afterward. No external AI API is used.
           </div>
@@ -666,10 +666,10 @@ export default function DiscordBotStudio({ onStatus }) {
                 <small>Reply automatically to matching questions.</small>
               </span>
               <input
-                type="checkbox"
-                checked={form.autoAnswer.enabled}
-                onChange={(e) => updateSection('autoAnswer', { enabled: e.target.checked })}
-              />
+              type="checkbox"
+              checked={form.autoAnswer.enabled}
+              onChange={(e) => updateSection('autoAnswer', { enabled: e.target.checked })}
+            />
             </label>
             <label className="bot-toggle-row">
               <span className="bot-toggle-copy">
@@ -677,10 +677,10 @@ export default function DiscordBotStudio({ onStatus }) {
                 <small>Wait for <code>?</code>, "worth", "value", "stats", or @mention.</small>
               </span>
               <input
-                type="checkbox"
-                checked={form.autoAnswer.replyOnQuestionOnly}
-                onChange={(e) => updateSection('autoAnswer', { replyOnQuestionOnly: e.target.checked })}
-              />
+              type="checkbox"
+              checked={form.autoAnswer.replyOnQuestionOnly}
+              onChange={(e) => updateSection('autoAnswer', { replyOnQuestionOnly: e.target.checked })}
+            />
             </label>
             <label className="bot-toggle-row">
               <span className="bot-toggle-copy">
@@ -688,10 +688,10 @@ export default function DiscordBotStudio({ onStatus }) {
                 <small>Answer trade value, gems, coins, demand & trend.</small>
               </span>
               <input
-                type="checkbox"
-                checked={form.autoAnswer.allowValueQueries}
-                onChange={(e) => updateSection('autoAnswer', { allowValueQueries: e.target.checked })}
-              />
+              type="checkbox"
+              checked={form.autoAnswer.allowValueQueries}
+              onChange={(e) => updateSection('autoAnswer', { allowValueQueries: e.target.checked })}
+            />
             </label>
             <label className="bot-toggle-row">
               <span className="bot-toggle-copy">
@@ -699,10 +699,10 @@ export default function DiscordBotStudio({ onStatus }) {
                 <small>Answer unit passives, abilities, upgrades & obtain info.</small>
               </span>
               <input
-                type="checkbox"
-                checked={form.autoAnswer.allowWikiQueries}
-                onChange={(e) => updateSection('autoAnswer', { allowWikiQueries: e.target.checked })}
-              />
+              type="checkbox"
+              checked={form.autoAnswer.allowWikiQueries}
+              onChange={(e) => updateSection('autoAnswer', { allowWikiQueries: e.target.checked })}
+            />
             </label>
           </div>
 
@@ -710,81 +710,81 @@ export default function DiscordBotStudio({ onStatus }) {
             <div className="bot-field">
               <label>Reply Cooldown per User/Channel (seconds)</label>
               <input
-                type="number"
-                min={3}
-                max={300}
-                value={form.autoAnswer.cooldownSeconds}
-                onChange={(e) => updateSection('autoAnswer', { cooldownSeconds: Number(e.target.value) || 10 })}
-              />
+              type="number"
+              min={3}
+              max={300}
+              value={form.autoAnswer.cooldownSeconds}
+              onChange={(e) => updateSection('autoAnswer', { cooldownSeconds: Number(e.target.value) || 10 })}
+            />
             </div>
           </div>
 
           <SnowflakeChipsField
-            label="Allowed Channels (leave empty to allow all non-ignored channels)"
-            ids={form.autoAnswer.allowedChannelIds}
-            onChange={(next) => updateSection('autoAnswer', { allowedChannelIds: next })}
-            items={channels}
-            itemPrefix="#"
-          />
+          label="Allowed Channels (leave empty to allow all non-ignored channels)"
+          ids={form.autoAnswer.allowedChannelIds}
+          onChange={(next) => updateSection('autoAnswer', { allowedChannelIds: next })}
+          items={channels}
+          itemPrefix="#"
+        />
           <SnowflakeChipsField
-            label="Ignored Channels"
-            ids={form.autoAnswer.ignoredChannelIds}
-            onChange={(next) => updateSection('autoAnswer', { ignoredChannelIds: next })}
-            items={channels}
-            itemPrefix="#"
-          />
+          label="Ignored Channels"
+          ids={form.autoAnswer.ignoredChannelIds}
+          onChange={(next) => updateSection('autoAnswer', { ignoredChannelIds: next })}
+          items={channels}
+          itemPrefix="#"
+        />
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
             <h3>Verified FAQ Rules ({form.autoAnswer.faqRules.length})</h3>
             <button
-              type="button"
-              className="filled"
-              onClick={() =>
-                updateSection('autoAnswer', {
-                  faqRules: [
-                    ...form.autoAnswer.faqRules,
-                    {
-                      id: `faq-${Date.now().toString(36)}`,
-                      title: 'New FAQ Answer',
-                      triggerKeywords: ['example keyword'],
-                      matchMode: 'any',
-                      answer: '',
-                      linkPath: '',
-                      enabled: true,
-                    },
-                  ],
-                })
-              }
-            >
+            type="button"
+            className="filled"
+            onClick={() =>
+            updateSection('autoAnswer', {
+              faqRules: [
+              ...form.autoAnswer.faqRules,
+              {
+                id: `faq-${Date.now().toString(36)}`,
+                title: 'New FAQ Answer',
+                triggerKeywords: ['example keyword'],
+                matchMode: 'any',
+                answer: '',
+                linkPath: '',
+                enabled: true
+              }]
+
+            })
+            }
+          >
               + Add FAQ Rule
             </button>
           </div>
 
-          {form.autoAnswer.faqRules.map((rule, idx) => (
-            <div key={rule.id || idx} className="bot-rule-card">
+          {form.autoAnswer.faqRules.map((rule, idx) =>
+        <div key={rule.id || idx} className="bot-rule-card">
               <div className="bot-rule-head">
                 <strong>{rule.title || `FAQ #${idx + 1}`}</strong>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                   <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: '0.82rem' }}>
                     <input
-                      type="checkbox"
-                      checked={rule.enabled !== false}
-                      onChange={(e) => {
-                        const next = [...form.autoAnswer.faqRules];
-                        next[idx] = { ...rule, enabled: e.target.checked };
-                        updateSection('autoAnswer', { faqRules: next });
-                      }}
-                    />
+                  type="checkbox"
+                  checked={rule.enabled !== false}
+                  onChange={(e) => {
+                    const next = [...form.autoAnswer.faqRules];
+                    next[idx] = { ...rule, enabled: e.target.checked };
+                    updateSection('autoAnswer', { faqRules: next });
+                  }}
+                />
                     Enabled
                   </label>
                   <button
-                    type="button"
-                    onClick={() =>
-                      updateSection('autoAnswer', {
-                        faqRules: form.autoAnswer.faqRules.filter((_, i) => i !== idx),
-                      })
-                    }
-                  >
+                type="button"
+                onClick={() =>
+                updateSection('autoAnswer', {
+                  faqRules: form.autoAnswer.faqRules.filter((_, i) => i !== idx)
+                })
+                }
+              >
                     Delete
                   </button>
                 </div>
@@ -794,92 +794,92 @@ export default function DiscordBotStudio({ onStatus }) {
                 <div className="bot-field">
                   <label>Rule Title</label>
                   <input
-                    type="text"
-                    value={rule.title}
-                    onChange={(e) => {
-                      const next = [...form.autoAnswer.faqRules];
-                      next[idx] = { ...rule, title: e.target.value };
-                      updateSection('autoAnswer', { faqRules: next });
-                    }}
-                  />
+                type="text"
+                value={rule.title}
+                onChange={(e) => {
+                  const next = [...form.autoAnswer.faqRules];
+                  next[idx] = { ...rule, title: e.target.value };
+                  updateSection('autoAnswer', { faqRules: next });
+                }}
+              />
                 </div>
                 <div className="bot-field">
                   <label>Match Mode</label>
                   <Dropdown
-                    ariaLabel="Match mode"
-                    value={rule.matchMode || 'any'}
-                    onChange={(v) => {
-                      const next = [...form.autoAnswer.faqRules];
-                      next[idx] = { ...rule, matchMode: v };
-                      updateSection('autoAnswer', { faqRules: next });
-                    }}
-                    options={[
-                      { value: 'any', label: 'Match ANY keyword' },
-                      { value: 'all', label: 'Match ALL keywords' },
-                      { value: 'exact', label: 'Exact message match' },
-                    ]}
-                  />
+                ariaLabel="Match mode"
+                value={rule.matchMode || 'any'}
+                onChange={(v) => {
+                  const next = [...form.autoAnswer.faqRules];
+                  next[idx] = { ...rule, matchMode: v };
+                  updateSection('autoAnswer', { faqRules: next });
+                }}
+                options={[
+                { value: 'any', label: 'Match ANY keyword' },
+                { value: 'all', label: 'Match ALL keywords' },
+                { value: 'exact', label: 'Exact message match' }]
+                }
+              />
                 </div>
                 <div className="bot-field">
                   <label>Trigger Keywords (comma-separated)</label>
                   <input
-                    type="text"
-                    value={Array.isArray(rule.triggerKeywords) ? rule.triggerKeywords.join(', ') : rule.triggerKeywords}
-                    onChange={(e) => {
-                      const next = [...form.autoAnswer.faqRules];
-                      next[idx] = {
-                        ...rule,
-                        triggerKeywords: e.target.value.split(',').map((s) => s.trim()).filter(Boolean),
-                      };
-                      updateSection('autoAnswer', { faqRules: next });
-                    }}
-                    placeholder="how to trade, trade calculator"
-                  />
+                type="text"
+                value={Array.isArray(rule.triggerKeywords) ? rule.triggerKeywords.join(', ') : rule.triggerKeywords}
+                onChange={(e) => {
+                  const next = [...form.autoAnswer.faqRules];
+                  next[idx] = {
+                    ...rule,
+                    triggerKeywords: e.target.value.split(',').map((s) => s.trim()).filter(Boolean)
+                  };
+                  updateSection('autoAnswer', { faqRules: next });
+                }}
+                placeholder="how to trade, trade calculator"
+              />
                 </div>
                 <div className="bot-field">
                   <label>Site Page Link (optional relative path only, e.g. /values/calculator)</label>
                   <input
-                    type="text"
-                    value={rule.linkPath || ''}
-                    onChange={(e) => {
-                      const next = [...form.autoAnswer.faqRules];
-                      next[idx] = { ...rule, linkPath: e.target.value.trim() };
-                      updateSection('autoAnswer', { faqRules: next });
-                    }}
-                    placeholder="/values/calculator"
-                  />
+                type="text"
+                value={rule.linkPath || ''}
+                onChange={(e) => {
+                  const next = [...form.autoAnswer.faqRules];
+                  next[idx] = { ...rule, linkPath: e.target.value.trim() };
+                  updateSection('autoAnswer', { faqRules: next });
+                }}
+                placeholder="/values/calculator"
+              />
                 </div>
               </div>
 
               <div className="bot-field">
                 <label>Verified Answer Text</label>
                 <textarea
-                  rows={2}
-                  value={rule.answer}
-                  onChange={(e) => {
-                    const next = [...form.autoAnswer.faqRules];
-                    next[idx] = { ...rule, answer: e.target.value };
-                    updateSection('autoAnswer', { faqRules: next });
-                  }}
-                />
+              rows={2}
+              value={rule.answer}
+              onChange={(e) => {
+                const next = [...form.autoAnswer.faqRules];
+                next[idx] = { ...rule, answer: e.target.value };
+                updateSection('autoAnswer', { faqRules: next });
+              }}
+            />
               </div>
             </div>
-          ))}
+        )}
         </div>
-      )}
+      }
 
-      {tab === 'autoReact' && (
-        <div className="card bot-panel">
+      {__iconText(tab === 'autoReact' &&
+      <div className="card bot-panel">
           <div className="bot-toggle-row">
             <div className="bot-toggle-copy">
               <strong>Enable Channel Auto-Reactions & Auto-Threads</strong>
               <small>Configured rules can react in selected channels and create public discussion threads. W/F/L detection has its own switch below.</small>
             </div>
             <input
-              type="checkbox"
-              checked={form.autoReact.enabled}
-              onChange={(e) => updateSection('autoReact', { enabled: e.target.checked })}
-            />
+            type="checkbox"
+            checked={form.autoReact.enabled}
+            onChange={(e) => updateSection('autoReact', { enabled: e.target.checked })}
+          />
           </div>
 
           <label className="bot-toggle-row">
@@ -888,76 +888,76 @@ export default function DiscordBotStudio({ onStatus }) {
               <small>Detects W/L, W-L, W L, WL, and punctuation/spacing variants. Defaults to 🇼, 🇫, 🇱, and you can replace them with this server’s custom emojis.</small>
             </span>
             <input
-              type="checkbox"
-              checked={form.autoReact.wflEnabled !== false}
-              onChange={(e) => updateSection('autoReact', { wflEnabled: e.target.checked })}
-            />
+            type="checkbox"
+            checked={form.autoReact.wflEnabled !== false}
+            onChange={(e) => updateSection('autoReact', { wflEnabled: e.target.checked })}
+          />
           </label>
 
           <div className="bot-field">
             <label>W / F / L Reaction Emojis (comma-separated, in that order)</label>
             <input
-              type="text"
-              value={(form.autoReact.wflEmojis || []).join(', ')}
-              onChange={(e) => updateSection('autoReact', {
-                wflEmojis: e.target.value.split(',').map((value) => value.trim()).filter(Boolean).slice(0, 3),
-              })}
-              placeholder="🇼, 🇫, 🇱"
-            />
+            type="text"
+            value={(form.autoReact.wflEmojis || []).join(', ')}
+            onChange={(e) => updateSection('autoReact', {
+              wflEmojis: e.target.value.split(',').map((value) => value.trim()).filter(Boolean).slice(0, 3)
+            })}
+            placeholder="🇼, 🇫, 🇱"
+          />
             <small>Enter W, F, L in order, comma-separated. Custom server emoji may be entered as <code>&lt;:name:emojiId&gt;</code> (or <code>&lt;a:name:emojiId&gt;</code> for animated emoji).</small>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h3>Channel Rules ({form.autoReact.rules.length})</h3>
             <button
-              type="button"
-              className="filled"
-              onClick={() =>
-                updateSection('autoReact', {
-                  rules: [
-                    ...form.autoReact.rules,
-                    {
-                      id: `react-${Date.now().toString(36)}`,
-                      channelId: '',
-                      emojis: ['👍', '👎'],
-                      keywordFilter: '',
-                      createThread: false,
-                      threadNamePrefix: 'Discussion',
-                      enabled: true,
-                    },
-                  ],
-                })
-              }
-            >
+            type="button"
+            className="filled"
+            onClick={() =>
+            updateSection('autoReact', {
+              rules: [
+              ...form.autoReact.rules,
+              {
+                id: `react-${Date.now().toString(36)}`,
+                channelId: '',
+                emojis: ['👍', '👎'],
+                keywordFilter: '',
+                createThread: false,
+                threadNamePrefix: 'Discussion',
+                enabled: true
+              }]
+
+            })
+            }
+          >
               + Add Reaction Rule
             </button>
           </div>
 
-          {form.autoReact.rules.map((rule, idx) => (
-            <div key={rule.id || idx} className="bot-rule-card">
+          {form.autoReact.rules.map((rule, idx) =>
+        <div key={rule.id || idx} className="bot-rule-card">
               <div className="bot-rule-head">
                 <strong>Rule #{idx + 1}</strong>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                   <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: '0.82rem' }}>
                     <input
-                      type="checkbox"
-                      checked={rule.enabled !== false}
-                      onChange={(e) => {
-                        const next = [...form.autoReact.rules];
-                        next[idx] = { ...rule, enabled: e.target.checked };
-                        updateSection('autoReact', { rules: next });
-                      }}
-                    />
+                  type="checkbox"
+                  checked={rule.enabled !== false}
+                  onChange={(e) => {
+                    const next = [...form.autoReact.rules];
+                    next[idx] = { ...rule, enabled: e.target.checked };
+                    updateSection('autoReact', { rules: next });
+                  }}
+                />
                     Enabled
                   </label>
                   <button
-                    type="button"
-                    onClick={() =>
-                      updateSection('autoReact', {
-                        rules: form.autoReact.rules.filter((_, i) => i !== idx),
-                      })
-                    }
-                  >
+                type="button"
+                onClick={() =>
+                updateSection('autoReact', {
+                  rules: form.autoReact.rules.filter((_, i) => i !== idx)
+                })
+                }
+              >
                     Delete
                   </button>
                 </div>
@@ -965,105 +965,105 @@ export default function DiscordBotStudio({ onStatus }) {
 
               <div className="bot-grid-2">
                 <ChannelPicker
-                  label="Channel"
-                  value={rule.channelId}
-                  onChange={(val) => {
-                    const next = [...form.autoReact.rules];
-                    next[idx] = { ...rule, channelId: val };
-                    updateSection('autoReact', { rules: next });
-                  }}
-                  channels={channels}
-                />
+              label="Channel"
+              value={rule.channelId}
+              onChange={(val) => {
+                const next = [...form.autoReact.rules];
+                next[idx] = { ...rule, channelId: val };
+                updateSection('autoReact', { rules: next });
+              }}
+              channels={channels}
+            />
                 <div className="bot-field">
                   <label>Emojis (comma or space separated, max 8)</label>
                   <input
-                    type="text"
-                    value={Array.isArray(rule.emojis) ? rule.emojis.join(' ') : rule.emojis}
-                    onChange={(e) => {
-                      const next = [...form.autoReact.rules];
-                      next[idx] = {
-                        ...rule,
-                        emojis: e.target.value.split(/[,\s]+/).map((s) => s.trim()).filter(Boolean),
-                      };
-                      updateSection('autoReact', { rules: next });
-                    }}
-                    placeholder="👍 👎"
-                  />
+                type="text"
+                value={Array.isArray(rule.emojis) ? rule.emojis.join(' ') : rule.emojis}
+                onChange={(e) => {
+                  const next = [...form.autoReact.rules];
+                  next[idx] = {
+                    ...rule,
+                    emojis: e.target.value.split(/[,\s]+/).map((s) => s.trim()).filter(Boolean)
+                  };
+                  updateSection('autoReact', { rules: next });
+                }}
+                placeholder="👍 👎"
+              />
                 </div>
                 <div className="bot-field">
                   <label>Optional Keyword Filter (leave empty to react to all messages)</label>
                   <input
-                    type="text"
-                    value={rule.keywordFilter || ''}
-                    onChange={(e) => {
-                      const next = [...form.autoReact.rules];
-                      next[idx] = { ...rule, keywordFilter: e.target.value };
-                      updateSection('autoReact', { rules: next });
-                    }}
-                  />
+                type="text"
+                value={rule.keywordFilter || ''}
+                onChange={(e) => {
+                  const next = [...form.autoReact.rules];
+                  next[idx] = { ...rule, keywordFilter: e.target.value };
+                  updateSection('autoReact', { rules: next });
+                }}
+              />
                 </div>
                 <div className="bot-field">
                   <label>Auto-Thread Prefix (when thread creation is on)</label>
                   <input
-                    type="text"
-                    value={rule.threadNamePrefix || ''}
-                    onChange={(e) => {
-                      const next = [...form.autoReact.rules];
-                      next[idx] = { ...rule, threadNamePrefix: e.target.value };
-                      updateSection('autoReact', { rules: next });
-                    }}
-                  />
+                type="text"
+                value={rule.threadNamePrefix || ''}
+                onChange={(e) => {
+                  const next = [...form.autoReact.rules];
+                  next[idx] = { ...rule, threadNamePrefix: e.target.value };
+                  updateSection('autoReact', { rules: next });
+                }}
+              />
                 </div>
               </div>
 
               <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: '0.85rem' }}>
                 <input
-                  type="checkbox"
-                  checked={Boolean(rule.createThread)}
-                  onChange={(e) => {
-                    const next = [...form.autoReact.rules];
-                    next[idx] = { ...rule, createThread: e.target.checked };
-                    updateSection('autoReact', { rules: next });
-                  }}
-                />
+              type="checkbox"
+              checked={Boolean(rule.createThread)}
+              onChange={(e) => {
+                const next = [...form.autoReact.rules];
+                next[idx] = { ...rule, createThread: e.target.checked };
+                updateSection('autoReact', { rules: next });
+              }}
+            />
                 Automatically create a public discussion thread on each message
               </label>
             </div>
-          ))}
-        </div>
-      )}
+        )}
+        </div>)
+      }
 
-      {tab === 'systems' && (
-        <div className="card bot-panel">
+      {tab === 'systems' &&
+      <div className="card bot-panel">
           <h3>Server Systems</h3>
           <div className="bot-toggle-row">
             <span className="bot-toggle-copy">
               <strong>Starboard</strong>
-              <small>Post a message to the starboard after it receives the set number of ⭐ reactions. The post updates as the count changes.</small>
+              <small>Post a message to the starboard after it receives the set number of {__iconText("\u2B50")} reactions. The post updates as the count changes.</small>
             </span>
             <input
-              type="checkbox"
-              checked={form.starboard.enabled !== false}
-              onChange={(e) => updateSection('starboard', { enabled: e.target.checked })}
-            />
+            type="checkbox"
+            checked={form.starboard.enabled !== false}
+            onChange={(e) => updateSection('starboard', { enabled: e.target.checked })}
+          />
           </div>
           <div className="bot-grid-2">
             <ChannelPicker
-              label="Starboard Channel"
-              value={form.starboard.channelId}
-              onChange={(val) => updateSection('starboard', { channelId: val })}
-              channels={channels}
-              placeholder="1531181687415771288"
-            />
+            label="Starboard Channel"
+            value={form.starboard.channelId}
+            onChange={(val) => updateSection('starboard', { channelId: val })}
+            channels={channels}
+            placeholder="1531181687415771288"
+          />
             <div className="bot-field">
               <label>Stars Needed</label>
               <input
-                type="number"
-                min={2}
-                max={100}
-                value={form.starboard.threshold}
-                onChange={(e) => updateSection('starboard', { threshold: Number(e.target.value) || 5 })}
-              />
+              type="number"
+              min={2}
+              max={100}
+              value={form.starboard.threshold}
+              onChange={(e) => updateSection('starboard', { threshold: Number(e.target.value) || 5 })}
+            />
             </div>
           </div>
 
@@ -1073,48 +1073,48 @@ export default function DiscordBotStudio({ onStatus }) {
               <small>Unlimited levels with saved XP, a 60 second anti-spam cooldown, and no daily XP cap.</small>
             </span>
             <input
-              type="checkbox"
-              checked={form.leveling.enabled !== false}
-              onChange={(e) => updateSection('leveling', { enabled: e.target.checked })}
-            />
+            type="checkbox"
+            checked={form.leveling.enabled !== false}
+            onChange={(e) => updateSection('leveling', { enabled: e.target.checked })}
+          />
           </div>
           <div className="bot-grid-2">
             <div className="bot-field">
               <label>XP per Message, Minimum</label>
               <input
-                type="number"
-                min={1}
-                max={1000}
-                value={form.leveling.xpMin}
-                onChange={(e) => updateSection('leveling', { xpMin: Number(e.target.value) || 15 })}
-              />
+              type="number"
+              min={1}
+              max={1000}
+              value={form.leveling.xpMin}
+              onChange={(e) => updateSection('leveling', { xpMin: Number(e.target.value) || 15 })}
+            />
             </div>
             <div className="bot-field">
               <label>XP per Message, Maximum</label>
               <input
-                type="number"
-                min={1}
-                max={1000}
-                value={form.leveling.xpMax}
-                onChange={(e) => updateSection('leveling', { xpMax: Number(e.target.value) || 25 })}
-              />
+              type="number"
+              min={1}
+              max={1000}
+              value={form.leveling.xpMax}
+              onChange={(e) => updateSection('leveling', { xpMax: Number(e.target.value) || 25 })}
+            />
             </div>
             <div className="bot-field">
               <label>XP Cooldown in Seconds</label>
               <input
-                type="number"
-                min={0}
-                max={3600}
-                value={form.leveling.xpCooldownSeconds}
-                onChange={(e) => updateSection('leveling', { xpCooldownSeconds: Number(e.target.value) || 0 })}
-              />
+              type="number"
+              min={0}
+              max={3600}
+              value={form.leveling.xpCooldownSeconds}
+              onChange={(e) => updateSection('leveling', { xpCooldownSeconds: Number(e.target.value) || 0 })}
+            />
             </div>
             <ChannelPicker
-              label="Level Up Announcement Channel (optional)"
-              value={form.leveling.levelUpChannelId}
-              onChange={(val) => updateSection('leveling', { levelUpChannelId: val })}
-              channels={channels}
-            />
+            label="Level Up Announcement Channel (optional)"
+            value={form.leveling.levelUpChannelId}
+            onChange={(val) => updateSection('leveling', { levelUpChannelId: val })}
+            channels={channels}
+          />
           </div>
 
           <div className="bot-toggle-row">
@@ -1123,90 +1123,90 @@ export default function DiscordBotStudio({ onStatus }) {
               <small>Refreshes these four messages when supported placeholders are present. The messages must be posted by this bot so Discord allows edits.</small>
             </span>
             <input
-              type="checkbox"
-              checked={form.autoEmbeds.enabled !== false}
-              onChange={(e) => updateSection('autoEmbeds', { enabled: e.target.checked })}
-            />
+            type="checkbox"
+            checked={form.autoEmbeds.enabled !== false}
+            onChange={(e) => updateSection('autoEmbeds', { enabled: e.target.checked })}
+          />
           </div>
           <div className="bot-field">
             <label>Refresh Interval in Seconds</label>
             <input
-              type="number"
-              min={30}
-              max={3600}
-              value={form.autoEmbeds.refreshSeconds}
-              onChange={(e) => updateSection('autoEmbeds', { refreshSeconds: Number(e.target.value) || 60 })}
-            />
+            type="number"
+            min={30}
+            max={3600}
+            value={form.autoEmbeds.refreshSeconds}
+            onChange={(e) => updateSection('autoEmbeds', { refreshSeconds: Number(e.target.value) || 60 })}
+          />
             <small>Placeholders: <code>{'{{humanMembers}}'}</code>, <code>{'{{serverName}}'}</code>, <code>{'{{botStatus}}'}</code>, <code>{'{{botUptime}}'}</code>, <code>{'{{autoModStatus}}'}</code>, <code>{'{{totalMessages}}'}</code>, <code>{'{{topLevelMembers}}'}</code>, <code>{'{{starboardChannel}}'}</code>, <code>{'{{updatedAt}}'}</code>.</small>
           </div>
           <div className="bot-safety-note">
             <strong>Configured message targets:</strong> 4 messages from the supplied Discord links. If any is authored by another user or bot, Discord will not let this bot edit it. Post the embed from this bot and include the placeholders above to make it live.
           </div>
         </div>
-      )}
+      }
 
-      {tab === 'logs' && (
-        <div className="card bot-panel">
+      {__iconText(tab === 'logs' &&
+      <div className="card bot-panel">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {[
-                { id: 'all', label: 'All' },
-                { id: 'honeypot', label: '🍯 Honeypot' },
-                { id: 'mod', label: '🛡️ Automod' },
-                { id: 'answer', label: '💬 Auto-Answer' },
-              ].map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  className={logFilter === f.id ? 'filled' : ''}
-                  onClick={() => setLogFilter(f.id)}
-                >
-                  {f.label}
+              {__iconText([
+            { id: 'all', label: 'All' },
+            { id: 'honeypot', label: '🍯 Honeypot' },
+            { id: 'mod', label: '🛡️ Automod' },
+            { id: 'answer', label: '💬 Auto-Answer' }].
+            map((f) =>
+            <button
+              key={f.id}
+              type="button"
+              className={logFilter === f.id ? 'filled' : ''}
+              onClick={() => setLogFilter(f.id)}
+            >
+                  {__iconText(f.label)}
                 </button>
-              ))}
+            ))}
             </div>
             <button type="button" onClick={handleClearLogs} disabled={!botState.logs.length}>
-              🗑️ Clear Logs
+              {__iconText("\uD83D\uDDD1\uFE0F")} Clear Logs
             </button>
           </div>
 
-          {filteredLogs.length === 0 ? (
-            <p className="admin-muted">No recorded bot activity logs in this view yet.</p>
-          ) : (
-            <div className="bot-logs-list">
-              {filteredLogs.map((entry, i) => (
-                <div key={entry.id || i} className="bot-log-item">
+          {filteredLogs.length === 0 ?
+        <p className="admin-muted">No recorded bot activity logs in this view yet.</p> :
+
+        <div className="bot-logs-list">
+              {filteredLogs.map((entry, i) =>
+          <div key={entry.id || i} className="bot-log-item">
                   <div className="bot-log-meta">
                     <strong>{entry.level?.toUpperCase() || 'INFO'}</strong>
                     <span>{entry.action}</span>
                     {entry.userTag && <span>· User: {entry.userTag}</span>}
                     {entry.channelName && <span>· #{entry.channelName}</span>}
-                    {typeof entry.dmSent === 'boolean' && (
-                      <span>· {entry.dmSent ? 'DM sent' : 'DM closed'}</span>
-                    )}
+                    {typeof entry.dmSent === 'boolean' &&
+              <span>· {entry.dmSent ? 'DM sent' : 'DM closed'}</span>
+              }
                     <span>· {formatSiteDate(entry.at)}</span>
                   </div>
                   {entry.detail && <div>{entry.detail}</div>}
                 </div>
-              ))}
-            </div>
           )}
-        </div>
-      )}
+            </div>
+        }
+        </div>)
+      }
 
-      {dirty && (
-        <div className="bot-save-bar" role="region" aria-label="Unsaved bot changes">
+      {__iconText(dirty &&
+      <div className="bot-save-bar" role="region" aria-label="Unsaved bot changes">
           <span>● Unsaved Discord bot settings</span>
           <div style={{ display: 'flex', gap: 10 }}>
             <button type="button" onClick={() => setForm(savedConfig)} disabled={saving}>
               Discard
             </button>
             <button type="button" className="filled" onClick={handleSave} disabled={saving}>
-              {saving ? 'Saving…' : '💾 Save Bot Settings'}
+              {__iconText(saving ? 'Saving…' : '💾 Save Bot Settings')}
             </button>
           </div>
-        </div>
-      )}
-    </section>
-  );
+        </div>)
+      }
+    </section>);
+
 }

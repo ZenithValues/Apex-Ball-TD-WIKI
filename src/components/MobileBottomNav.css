@@ -36,17 +36,17 @@
   letter-spacing: 0.03em;
   text-transform: uppercase;
   transition:
-    color 160ms var(--ease-out),
-    background-color 160ms var(--ease-out),
-    transform 140ms var(--ease-out),
-    border-color 160ms var(--ease-out);
+    color var(--motion-normal, 160ms) var(--ease-out),
+    background-color var(--motion-normal, 160ms) var(--ease-out),
+    transform var(--motion-fast, 140ms) var(--ease-out),
+    border-color var(--motion-normal, 160ms) var(--ease-out);
 }
 
 .mbn-icon {
   width: 17px;
   height: 17px;
   flex: none;
-  transition: transform 180ms var(--ease-out);
+  transition: transform var(--motion-normal, 180ms) var(--ease-out);
 }
 
 .mbn-label {

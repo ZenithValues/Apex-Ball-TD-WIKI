@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { iconText as __iconText } from "../IconText";import { useEffect, useState } from 'react';
 import {
   APEX_KV_URL,
   fetchActiveAnnouncements,
@@ -9,8 +9,8 @@ import {
   deleteUpdateLog,
   fetchDiscordWebhooksStatus,
   saveDiscordWebhooks,
-  testDiscordWebhook,
-} from '../../utils/apexClient';
+  testDiscordWebhook } from
+'../../utils/apexClient';
 import './AnnouncementStudio.css';
 import { formatSiteDate } from '../../utils/formatNumber';
 
@@ -18,35 +18,35 @@ import { formatSiteDate } from '../../utils/formatNumber';
 // Player Update Logs (/changelog + Discord), and configure the 4 server-side
 // Discord webhooks (Owner only).
 const ANN_TYPES = [
-  { value: 'info', label: 'Info', color: 'var(--c-info)', icon: 'ℹ️' },
-  { value: 'warning', label: 'Warning', color: 'var(--c-warning)', icon: '⚠️' },
-  { value: 'success', label: 'Success', color: 'var(--c-success)', icon: '✅' },
-  { value: 'error', label: 'Urgent', color: 'var(--c-danger)', icon: '🚨' },
-];
+{ value: 'info', label: 'Info', color: 'var(--c-info)', icon: 'ℹ️' },
+{ value: 'warning', label: 'Warning', color: 'var(--c-warning)', icon: '⚠️' },
+{ value: 'success', label: 'Success', color: 'var(--c-success)', icon: '✅' },
+{ value: 'error', label: 'Urgent', color: 'var(--c-danger)', icon: '🚨' }];
+
 
 const ANN_DURATIONS = [
-  { mins: 15, label: '15 min' },
-  { mins: 60, label: '1 hour' },
-  { mins: 360, label: '6 hours' },
-  { mins: 1440, label: '24 hours' },
-];
+{ mins: 15, label: '15 min' },
+{ mins: 60, label: '1 hour' },
+{ mins: 360, label: '6 hours' },
+{ mins: 1440, label: '24 hours' }];
+
 
 const LOG_TAGS = [
-  { value: 'site', label: 'Site' },
-  { value: 'values', label: 'Values' },
-  { value: 'wiki', label: 'WIKI' },
-  { value: 'theme', label: 'Theme' },
-  { value: 'minigames', label: 'Minigames' },
-  { value: 'qol', label: 'QoL' },
-  { value: 'fix', label: 'Fix' },
-];
+{ value: 'site', label: 'Site' },
+{ value: 'values', label: 'Values' },
+{ value: 'wiki', label: 'WIKI' },
+{ value: 'theme', label: 'Theme' },
+{ value: 'minigames', label: 'Minigames' },
+{ value: 'qol', label: 'QoL' },
+{ value: 'fix', label: 'Fix' }];
+
 
 const WEBHOOK_CHANNELS = [
-  { key: 'bugReports', label: 'Bug Reports', hint: 'Sends auto-redacted embeds when players submit bug reports.' },
-  { key: 'updates', label: 'Update Logs', hint: 'Posts plain-English changelog notes whenever an update log is published.' },
-  { key: 'values', label: 'Values Updates', hint: 'Broadcasts readable unit value, gem, coin, demand & scarcity changes.' },
-  { key: 'wiki', label: 'WIKI Updates', hint: 'Broadcasts new units, edits, maps, crates, materials & removals.' },
-];
+{ key: 'bugReports', label: 'Bug Reports', hint: 'Sends auto-redacted embeds when players submit bug reports.' },
+{ key: 'updates', label: 'Update Logs', hint: 'Posts plain-English changelog notes whenever an update log is published.' },
+{ key: 'values', label: 'Values Updates', hint: 'Broadcasts readable unit value, gem, coin, demand & scarcity changes.' },
+{ key: 'wiki', label: 'WIKI Updates', hint: 'Broadcasts new units, edits, maps, crates, materials & removals.' }];
+
 
 function AnnouncementStudio({ role, onStatus }) {
   const [title, setTitle] = useState('');
@@ -117,7 +117,7 @@ function AnnouncementStudio({ role, onStatus }) {
       const res = await fetch(`${APEX_KV_URL}/announcements`, {
         method: 'POST',
         headers: getAdminHeaders(),
-        body: JSON.stringify({ title: title.trim(), message, type, durationMinutes: duration }),
+        body: JSON.stringify({ title: title.trim(), message, type, durationMinutes: duration })
       }).catch(() => null);
       if (res && res.ok) {
         window.dispatchEvent(new CustomEvent('apex-announcements-updated'));
@@ -155,7 +155,7 @@ function AnnouncementStudio({ role, onStatus }) {
     try {
       const res = await fetch(`${APEX_KV_URL}/announcements/clear`, {
         method: 'POST',
-        headers: getAdminHeaders(),
+        headers: getAdminHeaders()
       }).catch(() => null);
       if (res && res.ok) {
         window.dispatchEvent(new CustomEvent('apex-announcements-updated'));
@@ -170,7 +170,7 @@ function AnnouncementStudio({ role, onStatus }) {
   }
 
   async function handlePublishLog() {
-    if (!logTitle.trim() || (!logSummary.trim() && !logItemsText.trim())) {
+    if (!logTitle.trim() || !logSummary.trim() && !logItemsText.trim()) {
       onStatus('⚠️ Enter an update title and at least one player-friendly summary or bullet.');
       return;
     }
@@ -180,15 +180,15 @@ function AnnouncementStudio({ role, onStatus }) {
         title: logTitle.trim(),
         tag: logTag,
         summary: logSummary.trim(),
-        itemsText: logItemsText.trim(),
+        itemsText: logItemsText.trim()
       });
       if (res.ok) {
         onStatus('📝 Update Log published to /changelog and Discord!');
         setLogTitle('');
         setLogSummary('');
         setLogItemsText('');
-        if (Array.isArray(res.entries)) setUpdateLogs(res.entries);
-        else await loadUpdateLogs();
+        if (Array.isArray(res.entries)) setUpdateLogs(res.entries);else
+        await loadUpdateLogs();
       } else {
         onStatus(`⚠️ Could not publish update log: ${res.error || 'worker unavailable'}`);
       }
@@ -203,8 +203,8 @@ function AnnouncementStudio({ role, onStatus }) {
       const res = await deleteUpdateLog(id);
       if (res.ok) {
         onStatus('🗑️ Removed update log entry.');
-        if (Array.isArray(res.entries)) setUpdateLogs(res.entries);
-        else await loadUpdateLogs();
+        if (Array.isArray(res.entries)) setUpdateLogs(res.entries);else
+        await loadUpdateLogs();
       } else {
         onStatus(`⚠️ Could not remove entry: ${res.error || 'failed'}`);
       }
@@ -273,7 +273,7 @@ function AnnouncementStudio({ role, onStatus }) {
     <div className="admin-logs-stack">
       <section className="ann-studio">
         <div className="admin-section-head">
-          <h2>📢 Announcement Studio</h2>
+          <h2>{__iconText("\uD83D\uDCE2")} Announcement Studio</h2>
           <span className="admin-count-badge">{current.length}/5 live</span>
         </div>
         <p className="admin-muted">Broadcasts appear as banners at the top of the site for <strong>every visitor</strong>, no deploy needed. Up to 5 can be live at once.</p>
@@ -305,33 +305,33 @@ function AnnouncementStudio({ role, onStatus }) {
             <div className="ann-row">
               <span className="ann-row-label">Type</span>
               <div className="ann-chips">
-                {ANN_TYPES.map((t) => (
-                  <button
-                    key={t.value}
-                    type="button"
-                    className={type === t.value ? 'ann-chip active' : 'ann-chip'}
-                    style={type === t.value ? { borderColor: t.color, color: t.color, background: `color-mix(in srgb, ${t.color} 12%, transparent)` } : undefined}
-                    onClick={() => setType(t.value)}
-                  >
-                    {t.icon} {t.label}
+                {ANN_TYPES.map((t) =>
+                <button
+                  key={t.value}
+                  type="button"
+                  className={type === t.value ? 'ann-chip active' : 'ann-chip'}
+                  style={type === t.value ? { borderColor: t.color, color: t.color, background: `color-mix(in srgb, ${t.color} 12%, transparent)` } : undefined}
+                  onClick={() => setType(t.value)}
+                >
+                    {__iconText(t.icon)} {__iconText(t.label)}
                   </button>
-                ))}
+                )}
               </div>
             </div>
 
             <div className="ann-row">
               <span className="ann-row-label">Duration</span>
               <div className="ann-chips">
-                {ANN_DURATIONS.map((d) => (
-                  <button
-                    key={d.mins}
-                    type="button"
-                    className={!customDuration && duration === d.mins ? 'ann-chip active' : 'ann-chip'}
-                    onClick={() => { setCustomDuration(false); setDuration(d.mins); }}
-                  >
-                    {d.label}
+                {ANN_DURATIONS.map((d) =>
+                <button
+                  key={d.mins}
+                  type="button"
+                  className={!customDuration && duration === d.mins ? 'ann-chip active' : 'ann-chip'}
+                  onClick={() => {setCustomDuration(false);setDuration(d.mins);}}
+                >
+                    {__iconText(d.label)}
                   </button>
-                ))}
+                )}
                 <button
                   type="button"
                   className={customDuration ? 'ann-chip active' : 'ann-chip'}
@@ -339,61 +339,61 @@ function AnnouncementStudio({ role, onStatus }) {
                 >
                   Custom
                 </button>
-                {customDuration && (
-                  <input
-                    className="admin-text-input ann-custom-mins"
-                    type="number"
-                    min={1}
-                    max={10080}
-                    value={duration}
-                    onChange={(e) => setDuration(Math.max(1, Number(e.target.value) || 1))}
-                  />
-                )}
+                {customDuration &&
+                <input
+                  className="admin-text-input ann-custom-mins"
+                  type="number"
+                  min={1}
+                  max={10080}
+                  value={duration}
+                  onChange={(e) => setDuration(Math.max(1, Number(e.target.value) || 1))}
+                />
+                }
               </div>
             </div>
 
             <div className="admin-actions">
               <button type="button" className="filled" onClick={send} disabled={sending || !text.trim()}>
-                {sending ? 'Broadcasting…' : '🚀 Broadcast Now'}
+                {__iconText(sending ? 'Broadcasting…' : '🚀 Broadcast Now')}
               </button>
-              <button type="button" onClick={clear} disabled={sending || !current.length}>🧹 Clear All</button>
+              <button type="button" onClick={clear} disabled={sending || !current.length}>{__iconText("\uD83E\uDDF9")} Clear All</button>
             </div>
           </div>
 
           <div className="ann-side">
             <span className="ann-side-title">Live preview</span>
             <div className="ann-preview" style={{ borderColor: `color-mix(in srgb, ${activeType.color} 45%, transparent)` }}>
-              <span className="ann-preview-tag" style={{ color: activeType.color }}>⚡ BROADCAST</span>
+              <span className="ann-preview-tag" style={{ color: activeType.color }}>{__iconText("\u26A1")} BROADCAST</span>
               <span className="ann-preview-text">{(title.trim() ? `${title.trim()}: ` : '') + (text.trim() || 'Your announcement will look like this…')}</span>
             </div>
 
             <span className="ann-side-title">Currently live ({current.length})</span>
-            {loadingCurrent ? (
-              <p className="admin-muted">Checking…</p>
-            ) : current.length ? (
-              <div className="ann-live-list">
-                {current.map((a) => (
-                  <div key={a.id} className="ann-current">
+            {__iconText(loadingCurrent ?
+            <p className="admin-muted">Checking…</p> :
+            current.length ?
+            <div className="ann-live-list">
+                {current.map((a) =>
+              <div key={a.id} className="ann-current">
                     <p className="ann-current-msg">
-                      {ANN_TYPES.find((t) => t.value === a.type)?.icon || 'ℹ️'} {a.title ? <strong>{a.title}: </strong> : null}“{a.message}”
+                      {__iconText(ANN_TYPES.find((t) => t.value === a.type)?.icon || 'ℹ️')} {a.title ? <strong>{__iconText(a.title)}: </strong> : null}“{a.message}”
                     </p>
-                    <button type="button" className="ann-trash" onClick={() => removeOne(a.id)} disabled={sending} title="Delete this announcement for everyone" aria-label="Delete live announcement">🗑️</button>
+                    <button type="button" className="ann-trash" onClick={() => removeOne(a.id)} disabled={sending} title="Delete this announcement for everyone" aria-label="Delete live announcement">{__iconText("\uD83D\uDDD1\uFE0F")}</button>
                     <span className="ann-current-meta">
                       {a.type || 'info'} · sent {a.sentAt ? formatSiteDate(a.sentAt) : 'recently'} · expires in {expiresIn(a)} min{a.sentBy ? ` · by ${a.sentBy}` : ''}
                     </span>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <p className="admin-muted">No announcements are live right now.</p>
-            )}
+              )}
+              </div> :
+
+            <p className="admin-muted">No announcements are live right now.</p>)
+            }
           </div>
         </div>
       </section>
 
       <section className="ann-studio">
         <div className="admin-section-head">
-          <h2>📝 Player Update Logs (/changelog &amp; Discord)</h2>
+          <h2>{__iconText("\uD83D\uDCDD")} Player Update Logs (/changelog & Discord)</h2>
           <span className="admin-count-badge">{updateLogs.length} entries</span>
         </div>
         <p className="admin-muted">
@@ -415,16 +415,16 @@ function AnnouncementStudio({ role, onStatus }) {
             <div className="ann-row">
               <span className="ann-row-label">Category</span>
               <div className="ann-chips">
-                {LOG_TAGS.map((t) => (
-                  <button
-                    key={t.value}
-                    type="button"
-                    className={logTag === t.value ? 'ann-chip active' : 'ann-chip'}
-                    onClick={() => setLogTag(t.value)}
-                  >
-                    {t.label}
+                {LOG_TAGS.map((t) =>
+                <button
+                  key={t.value}
+                  type="button"
+                  className={logTag === t.value ? 'ann-chip active' : 'ann-chip'}
+                  onClick={() => setLogTag(t.value)}
+                >
+                    {__iconText(t.label)}
                   </button>
-                ))}
+                )}
               </div>
             </div>
             <label className="admin-field">
@@ -449,47 +449,47 @@ function AnnouncementStudio({ role, onStatus }) {
             </label>
             <div className="admin-actions">
               <button type="button" className="filled" onClick={handlePublishLog} disabled={publishingLog}>
-                {publishingLog ? 'Publishing…' : '✨ Publish Update Log'}
+                {__iconText(publishingLog ? 'Publishing…' : '✨ Publish Update Log')}
               </button>
             </div>
           </div>
 
           <div className="ann-side">
             <span className="ann-side-title">Published update logs ({updateLogs.length})</span>
-            {updateLogs.length === 0 ? (
-              <p className="admin-muted">No update logs posted yet.</p>
-            ) : (
-              <div className="ann-live-list">
-                {updateLogs.slice(0, 6).map((item) => (
-                  <div key={item.id} className="ann-current">
+            {updateLogs.length === 0 ?
+            <p className="admin-muted">No update logs posted yet.</p> :
+
+            <div className="ann-live-list">
+                {updateLogs.slice(0, 6).map((item) =>
+              <div key={item.id} className="ann-current">
                     <p className="ann-current-msg">
-                      <strong>{item.title}</strong>
+                      <strong>{__iconText(item.title)}</strong>
                     </p>
                     <button
-                      type="button"
-                      className="ann-trash"
-                      onClick={() => handleDeleteLog(item.id)}
-                      disabled={publishingLog}
-                      title="Remove update log"
-                      aria-label="Remove update log"
-                    >
-                      🗑️
+                  type="button"
+                  className="ann-trash"
+                  onClick={() => handleDeleteLog(item.id)}
+                  disabled={publishingLog}
+                  title="Remove update log"
+                  aria-label="Remove update log"
+                >
+                      {__iconText("\uD83D\uDDD1\uFE0F")}
                     </button>
                     <span className="ann-current-meta">
                       {item.tag || 'site'} · {item.date} · {(item.items || []).length} notes
                     </span>
                   </div>
-                ))}
+              )}
               </div>
-            )}
+            }
           </div>
         </div>
       </section>
 
-      {isOwner && (
-        <section className="ann-studio">
+      {__iconText(isOwner &&
+      <section className="ann-studio">
           <div className="admin-section-head">
-            <h2>🔗 Discord Webhooks (4 Channels)</h2>
+            <h2>{__iconText("\uD83D\uDD17")} Discord Webhooks (4 Channels)</h2>
             <span className="admin-count-badge">Owner only</span>
           </div>
           <p className="admin-muted">
@@ -497,54 +497,54 @@ function AnnouncementStudio({ role, onStatus }) {
           </p>
           <div className="ann-composer" style={{ gap: 12 }}>
             {WEBHOOK_CHANNELS.map((ch) => {
-              const status = webhookStatus?.[ch.key];
-              return (
-                <div key={ch.key} style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border)', background: 'rgba(255,255,255,0.02)' }}>
+            const status = webhookStatus?.[ch.key];
+            return (
+              <div key={ch.key} style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border)', background: 'rgba(255,255,255,0.02)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
-                    <strong>{ch.label}</strong>
+                    <strong>{__iconText(ch.label)}</strong>
                     <span className="admin-count-badge">
-                      {status?.configured
-                        ? `Configured${status.source ? ` (${status.source}${status.masked ? ` ${status.masked}` : ''})` : ''}`
-                        : 'Not set'}
+                      {status?.configured ?
+                    `Configured${status.source ? ` (${status.source}${status.masked ? ` ${status.masked}` : ''})` : ''}` :
+                    'Not set'}
                     </span>
                   </div>
                   <p className="admin-muted" style={{ margin: '0 0 8px', fontSize: '0.82rem' }}>{ch.hint}</p>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                     <input
-                      type="password"
-                      className="admin-text-input"
-                      style={{ flex: '1 1 260px' }}
-                      value={webhookInputs[ch.key]}
-                      onChange={(e) => setWebhookInputs((prev) => ({ ...prev, [ch.key]: e.target.value }))}
-                      placeholder={status?.configured ? 'Paste new URL to replace…' : 'https://discord.com/api/webhooks/...'}
-                      autoComplete="off"
-                    />
+                    type="password"
+                    className="admin-text-input"
+                    style={{ flex: '1 1 260px' }}
+                    value={webhookInputs[ch.key]}
+                    onChange={(e) => setWebhookInputs((prev) => ({ ...prev, [ch.key]: e.target.value }))}
+                    placeholder={status?.configured ? 'Paste new URL to replace…' : 'https://discord.com/api/webhooks/...'}
+                    autoComplete="off"
+                  />
                     <button
-                      type="button"
-                      onClick={() => handleTestWebhook(ch.key)}
-                      disabled={testingChannel === ch.key || !status?.configured}
-                    >
+                    type="button"
+                    onClick={() => handleTestWebhook(ch.key)}
+                    disabled={testingChannel === ch.key || !status?.configured}
+                  >
                       {testingChannel === ch.key ? 'Testing…' : 'Test'}
                     </button>
-                    {status?.source === 'kv' && (
-                      <button type="button" onClick={() => handleClearWebhook(ch.key)} disabled={savingHooks}>
+                    {status?.source === 'kv' &&
+                  <button type="button" onClick={() => handleClearWebhook(ch.key)} disabled={savingHooks}>
                         Clear
                       </button>
-                    )}
+                  }
                   </div>
-                </div>
-              );
-            })}
+                </div>);
+
+          })}
             <div className="admin-actions">
               <button type="button" className="filled" onClick={handleSaveWebhooks} disabled={savingHooks}>
-                {savingHooks ? 'Saving…' : '💾 Save Webhook URLs'}
+                {__iconText(savingHooks ? 'Saving…' : '💾 Save Webhook URLs')}
               </button>
             </div>
           </div>
-        </section>
-      )}
-    </div>
-  );
+        </section>)
+      }
+    </div>);
+
 }
 
 export default AnnouncementStudio;

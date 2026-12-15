@@ -27,7 +27,7 @@
 
 const LEGACY_ROLE_MAP = {
   admin_plus: 'admin',
-  editor: 'value_editor',
+  editor: 'value_editor'
 };
 
 export function normalizeRole(role) {
@@ -36,13 +36,13 @@ export function normalizeRole(role) {
   return LEGACY_ROLE_MAP[r] || r;
 }
 
-const ALL_ROLES_RAW = [
-  'owner', 'admin', 'admin_plus',
-  'lead_value_editor', 'lead_wiki_editor',
-  'value_editor', 'wiki_editor', 'editor',
-  'trial_value_editor', 'trial_wiki_editor',
-  'head_moderator', 'moderator',
-];
+
+
+
+
+
+
+
 
 export const VALUE_ROLES = ['owner', 'admin_plus', 'admin', 'lead_value_editor', 'value_editor', 'editor', 'trial_value_editor'];
 export const WIKI_ROLES = ['owner', 'admin_plus', 'admin', 'lead_wiki_editor', 'wiki_editor', 'editor', 'trial_wiki_editor'];
@@ -121,9 +121,9 @@ export function isValueChangeAllowed(role, oldValue, newValue) {
   const o = Number(oldValue);
   const n = Number(newValue);
   if (!Number.isFinite(o) || !Number.isFinite(n)) {
-    return r === 'trial_value_editor'
-      ? { allowed: false, pct: null, reason: 'trial editors may only edit numeric values' }
-      : { allowed: true, pct: null, reason: null };
+    return r === 'trial_value_editor' ?
+    { allowed: false, pct: null, reason: 'trial editors may only edit numeric values' } :
+    { allowed: true, pct: null, reason: null };
   }
   const pct = Math.abs(n - o) / Math.max(Math.abs(o), 1);
   if (r === 'trial_value_editor' && pct > 0.20) {
@@ -136,5 +136,3 @@ export function isValueChangeAllowed(role, oldValue, newValue) {
 export function canCrossDomains(role) {
   return !['trial_value_editor', 'trial_wiki_editor'].includes(normalizeRole(role));
 }
-
-export const KNOWN_ROLES = ALL_ROLES_RAW;

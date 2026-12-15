@@ -1,0 +1,11 @@
+.ratio-panel,.ratio-editor { max-width: 700px; margin: 24px auto; padding: clamp(20px,4vw,36px); border: 1px solid var(--border); border-radius: 20px; background: var(--bg-card); }
+.ratio-panel { display: grid; gap: 12px; }
+.ratio-eyebrow { color: var(--text-dim); font-size: .7rem; font-weight: 800; letter-spacing: .12em; }
+.ratio-panel h2 { margin: 6px 0 12px; font-size: clamp(1.3rem,3vw,2rem); overflow-wrap: anywhere; }
+.ratio-panel label,.ratio-editor label { font-weight: 700; font-size: .85rem; }
+.ratio-panel input,.ratio-panel select,.ratio-editor input { min-width: 0; width: 100%; padding: 14px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 10px; font: inherit; }
+.ratio-result { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 20px; border-radius: 12px; background: color-mix(in srgb,var(--accent) 12%,var(--bg)); }
+.ratio-result strong { font-size: 1.6rem; overflow-wrap: anywhere; }
+.ratio-editor form { display: grid; gap: 10px; margin-top: 18px; }
+.ratio-editor summary { cursor: pointer; font-weight: 700; }
+.ratio-editor button { padding: 12px; background: var(--accent); color: var(--accent-inverse); border: 0; border-radius: 10px; font: inherit; font-weight: 800; cursor: pointer; }

@@ -70,7 +70,7 @@
     radial-gradient(120% 140% at 50% 0%, color-mix(in srgb, var(--itf-accent, #59d1ff) 10%, transparent), transparent 62%),
     rgba(255, 255, 255, 0.02);
   text-align: center;
-  transition: border-color 160ms ease, background-color 160ms ease;
+  transition: border-color var(--motion-normal, 160ms) ease, background-color var(--motion-normal, 160ms) ease;
 }
 
 .itf .admin-upload-zone.dragging {

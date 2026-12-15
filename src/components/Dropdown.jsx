@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { iconText as __iconText } from "./IconText";import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { dropdownPosition } from './dropdownPosition';
 import CoolIcon from './CoolIcon';
@@ -35,13 +35,13 @@ export default function Dropdown({ value, onChange, options, groups, placeholder
     place();
     window.addEventListener('resize', place);
     const focusTimer = searchable ? window.setTimeout(() => searchRef.current?.focus(), 0) : null;
-    return () => { window.removeEventListener('resize', place); if (focusTimer) window.clearTimeout(focusTimer); };
+    return () => {window.removeEventListener('resize', place);if (focusTimer) window.clearTimeout(focusTimer);};
   }, [open, searchable]);
 
   useEffect(() => {
     if (!open) return undefined;
-    const onPointer = (e) => { if (!rootRef.current?.contains(e.target) && !menuRef.current?.contains(e.target)) setOpen(false); };
-    const onKey = (e) => { if (e.key === 'Escape') { setOpen(false); buttonRef.current?.focus(); } };
+    const onPointer = (e) => {if (!rootRef.current?.contains(e.target) && !menuRef.current?.contains(e.target)) setOpen(false);};
+    const onKey = (e) => {if (e.key === 'Escape') {setOpen(false);buttonRef.current?.focus();}};
     const onScroll = (e) => {
       if (!menuRef.current?.contains(e.target)) {
         const rect = buttonRef.current?.getBoundingClientRect();
@@ -51,7 +51,7 @@ export default function Dropdown({ value, onChange, options, groups, placeholder
     document.addEventListener('pointerdown', onPointer);
     document.addEventListener('keydown', onKey);
     window.addEventListener('scroll', onScroll, true);
-    return () => { document.removeEventListener('pointerdown', onPointer); document.removeEventListener('keydown', onKey); window.removeEventListener('scroll', onScroll, true); };
+    return () => {document.removeEventListener('pointerdown', onPointer);document.removeEventListener('keydown', onKey);window.removeEventListener('scroll', onScroll, true);};
   }, [open]);
 
   useEffect(() => {
@@ -62,12 +62,12 @@ export default function Dropdown({ value, onChange, options, groups, placeholder
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  useEffect(() => { if (open && highlight >= 0) menuRef.current?.querySelector('.dd-option.highlight')?.scrollIntoView({ block: 'nearest' }); }, [highlight, open]);
-  function choose(option) { onChange?.(option.value); setOpen(false); buttonRef.current?.focus(); }
+  useEffect(() => {if (open && highlight >= 0) menuRef.current?.querySelector('.dd-option.highlight')?.scrollIntoView({ block: 'nearest' });}, [highlight, open]);
+  function choose(option) {onChange?.(option.value);setOpen(false);buttonRef.current?.focus();}
   function onKeyDown(event) {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
-      if (!open) { setOpen(true); return; }
+      if (!open) {setOpen(true);return;}
       setHighlight((prev) => {
         if (!visibleOptions.length) return -1;
         if (prev < 0) return event.key === 'ArrowDown' ? 0 : visibleOptions.length - 1;
@@ -89,25 +89,25 @@ export default function Dropdown({ value, onChange, options, groups, placeholder
       </button>
       {open && menuStyle && createPortal(
         <div className="dd-menu" style={menuStyle} ref={menuRef} data-lenis-prevent>
-          {searchable && <input ref={searchRef} className="dd-search" type="text" role="combobox" aria-label={searchPlaceholder} aria-autocomplete="list" aria-expanded="true" aria-controls={menuId} aria-activedescendant={activeId} placeholder={searchPlaceholder} value={query} onChange={(e) => { setQuery(e.target.value); setHighlight(-1); }} onKeyDown={onKeyDown} autoComplete="off" />}
+          {searchable && <input ref={searchRef} className="dd-search" type="text" role="combobox" aria-label={searchPlaceholder} aria-autocomplete="list" aria-expanded="true" aria-controls={menuId} aria-activedescendant={activeId} placeholder={searchPlaceholder} value={query} onChange={(e) => {setQuery(e.target.value);setHighlight(-1);}} onKeyDown={onKeyDown} autoComplete="off" />}
           <div id={menuId} className="dd-list" role="listbox" aria-label={ariaLabel || placeholder}>
-            {!visibleOptions.length ? <div className="dd-empty">No matches.</div> : visibleGroups.map((group, i) => (
-              <div key={group.label || i} className="dd-group" role="presentation">
-                {group.label && <div className="dd-group-label">{group.label}</div>}
+            {!visibleOptions.length ? <div className="dd-empty">No matches.</div> : visibleGroups.map((group, i) =>
+            <div key={group.label || i} className="dd-group" role="presentation">
+                {group.label && <div className="dd-group-label">{__iconText(group.label)}</div>}
                 {group.options.map((option) => {
-                  const index = visibleOptions.indexOf(option);
-                  const isActive = option.value === value;
-                  return <button type="button" key={String(option.value)} id={`${menuId}-option-${index}`} role="option" aria-selected={isActive} className={`dd-option${isActive ? ' selected' : ''}${index === highlight ? ' highlight' : ''}`} onClick={() => choose(option)} onMouseEnter={() => setHighlight(index)}>
+                const index = visibleOptions.indexOf(option);
+                const isActive = option.value === value;
+                return <button type="button" key={String(option.value)} id={`${menuId}-option-${index}`} role="option" aria-selected={isActive} className={`dd-option${isActive ? ' selected' : ''}${index === highlight ? ' highlight' : ''}`} onClick={() => choose(option)} onMouseEnter={() => setHighlight(index)}>
                     {option.icon && <img className="dd-option-icon" src={option.icon} alt="" loading="lazy" />}
-                    <span className="dd-option-label">{option.label}</span>
+                    <span className="dd-option-label">{__iconText(option.label)}</span>
                     {isActive && <CoolIcon name="check" size={16} className="dd-check" />}
                   </button>;
-                })}
+              })}
               </div>
-            ))}
+            )}
           </div>
         </div>, document.body
       )}
-    </div>
-  );
+    </div>);
+
 }

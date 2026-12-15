@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { iconText as __iconText } from "./IconText";import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { getCardGlow, getRarityPalette, unitIsShiny } from '../data/taxonomy';
 import UnitIcon from './UnitIcon';
@@ -31,14 +31,14 @@ function UnitValueCard({ unit, linkBase, highlighted }) {
       data-slug={unit.slug}
       data-rarity={unit.rarity}
       className={[
-        'unit-card uv-card',
-        shiny ? 'uv-card-shiny' : '',
-        highlighted ? 'unit-card-highlight' : '',
-      ].filter(Boolean).join(' ')}
+      'unit-card uv-card',
+      shiny ? 'uv-card-shiny' : '',
+      highlighted ? 'unit-card-highlight' : ''].
+      filter(Boolean).join(' ')}
       onMouseEnter={() => warmUnitHistory(unit.slug)}
       style={{
         '--rarity-border': palette,
-        '--rarity-glow': glow,
+        '--rarity-glow': glow
       }}
       data-scroll-reveal={highlighted ? undefined : ''}
     >
@@ -50,22 +50,22 @@ function UnitValueCard({ unit, linkBase, highlighted }) {
           <UnitIcon slug={unit.slug} name={unit.name} glowColor={glow} shiny={shiny} size={72} imageUrl={unit.imageUrl} />
         </div>
         <div className="uv-card-head-text">
-          <div className="unit-card-name" title={unit.name}>{unit.name}</div>
+          <div className="unit-card-name" title={unit.name}>{__iconText(unit.name)}</div>
           <div className="uv-card-rarity" style={{ color: glow }}>{unit.rarity}</div>
         </div>
       </div>
 
       <div className="unit-card-body uv-card-body">
-        {unit.hasValue ? (
-          <div className="uv-inner-panel-card">
+        {unit.hasValue ?
+        <div className="uv-inner-panel-card">
             <ValuePillow unit={unit} className="uv-card-pillow" />
-          </div>
-        ) : (
-          <div className="uv-no-data">No market data yet</div>
-        )}
+          </div> :
 
-        {unit.updatedAt && (
-          <div className="uv-card-foot">
+        <div className="uv-no-data">No market data yet</div>
+        }
+
+        {unit.updatedAt &&
+        <div className="uv-card-foot">
             <div className="uv-card-foot-rule" aria-hidden="true" />
             <div className="uv-card-foot-row">
               <span className="uv-updated" title={formatSiteDate(unit.updatedAt)}>
@@ -73,10 +73,10 @@ function UnitValueCard({ unit, linkBase, highlighted }) {
               </span>
             </div>
           </div>
-        )}
+        }
       </div>
-    </Link>
-  );
+    </Link>);
+
 }
 
 export default memo(UnitValueCard);

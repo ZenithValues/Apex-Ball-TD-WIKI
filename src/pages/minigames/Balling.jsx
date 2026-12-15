@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { iconText as __iconText } from "../../components/IconText";import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveValues } from '../../hooks/useLiveValues';
 import { fetchGlobalTimeMs } from '../../utils/globalTime';
 import { getDailyKey, nextResetMs, formatDuration } from '../../utils/ballKnowledgeTime';
@@ -20,14 +19,17 @@ import {
   loadProgress,
   saveProgress,
   buildShareText,
-} from '../../utils/balling';
+  buildLocalArtMap } from
+'../../utils/balling';
 import { incrementStat } from '../../utils/achievements';
 import './Minigames.css';
 import { hintBalance, spendHint, grantHint, HINTS_EVENT } from '../../utils/hints';
 import { useWikiImageOverrides } from '../../hooks/useWikiImageOverrides';
 import Autocomplete from '../../components/Autocomplete';
 import KineticText from '../../components/KineticText';
+import { MinigameHeader, MinigameModes, MinigameStats } from '../../components/minigames/MinigameChrome';
 import AdSlot from '../../components/AdSlot';
+import TipWallet from '../../components/minigames/TipWallet';
 
 const STATS_KEY = 'apex-balling-stats-v1';
 const USER_SEED_KEY = 'apex-balling-user-seed-v1';
@@ -35,8 +37,12 @@ const DAILY_SALT = 'apex-balling-daily-v1';
 // Wrong guesses sharpen the picture; a miss at the cap loses the run.
 // Quick Play shrinks the budget as the solve chain grows: pixels are lives,
 // and hot streaks get fewer of them.
+// The ladder is 9 rungs now, so a flat budget would either be far too generous
+// or never ramp. Quick Play gives 7 rungs at the start and shaves one every two
+// solves, bottoming out at 4 -- enough to be beatable, tight enough that a
+// 4px-to-12px reveal on a 900-unit roster is a real test.
 function quickBudget(quickChain) {
-  return Math.max(3, 10 - Math.max(0, quickChain));
+  return Math.max(4, 7 - Math.floor(Math.max(0, quickChain) / 2));
 }
 
 const normalizeGuess = normalizeBallingName;
@@ -71,29 +77,39 @@ export default function Balling() {
   const [countdown, setCountdown] = useState('·');
   const userSeed = useMemo(() => getUserSeed(USER_SEED_KEY), []);
 
-  const pool = useMemo(() => eligiblePool(allValueEntries), [allValueEntries]);
-  const { imageMap } = useWikiImageOverrides(pool.map((e) => e.slug));
+  // Art resolution order: entry payload -> WIKI override image -> bundled local
+  // art. The pool has to be computed from the roster first, then the art maps
+  // are fetched for that roster, then the pool is rebuilt with them; the old
+  // order ran eligiblePool() with no maps, which is why art-less units were
+  // silently dropped and only ~half the roster was playable.
+  const roster = useMemo(
+    () => (allValueEntries || []).filter((e) => e.kind === 'unit'),
+    [allValueEntries]
+  );
+  const { imageMap } = useWikiImageOverrides(roster.map((e) => e.slug));
+  const localArt = useMemo(() => buildLocalArtMap(), []);
+  const pool = useMemo(() => eligiblePool(roster, imageMap, localArt), [roster, imageMap, localArt]);
   const guessGroups = useMemo(() => buildGuessGroups(pool), [pool]);
   const nameIndex = useMemo(() => pool.map((entry) => {
     const normal = normalizeGuess(entry.name);
-    const group = guessGroups.get(normal);
-    const ambiguous = (group?.entries.length || 0) > 1;
     const rarity = entry.rarity || (/^shiny-/i.test(entry.slug) ? 'Shiny' : 'Normal');
-    // Two variants can still share a name with different art. Show the rarity
-    // so players can tell them apart in the suggestion list.
-    const label = ambiguous ? `${entry.name} · ${rarity}` : entry.name;
+    // Two variants can share a name with different art. The rarity tag in the
+    // menu's meta column now carries that difference, so the label stays the
+    // clean unit name instead of echoing "· Normie" next to it.
+    const label = entry.name;
     return {
       slug: entry.slug,
       name: entry.name,
       normal,
       label,
+      rarity,
       image_url: entry.image_url,
-      aliases: ballingNameAliases(entry),
+      aliases: ballingNameAliases(entry)
     };
-  }), [pool, guessGroups]);
+  }), [pool]);
 
   const dailyAnswer = useMemo(
-    () => (dayKey ? pickAnswer(pool, `${DAILY_SALT}:${dayKey}:${userSeed}`) : null),
+    () => dayKey ? pickAnswer(pool, `${DAILY_SALT}:${dayKey}:${userSeed}`) : null,
     [pool, dayKey, userSeed]
   );
   const dailyStorageKey = dayKey ? `apex-balling-daily:${dayKey}:${userSeed}` : null;
@@ -103,7 +119,7 @@ export default function Balling() {
   const [stageIndex, setStageIndex] = useState(0);
   const [guess, setGuess] = useState('');
   const [selectedSlug, setSelectedSlug] = useState(null);
-  const clearGuess = () => { setGuess(''); setSelectedSlug(null); };
+  const clearGuess = () => {setGuess('');setSelectedSlug(null);};
   const [quickChain, setQuickChain] = useState(0);
   const [message, setMessage] = useState('');
   const [shareMessage, setShareMessage] = useState('');
@@ -113,7 +129,7 @@ export default function Balling() {
   const canvasRef = useRef(null);
   const imageRef = useRef(null);
   const answer = mode === 'daily' ? dailyAnswer : quick?.answer;
-  const run = mode === 'daily' ? daily : (quick || { solved: false, lost: false, guesses: [] });
+  const run = mode === 'daily' ? daily : quick || { solved: false, lost: false, guesses: [] };
   const finished = Boolean(run.solved || run.lost);
 
   useEffect(() => {
@@ -123,20 +139,20 @@ export default function Balling() {
   // global time
   useEffect(() => {
     let cancelled = false;
-    fetchGlobalTimeMs()
-      .then(({ ms }) => {
-        if (cancelled) return;
-        setTimeState({ status: 'ready', verifiedMs: ms, verifiedPerf: performance.now() });
-      })
-      .catch(() => !cancelled && setTimeState({ status: 'error' }));
-    return () => { cancelled = true; };
+    fetchGlobalTimeMs().
+    then(({ ms }) => {
+      if (cancelled) return;
+      setTimeState({ status: 'ready', verifiedMs: ms, verifiedPerf: performance.now() });
+    }).
+    catch(() => !cancelled && setTimeState({ status: 'error' }));
+    return () => {cancelled = true;};
   }, []);
 
   useEffect(() => {
     if (timeState.status !== 'ready') return undefined;
     function tick() {
       const nowMs = timeState.verifiedMs + (performance.now() - timeState.verifiedPerf);
-      setDayKey((prev) => (prev === getDailyKey(nowMs) ? prev : getDailyKey(nowMs)));
+      setDayKey((prev) => prev === getDailyKey(nowMs) ? prev : getDailyKey(nowMs));
       setCountdown(formatDuration(nextResetMs(nowMs, {}) - nowMs));
     }
     tick();
@@ -156,7 +172,7 @@ export default function Balling() {
     };
     image.onerror = () => setMessage('Unit art failed to load.');
     image.src = answer.image_url;
-    return () => { imageRef.current = null; };
+    return () => {imageRef.current = null;};
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answer?.slug, finished]);
 
@@ -182,7 +198,7 @@ export default function Balling() {
         currentStreak: streak,
         maxStreak: Math.max(prev.maxStreak, streak),
         bestPoints: Math.max(prev.bestPoints, points),
-        lastSolvedDay: dayKey || prev.lastSolvedDay || null,
+        lastSolvedDay: dayKey || prev.lastSolvedDay || null
       };
       saveStats(STATS_KEY, next);
       return next;
@@ -197,7 +213,7 @@ export default function Balling() {
 
   function usePixelHint() {
     if (!answer || finished) return;
-    if (!spendHint()) { setMessage('No hints left, win dailies to earn more.'); return; }
+    if (!spendHint()) {setMessage('No hints left, win dailies to earn more.');return;}
     setHints(hintBalance());
     const next = Math.min(stageIndex + 1, PIXEL_STAGES.length - 1);
     setStageIndex(next);
@@ -210,11 +226,11 @@ export default function Balling() {
     const normalized = normalizeGuess(guess);
     // Clicking a suggestion pins its exact slug; typing a bare name matches the
     // whole name group (normal + shiny variants) instead of only the first row.
-    const match = (selectedSlug && nameIndex.find((entry) => entry.slug === selectedSlug))
-      || nameIndex.find((entry) => entry.normal === normalized || normalizeGuess(entry.label) === normalized)
-      || nameIndex.find((entry) => entry.slug === normalized.replace(/\s+/g, '-'))
-      || nameIndex.find((entry) => entry.aliases.includes(normalized)
-        || entry.aliases.includes(ballingNameKey(normalized)));
+    const match = selectedSlug && nameIndex.find((entry) => entry.slug === selectedSlug) ||
+    nameIndex.find((entry) => entry.normal === normalized || normalizeGuess(entry.label) === normalized) ||
+    nameIndex.find((entry) => entry.slug === normalized.replace(/\s+/g, '-')) ||
+    nameIndex.find((entry) => entry.aliases.includes(normalized) ||
+    entry.aliases.includes(ballingNameKey(normalized)));
     if (!match) {
       setMessage('Pick a unit from the list.');
       return;
@@ -234,7 +250,7 @@ export default function Balling() {
       if (mode === 'quick') {
         const nextChain = quickChain + 1;
         setQuickChain(nextChain);
-        if (nextChain >= 5) { incrementStat('balling_quick_streak_5', 1); grantHint(1); }
+        if (nextChain >= 5) {incrementStat('balling_quick_streak_5', 1);grantHint(1);}
       }
       if (mode === 'daily') {
         const next = { solved: true, lost: false, guesses, stageIndex, startTime: daily.startTime };
@@ -251,7 +267,7 @@ export default function Balling() {
             solved: prev.solved + 1,
             currentStreak: streak,
             maxStreak: Math.max(prev.maxStreak, streak),
-            bestPoints: Math.max(prev.bestPoints, stagePoints(stageIndex)),
+            bestPoints: Math.max(prev.bestPoints, stagePoints(stageIndex))
           };
           saveStats(STATS_KEY, next);
           return next;
@@ -297,7 +313,7 @@ export default function Balling() {
       answer: pickAnswer(pool, `quick:${Date.now()}-${Math.random().toString(36).slice(2, 8)}`),
       solved: false,
       lost: false,
-      guesses: [],
+      guesses: []
     });
     clearGuess();
     setMessage('');
@@ -315,7 +331,7 @@ export default function Balling() {
       solved: daily.solved,
       stageIndex: daily.stageIndex ?? 0,
       guesses: daily.guesses.length,
-      streak: stats.currentStreak,
+      streak: stats.currentStreak
     });
     try {
       await navigator.clipboard.writeText(text);
@@ -330,13 +346,13 @@ export default function Balling() {
     const guessedSlugs = new Set(run.guesses.map((g) => g.slug));
     const available = nameIndex.filter((entry) => !guessedSlugs.has(entry.slug));
     if (!q) return available.slice(0, 24);
-    return available.filter((entry) => entry.normal.includes(q)
-      || normalizeGuess(entry.label).includes(q)
-      || entry.slug.includes(q.replace(/\s+/g, '-'))).slice(0, 32);
+    return available.filter((entry) => entry.normal.includes(q) ||
+    normalizeGuess(entry.label).includes(q) ||
+    entry.slug.includes(q.replace(/\s+/g, '-'))).slice(0, 32);
   }, [guess, run.guesses, nameIndex]);
 
   if (timeState.status === 'loading') {
-    return <main id="main-content" className="mg-page"><div className="mg-panel"><KineticText as="h1" text="Balling" /><p>Verifying global time…</p></div></main>;
+    return <main id="main-content" className="mg-page" style={{ "--mg-game-tint": "#34d399" }}><div className="mg-panel"><KineticText as="h1" text="Balling" /><p>Verifying global time…</p></div></main>;
   }
   if (timeState.status === 'error') {
     return (
@@ -345,89 +361,88 @@ export default function Balling() {
           <KineticText as="h1" text="Balling" />
           <p className="mg-error">Couldn&apos;t verify global time, so today&apos;s puzzle is locked. This game does not use your PC clock. Check your connection and reload.</p>
         </div>
-      </main>
-    );
+      </main>);
+
   }
   return (
     <main id="main-content" className="mg-page">
-      <header className="mg-hero">
-        <Link className="mg-backlink" to="/minigames">← Minigames</Link>
-        <p className="mg-kicker">Pixel Reveal</p>
-        <KineticText as="h1" text="BALLING" />
-        <p className="mg-tagline">Name the ball: every wrong guess sharpens the picture. Miss at full resolution and it escapes.</p>
-        <p className="mg-time-note">Daily resets at 3PM EST. Solve at fewer pixels = more points.</p>
-      </header>
+      <MinigameHeader
+        kicker="Pixel reveal"
+        title="Balling"
+        tagline="Name the ball: every wrong guess sharpens the picture. Miss at full resolution and it escapes."
+        note="Daily resets at 3PM EST. Solve at fewer pixels = more points."
+      />
 
       <AdSlot placement="banner" className="apex-ad-shell-banner" />
 
-      {pool.length === 0 ? (
-        <section className="mg-panel"><p>No unit art available yet.</p></section>
-      ) : (
-        <>
-          <section className="mg-mode-bar">
-        <button type="button" className={mode === 'daily' ? 'mg-mode active' : 'mg-mode'} onClick={() => { setMode('daily'); setShareMessage(''); }}>
-          📅 Daily
-        </button>
-        <button type="button" className={mode === 'quick' ? 'mg-mode active' : 'mg-mode'} onClick={() => { setMode('quick'); setShareMessage(''); }}>
-          ⚡ Quick Play
-        </button>
-      </section>
+      {__iconText(pool.length === 0 ?
+      <section className="mg-panel"><p>No unit art available yet.</p></section> :
 
-      <section className="mg-stats-strip">
-        <div className="mg-stat-tile"><strong>{stats.solved}</strong><span>Solves</span></div>
-        <div className="mg-stat-tile"><strong>{stats.bestPoints}</strong><span>Best Points</span></div>
-        <div className="mg-stat-tile"><strong>{stats.currentStreak}</strong><span>Streak</span></div>
-        <div className="mg-stat-tile"><strong>{countdown}</strong><span>Next Reset</span></div>
-      </section>
+      <>
+          <MinigameModes
+          value={mode}
+          onChange={(id) => {setMode(id);setShareMessage('');}}
+          modes={[
+          { id: 'daily', label: 'Daily', icon: '📅' },
+          { id: 'quick', label: 'Quick play', icon: '⚡' }]
+          }
+        />
+
+      <MinigameStats items={[
+        { label: 'Solves', value: stats.solved },
+        { label: 'Best points', value: stats.bestPoints },
+        { label: 'Streak', value: stats.currentStreak, accent: true },
+        { label: 'Next reset', value: countdown }]
+        } />
 
       <section className="mg-panel">
-        {mode === 'daily' && finished && (
+        {mode === 'daily' && finished &&
           <div className="ball-result">
             <div className="ball-result-name">{daily.solved ? answer?.name : 'Missed It'}</div>
             <div className="ball-result-sub">
-              {daily.solved
-                ? `Solved at ${PIXEL_STAGES[daily.stageIndex] || 'full'}px, ${stagePoints(daily.stageIndex)} points · streak ${stats.currentStreak}`
-                : `It was ${answer?.name}. Streak reset.`}
+              {daily.solved ?
+              `Solved at ${PIXEL_STAGES[daily.stageIndex] || 'full'}px, ${stagePoints(daily.stageIndex)} points · streak ${stats.currentStreak}` :
+              `It was ${answer?.name}. Streak reset.`}
             </div>
             <div className="ball-actions-row">
               <button type="button" className="mg-link" onClick={shareResult}>Share Result</button>
             </div>
             {shareMessage && <div className="mg-message">{shareMessage}</div>}
           </div>
-        )}
+          }
 
-        {mode === 'quick' && !quick && (
+        {mode === 'quick' && !quick &&
           <div className="ball-result">
             <div className="ball-result-sub">Random units, one after another, build a solve streak.</div>
             <button type="button" className="ball-again" onClick={startQuick}>Start</button>
           </div>
-        )}
+          }
 
-        {mode === 'quick' && quick && quick.solved && (
+        {mode === 'quick' && quick && quick.solved &&
           <div className="ball-result">
             <div className="ball-result-name">{answer?.name}</div>
             <div className="ball-result-sub">Solved at {PIXEL_STAGES[stageIndex] || 'full'}px, {stagePoints(stageIndex)} points · chain {quickChain}</div>
             <button type="button" className="ball-again" onClick={nextQuick}>Next Ball →</button>
           </div>
-        )}
+          }
 
-        {mode === 'quick' && quick && quick.lost && (
+        {mode === 'quick' && quick && quick.lost &&
           <div className="ball-result">
             <div className="ball-result-name">It was {answer?.name}</div>
             <button type="button" className="ball-again" onClick={startQuick}>Try Another</button>
           </div>
-        )}
+          }
 
-        {answer && !finished && (
+        {answer && !finished &&
           <>
             <div className="ball-stage-wrap">
               <canvas ref={canvasRef} width={300} height={300} className="ball-canvas" aria-label="Pixelated unit art" />
               <div className="ball-stage-meta">
                 <span>{PIXEL_STAGES[stageIndex] || 'full'}px</span>
                 <span className="ball-stage-pips" aria-hidden="true">
-                  {PIXEL_STAGES.map((px, i) => (
-                    <i key={px || 'full'} className={i <= stageIndex ? 'past' : ''} />
-                  ))}
+                  {PIXEL_STAGES.map((px, i) =>
+                  <i key={px || 'full'} className={i <= stageIndex ? 'past' : ''} />
+                  )}
                 </span>
                 <span>{run.guesses.length}/{mode === 'quick' ? quickBudget(quickChain) : PIXEL_STAGES.length} used</span>
               </div>
@@ -436,41 +451,45 @@ export default function Balling() {
             <form className="ball-guess-form" onSubmit={submitGuess}>
               <div className="ball-guess-row">
                 <Autocomplete className="ball-combobox" ariaLabel="Your guess" value={guess}
-                  onChange={(value) => { setGuess(value); setSelectedSlug(null); }}
-                  onSelect={(option) => { setGuess(option.label); setSelectedSlug(option.value); }}
-                  options={suggestions.map((entry) => ({ value: entry.slug, label: entry.label, icon: imageMap[entry.slug] }))}
-                  placeholder="Name that ball…" />
+                onChange={(value) => {setGuess(value);setSelectedSlug(null);}}
+                onSelect={(option) => {setGuess(option.label);setSelectedSlug(option.value);}}
+                options={suggestions.map((entry) => ({
+                  value: entry.slug,
+                  label: entry.label,
+                  icon: imageMap[entry.slug] || entry.image_url,
+                  meta: entry.rarity
+                }))}
+                menuTitle="Pick a unit"
+                placeholder="Name that ball…" />
                 <button type="submit">Guess</button>
-                <button
-                  type="button"
-                  className="ball-hint-btn"
-                  onClick={usePixelHint}
-                  disabled={!answer || finished}
-                  title="Spend 1 hint to reveal more pixels"
-                >
-                  💡 {hints}
-                </button>
 
               </div>
+              <TipWallet
+                balance={hints}
+                useLabel="Sharpen picture"
+                onUse={usePixelHint}
+                disabled={!answer || finished}
+                hint="Costs 1 tip. Tips are earned by winning dailies and spent in the Rewards Shop."
+              />
             </form>
           </>
-        )}
+          }
 
-        {message && <div className={run.solved ? 'mg-message success' : 'mg-message'}>{message}</div>}
+        {message && <div className={run.solved ? 'mg-message success' : 'mg-message'}>{__iconText(message)}</div>}
 
-        {run.guesses.length > 0 && !finished && (
+        {run.guesses.length > 0 && !finished &&
           <div className="bono-history" style={{ marginTop: 14 }}>
-            {run.guesses.map((entry) => (
-              <span key={entry.slug} className={entry.correct ? 'bono-history-chip good' : 'bono-history-chip bad'}>
-                {entry.correct ? '✓' : '×'} {entry.name}
+            {run.guesses.map((entry) =>
+            <span key={entry.slug} className={entry.correct ? 'bono-history-chip good' : 'bono-history-chip bad'}>
+                {entry.correct ? '✓' : '×'} {__iconText(entry.name)}
               </span>
-            ))}
+            )}
           </div>
-        )}
+          }
       </section>
-        </>
-      )}
+        </>)
+      }
       <AdSlot placement="native" />
-    </main>
-  );
+    </main>);
+
 }

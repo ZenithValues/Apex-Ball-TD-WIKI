@@ -1,7 +1,7 @@
 // Render artwork for WIKI section chips, section header panels and portals.
 // Supplied by the team (2026-11-18); decorative only, never unit records.
 import tartarusball from '../assets/units/provided/tartarusball.png';
-import adball from '../assets/units/provided/adball.png';
+import scarecrow from '../assets/units/provided/scarecrowball.png';
 import geodeball from '../assets/units/provided/geodeball.png';
 import richball from '../assets/units/provided/richball.png';
 import robosanta from '../assets/units/provided/robosanta.png';
@@ -12,12 +12,12 @@ import angelball from '../assets/units/provided/angelball.png';
 import mechaball from '../assets/units/provided/mechaball.png';
 import goldenmonkey from '../assets/units/provided/goldenmonkey.png';
 import piercer from '../assets/units/provided/piercer.png';
-import heartwormball from '../assets/units/provided/heartwormball.png';
+import thefrozenone from '../assets/units/provided/thefrozenone.png';
 import frostangel from '../assets/units/provided/frostangel.png';
 
 export const WIKI_SECTION_ART = Object.freeze({
   artifacts: tartarusball,
-  gamepasses: adball,
+  gamepasses: scarecrow,
   materials: geodeball,
   currencies: richball,
   crates: robosanta,
@@ -32,7 +32,7 @@ export const WIKI_SECTION_ART = Object.freeze({
 export const WIKI_PORTAL_ART = Object.freeze({
   compare: mechaball,
   search: piercer,
-  omega: heartwormball,
+  omega: thefrozenone,
   shiny: frostangel,
   value: goldenmonkey,
 });

@@ -38,7 +38,12 @@ const LOCAL_UNIT_ART = Object.freeze({
 const LOCAL_UNIT_ART_ALIASES = Object.freeze({
   jesterball: 'jester',
   'laserminigunner-lmg': 'laserminigunner',
-  'overclockedoverlord-oco': 'overclockedoverlord',
+  // Slugs whose provided/ filename drops the "ball" suffix.
+  'flying-dutchman': 'flyingdutchmanball',
+  'flyingdutchmanball-ball': 'flyingdutchmanball',
+  'scarecrowball': 'scarecrowball',
+  'the-frozen-one': 'thefrozenone',
+  'thefrozenone-tfo': 'thefrozenone',
 });
 
 export const UNIT_ICONS = Object.freeze({

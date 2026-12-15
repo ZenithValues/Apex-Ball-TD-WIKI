@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { buildShinyPayload, shinyDiff } from '../../utils/shinySync';
+import { iconText as __iconText } from "../IconText";import { useMemo, useState } from 'react';
+import { shinyDiff } from '../../utils/shinySync';
 
 // SHINY SYNC, scan every normal unit, compare its published shiny row against
 // what the canonical auto-sync WOULD produce, and re-sync the ones that
@@ -39,7 +39,7 @@ export default function ShinySyncPanel({ units, wikiRows, onSyncSelected, canEdi
 
   const issueCounts = useMemo(() => {
     const c = { missing: 0, fields: 0 };
-    (results || []).forEach((r) => { if (!r.hasRow) c.missing += 1; else c.fields += 1; });
+    (results || []).forEach((r) => {if (!r.hasRow) c.missing += 1;else c.fields += 1;});
     return c;
   }, [results]);
 
@@ -61,53 +61,53 @@ export default function ShinySyncPanel({ units, wikiRows, onSyncSelected, canEdi
     <div className={`shiny-sync card${open ? ' open' : ''}`}>
       <button type="button" className="shiny-sync-header" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
         <span className="shiny-sync-title">
-          ✨ Shiny Sync <span className="shiny-sync-sub">keep every shiny variant matching its base unit, 1.5× damage, rarity, name</span>
+          {__iconText("\u2728")} Shiny Sync <span className="shiny-sync-sub">keep every shiny variant matching its base unit, 1.5× damage, rarity, name</span>
         </span>
         <span className={`shiny-sync-caret${open ? ' flipped' : ''}`} aria-hidden="true">▾</span>
       </button>
-      {open && (
+      {__iconText(open &&
       <div className="shiny-sync-body">
         <div className="shiny-sync-actions">
           <button type="button" className="filled" onClick={scan} disabled={scanning || !canEdit}>
-            {scanning ? '🔍 Scanning…' : '🔍 Scan all shinies'}
+            {__iconText(scanning ? '🔍 Scanning…' : '🔍 Scan all shinies')}
           </button>
-          {results && results.length > 0 && (
-            <>
+          {results && results.length > 0 &&
+          <>
               <button type="button" onClick={syncSelected} disabled={syncing || selected.size === 0 || !canEdit}>
-                {syncing ? '⚡ Syncing…' : `⚡ Sync selected (${selected.size})`}
+                {__iconText(syncing ? '⚡ Syncing…' : `⚡ Sync selected (${selected.size})`)}
               </button>
               <span className="shiny-sync-count">
                 {results.length} out of sync{issueCounts.missing ? ` · ${issueCounts.missing} missing` : ''}{issueCounts.fields ? ` · ${issueCounts.fields} drifted` : ''}
                 {selected.size > SAFE_BATCH && <strong className="shiny-sync-warn">, large batch: this uses ~{selected.size} publishes of the daily budget, consider doing it in two passes</strong>}
               </span>
             </>
-          )}
-          {results && results.length === 0 && <span className="shiny-sync-count">✅ All shiny variants are in sync.</span>}
+          }
+          {results && results.length === 0 && <span className="shiny-sync-count">{__iconText("\u2705")} All shiny variants are in sync.</span>}
         </div>
 
-        {results && results.length > 0 && (
-          <div className="shiny-sync-list" data-lenis-prevent>
-            {results.map((r) => (
-              <label key={r.slug} className="shiny-sync-row">
+        {results && results.length > 0 &&
+        <div className="shiny-sync-list" data-lenis-prevent>
+            {results.map((r) =>
+          <label key={r.slug} className="shiny-sync-row">
                 <input
-                  type="checkbox"
-                  checked={selected.has(r.slug)}
-                  onChange={(e) => {
-                    const next = new Set(selected);
-                    if (e.target.checked) next.add(r.slug); else next.delete(r.slug);
-                    setSelected(next);
-                  }}
-                />
-                <strong>{r.name}</strong>
+              type="checkbox"
+              checked={selected.has(r.slug)}
+              onChange={(e) => {
+                const next = new Set(selected);
+                if (e.target.checked) next.add(r.slug);else next.delete(r.slug);
+                setSelected(next);
+              }}
+            />
+                <strong>{__iconText(r.name)}</strong>
                 <span className="shiny-sync-issues">
                   {r.issues.includes('missing') ? 'shiny row missing, will be created' : r.issues.join(', ')}
                 </span>
               </label>
-            ))}
+          )}
           </div>
-        )}
-      </div>
-      )}
-    </div>
-  );
+        }
+      </div>)
+      }
+    </div>);
+
 }

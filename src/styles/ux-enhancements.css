@@ -284,7 +284,7 @@ button,
 @media (prefers-reduced-motion: reduce) {html:not([data-motion="on"]) *, html:not([data-motion="on"]) *::before, html:not([data-motion="on"]) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: var(--motion-fast, 0.01ms) !important;
   }
 }
 
@@ -384,10 +384,10 @@ textarea,
 .ann-chip,
 .log-tab {
   transition:
-    transform 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
-    border-color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
-    background-color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
-    color 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+    transform var(--motion-fast, 150ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    border-color var(--motion-fast, 150ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    background-color var(--motion-fast, 150ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    color var(--motion-fast, 150ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
 .admin-quick-btn:hover,
 .ann-chip:hover,

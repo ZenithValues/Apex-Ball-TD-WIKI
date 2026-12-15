@@ -113,10 +113,10 @@
   text-transform: uppercase;
   text-decoration: none;
   transition:
-    border-color 160ms var(--ease-out, ease),
-    background-color 160ms var(--ease-out, ease),
-    color 160ms var(--ease-out, ease),
-    transform 160ms var(--ease-out, ease);
+    border-color var(--motion-normal, 160ms) var(--ease-out, ease),
+    background-color var(--motion-normal, 160ms) var(--ease-out, ease),
+    color var(--motion-normal, 160ms) var(--ease-out, ease),
+    transform var(--motion-normal, 160ms) var(--ease-out, ease);
 }
 
 .wsh-btn:hover {

@@ -1,4 +1,4 @@
-import { useMemo, useState, useRef, useEffect } from 'react';
+import { iconText as __iconText } from "./IconText";import { useMemo, useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getRarityGlow, isShinyRarity } from '../data/taxonomy';
 import { sortUnitsByRarityThenName } from '../utils/sortUnits';
@@ -25,9 +25,9 @@ export default function UnitSearchPanel({ basePath, autoFocus = true, units: pro
   // Flat filtered results for keyboard nav
   const flatResults = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const pool = q
-      ? units.filter(u => (u.name || '').toLowerCase().includes(q) || (u.slug || '').includes(q) || (u.rarity || '').toLowerCase().includes(q))
-      : units;
+    const pool = q ?
+    units.filter((u) => (u.name || '').toLowerCase().includes(q) || (u.slug || '').includes(q) || (u.rarity || '').toLowerCase().includes(q)) :
+    units;
     return sortUnitsByRarityThenName(pool);
   }, [query, units]);
 
@@ -35,19 +35,19 @@ export default function UnitSearchPanel({ basePath, autoFocus = true, units: pro
   // "krampuss" ranks identically on /values/units/search and in the palette.
   const suggestions = useMemo(() => {
     if (!normalizeQuery(query)) return [];
-    return units
-      .map((u) => ({ u, score: fuzzyScore(query, `${u.name || ''} ${u.slug || ''} ${u.rarity || ''}`) }))
-      .filter((r) => r.score >= 44)
-      .sort((a, b) => b.score - a.score || String(a.u.name).localeCompare(String(b.u.name)))
-      .slice(0, 8)
-      .map((r) => ({ ...r.u, _matchedByTypo: r.score < 88 }));
+    return units.
+    map((u) => ({ u, score: fuzzyScore(query, `${u.name || ''} ${u.slug || ''} ${u.rarity || ''}`) })).
+    filter((r) => r.score >= 44).
+    sort((a, b) => b.score - a.score || String(a.u.name).localeCompare(String(b.u.name))).
+    slice(0, 8).
+    map((r) => ({ ...r.u, _matchedByTypo: r.score < 88 }));
   }, [query, units]);
   const showSuggest = query.trim().length > 0 && suggestions.length > 0;
 
   // Grouped by rarity for display
   const groups = useMemo(() => {
     const map = {};
-    flatResults.forEach(u => {
+    flatResults.forEach((u) => {
       if (!map[u.rarity]) map[u.rarity] = [];
       map[u.rarity].push(u);
     });
@@ -68,7 +68,7 @@ export default function UnitSearchPanel({ basePath, autoFocus = true, units: pro
       {/* Search Header */}
       <div className="usp-header">
         <div className="usp-search-wrap">
-          <span className="usp-search-icon">🔍</span>
+          <span className="usp-search-icon">{__iconText("\uD83D\uDD0D")}</span>
           <input
             ref={inputRef}
             type="text"
@@ -78,38 +78,38 @@ export default function UnitSearchPanel({ basePath, autoFocus = true, units: pro
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
               if (showSuggest) {
-                if (e.key === 'ArrowDown') { e.preventDefault(); setSuggestIdx((i) => Math.min(i + 1, suggestions.length - 1)); return; }
-                if (e.key === 'ArrowUp') { e.preventDefault(); setSuggestIdx((i) => Math.max(i - 1, 0)); return; }
-                if (e.key === 'Enter' && suggestions[suggestIdx]) { e.preventDefault(); goTo(suggestions[suggestIdx]); return; }
-                if (e.key === 'Escape') { setSuggestIdx(-1); return; }
+                if (e.key === 'ArrowDown') {e.preventDefault();setSuggestIdx((i) => Math.min(i + 1, suggestions.length - 1));return;}
+                if (e.key === 'ArrowUp') {e.preventDefault();setSuggestIdx((i) => Math.max(i - 1, 0));return;}
+                if (e.key === 'Enter' && suggestions[suggestIdx]) {e.preventDefault();goTo(suggestions[suggestIdx]);return;}
+                if (e.key === 'Escape') {setSuggestIdx(-1);return;}
               }
-              if (e.key === 'ArrowDown') { e.preventDefault(); setSelectedIdx(i => Math.min(i + 1, flatResults.length - 1)); }
-              if (e.key === 'ArrowUp') { e.preventDefault(); setSelectedIdx(i => Math.max(i - 1, 0)); }
+              if (e.key === 'ArrowDown') {e.preventDefault();setSelectedIdx((i) => Math.min(i + 1, flatResults.length - 1));}
+              if (e.key === 'ArrowUp') {e.preventDefault();setSelectedIdx((i) => Math.max(i - 1, 0));}
               if (e.key === 'Enter' && flatResults[selectedIdx]) goTo(flatResults[selectedIdx]);
             }}
           />
-          {query && (
-            <button className="usp-clear" onClick={() => setQuery('')}>✕</button>
-          )}
-          {showSuggest && (
-            <div className="usp-suggest" role="listbox" aria-label="Search suggestions">
-              {suggestions.map((u, i) => (
-                <button
-                  key={u.slug}
-                  type="button"
-                  role="option"
-                  aria-selected={i === suggestIdx}
-                  className={`usp-suggest-item${i === suggestIdx ? ' hl' : ''}`}
-                  onMouseEnter={() => setSuggestIdx(i)}
-                  onClick={() => goTo(u)}
-                >
-                  <span className="usp-suggest-name">{u.name}</span>
+          {query &&
+          <button className="usp-clear" onClick={() => setQuery('')}>✕</button>
+          }
+          {showSuggest &&
+          <div className="usp-suggest" role="listbox" aria-label="Search suggestions">
+              {suggestions.map((u, i) =>
+            <button
+              key={u.slug}
+              type="button"
+              role="option"
+              aria-selected={i === suggestIdx}
+              className={`usp-suggest-item${i === suggestIdx ? ' hl' : ''}`}
+              onMouseEnter={() => setSuggestIdx(i)}
+              onClick={() => goTo(u)}
+            >
+                  <span className="usp-suggest-name">{__iconText(u.name)}</span>
                   {u._matchedByTypo && <span className="usp-suggest-typo">did you mean</span>}
                   <span className="usp-suggest-rarity" style={{ color: getRarityGlow(u.rarity) }}>{u.rarity}</span>
                 </button>
-              ))}
+            )}
             </div>
-          )}
+          }
         </div>
         <div className="usp-view-toggle">
           <button className={`usp-view-btn ${viewMode === 'grid' ? 'active' : ''}`} onClick={() => setViewMode('grid')}>▦</button>
@@ -120,17 +120,17 @@ export default function UnitSearchPanel({ basePath, autoFocus = true, units: pro
 
       {/* Results */}
       <div className="usp-results" data-lenis-prevent>
-        {flatResults.length === 0 ? (
-          <div className="usp-empty">
-            <span className="usp-empty-icon">🔍</span>
+        {flatResults.length === 0 ?
+        <div className="usp-empty">
+            <span className="usp-empty-icon">{__iconText("\uD83D\uDD0D")}</span>
             <p>No units match "{query}"</p>
-          </div>
-        ) : viewMode === 'grid' ? (
-          // Grid View, grouped by rarity
-          groups.map(({ rarity, units }) => {
-            const glow = getRarityGlow(rarity);
-            return (
-              <div key={rarity} className="usp-group">
+          </div> :
+        viewMode === 'grid' ?
+        // Grid View, grouped by rarity
+        groups.map(({ rarity, units }) => {
+          const glow = getRarityGlow(rarity);
+          return (
+            <div key={rarity} className="usp-group">
                 <div className="usp-group-head" style={{ '--glow': glow }}>
                   <span className="usp-group-dot" style={{ background: glow }} />
                   <span className="usp-group-name">{rarity}</span>
@@ -138,54 +138,54 @@ export default function UnitSearchPanel({ basePath, autoFocus = true, units: pro
                 </div>
                 <div className="usp-grid">
                   {units.map((unit) => {
-                    const unitGlow = getRarityGlow(unit.rarity);
-                    return (
-                      <button
-                        key={unit.slug}
-                        className="usp-card"
-                        onClick={() => goTo(unit)}
-                        style={{ borderColor: `${unitGlow}33` }}
-                      >
+                  const unitGlow = getRarityGlow(unit.rarity);
+                  return (
+                    <button
+                      key={unit.slug}
+                      className="usp-card"
+                      onClick={() => goTo(unit)}
+                      style={{ borderColor: `${unitGlow}33` }}
+                    >
                         <UnitIcon slug={unit.slug} name={unit.name} glowColor={unitGlow} shiny={isShinyRarity(unit.rarity)} size={48} imageUrl={unit.imageUrl} />
-                        <span className="usp-card-name">{unit.name}</span>
+                        <span className="usp-card-name">{__iconText(unit.name)}</span>
                         <span className="usp-card-rarity" style={{ color: unitGlow }}>{unit.rarity}</span>
-                        {unit.hasValue && (
-                          <span className="usp-card-value">{formatCompactNumber(unit.tradeValue)}</span>
-                        )}
-                      </button>
-                    );
-                  })}
+                        {unit.hasValue &&
+                      <span className="usp-card-value">{formatCompactNumber(unit.tradeValue)}</span>
+                      }
+                      </button>);
+
+                })}
                 </div>
-              </div>
-            );
-          })
-        ) : (
-          // List View, flat list
-          <div className="usp-list">
+              </div>);
+
+        }) :
+
+        // List View, flat list
+        <div className="usp-list">
             {flatResults.map((unit, i) => {
-              const unitGlow = getRarityGlow(unit.rarity);
-              const isSelected = i === selectedIdx;
-              return (
-                <button
-                  key={unit.slug}
-                  className={`usp-row ${isSelected ? 'selected' : ''}`}
-                  onClick={() => goTo(unit)}
-                  onMouseEnter={() => setSelectedIdx(i)}
-                >
+            const unitGlow = getRarityGlow(unit.rarity);
+            const isSelected = i === selectedIdx;
+            return (
+              <button
+                key={unit.slug}
+                className={`usp-row ${isSelected ? 'selected' : ''}`}
+                onClick={() => goTo(unit)}
+                onMouseEnter={() => setSelectedIdx(i)}
+              >
                   <UnitIcon slug={unit.slug} name={unit.name} glowColor={unitGlow} shiny={isShinyRarity(unit.rarity)} size={36} imageUrl={unit.imageUrl} />
                   <div className="usp-row-info">
-                    <span className="usp-row-name">{unit.name}</span>
+                    <span className="usp-row-name">{__iconText(unit.name)}</span>
                     <span className="usp-row-meta" style={{ color: unitGlow }}>{unit.rarity} · {unit.type || 'Unit'}</span>
                   </div>
-                  {unit.hasValue && (
-                    <span className="usp-row-value">{formatCompactNumber(unit.tradeValue)}</span>
-                  )}
+                  {unit.hasValue &&
+                <span className="usp-row-value">{formatCompactNumber(unit.tradeValue)}</span>
+                }
                   <span className="usp-row-arrow">→</span>
-                </button>
-              );
-            })}
+                </button>);
+
+          })}
           </div>
-        )}
+        }
       </div>
 
       {/* Footer */}
@@ -194,6 +194,6 @@ export default function UnitSearchPanel({ basePath, autoFocus = true, units: pro
         <span>↵ Open</span>
         <span>{flatResults.length} results</span>
       </div>
-    </div>
-  );
+    </div>);
+
 }

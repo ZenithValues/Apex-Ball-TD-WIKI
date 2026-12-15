@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
-// Reproducible desktop presentation copies of the 38 Hero showcase PNGs.
+// Reproducible desktop presentation copies of the supplied Hero showcase PNGs.
 // Note: provided/nightmareball.png remains on disk for Trade Card backgrounds,
 // but is excluded from the hero carousel.
 const HERO_EXCLUDED = new Set(['nightmareball.png']);
@@ -39,12 +39,24 @@ for (const excluded of HERO_EXCLUDED) {
 const allHeroFiles = (await readdir(source))
   .filter((file) => file.endsWith('.png') && !HERO_EXCLUDED.has(file))
   .sort();
-if (allHeroFiles.length !== 38) throw new Error(`Expected the 38 hero images, found ${allHeroFiles.length}.`);
+if (!allHeroFiles.length) throw new Error('No source hero images found.');
 
 const onlyArgs = new Set(process.argv.slice(2));
-const files = onlyArgs.size > 0 ? allHeroFiles.filter((file) => onlyArgs.has(file)) : allHeroFiles;
+const heroFiles = [...allHeroFiles, 'blizzardball.png'];
+const files = onlyArgs.size > 0 ? heroFiles.filter((file) => onlyArgs.has(file)) : heroFiles;
+if (onlyArgs.size && files.length !== onlyArgs.size) throw new Error('Unknown hero image requested.');
 
 for (const file of files) {
+  // This wide, full-colour hero render is intentionally separate from the
+  // older unit icon. Keep its colour and transparency when regenerating.
+  if (file === 'omegaknight-omk.png' || file === 'blizzardball.png') {
+    const heroSource = file === 'omegaknight-omk.png' ? 'omegaknight-new.png' : 'blizzardball.png';
+    await sharp(path.join(root, 'src/assets/units/hero-source', heroSource))
+      .webp({ quality: 92, alphaQuality: 100, effort: 6 })
+      .toFile(path.join(destination, file.replace(/\.png$/, '.webp')));
+    console.log(`Prepared ${file} (new colour hero)`);
+    continue;
+  }
   const { data, info } = await sharp(path.join(source, file)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   for (let index = 0; index < data.length; index += 4) {
     const luminance = 0.2126 * data[index] + 0.7152 * data[index + 1] + 0.0722 * data[index + 2];

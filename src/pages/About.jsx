@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { iconText as __iconText } from "../components/IconText";import { Link } from 'react-router-dom';
 import { OPERATOR, LAST_UPDATED } from '../data/operator';
 import './Legal.css';
 import KineticText from '../components/KineticText';
@@ -29,7 +29,7 @@ export default function About() {
 
       <section id="who" className="legal-section">
         <h2>2. Who runs it</h2>
-        <p>The site is operated by <strong>{OPERATOR.name}</strong> ({OPERATOR.entity}) based in {OPERATOR.jurisdiction}, with a small volunteer team of editors who maintain the values and WIKI data. No physical postal address is published; the private contact channel below is the designated way to reach the operator.</p>
+        <p>The site is operated by <strong>{__iconText(OPERATOR.name)}</strong> ({OPERATOR.entity}) based in {OPERATOR.jurisdiction}, with a small volunteer team of editors who maintain the values and WIKI data. No physical postal address is published; the private contact channel below is the designated way to reach the operator.</p>
         <p>The site is hosted on GitHub Pages. A Cloudflare Worker serves the shared, structured game database. Neither provider receives anything beyond the ordinary network information needed to deliver a web page.</p>
       </section>
 
@@ -61,6 +61,6 @@ export default function About() {
         <p>Questions, privacy or parental requests, copyright and removal notices, and factual corrections all go to the operator at <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>. See the <Link to="/contact">Contact page</Link> for what to include. We answer within {OPERATOR.sla}.</p>
         <p>Please do not post personal information in public bug reports or community channels.</p>
       </section>
-    </main>
-  );
+    </main>);
+
 }

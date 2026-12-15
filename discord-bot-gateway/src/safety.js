@@ -157,9 +157,7 @@ export function looksLikeScamOrPhish(content) {
   return false;
 }
 
-export function escapeRegex(literal) {
-  return String(literal).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
+
 
 // Baseline profanity / explicit-content filter. Evasion spellings are handled
 // by canonicalization (leet digits, punctuation, repeated letters, and spaced

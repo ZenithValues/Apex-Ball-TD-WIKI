@@ -14,7 +14,7 @@
   position: relative; overflow: hidden; border-radius: var(--radius-lg, 18px); padding: 26px 18px 22px; text-align: center;
   background: linear-gradient(170deg, color-mix(in srgb, var(--credit-accent, var(--accent, #7f5af0)) 14%, transparent), transparent 55%), var(--bg-card, #050507);
   border: 1px solid color-mix(in srgb, var(--credit-accent, var(--accent, #7f5af0)) 38%, var(--border, #1c1c22));
-  transition: transform .25s cubic-bezier(.2,.7,.3,1), box-shadow .25s ease;
+  transition: transform var(--motion-normal, .25s) cubic-bezier(.2,.7,.3,1), box-shadow var(--motion-normal, .25s) ease;
 }
 .credit-card::before {
   content: ''; position: absolute; inset: 0 0 auto 0; height: 3px;

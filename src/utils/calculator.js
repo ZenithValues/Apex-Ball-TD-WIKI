@@ -120,13 +120,6 @@ export function evaluateTrade(sideA, sideB) {
 }
 
 /** DPS helpers used across WIKI stat sheets */
-export function computeDPS(damage, cooldownSeconds) {
-  const cd = Number(cooldownSeconds);
-  if (!cd || cd <= 0) return 0;
-  return Number(damage) / cd;
-}
 
-export function computeCostPerDPS(cost, dps) {
-  if (!dps || dps <= 0) return null;
-  return Number(cost) / dps;
-}
+
+

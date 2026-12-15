@@ -145,9 +145,7 @@ export function hasAdminAuth() {
 }
 
 /** When the current shift ends (ms epoch), or 0 when signed out. */
-export function getAdminExpiry() {
-  return Number(read(EXPIRES_KEY) || 0);
-}
+
 
 // ============================================================================
 // PERSISTENT LOGIN ACROSS TABS (rev 9, 2026-12-07), the localStorage shift
@@ -157,7 +155,6 @@ export function getAdminExpiry() {
 // ============================================================================
 
 const ADMIN_SYNC_CHANNEL = 'apex-admin-session-sync';
-const ADMIN_SYNC_KEYS = new Set([EMAIL_KEY, PASSCODE_KEY, TOKEN_KEY, ROLE_KEY, TOKEN_EXPIRES_KEY, EXPIRES_KEY]);
 
 function broadcastAdminSession(kind) {
   try {
@@ -190,31 +187,4 @@ clearAdminCredentials = function clearAdminCredentialsSynced(...args) {
  * Subscribe to cross-tab auth changes. `handler(hasAuth, email)` is called on
  * every change event. Returns an unsubscribe function.
  */
-export function onAdminSessionChange(handler) {
-  const fire = () => {
-    try { handler(hasAdminAuth(), getAdminEmail()); } catch { /* user handler */ }
-  };
-  const onStorage = (e) => {
-    if (e && e.key && !ADMIN_SYNC_KEYS.has(e.key)) return;
-    fire();
-  };
-  const onLocal = () => fire();
-  let ch = null;
-  try {
-    if (typeof BroadcastChannel !== 'undefined') {
-      ch = new BroadcastChannel(ADMIN_SYNC_CHANNEL);
-      ch.onmessage = fire;
-    }
-  } catch { /* optional */ }
-  if (typeof window !== 'undefined') {
-    window.addEventListener('storage', onStorage);
-    window.addEventListener('apex-admin-session-change', onLocal);
-  }
-  return () => {
-    if (typeof window !== 'undefined') {
-      window.removeEventListener('storage', onStorage);
-      window.removeEventListener('apex-admin-session-change', onLocal);
-    }
-    try { ch?.close(); } catch { /* ignore */ }
-  };
-}
+

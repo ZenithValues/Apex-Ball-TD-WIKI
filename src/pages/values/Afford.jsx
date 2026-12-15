@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { iconText as __iconText } from "../../components/IconText";import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PageShell from '../../components/PageShell';
 import PageIntro from '../../components/PageIntro';
@@ -18,23 +18,23 @@ const QUICK_BUDGETS = [100_000, 1_000_000, 10_000_000, 100_000_000, 300_000_000,
 // "Trade value" was removed on operator request, budgets are now expressed
 // in the two real in-game currencies only.
 const MODES = [
-  { id: 'gems', label: 'Gems', icon: '🔷' },
-  { id: 'coins', label: 'Coins', icon: '🪙' },
-];
+{ id: 'gems', label: 'Gems', icon: '🔷' },
+{ id: 'coins', label: 'Coins', icon: '🪙' }];
+
 // rev 8 (operator): results are sorted by RARITY by default, the "Best value
 // (closest to budget)" sort was removed entirely.
 const SORTS = [
-  { id: 'rarity', label: 'Sort by rarity' },
-  { id: 'high', label: 'Highest first' },
-  { id: 'low', label: 'Lowest first' },
-  { id: 'name', label: 'Name A-Z' },
-];
+{ id: 'rarity', label: 'Sort by rarity' },
+{ id: 'high', label: 'Highest first' },
+{ id: 'low', label: 'Lowest first' },
+{ id: 'name', label: 'Name A-Z' }];
+
 
 // Rarity order = the site's own tier order (Normie → Shiny Normie → Odds → …),
 // so "sorted by rarity" means the same thing here as in every list page.
 function rarityRank(rarity) {
   const index = UNIT_RARITIES.indexOf(rarity);
-  return index === -1 ? (isShinyRarity(rarity) ? UNIT_RARITIES.length - 1 : UNIT_RARITIES.length) : index;
+  return index === -1 ? isShinyRarity(rarity) ? UNIT_RARITIES.length - 1 : UNIT_RARITIES.length : index;
 }
 
 // O/C and Shiny Omega units have no numeric price. They are still listed from
@@ -54,7 +54,7 @@ function isShinyOmega(unit) {
 // both (e.g. value O/C, gems N/A). Neither is ever shown as 300M or a percent.
 function specialMarker(unit) {
   const fields = [unit?.specialValue, unit?.specialGems, unit?.specialCoins,
-    unit?.baseValue, unit?.gems, unit?.coins];
+  unit?.baseValue, unit?.gems, unit?.coins];
   const tags = fields.map((value) => String(value ?? '').trim());
   if (tags.some((value) => /^O\/C$/i.test(value))) return 'O/C';
   if (tags.some((value) => /^N\/A$/i.test(value))) return 'N/A';
@@ -82,7 +82,7 @@ export function priceOf(unit, mode) {
       label: hasRange ? `${formatSiteNumber(min)}-${formatSiteNumber(max)}` : formatSiteNumber(min),
       special: false,
       noPrice: false,
-      note: '',
+      note: ''
     };
   }
   if (isSpecialEligible(unit)) {
@@ -95,7 +95,7 @@ export function priceOf(unit, mode) {
       label: marker || formatSiteNumber(SPECIAL_PRICE),
       special: true,
       noPrice: Boolean(marker),
-      note: marker || 'SHINY OMEGA',
+      note: marker || 'SHINY OMEGA'
     };
   }
   return null;
@@ -154,15 +154,14 @@ export default function Afford() {
   const valid = budget !== null && budget > 0;
 
   const rarityOptions = useMemo(() => [
-    { value: 'all', label: 'All rarities' },
-    ...UNIT_RARITIES.filter((item) => !isSecretRarity(item)).map((item) => ({ value: item, label: item })),
-  ], []);
+  { value: 'all', label: 'All rarities' },
+  ...UNIT_RARITIES.filter((item) => !isSecretRarity(item)).map((item) => ({ value: item, label: item }))],
+  []);
   const sortOptions = useMemo(() => SORTS.map((item) => ({ value: item.id, label: item.label })), []);
 
   const units = useMemo(() => (unitValues || []).reduce((list, unit) => {
     if (!unit || unit.kind === 'item') return list;
     if (isSecretRarity(unit.rarity)) return list;
-    const special = isSpecialEligible(unit);
     if (!includeShiny && isShinyRarity(unit.rarity)) return list;
     if (rarity !== 'all' && unit.rarity !== rarity) return list;
     if (query.trim() && !String(unit.name || '').toLowerCase().includes(query.trim().toLowerCase())) return list;
@@ -173,15 +172,15 @@ export default function Afford() {
 
   const matches = useMemo(() => {
     if (!valid) return [];
-    const within = units
-      .filter((unit) => unit.price <= budget)
-      .map((unit) => ({
-        ...unit,
-        share: unit.noPrice ? null : unit.max / budget,
-        shareMin: unit.noPrice ? null : unit.min / budget,
-        ocRank: unit.noPrice ? shinyOCRank(unit, ocRanks) : Number.POSITIVE_INFINITY,
-        pin: relevancyRank(unit),
-      }));
+    const within = units.
+    filter((unit) => unit.price <= budget).
+    map((unit) => ({
+      ...unit,
+      share: unit.noPrice ? null : unit.max / budget,
+      shareMin: unit.noPrice ? null : unit.min / budget,
+      ocRank: unit.noPrice ? shinyOCRank(unit, ocRanks) : Number.POSITIVE_INFINITY,
+      pin: relevancyRank(unit)
+    }));
     within.sort((a, b) => compareAffordUnits(a, b, sort));
     return within;
   }, [units, budget, valid, sort, ocRanks]);
@@ -238,30 +237,30 @@ export default function Afford() {
               aria-label="Budget"
             />
             <small>
-              {valid
-                ? `= ${formatSiteNumber(budget, { full: true })} · K / M / B / T accepted`
-                : 'Enter a number, e.g. 20M'}
+              {valid ?
+              `= ${formatSiteNumber(budget)} · K / M / B / T accepted` :
+              'Enter a number, e.g. 20M'}
             </small>
           </label>
           <div className="afford-mode" role="group" aria-label="Price basis">
-            {MODES.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={mode === item.id ? 'active' : ''}
-                onClick={() => setMode(item.id)}
-              >{item.icon} {item.label}</button>
-            ))}
+            {MODES.map((item) =>
+            <button
+              key={item.id}
+              type="button"
+              className={mode === item.id ? 'active' : ''}
+              onClick={() => setMode(item.id)}
+            >{__iconText(item.icon)} {__iconText(item.label)}</button>
+            )}
           </div>
         </div>
 
         <div className="afford-quick">
           <span>Quick budgets</span>
-          {QUICK_BUDGETS.map((value) => (
-            <button key={value} type="button" onClick={() => setRawBudget(formatSiteNumber(value))}>
+          {QUICK_BUDGETS.map((value) =>
+          <button key={value} type="button" onClick={() => setRawBudget(formatSiteNumber(value))}>
               {formatSiteNumber(value)}
             </button>
-          ))}
+          )}
         </div>
 
         <div className="afford-filters">
@@ -288,10 +287,10 @@ export default function Afford() {
         </div>
       </section>
 
-      {!valid ? (
-        <div className="afford-empty">Enter a budget above to see what you can afford.</div>
-      ) : (
-        <>
+      {!valid ?
+      <div className="afford-empty">Enter a budget above to see what you can afford.</div> :
+
+      <>
           <div className="afford-summary">
             <div><strong>{matches.length}</strong><span>units within {formatSiteNumber(budget)}</span></div>
             <div><strong>{nearest?.label || '·'}</strong><span>top pick{nearest ? ` · ${nearest.name}` : ''}</span></div>
@@ -302,45 +301,45 @@ export default function Afford() {
             <Link to={`/values/calculator?budget=${encodeURIComponent(String(budget))}`} className="afford-cta">Open trade calculator →</Link>
           </div>
 
-          {matches.length === 0 ? (
-            <div className="afford-empty">No units match this budget and filter. Try a larger budget or a different rarity.</div>
-          ) : (
-            <div className="afford-grid">
-              {visible.map((unit) => (
-                <Link
-                  key={`${unit.rarity}-${unit.slug}`}
-                  to={`/values/units/${encodeURIComponent(unit.rarity)}/${encodeURIComponent(unit.slug)}`}
-                  className={`afford-card${unitIsShiny(unit) ? ' afford-card-shiny' : ''}${unit.special ? ' afford-card-special-unit' : ''}${(unit.pin !== null && unit.pin !== undefined) ? ' afford-card-pinned' : ''}`}
-                  style={{ '--afford-glow': getCardGlow(unit) }}
-                >
+          {matches.length === 0 ?
+        <div className="afford-empty">No units match this budget and filter. Try a larger budget or a different rarity.</div> :
+
+        <div className="afford-grid">
+              {visible.map((unit) =>
+          <Link
+            key={`${unit.rarity}-${unit.slug}`}
+            to={`/values/units/${encodeURIComponent(unit.rarity)}/${encodeURIComponent(unit.slug)}`}
+            className={`afford-card${unitIsShiny(unit) ? ' afford-card-shiny' : ''}${unit.special ? ' afford-card-special-unit' : ''}${unit.pin !== null && unit.pin !== undefined ? ' afford-card-pinned' : ''}`}
+            style={{ '--afford-glow': getCardGlow(unit) }}
+          >
                   <div className="afford-card-head">
                     <UnitIcon slug={unit.slug} name={unit.name} glowColor={getCardGlow(unit)} shiny={unitIsShiny(unit)} size={46} imageUrl={unit.imageUrl} />
-                    <div><strong>{unit.name}</strong><small style={{ color: getCardGlow(unit) }}>{unit.rarity}</small></div>
-                    <span className="afford-card-price">{unit.label}</span>
+                    <div><strong>{__iconText(unit.name)}</strong><small style={{ color: getCardGlow(unit) }}>{unit.rarity}</small></div>
+                    <span className="afford-card-price">{__iconText(unit.label)}</span>
                   </div>
                   <div className="afford-bar"><div style={{ width: `${unit.noPrice ? 0 : Math.min(100, (unit.share || 0) * 100)}%` }} /></div>
                   <small className="afford-share">
-                    {unit.noPrice
-                      ? 'N/A% of your budget'
-                      : (unit.hasRange
-                        ? `${Math.round((unit.shareMin || 0) * 100)}-${Math.round(unit.share * 100)}% of your budget`
-                        : `${Math.round(unit.share * 100)}% of your budget`)}
+                    {unit.noPrice ?
+              'N/A% of your budget' :
+              unit.hasRange ?
+              `${Math.round((unit.shareMin || 0) * 100)}-${Math.round(unit.share * 100)}% of your budget` :
+              `${Math.round(unit.share * 100)}% of your budget`}
                     {unit.special && <span className="afford-card-note" data-afford-note={unit.note}>{unit.note}</span>}
                     {unit.pin !== null && unit.pin !== undefined && <span className="afford-card-pin">TOP PICK</span>}
                   </small>
                 </Link>
-              ))}
-            </div>
           )}
-          {matches.length > 120 && (
-            <p className="afford-more">
+            </div>
+        }
+          {matches.length > 120 &&
+        <p className="afford-more">
               Showing the first 120 of {matches.length} results
               {visible.length > 120 ? `, plus the ${visible.length - 120} O/C and Shiny Omega rows` : ''}.
               Narrow the filters to see more.
             </p>
-          )}
+        }
         </>
-      )}
+      }
 
       <p className="afford-foot">
         Values are community estimates, not official prices. Value ranges are shown as min-max;
@@ -349,6 +348,6 @@ export default function Afford() {
         <strong> N/A%</strong> instead of an estimated number or percentage.
         Shiny Omega units are listed from a {formatSiteNumber(SPECIAL_PRICE)} budget. The Trade value basis was removed; choose Gems or Coins.
       </p>
-    </PageShell>
-  );
+    </PageShell>);
+
 }

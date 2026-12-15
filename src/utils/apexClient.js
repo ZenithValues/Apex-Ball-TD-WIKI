@@ -5,16 +5,16 @@
 // value on staging is immediately visible to production visitors.
 
 export const APEX_KV_URL =
-  import.meta.env.VITE_APEX_KV_URL ||
-  'https://apex-db.apexballtd-admin.workers.dev';
+import.meta.env.VITE_APEX_KV_URL ||
+'https://apex-db.apexballtd-admin.workers.dev';
 
 import {
   getAdminCredentials,
   getAdminSessionToken,
   saveAdminSessionToken,
-  saveAdminRole,
-  clearAdminCredentials,
-} from './adminSession';
+  saveAdminRole } from
+
+'./adminSession';
 import { registerRuntimeTeamMember } from './teamMembers';
 
 /** Admin auth headers. A short-lived session token is preferred; a scoped,
@@ -26,7 +26,7 @@ export function getAdminHeaders() {
   return {
     'Content-Type': 'application/json',
     'X-Admin-Email': email,
-    'X-Admin-Passcode': passcode,
+    'X-Admin-Passcode': passcode
   };
 }
 
@@ -37,8 +37,8 @@ export async function requestAdminSession(email, passcode) {
     headers: {
       'Content-Type': 'application/json',
       'X-Admin-Email': String(email || '').trim().toLowerCase(),
-      'X-Admin-Passcode': String(passcode || ''),
-    },
+      'X-Admin-Passcode': String(passcode || '')
+    }
   }).catch(() => null);
   if (!response || !response.ok) return false;
   try {
@@ -49,14 +49,14 @@ export async function requestAdminSession(email, passcode) {
       registerRuntimeTeamMember(data.email || email, { name: data.name, roleKey: data.role });
     }
     return true;
-  } catch { return false; }
+  } catch {return false;}
 }
 
 /** Resolve the authenticated member's live roster role from `/roles`. */
 export async function fetchAdminRoles() {
   const response = await fetch(`${APEX_KV_URL}/roles`, {
     headers: getAdminHeaders(),
-    cache: 'no-store',
+    cache: 'no-store'
   }).catch(() => null);
   if (!response) return { ok: false, status: 0, roles: null };
   if (!response.ok) return { ok: false, status: response.status, roles: null };
@@ -66,7 +66,7 @@ export async function fetchAdminRoles() {
       return { ok: false, status: response.status, roles: null };
     }
     const roles = Object.fromEntries(
-      Object.entries(data).map(([k, v]) => [String(k).trim().toLowerCase(), String(v || '').trim().toLowerCase()]),
+      Object.entries(data).map(([k, v]) => [String(k).trim().toLowerCase(), String(v || '').trim().toLowerCase()])
     );
     const { email } = getAdminCredentials();
     if (email && roles[email]) saveAdminRole(roles[email]);
@@ -76,7 +76,7 @@ export async function fetchAdminRoles() {
   }
 }
 
-export function clearAdminAuth() { clearAdminCredentials(); }
+
 
 /** Tiny (~80 byte) version probe. Lets the app skip a 7.5 MB download on
  *  every sync tick while still landing editor changes within ~60 seconds. */
@@ -86,7 +86,7 @@ export async function fetchBundleMeta() {
   try {
     const data = await response.json();
     return typeof data?.version === 'number' ? { version: data.version, updatedAt: data.updatedAt || null } : null;
-  } catch { return null; }
+  } catch {return null;}
 }
 
 /**
@@ -122,7 +122,7 @@ export async function fetchKvBundle({ cacheBust = false, attempts = 2, timeoutMs
       const response = await fetch(url, {
         cache: 'no-store',
         ...(isAdmin ? { headers: getAdminHeaders() } : {}),
-        ...(controller ? { signal: controller.signal } : {}),
+        ...(controller ? { signal: controller.signal } : {})
       });
       if (response.status === 304) return { __unchanged: true };
       if (!response.ok) {
@@ -131,9 +131,9 @@ export async function fetchKvBundle({ cacheBust = false, attempts = 2, timeoutMs
       }
       return await response.json();
     } catch {
+
       // Network error / timeout: retry once.
-    } finally {
-      if (timer) clearTimeout(timer);
+    } finally {if (timer) clearTimeout(timer);
     }
   }
   return null;
@@ -159,16 +159,13 @@ export async function fetchActiveAnnouncements() {
 }
 
 /** Fetch the currently active global announcement (legacy helper, first item). */
-export async function fetchActiveAnnouncement() {
-  const list = await fetchActiveAnnouncements();
-  return list[0] || null;
-}
+
 
 /** Remove ONE announcement by id (owner or admin). */
 export async function deleteAnnouncement(id) {
   const response = await fetch(`${APEX_KV_URL}/announcements/${encodeURIComponent(id)}`, {
     method: 'DELETE',
-    headers: getAdminHeaders(),
+    headers: getAdminHeaders()
   }).catch(() => null);
   return { ok: !!(response && response.ok) };
 }
@@ -196,7 +193,7 @@ export async function fetchWorkerInfo() {
     return {
       version: data?.version || null,
       capabilities: Array.isArray(data?.capabilities) ? data.capabilities : [],
-      reachable: true,
+      reachable: true
     };
   } catch {
     return { version: null, capabilities: [], reachable: false };
@@ -221,7 +218,7 @@ export async function setMaintenance(on, message = '') {
   const response = await fetch(`${APEX_KV_URL}/maintenance`, {
     method: 'POST',
     headers: getAdminHeaders(),
-    body: JSON.stringify({ on: !!on, message }),
+    body: JSON.stringify({ on: !!on, message })
   }).catch(() => null);
   const data = response ? await response.json().catch(() => ({})) : {};
   return { ok: !!(response && response.ok), status: response ? response.status : 0, error: data.error };
@@ -250,7 +247,7 @@ function publishResult(response, data) {
     limit: data.limit,
     hint: data.hint,
     rows: data.rows,
-    audit: data.audit,
+    audit: data.audit
   };
 }
 
@@ -258,7 +255,7 @@ export async function pushKvEntry(section, slug, entry) {
   const response = await fetch(`${APEX_KV_URL}/overrides/${section}/${encodeURIComponent(slug)}`, {
     method: 'POST',
     headers: getAdminHeaders(),
-    body: JSON.stringify(entry),
+    body: JSON.stringify(entry)
   }).catch(() => null);
   const data = response ? await response.json().catch(() => ({})) : {};
   return publishResult(response, data);
@@ -276,7 +273,7 @@ export async function pushBatchToKV(entries) {
   const response = await fetch(`${APEX_KV_URL}/overrides/batch`, {
     method: 'POST',
     headers: getAdminHeaders(),
-    body: JSON.stringify({ entries: list }),
+    body: JSON.stringify({ entries: list })
   }).catch(() => null);
   const data = response ? await response.json().catch(() => ({})) : {};
   if (response && response.status === 404) {
@@ -284,9 +281,9 @@ export async function pushBatchToKV(entries) {
     let version;
     let writes = 0;
     for (const entry of list) {
-      const result = entry.delete
-        ? await deleteKvEntry(entry.section, entry.slug)
-        : await pushKvEntry(entry.section, entry.slug, entry.row);
+      const result = entry.delete ?
+      await deleteKvEntry(entry.section, entry.slug) :
+      await pushKvEntry(entry.section, entry.slug, entry.row);
       if (!result.ok) return { ...result, rows: 0, legacy: true };
       version = result.version ?? version;
       writes += result.writes ?? 4;
@@ -300,7 +297,7 @@ export async function pushBatchToKV(entries) {
 export async function deleteKvEntry(section, slug) {
   const response = await fetch(`${APEX_KV_URL}/overrides/${section}/${encodeURIComponent(slug)}`, {
     method: 'DELETE',
-    headers: getAdminHeaders(),
+    headers: getAdminHeaders()
   }).catch(() => null);
   const data = response ? await response.json().catch(() => ({})) : {};
   return publishResult(response, data);
@@ -345,7 +342,7 @@ export function fetchUnitHistory(section, slug) {
     try {
       const arr = await response.json();
       return Array.isArray(arr) ? arr : [];
-    } catch { return []; }
+    } catch {return [];}
   })();
   unitHistoryCache.set(key, { at: Date.now(), promise });
   return promise;
@@ -363,10 +360,7 @@ export async function logoutEverywhere() {
 }
 
 /** Delete the live announcement for everyone (admin/owner). */
-export async function clearActiveAnnouncement() {
-  const response = await fetch(`${APEX_KV_URL}/announcements/clear`, { method: 'POST', headers: getAdminHeaders() }).catch(() => null);
-  return !!(response && response.ok);
-}
+
 
 /** Site-wide unit deletion registry (any unit, incl. built-ins). */
 export async function addDeletedUnit(slug) {
@@ -385,10 +379,10 @@ export async function restoreDeletedUnit(slug) {
 export async function restoreOverridesBackup() {
   const response = await fetch(`${APEX_KV_URL}/overrides/restore-backup`, {
     method: 'POST',
-    headers: getAdminHeaders(),
+    headers: getAdminHeaders()
   }).catch(() => null);
   if (!response || !response.ok) return null;
-  try { return await response.json(); } catch { return null; }
+  try {return await response.json();} catch {return null;}
 }
 
 /** Public player-facing update logs (/changelog). */
@@ -398,7 +392,7 @@ export async function fetchUpdateLogs() {
   try {
     const data = await response.json();
     return Array.isArray(data?.entries) ? data.entries : [];
-  } catch { return []; }
+  } catch {return [];}
 }
 
 /** Publish a player-facing update log entry (+ posts to Update Logs Discord webhook). */
@@ -406,7 +400,7 @@ export async function publishUpdateLog(payload) {
   const response = await fetch(`${APEX_KV_URL}/update-logs`, {
     method: 'POST',
     headers: getAdminHeaders(),
-    body: JSON.stringify(payload),
+    body: JSON.stringify(payload)
   }).catch(() => null);
   const data = response ? await response.json().catch(() => ({})) : {};
   return { ok: Boolean(response && response.ok), status: response ? response.status : 0, ...data };
@@ -416,7 +410,7 @@ export async function publishUpdateLog(payload) {
 export async function deleteUpdateLog(id) {
   const response = await fetch(`${APEX_KV_URL}/update-logs/${encodeURIComponent(id)}`, {
     method: 'DELETE',
-    headers: getAdminHeaders(),
+    headers: getAdminHeaders()
   }).catch(() => null);
   const data = response ? await response.json().catch(() => ({})) : {};
   return { ok: Boolean(response && response.ok), status: response ? response.status : 0, ...data };
@@ -426,7 +420,7 @@ export async function deleteUpdateLog(id) {
 export async function fetchDiscordWebhooksStatus() {
   const response = await fetch(`${APEX_KV_URL}/admin/webhooks`, {
     headers: getAdminHeaders(),
-    cache: 'no-store',
+    cache: 'no-store'
   }).catch(() => null);
   const data = response ? await response.json().catch(() => ({})) : {};
   return { ok: Boolean(response && response.ok), status: response ? response.status : 0, channels: data.channels || null, error: data.error };
@@ -437,7 +431,7 @@ export async function saveDiscordWebhooks(channels) {
   const response = await fetch(`${APEX_KV_URL}/admin/webhooks`, {
     method: 'POST',
     headers: getAdminHeaders(),
-    body: JSON.stringify({ channels }),
+    body: JSON.stringify({ channels })
   }).catch(() => null);
   const data = response ? await response.json().catch(() => ({})) : {};
   return { ok: Boolean(response && response.ok), status: response ? response.status : 0, channels: data.channels || null, error: data.error };
@@ -448,7 +442,7 @@ export async function testDiscordWebhook(channel) {
   const response = await fetch(`${APEX_KV_URL}/admin/webhooks/test`, {
     method: 'POST',
     headers: getAdminHeaders(),
-    body: JSON.stringify({ channel }),
+    body: JSON.stringify({ channel })
   }).catch(() => null);
   const data = response ? await response.json().catch(() => ({})) : {};
   return { ok: Boolean(response && response.ok), status: response ? response.status : 0, error: data.error };
@@ -458,7 +452,7 @@ export async function testDiscordWebhook(channel) {
 export async function fetchDiscordBotConfig() {
   const response = await fetch(`${APEX_KV_URL}/discord-bot/config`, {
     headers: getAdminHeaders(),
-    cache: 'no-store',
+    cache: 'no-store'
   }).catch(() => null);
   const data = response ? await response.json().catch(() => ({})) : {};
   return {
@@ -468,7 +462,7 @@ export async function fetchDiscordBotConfig() {
     updatedAt: data.updatedAt || null,
     updatedByName: data.updatedByName || null,
     botSecretConfigured: Boolean(data.botSecretConfigured),
-    error: data.error,
+    error: data.error
   };
 }
 
@@ -477,7 +471,7 @@ export async function saveDiscordBotConfig(config) {
   const response = await fetch(`${APEX_KV_URL}/discord-bot/config`, {
     method: 'POST',
     headers: getAdminHeaders(),
-    body: JSON.stringify({ config }),
+    body: JSON.stringify({ config })
   }).catch(() => null);
   const data = response ? await response.json().catch(() => ({})) : {};
   return {
@@ -485,7 +479,7 @@ export async function saveDiscordBotConfig(config) {
     status: response ? response.status : 0,
     config: data.config || null,
     updatedAt: data.updatedAt || null,
-    error: data.error,
+    error: data.error
   };
 }
 
@@ -493,7 +487,7 @@ export async function saveDiscordBotConfig(config) {
 export async function fetchDiscordBotState() {
   const response = await fetch(`${APEX_KV_URL}/discord-bot/state`, {
     headers: getAdminHeaders(),
-    cache: 'no-store',
+    cache: 'no-store'
   }).catch(() => null);
   const data = response ? await response.json().catch(() => ({})) : {};
   return {
@@ -503,7 +497,7 @@ export async function fetchDiscordBotState() {
     state: data.state || null,
     logs: Array.isArray(data.logs) ? data.logs : [],
     botSecretConfigured: Boolean(data.botSecretConfigured),
-    error: data.error,
+    error: data.error
   };
 }
 
@@ -511,7 +505,7 @@ export async function fetchDiscordBotState() {
 export async function clearDiscordBotLogs() {
   const response = await fetch(`${APEX_KV_URL}/discord-bot/logs`, {
     method: 'DELETE',
-    headers: getAdminHeaders(),
+    headers: getAdminHeaders()
   }).catch(() => null);
   const data = response ? await response.json().catch(() => ({})) : {};
   return { ok: Boolean(response && response.ok), status: response ? response.status : 0, error: data.error };

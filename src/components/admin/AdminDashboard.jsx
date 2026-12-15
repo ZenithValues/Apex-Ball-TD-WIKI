@@ -1,9 +1,7 @@
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { iconText as __iconText } from "../IconText";import { useEffect, useState } from 'react';
+import 'framer-motion';
 import { fetchActiveAnnouncements, fetchWorkerInfo, fetchWorkerVersion } from '../../utils/apexClient';
 import { EXPECTED_WORKER_VERSION } from '../../config/workerVersion';
-import ThemeCutout from '../ThemeCutout';
-import KineticText from '../KineticText';
 import AdminGuide from './AdminGuide';
 import AdminTeamPanel from './AdminTeamPanel';
 import CollapsiblePanel from './CollapsiblePanel';
@@ -17,7 +15,7 @@ const EDIT_ICONS = { values: '💰', wiki: '📖', map: '🗺️', crate: '📦'
 export default function AdminDashboard({
   stats, wikiCount, shinyCount, edits24h, role,
   wikiAllowed, valueAllowed, maintenance, onToggleMaintenance,
-  recentEdits, onNavigate,
+  recentEdits, onNavigate
 }) {
   const canManage = role === 'owner' || role === 'admin';
   // Cloudflare free plan: 1,000 KV writes/day. Every publish costs ~4 of them
@@ -31,10 +29,10 @@ export default function AdminDashboard({
 
   useEffect(() => {
     let alive = true;
-    fetchWorkerVersion()
-      .then((v) => { if (alive) setWorker({ version: v, loading: false }); })
-      .catch(() => { if (alive) setWorker({ version: null, loading: false }); });
-    return () => { alive = false; };
+    fetchWorkerVersion().
+    then((v) => {if (alive) setWorker({ version: v, loading: false });}).
+    catch(() => {if (alive) setWorker({ version: null, loading: false });});
+    return () => {alive = false;};
   }, []);
 
   // Is the deployed worker new enough to accept ONE commit for many rows? A
@@ -42,21 +40,21 @@ export default function AdminDashboard({
   // thing that burns the 1,000/day allowance, so say it out loud.
   useEffect(() => {
     let alive = true;
-    fetchWorkerInfo()
-      .then((info) => { if (alive) setBatchLive(info.capabilities.includes('batch-commit')); })
-      .catch(() => { if (alive) setBatchLive(null); });
-    return () => { alive = false; };
+    fetchWorkerInfo().
+    then((info) => {if (alive) setBatchLive(info.capabilities.includes('batch-commit'));}).
+    catch(() => {if (alive) setBatchLive(null);});
+    return () => {alive = false;};
   }, []);
 
   useEffect(() => {
     let alive = true;
-    fetchActiveAnnouncements()
-      .then((list) => { if (alive) setAnnouncementCount(Array.isArray(list) ? list.length : 0); })
-      .catch(() => {});
+    fetchActiveAnnouncements().
+    then((list) => {if (alive) setAnnouncementCount(Array.isArray(list) ? list.length : 0);}).
+    catch(() => {});
     const onUpdated = () =>
-      fetchActiveAnnouncements()
-        .then((list) => { if (alive) setAnnouncementCount(Array.isArray(list) ? list.length : 0); })
-        .catch(() => {});
+    fetchActiveAnnouncements().
+    then((list) => {if (alive) setAnnouncementCount(Array.isArray(list) ? list.length : 0);}).
+    catch(() => {});
     window.addEventListener('apex-announcements-updated', onUpdated);
     return () => {
       alive = false;
@@ -64,112 +62,95 @@ export default function AdminDashboard({
     };
   }, []);
 
+  // One tone per metric so the grid reads as a status board rather than a
+  // wall of identical cards.
+  const metrics = [
+  { label: 'Edits in 24h', value: edits24h ?? '·', icon: '🕒', tone: 'var(--ad-accent)', note: 'From the latest 200 shared changes.' },
+  { label: 'Units', value: stats.units, icon: '⚔️', tone: '#7c8cff' },
+  { label: 'Value overrides', value: stats.values, icon: '💰', tone: 'var(--ad-good)' },
+  { label: 'WIKI overrides', value: wikiCount, icon: '📖', tone: '#5eead4' },
+  { label: 'Shiny units', value: shinyCount, icon: '🌟', tone: 'var(--ad-warn)' },
+  { label: 'Announcements live', value: announcementCount === null ? '·' : `${announcementCount}/5`, icon: '📢', tone: 'var(--ad-bad)' }];
+
+
   return (
     <div className="admin-dashboard-shell">
-      {/* Plain-language welcome. The old "Mission Control" banner used jargon
-          a first-time editor could not act on; the guide below does the teaching. */}
-      <motion.section
-        className="admin-hero-banner card"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-      >
-        <ThemeCutout variant="overlord" floating className="admin-hero-cutout" />
-        <div className="admin-hero-copy">
-          <span className="admin-kicker">WELCOME TO THE EDITOR</span>
-          <KineticText as="h2" text="Edit what visitors see" />
-          <p className="admin-muted">
-            Changes you save here appear on both the Test Realm and the live site within about a minute. Pick a section below, find a unit, edit it, and press Save.
+      <div className="admin-page-head">
+        <div>
+          <span className="admin-kicker">Editor · {role}</span>
+          <h1>Mission control</h1>
+          <p>
+            Everything you publish here lands on the Test Realm and the live site within about a
+            minute. Start with the actions below, or jump straight into a section.
           </p>
         </div>
-        <div className="admin-quick-actions">
-          {valueAllowed && (
-            <button type="button" className="admin-quick-btn primary" onClick={() => onNavigate('values')} title="Change trade values, demand and scarcity">
-              💰 Edit values
-            </button>
-          )}
-          {wikiAllowed && (
-            <button type="button" className="admin-quick-btn" onClick={() => onNavigate('wiki')} title="Change unit stats, descriptions and images">
-              📖 Edit WIKI
-            </button>
-          )}
-          {wikiAllowed && (
-            <button type="button" className="admin-quick-btn" onClick={() => onNavigate('create')} title="Add a brand-new unit, map, crate or material">
-              ✨ Add new
-            </button>
-          )}
-          <button type="button" className="admin-quick-btn" onClick={() => onNavigate('logs')} title="See who changed what, and restore older values">
-            🕒 Change history
-          </button>
-          {canManage && (
-            <button type="button" className="admin-quick-btn" onClick={() => onNavigate('announcements')} title="Show a banner message on the site">
-              📢 Site banner
-            </button>
-          )}
-          {canManage && (
-            <button type="button" className="admin-quick-btn" onClick={() => onNavigate('bot')} title="Configure the 24/7 Discord Gateway bot, honeypot and FAQ rules">
-              🤖 Bot Dashboard
-            </button>
-          )}
+      </div>
+
+      <section className="admin-metrics" aria-label="Site totals">
+        {metrics.map((m) =>
+        <article key={m.label} className="admin-metric" style={{ '--ad-metric-tone': m.tone }}>
+            <span className="admin-metric-icon" aria-hidden="true">{__iconText(m.icon)}</span>
+            <span className="admin-metric-label">{__iconText(m.label)}</span>
+            <strong className="admin-metric-value">{m.value}</strong>
+            {m.note && <span className="admin-metric-note">{m.note}</span>}
+          </article>
+        )}
+      </section>
+
+      <section className="admin-panel" aria-label="Quick actions">
+        <div className="admin-section-head">
+          <div>
+            <h2>Jump in</h2>
+            <p className="admin-section-sub">The six things editors do most. Each one opens its screen directly.</p>
+          </div>
         </div>
-      </motion.section>
+        <div className="admin-quick-grid">
+          {valueAllowed &&
+          <button type="button" className="admin-quick-btn" onClick={() => onNavigate('values')}>
+              {__iconText("\uD83D\uDCB0")} <span>Values<small>Trade value, demand, scarcity</small></span>
+            </button>
+          }
+          {wikiAllowed &&
+          <button type="button" className="admin-quick-btn" onClick={() => onNavigate('wiki')}>
+              {__iconText("\uD83D\uDCD6")} <span>WIKI<small>Stats, descriptions, images</small></span>
+            </button>
+          }
+          {wikiAllowed &&
+          <button type="button" className="admin-quick-btn" onClick={() => onNavigate('create')}>
+              {__iconText("\u2728")} <span>Add new<small>Unit, map, crate, material</small></span>
+            </button>
+          }
+          <button type="button" className="admin-quick-btn" onClick={() => onNavigate('logs')}>
+            {__iconText("\uD83D\uDD52")} <span>Change history<small>Who changed what, and undo</small></span>
+          </button>
+          {canManage &&
+          <button type="button" className="admin-quick-btn" onClick={() => onNavigate('announcements')}>
+              {__iconText("\uD83D\uDCE2")} <span>Site banner<small>Message every visitor sees</small></span>
+            </button>
+          }
+          {canManage &&
+          <button type="button" className="admin-quick-btn" onClick={() => onNavigate('bot')}>
+              {__iconText("\uD83E\uDD16")} <span>Bot dashboard<small>Discord gateway, honeypot, FAQ</small></span>
+            </button>
+          }
+        </div>
+      </section>
 
       <AdminGuide role={role} valueAllowed={valueAllowed} wikiAllowed={wikiAllowed} />
       <CollapsiblePanel
         title="Team & access"
         icon="👥"
         subtitle="Invite, rename, re-role or remove accounts, and edit Shiny O/C ranks"
-        defaultOpen
       >
         <AdminTeamPanel role={role} />
       </CollapsiblePanel>
 
-      {/* Telemetry Stat Grid */}
-      <motion.div
-        className="admin-dashboard"
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.06, duration: 0.26 }}
-      >
-        <div className="admin-stat-card admin-stat-featured">
-          <div className="admin-stat-icon">🕒</div>
-          <div className="admin-stat-value">{edits24h ?? '·'}</div>
-          <div className="admin-stat-label" title="Counted from the latest 200 shared changes; older entries may not be included.">Recent shared changes (24h)</div>
-          <p className="admin-stat-note">Live pulse of the last 200 shared edits across values and WIKI.</p>
-        </div>
-        <div className="admin-stat-card">
-          <div className="admin-stat-icon">⚔️</div>
-          <div className="admin-stat-value">{stats.units}</div>
-          <div className="admin-stat-label">Total Units</div>
-        </div>
-        <div className="admin-stat-card">
-          <div className="admin-stat-icon">💰</div>
-          <div className="admin-stat-value">{stats.values}</div>
-          <div className="admin-stat-label">Value Overrides</div>
-        </div>
-        <div className="admin-stat-card">
-          <div className="admin-stat-icon">📖</div>
-          <div className="admin-stat-value">{wikiCount}</div>
-          <div className="admin-stat-label">WIKI Overrides</div>
-        </div>
-        <div className="admin-stat-card">
-          <div className="admin-stat-icon">🌟</div>
-          <div className="admin-stat-value">{shinyCount}</div>
-          <div className="admin-stat-label">Shiny Units</div>
-        </div>
-        <div className="admin-stat-card">
-          <div className="admin-stat-icon">📢</div>
-          <div className="admin-stat-value">{announcementCount === null ? '·' : `${announcementCount}/5`}</div>
-          <div className="admin-stat-label">Announcements Live</div>
-        </div>
-      </motion.div>
-
-      <div className="admin-dashboard-columns">
+      <div className="admin-columns">
         {/* System controls */}
-        <section className="card admin-panel-card">
+        <section className="admin-panel">
           <div className="admin-section-head">
             <div>
-              <h2>🛠️ Site status</h2>
+              <h2>{__iconText("\uD83D\uDEE0\uFE0F")} Site status</h2>
               <p className="admin-muted admin-section-sub">Whether the site is open, which server version is running, and who can get in.</p>
             </div>
           </div>
@@ -177,29 +158,29 @@ export default function AdminDashboard({
             <div>
               <strong>Maintenance Mode</strong>
               <p className="admin-muted admin-status-copy">
-                {maintenance?.on
-                  ? 'ON, visitors see the maintenance page. Team keeps access.'
-                  : 'OFF, the site is open to everyone.'}
+                {maintenance?.on ?
+                'ON, visitors see the maintenance page. Team keeps access.' :
+                'OFF, the site is open to everyone.'}
               </p>
             </div>
-            {canManage ? (
-              <button
-                type="button"
-                className={maintenance?.on ? 'filled admin-btn-danger-fill' : 'ghost'}
-                onClick={onToggleMaintenance}
-                disabled={maintenance?.loading}
-              >
+            {canManage ?
+            <button
+              type="button"
+              className={maintenance?.on ? 'filled admin-btn-danger-fill' : 'ghost'}
+              onClick={onToggleMaintenance}
+              disabled={maintenance?.loading}
+            >
                 {maintenance?.loading ? '…' : maintenance?.on ? 'Turn OFF' : 'Turn ON'}
-              </button>
-            ) : (
-              <span className="admin-count-badge">{maintenance?.on ? 'ON' : 'OFF'}</span>
-            )}
+              </button> :
+
+            <span className="admin-count-badge">{maintenance?.on ? 'ON' : 'OFF'}</span>
+            }
           </div>
           <div className="admin-status-row" data-admin-build-row="">
             <div>
-              <strong>🧱 Front-end build (this page)</strong>
+              <strong>{__iconText("\uD83E\uDDF1")} Front-end build (this page)</strong>
               <p className="admin-muted admin-status-copy">
-                {BUILD_STAMP.label} · built{' '}
+                {__iconText(BUILD_STAMP.label)} · built{' '}
                 {formatSiteDate(BUILD_STAMP.builtAt, 'full')} · id <code>{BUILD_STAMP.id}</code>
                 <br />
                 Nothing here updates the live site: GitHub Pages only changes after the ZIP is
@@ -207,103 +188,99 @@ export default function AdminDashboard({
                 matches this one, the deploy really landed.
               </p>
             </div>
-            <span className="admin-count-badge admin-status-pill is-info" data-admin-build-id={BUILD_STAMP.id}>
+            <span className="admin-status-pill" data-admin-build-id={BUILD_STAMP.id}>
               {BUILD_STAMP.hash}
             </span>
           </div>
           <div className="admin-status-row" data-admin-quota-row="" data-quota-level={budget.level}>
             <div>
-              <strong>✍️ Cloudflare write budget (free plan)</strong>
+              <strong>{__iconText("\u270D\uFE0F")} Cloudflare write budget (free plan)</strong>
               <p className="admin-muted admin-status-copy">
-                ~{formatSiteNumber(budget.used, { full: true })} / {formatSiteNumber(budget.limit, { full: true })} KV writes used today
+                ~{formatSiteNumber(budget.used)} / {formatSiteNumber(budget.limit)} KV writes used today
                 (estimate from this browser) · resets in {budget.resetIn} (00:00 UTC).
                 {queued > 0 ? ` ${queued} edit${queued === 1 ? '' : 's'} queued locally, they publish on the next retry.` : ''}
                 {' '}Bulk saves go out as ONE commit, so a 40-row spreadsheet save costs ~4 writes instead of ~160.
-                {batchLive === true && (
-                  <span data-admin-batch-capability="live" className="admin-status-note is-ok">
+                {batchLive === true &&
+                <span data-admin-batch-capability="live" className="admin-status-pill good">
                     ✓ Batch commits are live on the deployed worker.
                   </span>
-                )}
-                {batchLive === false && (
-                  <span data-admin-batch-capability="missing" className="admin-status-note is-warn">
-                    ⚠ The deployed worker predates batch commits (needs 2026-11-03.1), saves fall back to one
+                }
+                {batchLive === false &&
+                <span data-admin-batch-capability="missing" className="admin-status-pill warn">
+                    {__iconText("\u26A0")} The deployed worker predates batch commits (needs 2026-11-03.1), saves fall back to one
                     publish per row, ~4 writes each. Deploy the worker before bulk editing.
                   </span>
-                )}
+                }
               </p>
             </div>
             <span
-              className={`admin-count-badge admin-status-pill ${
-                budget.level === 'exhausted' ? 'is-danger' : budget.level === 'warning' ? 'is-warn' : 'is-ok'
-              }`}
+              className={`admin-status-pill ${budget.level === 'exhausted' ? 'bad' : budget.level === 'warning' ? 'warn' : 'good'}`}
             >
-              {budget.level === 'exhausted' ? '⚠ Limit reached' : `${formatSiteNumber(budget.remaining, { full: true })} left`}
+              {__iconText(budget.level === 'exhausted' ? '⚠ Limit reached' : `${formatSiteNumber(budget.remaining)} left`)}
             </span>
           </div>
           <div className="admin-status-row">
             <div>
-              <strong>☁️ Worker (database server)</strong>
+              <strong>{__iconText("\u2601\uFE0F")} Worker (database server)</strong>
               <p className="admin-muted admin-status-copy">
-                {worker.loading
-                  ? 'Checking deploy status…'
-                  : worker.version === null
-                    ? 'Could not reach the worker, edits stay local until it is back.'
-                    : worker.version === EXPECTED_WORKER_VERSION
-                      ? `Up to date (${worker.version}), server-side features live. This only describes the worker, NOT the front-end build below.`
-                      : `Outdated (${worker.version || 'old'}), deploy pending (${EXPECTED_WORKER_VERSION}). Some features wait on wrangler deploy.`}
+                {worker.loading ?
+                'Checking deploy status…' :
+                worker.version === null ?
+                'Could not reach the worker, edits stay local until it is back.' :
+                worker.version === EXPECTED_WORKER_VERSION ?
+                `Up to date (${worker.version}), server-side features live. This only describes the worker, NOT the front-end build below.` :
+                `Outdated (${worker.version || 'old'}), deploy pending (${EXPECTED_WORKER_VERSION}). Some features wait on wrangler deploy.`}
               </p>
             </div>
-            {!worker.loading && (
-              <span
-                className={`admin-count-badge admin-status-pill ${
-                  worker.version === EXPECTED_WORKER_VERSION ? 'is-ok' : 'is-warn'
-                }`}
-              >
-                {worker.loading ? '…' : worker.version === EXPECTED_WORKER_VERSION ? '✓ Current' : '⚠ Deploy due'}
-              </span>
-            )}
+            {__iconText(!worker.loading &&
+            <span
+              className={`admin-status-pill ${worker.version === EXPECTED_WORKER_VERSION ? 'good' : 'warn'}`}
+            >
+                {__iconText(worker.loading ? '…' : worker.version === EXPECTED_WORKER_VERSION ? '✓ Current' : '⚠ Deploy due')}
+              </span>)
+            }
           </div>
           <div className="admin-status-row">
             <div>
-              <strong>🔒 Test Realm Gate</strong>
+              <strong>{__iconText("\uD83D\uDD12")} Test Realm Gate</strong>
               <p className="admin-muted admin-status-copy">
                 Active, the Test Realm asks for an admin account before letting anyone in.
               </p>
             </div>
-            <span className="admin-count-badge admin-status-pill is-ok">ON</span>
+            <span className="admin-status-pill good">ON</span>
           </div>
         </section>
 
         {/* Recent activity */}
-        <section className="card admin-panel-card">
+        <section className="admin-panel">
           <div className="admin-section-head">
             <div>
-              <h2>🕒 Units you edited lately</h2>
+              <h2>{__iconText("\uD83D\uDD52")} Units you edited lately</h2>
               <p className="admin-muted admin-section-sub">Click one to jump back to that editor.</p>
             </div>
           </div>
-          {recentEdits && recentEdits.length ? (
-            <div className="admin-recent-list">
-              {recentEdits.slice(0, 8).map((e) => (
-                <button
-                  key={`${e.slug}-${e.kind}`}
-                  type="button"
-                  className="admin-recent-item"
-                  onClick={() => onNavigate(e.kind === 'values' ? 'values' : 'wiki')}
-                >
+          {recentEdits && recentEdits.length ?
+          <div className="admin-recent-list">
+              {recentEdits.slice(0, 8).map((e) =>
+            <button
+              key={`${e.slug}-${e.kind}`}
+              type="button"
+              className="admin-recent-item"
+              onClick={() => onNavigate(e.kind === 'values' ? 'values' : 'wiki')}
+            >
                   <span className="admin-recent-icon">{EDIT_ICONS[e.kind] || '•'}</span>
                   <span className="admin-recent-name">{e.name || e.slug}</span>
                   <span className="admin-recent-kind">{e.kind}</span>
                 </button>
-              ))}
-            </div>
-          ) : (
-            <p className="admin-muted">
+            )}
+            </div> :
+
+          <p className="admin-muted">
               No recent edits yet.
             </p>
-          )}
+          }
         </section>
       </div>
-    </div>
-  );
+    </div>);
+
 }

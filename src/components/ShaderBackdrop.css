@@ -77,12 +77,12 @@
   --tilt-y: 0deg;
   transform-style: preserve-3d;
   transform: perspective(1400px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--motion-normal, 240ms) cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .spline-depth-layer {
   transform: translateZ(24px);
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--motion-normal, 280ms) cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Touch, small screens and both reduced-motion settings keep the static wash. */

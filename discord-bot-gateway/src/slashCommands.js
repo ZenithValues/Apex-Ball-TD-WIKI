@@ -1,3 +1,4 @@
+import { sendBotLog } from './logging.js';
 import {
   findCatalogEntry,
   formatCompactNumber,
@@ -20,6 +21,21 @@ export const SLASH_COMMANDS = [
       },
     ],
   },
+  ...['price', 'demand', 'scarcity'].map((name) => ({
+    name, description: `Look up a unit's ${name}`,
+    options: [{ name: 'unit', description: 'Unit name or slug', type: 3, required: true, autocomplete: true }],
+  })),
+  {
+    name: 'afford', description: 'Find units within your gem or coin budget',
+    options: [
+      { name: 'budget', description: 'Budget, for example 20M', type: 3, required: true },
+      { name: 'currency', description: 'Currency (default: gems)', type: 3, required: false, choices: [{ name: 'Gems', value: 'gems' }, { name: 'Coins', value: 'coins' }] },
+    ],
+  },
+  { name: 'purge', description: 'Delete recent messages (Manage Messages required)', default_member_permissions: '8192', dm_permission: false,
+    options: [{ name: 'count', description: 'Number of messages (1–100)', type: 4, required: true, min_value: 1, max_value: 100 }] },
+  { name: 'slowmode', description: 'Set channel slowmode (Manage Channels required)', default_member_permissions: '16', dm_permission: false,
+    options: [{ name: 'seconds', description: 'Seconds between messages (0 disables)', type: 4, required: true, min_value: 0, max_value: 21600 }] },
   {
     name: 'wiki',
     description: 'Look up unit, map, item, or crate stats and obtain methods from the WIKI',
@@ -98,11 +114,38 @@ export async function handleAutocomplete(interaction, sync) {
   );
 }
 
+export function buildAffordPage(sync, budget, currency, requestedPage = 0) {
+  const siteBase = sync?.siteBaseUrl || 'https://zenithvalues.github.io/Apex-Ball-TD-WIKI';
+  const ranked = (sync?.catalog?.allEntries || []).filter((entry) => {
+    const amount = Number(entry.value?.[currency]);
+    return entry.kind === 'unit' && Number.isFinite(amount) && amount > 0 && amount <= budget;
+  }).sort((a, b) => Number(b.value[currency]) - Number(a.value[currency]));
+  const pageCount = Math.max(1, Math.ceil(ranked.length / 10));
+  const page = Math.max(0, Math.min(pageCount - 1, requestedPage));
+  const lines = ranked.slice(page * 10, page * 10 + 10).map((entry) => `• **${scrubReply(entry.name, 70)}** — ${formatCompactNumber(entry.value[currency])}`);
+  return {
+    embeds: [{ title: `Units within ${formatCompactNumber(budget)} ${currency}`, description: lines.join('\n') || 'No matching units found.', color: 0x38bdf8, url: `${siteBase}/values/afford`, footer: { text: `${ranked.length} matching units · Page ${page + 1} of ${pageCount}` } }],
+    components: pageCount > 1 ? [{ type: 1, components: [
+      { type: 2, style: 2, label: 'Previous', custom_id: `afford:${currency}:${budget}:${page - 1}`, disabled: page === 0 },
+      { type: 2, style: 2, label: 'Next', custom_id: `afford:${currency}:${budget}:${page + 1}`, disabled: page >= pageCount - 1 },
+    ] }] : [],
+  };
+}
+
+export async function handleAffordButton(interaction, sync) {
+  const match = /^afford:(gems|coins):([\d.e+]+):(-?\d+)$/i.exec(interaction.customId || '');
+  if (!match) return false;
+  const budget = Number(match[2]); const page = Number(match[3]);
+  if (!Number.isFinite(budget) || budget <= 0 || !Number.isSafeInteger(page)) return false;
+  await interaction.update(buildAffordPage(sync, budget, match[1].toLowerCase(), page));
+  return true;
+}
+
 export async function handleSlashCommand(interaction, sync, leveling = null) {
   const siteBase = sync?.siteBaseUrl || 'https://zenithvalues.github.io/Apex-Ball-TD-WIKI';
   const name = interaction.commandName;
 
-  if (name === 'value') {
+  if (['value', 'price', 'demand', 'scarcity'].includes(name)) {
     const query = interaction.options.getString('unit', true);
     const entry = findCatalogEntry(sync?.catalog, query);
     if (!entry || !entry.value) {
@@ -113,6 +156,42 @@ export async function handleSlashCommand(interaction, sync, leveling = null) {
       return;
     }
     await interaction.reply({ embeds: [buildValueEmbed(entry, siteBase)] });
+    return;
+  }
+
+  if (name === 'afford') {
+    const raw = interaction.options.getString('budget', true).replace(/[,\s]/g, '');
+    const match = /^(\d+(?:\.\d+)?)([kmbt]?)$/i.exec(raw);
+    const budget = match ? Number(match[1]) * ({ k: 1e3, m: 1e6, b: 1e9, t: 1e12 }[match[2].toLowerCase()] || 1) : NaN;
+    if (!Number.isFinite(budget) || budget <= 0) {
+      await interaction.reply({ content: 'Enter a positive budget, such as 20M.', ephemeral: true }); return;
+    }
+    const currency = interaction.options.getString('currency') === 'coins' ? 'coins' : 'gems';
+    await interaction.reply(buildAffordPage(sync, budget, currency));
+    return;
+  }
+
+  if (name === 'purge' || name === 'slowmode') {
+    const permission = name === 'purge' ? 'ManageMessages' : 'ManageChannels';
+    if (!interaction.inGuild?.() || !interaction.memberPermissions?.has(permission)) {
+      await interaction.reply({ content: `You need ${permission} permission to use this command.`, ephemeral: true }); return;
+    }
+    const channel = interaction.channel;
+    const amount = interaction.options.getInteger(name === 'purge' ? 'count' : 'seconds', true);
+    if (!Number.isInteger(amount) || amount < (name === 'purge' ? 1 : 0) || amount > (name === 'purge' ? 100 : 21600)) {
+      await interaction.reply({ content: 'Invalid amount.', ephemeral: true }); return;
+    }
+    if (name === 'purge' && typeof channel?.bulkDelete === 'function') {
+      const deleted = await channel.bulkDelete(amount, true);
+      await interaction.reply({ content: `Deleted ${deleted.size} recent messages. Messages older than 14 days cannot be bulk deleted.`, ephemeral: true });
+    } else if (name === 'slowmode' && typeof channel?.setRateLimitPerUser === 'function') {
+      await channel.setRateLimitPerUser(amount, `Requested by ${interaction.user.id}`);
+      await interaction.reply({ content: `Slowmode set to ${amount} seconds.`, ephemeral: true });
+    } else {
+      await interaction.reply({ content: 'This channel does not support that action.', ephemeral: true }); return;
+    }
+    const logged = await sendBotLog(interaction.client, sync?.config, { content: `Moderation: /${name} by user ${interaction.user.id} in channel ${channel.id}; requested ${amount}.` });
+    if (!logged) console.warn(`[APEX Bot] Could not send moderation log for /${name} by ${interaction.user.id} in ${channel.id}.`);
     return;
   }
 

@@ -31,6 +31,7 @@ const MinigamesHome = lazyWithRetry(() => import('./pages/minigames/MinigamesHom
 const Ballonomics = lazyWithRetry(() => import('./pages/minigames/Ballonomics'));
 const Balling = lazyWithRetry(() => import('./pages/minigames/Balling'));
 const InviteClaim = lazyWithRetry(() => import('./pages/InviteClaim'));
+const CoinGemRatio = lazyWithRetry(() => import('./pages/values/CoinGemRatio'));
 const Afford = lazyWithRetry(() => import('./pages/values/Afford'));
 const ValueItemSectionList = lazyWithRetry(() => import('./pages/values/ValueItemSectionList'));
 const UnitCompareV2 = lazyWithRetry(() => import('./pages/wiki/UnitCompareV2'));
@@ -45,8 +46,6 @@ const Changelog = lazyWithRetry(() => import('./pages/Changelog'));
 const About = lazyWithRetry(() => import('./pages/About'));
 const Contact = lazyWithRetry(() => import('./pages/Contact'));
 const ThemeStudio = lazyWithRetry(() => import('./pages/ThemeStudio'));
-const InventoryManager = lazyWithRetry(() => import('./pages/values/InventoryManager'));
-const TradeCardGenerator = lazyWithRetry(() => import('./pages/values/TradeCardGenerator'));
 const Ballinionaire = lazyWithRetry(() => import('./pages/minigames/Ballinionaire'));
 const MemoryMatch = lazyWithRetry(() => import('./pages/minigames/MemoryMatch'));
 const SearchPage = lazyWithRetry(() => import('./pages/SearchPage'));
@@ -102,12 +101,12 @@ export default function AppRoutes() {
       <Route path="/minigames/balling" element={page(<Balling />)} />
       <Route path="/minigames/ballinionaire" element={page(<Ballinionaire />)} />
       <Route path="/minigames/memory-match" element={page(<MemoryMatch />)} />
-      <Route path="/values/inventory" element={page(<InventoryManager />)} />
-      <Route path="/values/card" element={page(<TradeCardGenerator />)} />
       <Route path="/shop" element={<Navigate to="/theme-editor?tab=shop" replace />} />
+      <Route path="/rewards" element={<Navigate to="/theme-editor?tab=shop" replace />} />
       <Route path="/search" element={page(<SearchPage />)} />
       <Route path="/ball-knowledge" element={<Navigate to="/minigames/ball-knowledge" replace />} />
       <Route path="/invite" element={page(<InviteClaim />)} />
+      <Route path="/values/ratio" element={page(<CoinGemRatio />)} />
       <Route path="/values/afford" element={page(<Afford />)} />
       {/* rev 8: non-unit trade values (Artifacts, Gamepasses, Crates, Materials are WIKI-only). */}
       {['artifacts', 'gamepasses', 'crates'].map((section) => (

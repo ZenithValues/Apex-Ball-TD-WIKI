@@ -150,6 +150,4 @@ export async function migrateInlineImage(slug, value) {
  * No-op kept for API compatibility: images live in their own KV keys, which are
  * removed together with the row when a unit is deleted.
  */
-export async function removeUnitImages() {
-  // nothing to do
-}
+
