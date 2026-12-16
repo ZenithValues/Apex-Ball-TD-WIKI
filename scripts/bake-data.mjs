@@ -185,7 +185,20 @@ async function main() {
   } catch (error) {
     console.error('\x1b[31m⚠️ Error baking data from Cloudflare KV, using existing fallback staticOverrides.json\x1b[0m');
     console.error(error.message);
+    // FAIL LOUDLY: the snapshot is no longer committed to git, so a build that
+    // continues here would ship a stale or missing fallback. Set
+    // APEX_SKIP_KV_BAKE=1 to intentionally build from the local snapshot.
+    process.exit(1);
   }
 }
 
-main();
+if (process.env.APEX_SKIP_KV_BAKE === '1') {
+  const target = path.join(ROOT, 'public', 'overrides', 'staticOverrides.json');
+  if (!fs.existsSync(target)) {
+    console.error('\x1b[31m⚠️ APEX_SKIP_KV_BAKE=1 but public/overrides/staticOverrides.json does not exist — nothing to build from.\x1b[0m');
+    process.exit(1);
+  }
+  console.log('⏭️ Skipping live KV bake; keeping the existing public/overrides/staticOverrides.json snapshot.');
+} else {
+  main();
+}

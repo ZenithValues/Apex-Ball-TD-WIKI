@@ -127,7 +127,8 @@ html[data-header-style="compact"] .nav-item { min-height: 30px; padding: 5px 12p
 .brand-logo {
   width: 32px;
   height: 32px;
-  object-fit: contain;
+  object-fit: cover;
+  border-radius: 50%;
   display: block;
   border: 0;
   box-shadow: none;
@@ -458,6 +459,9 @@ html[data-header-style="compact"] .nav-item { min-height: 30px; padding: 5px 12p
   white-space: nowrap;
   transition: border-color var(--motion-slow, 0.4s) ease, background-color var(--motion-slow, 0.4s) ease, color var(--motion-slow, 0.35s) ease;
 }
+.header-discord-btn { text-decoration: none; }
+.header-discord-btn:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.3); }
+.header-discord-icon { width: 15px; height: 15px; display: block; flex-shrink: 0; }
 .header-action-btn:hover,
 .header-action-btn.is-open {
   color: var(--text);
@@ -752,8 +756,6 @@ html[data-header-style="compact"] .nav-item { min-height: 30px; padding: 5px 12p
 
 /* ---- Responsive Breakpoints ------------------------------------------------ */
 @media (max-width: 1380px) {
-  .brand-sep,
-  .brand-text-dim { display: none; }
   .header-theme-name { max-width: 96px; }
 }
 
@@ -782,6 +784,9 @@ html[data-header-style="compact"] .nav-item { min-height: 30px; padding: 5px 12p
   .header-inner { grid-template-columns: minmax(0, 1fr) auto; border-radius: var(--radius, 16px); }
   .main-nav { display: none; }
   .header-menu-btn { display: inline-flex; }
+  .brand-text-dim { display: none; }
+  .header-discord-label { display: none; }
+  .header-discord-btn { padding: 5px 9px; }
 }
 
 /* Editorial full-bleed header mode over the hero */

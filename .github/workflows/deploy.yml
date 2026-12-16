@@ -50,6 +50,10 @@ jobs:
       # every deploy ships one card per route without committing PNGs to git.
       # Running it twice would double the ~3-minute card render on every push.
       - run: npm run build
+        env:
+          VITE_BASE_PATH: ${{ steps.pages.outputs.base }}
+          VITE_SITE_URL: ${{ steps.pages.outputs.site }}
+          VITE_ADS_ENABLED: ${{ vars.VITE_ADS_ENABLED }}
       - run: node scripts/check-entry-graph.mjs
         env:
           VITE_BASE_PATH: ${{ steps.pages.outputs.base }}

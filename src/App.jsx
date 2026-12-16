@@ -7,7 +7,6 @@ import { useAdminStatus } from './hooks/useAdminStatus';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Header from './components/Header';
 import HoloBackground from './components/HoloBackground';
-import AmbientAccents from './components/AmbientAccents';
 import MotionNotice from './components/MotionNotice';
 import RewardVfx from './components/RewardVfx';
 import SmoothScroll from './components/SmoothScroll';
@@ -32,7 +31,7 @@ import { setAdsEnabled, setAdsRoute } from './utils/ads';
 import { openPrivacyChoices, PRIVACY_CHANGE_EVENT } from './utils/privacyChoices';
 import AccessGate, { MaintenancePage } from './components/SiteGate';
 import ErrorBoundary from './components/ErrorBoundary';
-import { fetchMaintenanceStatus } from './utils/apexClient';
+import { fetchMaintenanceStatus, fetchTestRealmGate } from './utils/apexClient';
 import { subscribeLiveStatus, ensureLiveStatus, refreshLiveStatus } from './utils/liveStatus';
 
 // The Test Realm (staging host) is team-only: visitors must sign in with an
@@ -62,6 +61,9 @@ export default function App() {
   const [sfxOn, setSfxOn] = useState(() => isSfxEnabled());
   const [searchOpen, setSearchOpen] = useState(false);
   const [maintenance, setMaintenance] = useState({ on: false, message: '', loading: true });
+  // Test Realm gate, fail-closed: ON (default) = sign-in required until the
+  // worker tells us it was switched OFF.
+  const [testRealmGate, setTestRealmGate] = useState({ on: true });
   const [animSpeed, setAnimSpeed] = useState(() => Number(loadUXSettings().animSpeed ?? 1));
   const motionAllowed = useMotionPreference();
 
@@ -80,6 +82,9 @@ export default function App() {
       const state = status.maintenance || { on: false, message: '', confirmed: false };
       setMaintenance({ on: !!state.on, message: state.message || '', loading: false });
       setAdsEnabled(state.confirmed === true && state.on === false);
+      if (status.testRealmGate && typeof status.testRealmGate.on === 'boolean') {
+        setTestRealmGate({ on: status.testRealmGate.on });
+      }
     };
     const unsubscribe = subscribeLiveStatus(apply);
     ensureLiveStatus(1500).then(async (status) => {
@@ -90,13 +95,18 @@ export default function App() {
         setMaintenance({ on: !!state.on, message: state.message || '', loading: false });
         setAdsEnabled(state.confirmed === true && state.on === false);
       }
+      // Legacy worker without the field in /status: ask once directly.
+      const gate = await fetchTestRealmGate();
+      if (alive && gate.confirmed) setTestRealmGate({ on: gate.on });
     });
     const onUpdated = () => refreshLiveStatus();
     window.addEventListener('apex-maintenance-updated', onUpdated);
+    window.addEventListener('apex-test-realm-gate-updated', onUpdated);
     return () => {
       alive = false;
       unsubscribe();
       window.removeEventListener('apex-maintenance-updated', onUpdated);
+      window.removeEventListener('apex-test-realm-gate-updated', onUpdated);
     };
   }, []);
 
@@ -239,10 +249,10 @@ export default function App() {
   if (!publicInvite && !maintenance.loading && maintenance.on && !isAdmin && !location.pathname.startsWith('/admin')) {
     // /admin stays reachable during maintenance, the login screen lives
     // there, so a logged-out owner can always get in and turn it off.
-    return <><AmbientAccents /><MaintenancePage message={maintenance.message} /></>;
+    return <MaintenancePage message={maintenance.message} />;
   }
-  if (!publicInvite && isTestRealm && (adminLoading || !isAdmin)) {
-    return <><AmbientAccents /><AccessGate /></>;
+  if (!publicInvite && isTestRealm && testRealmGate.on && (adminLoading || !isAdmin)) {
+    return <AccessGate />;
   }
 
   return (
@@ -256,7 +266,6 @@ export default function App() {
       <RouteEffects />
       <ScrollReveal />
       <HoloBackground />
-      <AmbientAccents />
       <MotionNotice />
       <RewardVfx />
       <GlobalAnnouncement />

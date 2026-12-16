@@ -225,6 +225,33 @@ export async function setMaintenance(on, message = '') {
 }
 
 /**
+ * Read the Test Realm gate state (public). ON (default) = sign-in required,
+ * OFF = open. A missing key or unreachable worker reports ON (fail-closed).
+ */
+export async function fetchTestRealmGate() {
+  const response = await fetch(`${APEX_KV_URL}/test-realm-gate`, { cache: 'no-store' }).catch(() => null);
+  if (!response || !response.ok) return { on: true, confirmed: false };
+  try {
+    const data = await response.json();
+    if (typeof data?.on !== 'boolean') return { on: true, confirmed: false };
+    return { on: data.on, confirmed: true };
+  } catch {
+    return { on: true, confirmed: false };
+  }
+}
+
+/** Turn the Test Realm gate on/off (owner or admin). */
+export async function setTestRealmGate(on) {
+  const response = await fetch(`${APEX_KV_URL}/test-realm-gate`, {
+    method: 'POST',
+    headers: getAdminHeaders(),
+    body: JSON.stringify({ on: !!on })
+  }).catch(() => null);
+  const data = response ? await response.json().catch(() => ({})) : {};
+  return { ok: !!(response && response.ok), status: response ? response.status : 0, error: data.error };
+}
+
+/**
  * Write ONE entry (value|wiki|map|crate) straight to the KV database.
  * Concurrent-safe: no full-bundle overwrite, records history server-side.
  */

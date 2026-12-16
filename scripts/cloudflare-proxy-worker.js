@@ -142,6 +142,7 @@ let IN_MEMORY_PASSWORDS_FALLBACK = null;
 let IN_MEMORY_BUG_REPORTS = null;
 let IN_MEMORY_ANNOUNCEMENTS_FALLBACK = null;
 let IN_MEMORY_MAINTENANCE_FALLBACK = null;
+let IN_MEMORY_TEST_REALM_GATE_FALLBACK = null;
 let IN_MEMORY_FANART_FALLBACK = null;
 const IN_MEMORY_UNIT_IMAGES_FALLBACK = new Map();
 
@@ -250,6 +251,7 @@ const IMMEDIATE_MIRROR_KEYS = new Set([
 'adminInvites',
 'teamRoster',
 'maintenance',
+'testRealmGate',
 'announcements',
 'ocRanks',
 'bugReports',
@@ -1903,10 +1905,17 @@ async function handleRequest(request, env, ctx) {
         maintenance = { on: !!parsed.on, message: parsed.message || '', confirmed: true };
       }
     } catch {/* default: open and confirmed */}
+    // Test Realm gate: absent key means ON (fail-closed, sign-in required),
+    // so a legacy worker without this field keeps the current behavior.
+    let testRealmGate = { on: true };
+    try {
+      const rawGate = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get('testRealmGate') : IN_MEMORY_TEST_REALM_GATE_FALLBACK;
+      if (rawGate) testRealmGate = { on: JSON.parse(rawGate).on !== false };
+    } catch {/* default: gate ON */}
     let announcements = [];
     try {announcements = publicData(await readAnnouncements(env));} catch {/* empty list */}
     const announceV = Number(meta.announceV) || 0;
-    const etag = `W/"s${meta.v}:${maintenance.on ? 1 : 0}:${announceV}:${announcements.length}"`;
+    const etag = `W/"s${meta.v}:${maintenance.on ? 1 : 0}:${testRealmGate.on ? 1 : 0}:${announceV}:${announcements.length}"`;
     if (request.headers.get('If-None-Match') === etag) {
       return new Response(null, { status: 304, headers: { 'ETag': etag, 'Cache-Control': 'public, max-age=10, s-maxage=20, stale-while-revalidate=20', 'Vary': 'Origin' } });
     }
@@ -1916,6 +1925,7 @@ async function handleRequest(request, env, ctx) {
       time: Date.now(),
       workerVersion: WORKER_VERSION,
       maintenance,
+      testRealmGate,
       announcements,
       announceV
     }), { status: 200, headers: { 'Content-Type': 'application/json', 'ETag': etag, 'Cache-Control': 'public, max-age=10, s-maxage=20, stale-while-revalidate=20', 'Vary': 'Origin' } });
@@ -3732,6 +3742,37 @@ async function handleRequest(request, env, ctx) {
     } catch (e) {return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json' } });}
     await purgeOverridesCache(request, ctx);
     await appendChangeLog(env, { id: Date.now(), at: new Date().toISOString(), by: cleanEmail, section: 'maintenance', kind: state.on ? 'edit' : 'delete', detail: state.on ? `Maintenance mode ON${state.message ? `: ${state.message}` : ''}` : 'Maintenance mode OFF' });
+    return new Response(JSON.stringify({ success: true, ...state }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  }
+
+  // TEST REALM GATE, owner/admin switch: ON (default) = the Test Realm asks
+  // for an admin account before anything loads, OFF = open to everyone. GET is
+  // public; POST is owner/admin-only, mirroring /maintenance.
+  if (path === '/test-realm-gate' && request.method === 'GET') {
+    let on = true;
+    try {
+      const raw = env.APEX_OVERRIDES ? await env.APEX_OVERRIDES.get('testRealmGate') : IN_MEMORY_TEST_REALM_GATE_FALLBACK;
+      if (raw) on = JSON.parse(raw).on !== false;
+    } catch {}
+    return new Response(JSON.stringify({ on }), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  }
+  if (path === '/test-realm-gate' && request.method === 'POST') {
+    let passcode = null;let emailHeader = null;
+    authHeaders.forEach((val, key) => {const k = key.toLowerCase();if (k === 'x-admin-passcode') passcode = val;if (k === 'x-admin-email') emailHeader = val;});
+    const passwordsMap = await getPasswordsMap();
+    const cleanEmail = String(emailHeader || '').trim().toLowerCase();
+    const role = TEAM_ROLES[cleanEmail];
+    if (role !== 'owner' && role !== 'admin') return new Response(JSON.stringify({ error: 'Owner or admin only' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+    if (passcode !== passwordsMap[cleanEmail]) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+    const payload = await request.json().catch(() => null);
+    const state = { on: !!payload?.on, at: new Date().toISOString(), by: cleanEmail };
+    try {
+      const s = JSON.stringify(state);
+      if (env.APEX_OVERRIDES) await env.APEX_OVERRIDES.put('testRealmGate', s);else
+      IN_MEMORY_TEST_REALM_GATE_FALLBACK = s;
+    } catch (e) {return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json' } });}
+    await purgeOverridesCache(request, ctx);
+    await appendChangeLog(env, { id: Date.now(), at: new Date().toISOString(), by: cleanEmail, section: 'test-realm-gate', kind: 'edit', detail: state.on ? 'Test Realm gate ON (sign-in required)' : 'Test Realm gate OFF (open access)' });
     return new Response(JSON.stringify({ success: true, ...state }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
 

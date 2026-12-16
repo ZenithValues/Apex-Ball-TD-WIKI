@@ -6,8 +6,15 @@
          equivalent protections ship as meta tags. Ad directives permit
          AdsTerra / bauval.org dynamic scripts, creative frames, styles,
          fonts, and bidder connections; frame-ancestors/XFO cannot be
-         enforced from meta. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.highperformanceformat.com https://*.effectivegatecpm.com https://*.profitableratecpmnetwork.com https://*.topcreativeformat.com https://*.adsterra.com https://bauval.org https://*.bauval.org https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https://apex-db.apexballtd-admin.workers.dev https://rfeoicbcprziqlcmbjgi.supabase.co https://*.highperformanceformat.com https://*.effectivegatecpm.com https://*.profitableratecpmnetwork.com https://*.topcreativeformat.com https://*.adsterra.com https://bauval.org https://*.bauval.org https: ws://localhost:5173 ws://127.0.0.1:5173; worker-src 'self' blob:; frame-src 'self' data: blob: about: https://*.highperformanceformat.com https://*.effectivegatecpm.com https://*.profitableratecpmnetwork.com https://*.topcreativeformat.com https://*.adsterra.com https://bauval.org https://*.bauval.org https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+         enforced from meta.
+         Hardened 2026-12-16: the bare `https:` wildcards were removed from
+         script-src / style-src / frame-src (the explicit ad domains above
+         cover what ads actually load) and the stale Supabase origin was
+         dropped from connect-src (the stack is Supabase-free). connect-src
+         intentionally keeps a trailing `https:` for ad bidder connections;
+         img/media/font keep `https:` because creatives and fonts may come
+         from arbitrary ad CDNs and those classes cannot execute code. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.highperformanceformat.com https://*.effectivegatecpm.com https://*.profitableratecpmnetwork.com https://*.topcreativeformat.com https://*.adsterra.com https://bauval.org https://*.bauval.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.highperformanceformat.com https://*.effectivegatecpm.com https://*.profitableratecpmnetwork.com https://*.topcreativeformat.com https://*.adsterra.com https://bauval.org https://*.bauval.org; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https://apex-db.apexballtd-admin.workers.dev https://*.highperformanceformat.com https://*.effectivegatecpm.com https://*.profitableratecpmnetwork.com https://*.topcreativeformat.com https://*.adsterra.com https://bauval.org https://*.bauval.org https: ws://localhost:5173 ws://127.0.0.1:5173; worker-src 'self' blob:; frame-src 'self' data: blob: about: https://*.highperformanceformat.com https://*.effectivegatecpm.com https://*.profitableratecpmnetwork.com https://*.topcreativeformat.com https://*.adsterra.com https://bauval.org https://*.bauval.org; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
     <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
     <script>document.documentElement.classList.add('apex-js')</script>

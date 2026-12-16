@@ -23,7 +23,7 @@
 .landing-overline { display: block; color: var(--text-dim); font-size: .7rem; font-weight: 650; letter-spacing: .06em; }
 
 .landing-intro { scroll-margin-top: 75px; padding-top: clamp(94px, 9vw, 150px); padding-bottom: clamp(110px, 10vw, 170px); }
-.landing-intro-main { display: grid; grid-template-columns: 1.15fr .85fr; gap: 12%; align-items: end; padding: 0 0 100px; }
+.landing-intro-main { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; padding: 0 0 100px; }
 .landing-intro-main h2,
 .landing-market h2,
 .landing-wiki h2,
@@ -37,7 +37,7 @@
   line-height: .99;
 }
 .landing-intro-main h2 { font-size: clamp(3rem, 6vw, 6.2rem); }
-.landing-intro-main p { margin: 0 0 4px; max-width: 42ch; color: var(--text-dim); font-size: clamp(.94rem, 1.05vw, 1.12rem); line-height: 1.8; }
+.landing-intro-main p { margin: 0; max-width: 46ch; color: var(--text-dim); font-size: clamp(.94rem, 1.05vw, 1.12rem); line-height: 1.8; }
 
 .landing-destinations { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid color-mix(in srgb, var(--text) 18%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--text) 18%, transparent); }
 .landing-destination { display: grid; grid-template-columns: 80px minmax(0, 1fr) 20px; align-items: center; gap: 20px; min-height: 146px; padding: 22px clamp(20px, 2.5vw, 40px) 22px 0; }
@@ -49,16 +49,18 @@
 .landing-destination > .cool-icon { justify-self: end; color: var(--text-dim); transition: transform var(--motion-normal, .2s) ease, color var(--motion-normal, .2s) ease; }
 .landing-destination:hover > .cool-icon { color: var(--text); transform: translate(3px, -3px); }
 
-/* Balanced 2-column sections */
+/* One centered composition in every section: heading + copy on top, the
+   artwork centered as the anchor, links/list below — identical rhythm
+   across Values, Wiki, Trade and Community. */
 .landing-market,
 .landing-wiki,
 .landing-trade,
 .landing-community {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: clamp(32px, 6vw, 96px);
+  gap: clamp(34px, 4.5vw, 64px);
   padding-top: clamp(90px, 9.5vw, 150px);
   padding-bottom: clamp(95px, 10vw, 160px);
   border-top: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
@@ -68,29 +70,32 @@
 .landing-market-main,
 .landing-trade-main,
 .landing-community-main {
-  grid-column: 1;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  align-items: center;
+  gap: clamp(34px, 4.5vw, 64px);
+  width: 100%;
   min-width: 0;
   position: relative;
   z-index: 1;
 }
 
-.landing-market .landing-section-art,
-.landing-trade .landing-section-art,
-.landing-community .landing-section-art {
-  grid-column: 2;
-  align-self: center;
-  position: relative;
-  z-index: 1;
+.landing-market-copy,
+.landing-wiki-copy,
+.landing-trade-copy,
+.landing-community-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 46rem;
+  width: 100%;
 }
-
 .landing-market-copy p,
 .landing-wiki-copy p,
 .landing-trade-copy p,
 .landing-community-copy p {
-  max-width: 38ch;
+  max-width: 44ch;
   margin: 22px 0 24px;
   color: var(--text-dim);
   font-size: .92rem;
@@ -102,7 +107,7 @@
 .landing-text-link .cool-icon { transition: transform var(--motion-normal, .2s) ease; }
 .landing-text-link:hover .cool-icon { transform: translate(3px, -3px); }
 
-.landing-market-list { padding-top: 4px; }
+.landing-market-list { padding-top: 4px; width: 100%; max-width: 46rem; text-align: left; }
 .landing-list-head { min-height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 15px; border-bottom: 1px solid color-mix(in srgb, var(--text) 22%, transparent); font-size: .77rem; }
 .landing-list-head a { display: flex; align-items: center; gap: 7px; color: var(--text-dim); font-size: .7rem; }
 .landing-list-head a:hover { color: var(--text); }
@@ -120,16 +125,7 @@
 
 /* WIKI section, transparent background (uses global page background, no solid block) */
 .landing-wiki {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   background: transparent;
-}
-.landing-wiki-art {
-  position: relative;
-  min-height: clamp(380px, 38vw, 540px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(circle at 50% 54%, color-mix(in srgb, var(--accent, var(--text)) 14%, transparent), transparent 64%);
 }
 .landing-wiki-art > span {
   position: absolute;
@@ -150,8 +146,8 @@
   width: min(78%, 450px);
   height: clamp(290px, 34vw, 470px);
 }
-.landing-wiki-copy { align-self: center; padding: 20px clamp(10px, 3vw, 48px); }
-.landing-link-stack { display: flex; flex-wrap: wrap; gap: 18px 30px; }
+.landing-wiki-copy { width: 100%; }
+.landing-link-stack { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 30px; width: 100%; }
 
 /* Trade Calculator Demo */
 .landing-trade-depth, .landing-community-depth { z-index: 0; }
@@ -167,6 +163,8 @@
   padding: 0;
   background: transparent;
   backdrop-filter: none;
+  width: 100%;
+  max-width: 46rem;
 }
 .landing-demo-top { display: flex; justify-content: space-between; gap: 14px; align-items: center; font-size: .8rem; }
 .landing-demo-top > span { color: var(--text-dim); font-size: max(11px, 0.72rem); }
@@ -184,7 +182,7 @@
 .landing-trade-result strong { color: var(--text); font-size: .82rem; }
 
 /* Community Links */
-.landing-community-links { border-top: 1px solid color-mix(in srgb, var(--text) 20%, transparent); }
+.landing-community-links { border-top: 1px solid color-mix(in srgb, var(--text) 20%, transparent); width: 100%; max-width: 46rem; text-align: left; }
 .landing-community-links > a { min-height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid color-mix(in srgb, var(--text) 14%, transparent); }
 .landing-community-links > a > span { display: flex; flex-direction: column; gap: 4px; }
 .landing-community-links strong { font-size: .8rem; }
@@ -192,9 +190,13 @@
 .landing-community-links .cool-icon { color: var(--text-faint); transition: transform var(--motion-normal, .2s) ease, color var(--motion-normal, .2s) ease; }
 .landing-community-links a:hover .cool-icon { color: var(--text); transform: translate(3px, -3px); }
 
-/* Section Art Hero (shared across Values, Trade, Community on the right) */
-.landing-section-art {
+/* Section Art Hero (shared across Values, Wiki, Trade, Community — always
+   the centered anchor of its section) */
+.landing-section-art,
+.landing-wiki-art {
   position: relative;
+  width: 100%;
+  max-width: 62rem;
   min-height: clamp(380px, 38vw, 540px);
   overflow: visible;
   display: flex;
@@ -236,12 +238,11 @@
 .home a:focus-visible, .home button:focus-visible, .home [role="tabpanel"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 @media (max-width: 1050px) {
-  .landing-intro-main { gap: 7%; }
   .landing-destination { grid-template-columns: 68px minmax(0, 1fr) 18px; gap: 12px; }
   .landing-destination-art { width: 68px; height: 68px; }
   .landing-market, .landing-wiki, .landing-trade, .landing-community { gap: 40px; }
+  .landing-market-main, .landing-trade-main, .landing-community-main { gap: 40px; }
   .landing-wiki-art, .landing-section-art { min-height: 360px; }
-  .landing-wiki-copy { padding: 20px 10px; }
 }
 @media (max-width: 980px) {
   .landing-destinations { grid-template-columns: 1fr; }
@@ -252,17 +253,11 @@
     padding-left: 0;
   }
   .landing-market, .landing-wiki, .landing-trade, .landing-community {
-    grid-template-columns: minmax(0, 1fr);
     gap: 44px;
     padding-top: 76px;
     padding-bottom: 84px;
   }
-  .landing-market-main, .landing-trade-main, .landing-community-main,
-  .landing-market .landing-section-art, .landing-trade .landing-section-art, .landing-community .landing-section-art {
-    grid-column: auto;
-    grid-row: auto;
-  }
-  .landing-wiki-copy { padding: 8px 0; }
+  .landing-market-main, .landing-trade-main, .landing-community-main { gap: 44px; }
 }
 @media (max-width: 760px) {
   .home { padding-bottom: 0; }
@@ -270,7 +265,7 @@
   .landing-container { padding-left: 22px; padding-right: 22px; }
   .landing-intro { scroll-margin-top: 75px; padding-top: 76px; padding-bottom: 90px; }
   .landing-section-label { font-size: max(11px, 0.72rem); padding-bottom: 19px; }
-  .landing-intro-main { grid-template-columns: 1fr; gap: 25px; padding: 0 0 60px; }
+  .landing-intro-main { gap: 25px; padding: 0 0 60px; }
   .landing-intro-main h2, .landing-market h2, .landing-wiki h2, .landing-trade h2, .landing-community h2 { font-size: clamp(2.5rem, 11vw, 4.1rem); }
   .landing-intro-main p { font-size: .87rem; }
   .landing-market-copy p, .landing-wiki-copy p, .landing-trade-copy p, .landing-community-copy p { font-size: .85rem; }

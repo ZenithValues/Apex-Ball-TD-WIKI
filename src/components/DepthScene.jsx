@@ -3,6 +3,8 @@
  * section real spatial depth. All motion is ambient, >9s, and runs through the
  * normal motion gates (disabled with data-motion="off" / anim-speed none).
  */
+import './DepthScene.css';
+
 export default function DepthScene({ className = '' }) {
   return (
     <div className={`depth-scene ${className}`.trim()} aria-hidden="true">

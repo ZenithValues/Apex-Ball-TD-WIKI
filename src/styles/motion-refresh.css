@@ -37,7 +37,12 @@
 /* Theme customization consumers (Surface & feel sliders). */
 .card, .entity-card, .admin-card, .cmp-panel, .credit-card, .admin-sidebar,
 .theme-section-card, .wiki-portal-tile { border-radius: var(--ui-radius, 16px); }
-.page-intro h1, .wsh h1, .apex-hero-display {
+/* Every page headline shares the theme's Title glow slider: the catalog hubs
+   (Wiki/Values), Theme Studio, the calculator, minigames and entry heroes
+   were missing from this list, so their headlines rendered with no glow. */
+.page-intro h1, .wsh h1, .apex-hero-display,
+.catalog-hero h1, .ts-hero-title, .calc-head-title-block h1,
+.mg-head h1, .wxd-title {
   text-shadow: 0 0 calc(var(--title-glow, 0.5) * 46px) color-mix(in srgb, var(--accent, #fff) calc(var(--title-glow, 0.5) * 60%), transparent);
 }
 

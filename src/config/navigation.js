@@ -39,14 +39,7 @@ export const TOP_NAV_LINKS = [
     to: '/theme-editor',
     label: 'Theme',
     children: [
-      { to: '/theme-editor?tab=shop', label: 'Rewards Shop', desc: 'Spend tips on themes, effects & finishes', icon: 'rewards' },
       { to: '/theme-editor', label: 'Theme Studio', desc: 'Full appearance customizer', icon: 'studio' },
-      { to: '/theme-editor?tab=colors', label: 'Colors & Palette', desc: 'Presets, accents & harmony', icon: 'colors' },
-      { to: '/theme-editor?tab=surfaces', label: 'Surfaces & Chrome', desc: 'Top bar style, glass & radii', icon: 'surfaces' },
-      { to: '/theme-editor?tab=motion', label: 'Motion & FX', desc: '3D scenes, glow & cursor aura', icon: 'motion' },
-      { to: '/theme-editor?tab=access', label: 'Accessibility', desc: 'Contrast, font size & colorblind', icon: 'access' },
-      { to: '/theme-editor?tab=advanced', label: 'Rewards & FX', desc: 'Unlocked achievement themes', icon: 'rewards' },
-      { to: '/theme-editor?tab=vault', label: 'Vault & Share', desc: 'Save, export & import themes', icon: 'vault' },
     ],
   },
 ];

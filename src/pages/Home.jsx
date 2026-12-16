@@ -77,6 +77,10 @@ export default function Home() {
                 <p>Compare current estimates, demand and scarcity for {unitCount} units.</p>
                 <Link to="/values" className="landing-text-link">Explore values <CoolIcon name="arrow-up-right" size={18} /></Link>
               </div>
+              <div className="landing-section-art" data-word="values" aria-hidden="true">
+                <span>VALUES</span>
+                <ThemeCutout variant="rich-ball" className="landing-section-cutout" />
+              </div>
               <div className="landing-market-list" data-scroll-reveal>
                 <div className="landing-list-head"><strong>Highest-valued units</strong><Link to="/values/units/search">View all <CoolIcon name="arrow-up-right" size={15} /></Link></div>
                 {featuredValueUnits.length ? featuredValueUnits.map((unit, index) =>
@@ -90,24 +94,20 @@ export default function Home() {
                 ) : <p className="landing-empty">Value estimates are not available right now.</p>}
               </div>
             </div>
-            <div className="landing-section-art" data-word="values" aria-hidden="true">
-              <span>VALUES</span>
-              <ThemeCutout variant="rich-ball" className="landing-section-cutout" />
-            </div>
           </section>
 
           <section className="landing-wiki landing-container" aria-labelledby="landing-wiki-title">
+            <div className="landing-wiki-copy" data-scroll-reveal>
+              <h2 id="landing-wiki-title"><KineticText text={'Unit\nstats.'} /></h2>
+              <p>See stats, upgrades and how to obtain each unit.</p>
+            </div>
             <div className="landing-wiki-art" aria-hidden="true">
               <span>WIKI</span>
               <ThemeCutout src={wikiFeatureDecoration} className="landing-wiki-cutout" />
             </div>
-            <div className="landing-wiki-copy" data-scroll-reveal>
-              <h2 id="landing-wiki-title"><KineticText text={'Unit\nstats.'} /></h2>
-              <p>See stats, upgrades and how to obtain each unit.</p>
-              <div className="landing-link-stack">
-                <Link to="/wiki/units/search" className="landing-text-link">Browse units <CoolIcon name="arrow-up-right" size={18} /></Link>
-                <Link to="/wiki/compare" className="landing-text-link">Unit comparison <CoolIcon name="arrow-up-right" size={18} /></Link>
-              </div>
+            <div className="landing-link-stack">
+              <Link to="/wiki/units/search" className="landing-text-link">Browse units <CoolIcon name="arrow-up-right" size={18} /></Link>
+              <Link to="/wiki/compare" className="landing-text-link">Unit comparison <CoolIcon name="arrow-up-right" size={18} /></Link>
             </div>
           </section>
 
@@ -121,13 +121,13 @@ export default function Home() {
                 <p>Compare the values on both sides of a trade.</p>
                 <Link to="/values/calculator" className="landing-text-link">Open calculator <CoolIcon name="arrow-up-right" size={18} /></Link>
               </div>
+              <div className="landing-section-art" data-word="trade" aria-hidden="true">
+                <span>TRADE</span>
+                <ThemeCutout variant="king-ball" className="landing-section-cutout" />
+              </div>
               <div className="landing-trade-demo" data-scroll-reveal data-tutorial-target="home-trade-calc">
                 <LandingCalculator unitValues={calculatorUnits} imageMap={imageMap} />
               </div>
-            </div>
-            <div className="landing-section-art" data-word="trade" aria-hidden="true">
-              <span>TRADE</span>
-              <ThemeCutout variant="king-ball" className="landing-section-cutout" />
             </div>
           </section>
 
@@ -138,16 +138,16 @@ export default function Home() {
                 <h2 id="landing-community-title"><KineticText text="Community." /></h2>
                 <p>Connect with the Ball Tower Defense team, Discord server, and studio channels.</p>
               </div>
+              <div className="landing-section-art" data-word="community" aria-hidden="true">
+                <span>COMMUNITY</span>
+                <ThemeCutout variant="party-man" className="landing-section-cutout" />
+              </div>
               <div className="landing-community-links">
                 {COMMUNITY.map((item) => {
                   const body = <><span><strong>{__iconText(item.label)}</strong><small>{item.description}</small></span><CoolIcon name="arrow-up-right" size={18} /></>;
                   return item.to ? <Link key={item.label} to={item.to}>{body}</Link> : <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer">{body}</a>;
                 })}
               </div>
-            </div>
-            <div className="landing-section-art" data-word="community" aria-hidden="true">
-              <span>COMMUNITY</span>
-              <ThemeCutout variant="party-man" className="landing-section-cutout" />
             </div>
           </section>
 

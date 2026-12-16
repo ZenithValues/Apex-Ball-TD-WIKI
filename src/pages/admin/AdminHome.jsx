@@ -16,7 +16,7 @@ import { UNIT_RARITIES, isShinyRarity } from '../../data/taxonomy';
 import { computeTradeValue } from '../../utils/calculator';
 import '../../utils/slug';
 import { announceSelfPublish } from '../../utils/liveStatus';
-import { APEX_KV_URL, requestAdminSession, getAdminHeaders, fetchAdminRoles, pushKvEntry, pushBatchToKV, deleteKvEntry, fetchChangeLog, logoutEverywhere, addDeletedUnit, restoreDeletedUnit, fetchUnitHistory, fetchMaintenanceStatus, setMaintenance } from '../../utils/apexClient';
+import { APEX_KV_URL, requestAdminSession, getAdminHeaders, fetchAdminRoles, pushKvEntry, pushBatchToKV, deleteKvEntry, fetchChangeLog, logoutEverywhere, addDeletedUnit, restoreDeletedUnit, fetchUnitHistory, fetchMaintenanceStatus, setMaintenance, fetchTestRealmGate, setTestRealmGate } from '../../utils/apexClient';
 import { noteWrites, isQuotaFailure, quotaState, formatResetIn } from '../../utils/kvQuota';
 import { enqueuePublish, removePublish, listPublishes, asBatchEntries, clearOutbox } from '../../utils/publishOutbox';
 import { saveAdminCredentials, saveAdminRole, getAdminCredentials, getAdminEmail, getAdminRole, getAdminSessionToken, clearAdminCredentials } from '../../utils/adminSession';
@@ -373,6 +373,39 @@ export default function AdminHome() {
     } else {
       setMaintenanceState((p) => ({ ...p, loading: false }));
       setMessage(`⚠️ Could not switch maintenance mode: ${res.error || 'worker not reachable'}. Needs the updated worker deployed.`);
+      setMessageAction(null);
+    }
+  }
+
+  // Test Realm gate (owner/admin): ON = sign-in required, OFF = open. Fails
+  // closed — an unreachable worker keeps reporting ON.
+  const [testRealmGate, setTestRealmGateState] = useState({ on: true, loading: true });
+  const refreshTestRealmGate = useCallback(async () => {
+    const state = await fetchTestRealmGate();
+    setTestRealmGateState({ on: state.on, loading: false });
+  }, []);
+  useEffect(() => {
+    refreshTestRealmGate();
+    const onUpdated = () => refreshTestRealmGate();
+    window.addEventListener('apex-test-realm-gate-updated', onUpdated);
+    return () => {window.removeEventListener('apex-test-realm-gate-updated', onUpdated);};
+  }, [refreshTestRealmGate]);
+
+  async function handleToggleTestRealmGate() {
+    if (role !== 'owner' && role !== 'admin') return;
+    const turningOn = !testRealmGate.on;
+    const extra = turningOn ? '\n\nVisitors will be asked for an admin account before the Test Realm loads.' : '\n\nThe Test Realm will be open to everyone.';
+    if (!window.confirm(`${turningOn ? 'Turn the Test Realm gate ON (sign-in required)?' : 'Turn the Test Realm gate OFF (open access)?'}${extra}`)) return;
+    setTestRealmGateState((p) => ({ ...p, loading: true }));
+    const res = await setTestRealmGate(turningOn);
+    if (res.ok) {
+      window.dispatchEvent(new CustomEvent('apex-test-realm-gate-updated'));
+      setMessage(turningOn ? '🔒 Test Realm gate is ON, sign-in is required.' : '🔓 Test Realm gate is OFF, the Test Realm is open.');
+      setMessageAction(null);
+      await refreshTestRealmGate();
+    } else {
+      setTestRealmGateState((p) => ({ ...p, loading: false }));
+      setMessage(`⚠️ Could not switch the Test Realm gate: ${res.error || 'worker not reachable'}. Needs the updated worker deployed.`);
       setMessageAction(null);
     }
   }
@@ -2204,6 +2237,8 @@ export default function AdminHome() {
               valueAllowed={valueAllowed}
               maintenance={maintenance}
               onToggleMaintenance={handleToggleMaintenance}
+              testRealmGate={testRealmGate}
+              onToggleTestRealmGate={handleToggleTestRealmGate}
               recentEdits={recentEdits}
               onNavigate={(view) => {
                 if (view === 'create') {
