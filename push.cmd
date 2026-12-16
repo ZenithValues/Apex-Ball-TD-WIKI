@@ -24,6 +24,20 @@ if not exist "package.json" (
   exit /b 1
 )
 
+REM Guard: catch an OLD extraction that is missing the newest ZIP files.
+REM scripts/ensure-overrides.mjs ships only in the fixed ZIP; without it the
+REM CI-fix files never landed here and git has nothing new to push.
+REM (goto form: %CD% may contain spaces/parens, which break paren blocks.)
+if exist "scripts\ensure-overrides.mjs" goto :overrides_present
+echo.
+echo WARNING: scripts\ensure-overrides.mjs was NOT found in "%CD%"
+echo          This is an OLD extraction of the ZIP - the newest files never
+echo          landed here, so git sees nothing to push.
+echo          FIX: extract the ZIP again into a NEW empty folder, choose
+echo          "Replace all" if Windows asks, then run push.cmd from there.
+echo.
+:overrides_present
+
 set "APEX_REMOTE=https://github.com/ZenithValues/Apex-Ball-TD-WIKI.git"
 set "APEX_SITE=https://zenithvalues.github.io/Apex-Ball-TD-WIKI"
 set "MODE=normal"

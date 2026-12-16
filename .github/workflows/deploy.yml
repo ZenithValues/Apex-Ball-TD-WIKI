@@ -27,6 +27,11 @@ jobs:
       - run: npm ci
       # Fail the deploy rather than shipping a broken build.
       - run: npm run lint
+      # public/overrides/staticOverrides.json is gitignored (13.7 MB live-KV
+      # snapshot) and only exists after a bake; the tests read it from disk
+      # BEFORE `npm run build` gets the chance to create it. The worker's
+      # /overrides endpoint is public, so no secrets are needed here.
+      - run: node scripts/bake-data.mjs
       - run: npm test
       # User/org pages repos (OWNER.github.io) serve from the site ROOT, so the
       # build base must be "/" there; project repos serve from /<repo>/.

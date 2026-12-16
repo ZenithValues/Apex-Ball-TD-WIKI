@@ -10,6 +10,7 @@
     "cards": "node scripts/generate-social-cards.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
+    "pretest": "node scripts/ensure-overrides.mjs",
     "test": "vitest run",
     "stamp": "node scripts/stamp-build.mjs",
     "test:watch": "vitest"
