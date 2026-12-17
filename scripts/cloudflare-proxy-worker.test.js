@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import worker from './cloudflare-proxy-worker';
+import worker, { evaluateRaid } from './cloudflare-proxy-worker';
 
 const TEAM_EMAIL = 'gustavo.rb1410@gmail.com';
 const TEST_PASSWORD = 'a-unique-test-passcode';
@@ -669,5 +669,77 @@ describe('CORS preflight', () => {
       const response = await call('/roles', { method: 'OPTIONS', headers: { Origin: origin } });
       expect(response.status).toBe(403);
     }
+  });
+});
+
+
+describe('discord bot interactions (merged from apex-discord-bot-worker)', () => {
+  async function signed(bodyObj, { bad = false } = {}) {
+    const kp = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+    const rawPub = new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey));
+    const body = JSON.stringify(bodyObj);
+    const ts = '1766000000';
+    const sig = new Uint8Array(await crypto.subtle.sign({ name: 'Ed25519' }, kp.privateKey, new TextEncoder().encode(ts + body)));
+    const toHex = (u8) => [...u8].map((b) => b.toString(16).padStart(2, '0')).join('');
+    return {
+      body,
+      publicKeyHex: toHex(rawPub),
+      headers: {
+        'x-signature-ed25519': bad ? 'ab'.repeat(32) : toHex(sig),
+        'x-signature-timestamp': ts,
+      },
+    };
+  }
+
+  it('serves the anti-raid heartbeat', async () => {
+    const res = await call('/anti-raid/status');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true, engine: 'apex-anti-raid-v1' });
+  });
+
+  it('rejects unsigned and forged interactions with 401', async () => {
+    const unsigned = await call('/interactions', { method: 'POST', body: JSON.stringify({ type: 1 }) });
+    expect(unsigned.status).toBe(401);
+    const forged = await signed({ type: 1 }, { bad: true });
+    env.DISCORD_PUBLIC_KEY = forged.publicKeyHex;
+    const bad = await call('/interactions', { method: 'POST', body: forged.body, headers: forged.headers });
+    expect(bad.status).toBe(401);
+  });
+
+  it('answers a signed PING with a PONG and unknown commands politely', async () => {
+    const ping = await signed({ type: 1 });
+    env.DISCORD_PUBLIC_KEY = ping.publicKeyHex;
+    const pong = await call('/interactions', { method: 'POST', body: ping.body, headers: ping.headers });
+    expect(pong.status).toBe(200);
+    expect(await pong.json()).toEqual({ type: 1 });
+
+    const unknown = await signed({ type: 2, data: { name: 'nope' } });
+    env.DISCORD_PUBLIC_KEY = unknown.publicKeyHex;
+    const reply = await call('/interactions', { method: 'POST', body: unknown.body, headers: unknown.headers });
+    expect(reply.status).toBe(200);
+    expect(await reply.json()).toEqual({ type: 4, data: { content: 'Unknown command.' } });
+  });
+
+  it('fails closed when the public key secret is missing', async () => {
+    const ping = await signed({ type: 1 });
+    const res = await call('/interactions', { method: 'POST', body: ping.body, headers: ping.headers });
+    expect(res.status).toBe(401);
+  });
+
+  it('evaluateRaid escalates calm -> watch -> lockdown', () => {
+    expect(evaluateRaid({}).level).toBe(0);
+    const now = Date.now();
+    const watch = evaluateRaid({ messages: Array(45).fill(now - 1000), now });
+    expect(watch.level).toBe(1);
+    expect(watch.action).toBe('watch');
+    const raid = evaluateRaid({
+      joins: Array(20).fill(now - 1000),
+      memberAges: Array(10).fill(3600_000),
+      now,
+    });
+    expect(raid.level).toBe(3);
+    expect(raid.action).toBe('lockdown');
+    expect(raid.triggers).toContain('join_rate');
+    expect(raid.triggers).toContain('alt_wave');
   });
 });

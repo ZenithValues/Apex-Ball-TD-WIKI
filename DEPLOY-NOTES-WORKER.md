@@ -1,6 +1,7 @@
 # APEX Worker Deployment Notes (2026-12-07)
 
-Three server-side pieces ship with this build. `push.cmd` deploys the **Pages**
+Server-side pieces ship with this build (the Discord bot routes now ship
+inside the main worker — see §2). `push.cmd` deploys the **Pages**
 site only — workers deploy with `wrangler` (operator action). Nothing here
 contains secrets; supply env vars via `wrangler secret put`.
 
@@ -23,24 +24,27 @@ APEX_ADMIN_EMAIL=... APEX_ADMIN_PASSCODE=... node scripts/generate-wiki-api-data
 Re-bake + upload after every data-affecting deploy (`npm run build` writes
 `dist/wiki-api-dataset.json` automatically).
 
-## 2. Discord bot worker (`scripts/apex-discord-bot-worker.js`) — ALWAYS ON
-Pure-HTTP worker (no gateway, no process to shut down — “always online”).
-- Slash commands: `/value <unit>`, `/verify offer_a="2x Cube" offer_b="1x X"`,
-  `/sessions`.
-- `/verify` = automatic trade verification sessions: both offers scored with
-  the same value data as the site; verdict stamped with a session id.
-- Anti-raid engine (`evaluateRaid`) — join-rate, message-flood, alt-wave
-  heuristics → watch / slowmode+purge / full lockdown, automatic.
+## 2. Discord bot (MERGED into the main worker, 2026-12-17)
+The standalone `scripts/apex-discord-bot-worker.js` was merged into
+`scripts/cloudflare-proxy-worker.js` — one worker, one deploy:
+- `POST /interactions` — Ed25519-verified slash commands: `/value <unit>`,
+  `/verify offer_a="2x Cube" offer_b="1x X"`, `/sessions`.
+  `/verify` = automatic trade verification: both offers scored with the same
+  value data as the site; verdict stamped with a session id.
+- `GET /anti-raid/status` — anti-raid engine heartbeat (`evaluateRaid`:
+  join-rate, message-flood, alt-wave heuristics → watch / slowmode+purge /
+  full lockdown, automatic).
 
-Deploy:
+Deploy (same command as the main worker — there is no second worker):
 ```bash
-npx wrangler deploy scripts/apex-discord-bot-worker.js
+npx wrangler deploy scripts/cloudflare-proxy-worker.js
 npx wrangler secret put DISCORD_PUBLIC_KEY
-npx wrangler secret put DISCORD_BOT_TOKEN
-npx wrangler secret put DISCORD_APP_ID
 ```
 Then point the Discord application's Interactions Endpoint URL at
-`https://<your-bot-worker>.workers.dev/interactions`.
+`https://apex-db.apexballtd-admin.workers.dev/interactions`.
+`DISCORD_BOT_TOKEN` / `DISCORD_APP_ID` are not used by these routes.
+Never commit tokens/keys. The bot NEVER shuts down: pure HTTP, every request
+is served cold or warm, always online.
 
 ## 3. Role matrix note (rolesResolution.js)
 The web UI enforces the matrix client-side; **re-deploying the main worker is
