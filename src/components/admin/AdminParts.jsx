@@ -491,7 +491,7 @@ export function ValueEditor({ unit, meta = null, form = {}, tradeValue = 0, sele
 
 }
 
-export function WikiEditor({ unit, form = {}, selectedRow, updateField, imageFile, setImageFile, saveWiki, resetWiki, refresh, saving, message, messageAction, dirty, imageMap = {}, wikiRows = [], canDeleteUnit, onDeleteUnit }) {
+export function WikiEditor({ unit, form = {}, selectedRow, updateField, imageFile, setImageFile, saveWiki, saving, message, messageAction, dirty, imageMap = {}, wikiRows = [], canDeleteUnit, onDeleteUnit }) {
   const [dragging, setDragging] = useState(false);
   const [objectUrl, setObjectUrl] = useState(null);
   const [previewIdx, setPreviewIdx] = useState(0);
@@ -661,8 +661,6 @@ export function WikiEditor({ unit, form = {}, selectedRow, updateField, imageFil
         <button type="button" className="filled" onClick={saveWiki} disabled={saving} title="Ctrl+S">
           {__iconText(saving ? 'Saving…' : '💾 Save WIKI Override')}
         </button>
-        <button type="button" onClick={resetWiki}>{__iconText("\uD83D\uDD04")} Reset WIKI</button>
-        <button type="button" onClick={refresh}>{__iconText("\u26A1")} Refresh</button>
         {canDeleteUnit &&
         <button type="button" className="admin-btn-danger" onClick={onDeleteUnit} disabled={saving} title="Permanently remove this created unit from the site">
             {__iconText("\uD83D\uDDD1\uFE0F")} Delete Unit
@@ -779,7 +777,7 @@ export function AdminImageDrop({
 
 }
 
-export function ContentEditor({ kind, item, form = {}, setForm, imageFile, setImageFile, onSave, onReset, saving, dirty }) {
+export function ContentEditor({ kind, item, form = {}, setForm, imageFile, setImageFile, onSave, saving, dirty }) {
   const mapMode = kind === 'maps';
   const meta = CONTENT_META[kind] || { label: 'Editing Content', meta: 'Content', accent: 'var(--accent)' };
   const chances = form.chancesText !== undefined ? form.chancesText : Object.entries(form.chances || {}).map(([key, value]) => `${key}: ${value}`).join('\n');
@@ -836,7 +834,6 @@ export function ContentEditor({ kind, item, form = {}, setForm, imageFile, setIm
       </div>
       <div className="admin-actions">
         <button type="button" className="filled" onClick={onSave} disabled={saving} title="Ctrl+S">{__iconText(saving ? 'Saving…' : `💾 Save ${mapMode ? 'Map' : 'Crate'}`)}</button>
-        <button type="button" onClick={onReset}>{__iconText("\uD83D\uDD04")} Reset Override</button>
       </div>
     </section>);
 

@@ -61,7 +61,6 @@ import {
   loadLocalMaterialOverrides,
   setLocalMaterialOverride,
   loadLocalDeletedOverrides,
-  markLocalOverrideDeleted,
   markLocalUnitDeleted,
   unmarkLocalUnitDeleted,
   unmarkLocalOverrideDeleted,
@@ -459,6 +458,7 @@ export default function AdminHome() {
   const [saving, setSaving] = useState(false);
   const [localChangeLog, setLocalChangeLog] = useState(() => loadPersistedLogs());
   const [serverEdits, setServerEdits] = useState(null);
+  const [feedError, setFeedError] = useState(false);
   const [messageAction, setMessageAction] = useState(null);
   const [recentEdits, setRecentEdits] = useState(() => loadRecentEdits());
   const [draftsOpen, setDraftsOpen] = useState(false);
@@ -632,8 +632,8 @@ export default function AdminHome() {
     }
     // Shared change feed (for the "Edits (24h)" stat card + server log tab)
     fetchChangeLog({ strict: true }).
-    then((changes) => setServerEdits(changes)).
-    catch(() => setServerEdits(null));
+    then((changes) => { setServerEdits(changes); setFeedError(false); }).
+    catch(() => { setServerEdits(null); setFeedError(true); });
 
     // Tolerant row builders: accept both camelCase bundle entries
     // (`baseValue`, `unlockRequirement`, `imageUrl`) and snake_case DB row
@@ -1953,42 +1953,7 @@ export default function AdminHome() {
     setSaving(false);
   }
 
-  async function resetContent() {
-    if (!selectedContentItem) return;
-    const mapsMode = activeTool === 'maps';
-    if (mapsMode) {
-      setLocalMapOverride(selectedContentItem.slug, null);
-      markLocalOverrideDeleted('map', selectedContentItem.slug);
-      setMapRows((prev) => prev.filter((r) => r.slug !== selectedContentItem.slug));
-    } else {
-      setLocalCrateOverride(selectedContentItem.slug, null);
-      markLocalOverrideDeleted('crate', selectedContentItem.slug);
-      setCrateRows((prev) => prev.filter((r) => r.slug !== selectedContentItem.slug));
-    }
-    setMessage('Content override marked for deletion locally; publishing…');
-    const resetContentForm = mapsMode ?
-    { name: selectedContentItem.name, description: '', difficulty: '', imageUrl: selectedContentItem.image || '' } :
-    { name: selectedContentItem.name, chances: {}, obtain: '', pity: '', imageUrl: selectedContentItem.imageUrl || '' };
-    setContentForm(resetContentForm);
-    baseline('content', resetContentForm);
-    deleteEntryFromKV(mapsMode ? 'map' : 'crate', selectedContentItem.slug);
-  }
 
-  async function resetWiki() {
-    if (!wikiAllowed || !selectedUnit) return;
-    setLocalWikiOverride(selectedUnit.slug, null);
-    markLocalOverrideDeleted('wiki', selectedUnit.slug);
-    removeCachedWikiImage(selectedUnit.slug);
-    setMessage(`Marked the WIKI override for ${selectedUnit.name} for deletion locally; publishing…`);
-    setWikiRows((prev) => [...prev]);
-    try {
-      await refreshAdminData({ logsOnly: true });
-    } catch {
-
-
-
-      // ignore
-    }deleteEntryFromKV('wiki', selectedUnit.slug);}
   function applySnapshot(snapshot, label) {
     if (!snapshot?.form) return;
     if (snapshot.kind === 'value') {
@@ -2231,6 +2196,8 @@ export default function AdminHome() {
               wikiCount={wikiRows.length}
               shinyCount={SHINY_UNITS.length}
               edits24h={edits24h}
+              serverEdits={serverEdits}
+              feedError={feedError}
               role={role}
               wikiAllowed={wikiAllowed}
               valueAllowed={valueAllowed}
@@ -2343,7 +2310,6 @@ export default function AdminHome() {
                   imageFile={contentImageFile}
                   setImageFile={setContentImageFile}
                   onSave={saveContent}
-                  onReset={resetContent}
                   saving={saving}
                   dirty={contentDirty}
                 />
@@ -2411,10 +2377,8 @@ export default function AdminHome() {
                     imageFile={wikiImageFile}
                     setImageFile={setWikiImageFile}
                     saveWiki={saveWiki}
-                    resetWiki={resetWiki}
                     canDeleteUnit={!!selectedUnit}
                     onDeleteUnit={deleteUnit}
-                    refresh={refreshAdminData}
                     saving={saving}
                     message={message}
                     messageAction={messageAction}

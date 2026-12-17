@@ -76,7 +76,6 @@ export default function OCRankEditor() {
       <div className="oc-rank-add">
         <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add a rank, use commas for a tie" aria-label="Add a rank" onKeyDown={(e) => {if (e.key === 'Enter') {e.preventDefault();add();}}} />
         <button type="button" onClick={add}>Add</button>
-        <button type="button" onClick={() => setGroups(DEFAULTS)}>Reset</button>
       </div>
       {note && <p className="oc-rank-note">{note}</p>}
     </section>);
