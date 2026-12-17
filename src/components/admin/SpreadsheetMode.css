@@ -422,3 +422,13 @@
   .sms-hint { font-size: 0.78rem; }
   .sms-search { min-width: 240px; }
 }
+
+/* The Unit header cell must stick with the body's sticky name column when
+   the sheet scrolls horizontally (was unstyled → header slid away). */
+.sms-table thead .sms-th-name {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  min-width: 224px;
+  background: linear-gradient(180deg, #0c0c13, #08080d);
+}

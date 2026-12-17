@@ -1975,7 +1975,13 @@ async function handleRequest(request, env, ctx) {
     });
   }
 
-  // Handle CORS preflight check immediately with standard 204 No Content
+  // Handle CORS preflight check immediately with standard 204 No Content.
+  // NOTE: preflight deliberately checks the RAW ALLOWED_ORIGINS set (two
+  // official realms + vite's default ports only) — NOT the broader
+  // isAllowedOrigin. That narrow policy is enforced by the preflight security
+  // test; plain GETs still work from any origin via the ACAO fallback, and
+  // header-bearing admin fetches must run on a default vite port (5173 dev /
+  // 4173 preview).
   if (request.method === 'OPTIONS') {
     const origin = requestOrigin(request);
     if (origin && !ALLOWED_ORIGINS.has(origin)) {

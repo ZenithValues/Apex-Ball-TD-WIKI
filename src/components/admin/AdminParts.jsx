@@ -351,7 +351,7 @@ export function RangeTextInput({ label, min, max, onCommit, placeholder, allowSp
 
 }
 
-export function ValueEditor({ unit, meta = null, form = {}, tradeValue = 0, selectedRow, updateField, saveValue, resetValue, refresh, saving, message, messageAction, dirty, imageMap = {}, wikiRows = [], commitRangeRef }) {
+export function ValueEditor({ unit, meta = null, form = {}, tradeValue = 0, selectedRow, updateField, saveValue, refresh, saving, message, messageAction, dirty, imageMap = {}, wikiRows = [], commitRangeRef }) {
   const safeUnit = unit || { slug: 'ball', name: 'Ball', rarity: 'Normie', type: 'DPS' };
   const valueSpecial = isSpecialBaseValue(form.baseValue);
   const gemsSpecial = isSpecialBaseValue(form.gems);
@@ -484,8 +484,6 @@ export function ValueEditor({ unit, meta = null, form = {}, tradeValue = 0, sele
         >
           {__iconText(saving ? 'Saving…' : '💾 Save Global Value')}
         </button>
-        <button type="button" onClick={resetValue}>{__iconText("\uD83D\uDD04")} Reset Value</button>
-        <button type="button" onClick={refresh}>{__iconText("\u26A1")} Refresh</button>
         <RestorePublishButton onDone={refresh} />
       </div>
       <AdminMessage message={message} action={messageAction} />

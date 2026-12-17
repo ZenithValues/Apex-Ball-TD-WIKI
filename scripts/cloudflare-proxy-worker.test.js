@@ -647,3 +647,27 @@ describe('reported completed trades', () => {
     expect(after.reports[0].status).toBe('reviewed');
   });
 });
+
+
+describe('CORS preflight', () => {
+  // Parity with the prod preflight security test: only the explicit Apex,
+  // Test Realm, and vite-default local origins may preflight.
+  it('limits browser CORS preflights to the explicit Apex, Test Realm, and local origins', async () => {
+    const allowedOrigins = [
+      'https://apexballvalueswiki.github.io',
+      'https://zenithvalues.github.io',
+      'http://localhost:5173',
+      'http://127.0.0.1:4173',
+    ];
+    for (const origin of allowedOrigins) {
+      const response = await call('/roles', { method: 'OPTIONS', headers: { Origin: origin } });
+      expect(response.status).toBe(204);
+      expect(response.headers.get('Access-Control-Allow-Origin')).toBe(origin);
+    }
+
+    for (const origin of ['https://unrelated.github.io', 'http://localhost:3000', 'https://evil.example']) {
+      const response = await call('/roles', { method: 'OPTIONS', headers: { Origin: origin } });
+      expect(response.status).toBe(403);
+    }
+  });
+});

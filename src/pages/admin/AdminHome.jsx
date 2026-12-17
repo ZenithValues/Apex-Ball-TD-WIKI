@@ -427,14 +427,26 @@ export default function AdminHome() {
     const dbRow = valueRows.find((row) => row.slug === valueTarget?.slug);
     if (!previewMode || !valueTarget) return dbRow || null;
     const localOver = loadLocalValueOverrides()[valueTarget.slug];
-    return localOver ? { ...(dbRow || {}), ...localOver, slug: valueTarget.slug } : dbRow || null;
+    if (!localOver) return dbRow || null;
+    if (!dbRow) return { ...localOver, slug: valueTarget.slug };
+    // Freshness wins: a live row NEWER than this device's local edit shows
+    // live (another admin's publish is never shadowed by your older edit);
+    // a local edit newer than the live row still surfaces as unsaved work.
+    const localAt = Date.parse(localOver.updated_at) || 0;
+    const liveAt = Date.parse(dbRow.updated_at) || 0;
+    return localAt > liveAt ? { ...dbRow, ...localOver, slug: valueTarget.slug } : { ...dbRow, slug: valueTarget.slug };
   }, [valueRows, valueTarget, previewMode, dataVersion]);
 
   const selectedWikiRow = useMemo(() => {
     const dbRow = wikiRows.find((row) => row.slug === selectedUnit?.slug);
     if (!previewMode || !selectedUnit) return dbRow || null;
     const localOver = loadLocalWikiOverrides()[selectedUnit.slug];
-    return localOver ? { ...(dbRow || {}), ...localOver, slug: selectedUnit.slug } : dbRow || null;
+    if (!localOver) return dbRow || null;
+    if (!dbRow) return { ...localOver, slug: selectedUnit.slug };
+    // Same freshness rule as values: live wins when it is newer.
+    const localAt = Date.parse(localOver.updated_at) || 0;
+    const liveAt = Date.parse(dbRow.updated_at) || 0;
+    return localAt > liveAt ? { ...dbRow, ...localOver, slug: selectedUnit.slug } : { ...dbRow, slug: selectedUnit.slug };
   }, [wikiRows, selectedUnit, previewMode, dataVersion]);
 
   const contentItems = CRATES;
@@ -1022,12 +1034,16 @@ export default function AdminHome() {
     // (Baselines stay at the seeded values, so a restored draft correctly
     // shows as unsaved work.)
     const valueDraft = loadFormDraft('value', valueTarget?.slug || selectedUnit?.slug);
-    if (valueDraft?.slug === (valueTarget?.slug || selectedUnit?.slug)) {
+    const liveValueAt = Date.parse(selectedValueRow?.updated_at) || 0;
+    if (valueDraft?.slug === (valueTarget?.slug || selectedUnit?.slug) &&
+      (Number(valueDraft.savedAt) || 0) > liveValueAt) {
       setValueForm(valueDraft.form);
       setMessage('↩️ Restored your unsaved value draft (not published yet).');
     }
     const wikiDraft = loadFormDraft('wiki', selectedUnit?.slug);
-    if (wikiDraft?.slug === selectedUnit?.slug) {
+    const liveWikiAt = Date.parse(selectedWikiRow?.updated_at) || 0;
+    if (wikiDraft?.slug === selectedUnit?.slug &&
+      (Number(wikiDraft.savedAt) || 0) > liveWikiAt) {
       setWikiForm(wikiDraft.form);
       setMessage('↩️ Restored your unsaved WIKI draft (not published yet).');
     }
@@ -1781,23 +1797,6 @@ export default function AdminHome() {
     setSaving(false);
   }
 
-  async function resetValue() {
-    const target = valueTarget;
-    if (!valueAllowed || !target) return;
-    clearFormDraft('value', target.slug);
-    setLocalValueOverride(target.slug, null);
-    markLocalOverrideDeleted('value', target.slug);
-    setMessage(`Marked ${target.name || target.slug} for deletion locally; publishing…`);
-    setValueRows((prev) => [...prev]);
-    try {
-      await refresh();
-      await refreshAdminData();
-    } catch {
-
-
-
-      // ignore
-    }deleteEntryFromKV('value', target.slug);}
   async function saveWiki() {
     if (!wikiAllowed || !selectedUnit) return;
     if (!session?.user?.id) {
@@ -2252,7 +2251,7 @@ export default function AdminHome() {
             />
             }
 
-          {activeView === 'values' && valueAllowed && <ConfirmedTradesPanel />}
+          {activeView === 'values' && valueAllowed && !spreadsheetMode && <ConfirmedTradesPanel />}
 
           {/* Editor Views - only show when corresponding sidebar is active */}
           {/* Family switch, the only way into the non-unit editors now. */}
@@ -2383,7 +2382,7 @@ export default function AdminHome() {
                   {activeTool === 'units' &&
                 <ShinySyncPanel units={units} wikiRows={wikiRows} canEdit={wikiAllowed} onSyncSelected={handleShinySync} />
                 }
-                  <section className="admin-layout">
+                  <section className="admin-content-layout">
                     {activeTool === 'values' ?
                   <ValueEditor
                     unit={valueTarget}
@@ -2393,7 +2392,6 @@ export default function AdminHome() {
                     selectedRow={selectedValueRow}
                     updateField={updateValueField}
                     saveValue={saveValue}
-                    resetValue={resetValue}
                     refresh={refreshAdminData}
                     saving={saving}
                     message={message}
