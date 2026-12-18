@@ -8,6 +8,43 @@ export const DEFAULT_STARBOARD_CHANNEL_ID = '1531181687415771288';
 export const DEFAULT_STARBOARD_THRESHOLD = 5;
 export const STARBOARD_MARKER = 'APEX_STARBOARD_SOURCE=';
 
+// Source-id tracking is kept INVISIBLY inside the posted message content
+// (zero-width encoding) so the starboard looks exactly like Dyno's: star count
+// line + the message/image, nothing else.
+const MARKER_START = '\u200c\u200b\u200c';
+
+export function encodeStarboardMarker(sourceMessageId) {
+  const id = String(sourceMessageId || '').replace(/\D/g, '');
+  if (!id) return '';
+  let bits = '';
+  for (const ch of BigInt(id).toString(2)) bits += ch === '1' ? '\u200c' : '\u200b';
+  return `${MARKER_START}${bits}`;
+}
+
+export function decodeStarboardMarker(content) {
+  const text = String(content || '');
+  const at = text.indexOf(MARKER_START);
+  if (at === -1) return null;
+  let bits = '';
+  for (let i = at + MARKER_START.length; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === '\u200c') bits += '1';
+    else if (ch === '\u200b') bits += '0';
+    else break;
+  }
+  if (!bits) return null;
+  try {
+    return BigInt(`0b${bits}`).toString();
+  } catch {
+    return null;
+  }
+}
+
+export function buildStarboardContent(starCount, sourceChannelId, sourceMessageId) {
+  const base = `\u2b50 **${Math.max(0, Number(starCount) || 0)}** <#${sourceChannelId}>`;
+  return base + encodeStarboardMarker(sourceMessageId);
+}
+
 function messageKey(guildId, messageId) {
   return `${guildId}:${messageId}`;
 }
@@ -18,7 +55,7 @@ function getAttachmentList(message) {
   return attachments.values ? [...attachments.values()] : Array.isArray(attachments) ? attachments : [];
 }
 
-export function buildStarboardEmbed(message, starCount, sourceChannelName = 'unknown') {
+export function buildStarboardEmbed(message) {
   const content = scrubReply(message?.content || '', 3900);
   const attachments = getAttachmentList(message);
   const image = attachments.find((file) => {
@@ -43,8 +80,6 @@ export function buildStarboardEmbed(message, starCount, sourceChannelName = 'unk
       name: scrubReply(author?.tag || author?.username || 'Unknown member', 256),
       ...(typeof author?.displayAvatarURL === 'function' ? { icon_url: author.displayAvatarURL() } : {}),
     },
-    footer: { text: `${STARBOARD_MARKER}${message?.id || ''} · #${scrubReply(sourceChannelName, 80)} · ${starCount} ⭐` },
-    timestamp: new Date(message?.createdTimestamp || Date.now()).toISOString(),
   };
   if (message?.url) embed.url = message.url;
   if (image?.url) embed.image = { url: String(image.url).slice(0, 1000) };
@@ -113,7 +148,7 @@ export class StarboardHandler {
   async findPostedMessage(targetChannel, sourceMessageId) {
     const recent = await targetChannel.messages?.fetch?.({ limit: 100 }).catch(() => null);
     const rows = recent?.values ? [...recent.values()] : [];
-    return rows.find((candidate) => candidate.embeds?.some((embed) => String(embed.footer?.text || '').includes(`${STARBOARD_MARKER}${sourceMessageId}`))) || null;
+    return rows.find((candidate) => decodeStarboardMarker(candidate?.content) === String(sourceMessageId)) || null;
   }
 
   async handleReaction(reaction, user, config, client) {
@@ -174,11 +209,11 @@ export class StarboardHandler {
       return { handled: true, belowThreshold: true, count };
     }
 
-    const embed = buildStarboardEmbed(message, count, message.channel?.name || message.channelId);
+    const embed = buildStarboardEmbed(message);
     if (entry) {
       const posted = await targetChannel.messages?.fetch?.(entry.starboardMessageId).catch(() => null);
       if (posted?.edit) {
-        await posted.edit({ embeds: [embed], allowedMentions: { parse: [] } });
+        await posted.edit({ content: buildStarboardContent(count, message.channelId, message.id), embeds: [embed], allowedMentions: { parse: [] } });
         entry.count = count;
         await this.save();
         return { handled: true, updated: true, count };
@@ -188,7 +223,7 @@ export class StarboardHandler {
 
     if (typeof targetChannel.send !== 'function') return { handled: false, reason: 'cannot_send' };
     const sent = await targetChannel.send({
-      content: `⭐ **${count}** <#${message.channelId}>`,
+      content: buildStarboardContent(count, message.channelId, message.id),
       embeds: [embed],
       allowedMentions: { parse: [] },
     });

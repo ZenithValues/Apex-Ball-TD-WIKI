@@ -86,7 +86,7 @@ export class MemberCounter {
       return false;
     }
 
-    const nextName = `members-${pending.count}`;
+    const nextName = `Members: ${pending.count}`;
     if (channel.name === nextName) return true;
     await channel.setName(nextName, 'Update human member count, excluding bots');
     this.logger.info?.(`[APEX Bot] Updated human member count to ${pending.count}.`);

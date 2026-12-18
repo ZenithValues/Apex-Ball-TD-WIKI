@@ -765,6 +765,7 @@ let IN_MEMORY_BOT_CONFIG_FALLBACK = null;
 let IN_MEMORY_BOT_STATE_FALLBACK = null;
 let IN_MEMORY_BOT_LOGS_FALLBACK = null;
 const IN_MEMORY_BOT_LEVELS_FALLBACK = new Map();
+const IN_MEMORY_BOT_GENERIC_STATE = new Map();
 
 const SNOWFLAKE_RE = /^\d{17,22}$/;
 const BOT_HONEYPOT_MODES = new Set(['kick_dm', 'ban_dm', 'timeout_dm', 'log_only']);
@@ -2775,6 +2776,32 @@ async function handleRequest(request, env, ctx) {
     await writeDiscordBotRecord(env, key, state, (serialized) => IN_MEMORY_BOT_LEVELS_FALLBACK.set(key, serialized));
     return jsonResponse({ ok: true, guildId, users: Object.keys(state.users).length, updatedAt: state.updatedAt });
   }
+  if (path === '/discord-bot/state-bucket' && (request.method === 'GET' || request.method === 'POST')) {
+    if (!env.DISCORD_BOT_SECRET || String(env.DISCORD_BOT_SECRET).length < 16) {
+      return jsonResponse({ error: 'DISCORD_BOT_SECRET is not configured on this worker.' }, 503);
+    }
+    if (!isAuthorizedBot(request, env)) return authFailure('unauthorized', 401);
+    const STATE_KEYS = ['warns', 'pendingBans', 'giveaways', 'stats'];
+    if (request.method === 'GET') {
+      const key = String(url.searchParams.get('key') || '');
+      if (!STATE_KEYS.includes(key)) return jsonResponse({ error: 'Unknown state key.' }, 400);
+      const recordKey = `discordBotGenericState:${key}`;
+      const stored = await readDiscordBotRecord(env, recordKey, IN_MEMORY_BOT_GENERIC_STATE.get(recordKey) || null);
+      return jsonResponse({ key, value: stored?.value ?? null, updatedAt: stored?.updatedAt || null });
+    }
+    const rawText = await request.text();
+    if (rawText.length > 400_000) return jsonResponse({ error: 'State payload too large.' }, 413);
+    let payload = null;
+    try { payload = JSON.parse(rawText); } catch { payload = null; }
+    if (!payload || typeof payload !== 'object') return jsonResponse({ error: 'Invalid JSON payload.' }, 400);
+    const key = String(payload.key || '');
+    if (!STATE_KEYS.includes(key)) return jsonResponse({ error: 'Unknown state key.' }, 400);
+    if (payload.value === undefined) return jsonResponse({ error: 'A value is required.' }, 400);
+    const recordKey = `discordBotGenericState:${key}`;
+    const record = { key, value: payload.value, updatedAt: new Date().toISOString() };
+    await writeDiscordBotRecord(env, recordKey, record, (serialized) => IN_MEMORY_BOT_GENERIC_STATE.set(recordKey, serialized));
+    return jsonResponse({ ok: true, key, updatedAt: record.updatedAt });
+  }
   if (path === '/discord-bot/heartbeat' && request.method === 'POST') {
     if (!env.DISCORD_BOT_SECRET || String(env.DISCORD_BOT_SECRET).length < 16) {
       return jsonResponse({ error: 'DISCORD_BOT_SECRET is not configured on this worker.' }, 503);
@@ -4501,6 +4528,8 @@ async function handleRequest(request, env, ctx) {
         'POST /discord-bot/heartbeat': 'Push Gateway bot heartbeat & guild metadata (X-Bot-Secret)',
         'GET /discord-bot/levels': 'Read persistent Gateway bot leveling data (X-Bot-Secret)',
         'POST /discord-bot/levels': 'Save persistent Gateway bot leveling data (X-Bot-Secret)',
+        'GET /discord-bot/state-bucket': 'Read Gateway bot state bucket warns/pendingBans/giveaways/stats (X-Bot-Secret)',
+        'POST /discord-bot/state-bucket': 'Save Gateway bot state bucket (X-Bot-Secret)',
         'POST /discord-bot/logs': 'Append sanitized bot moderation/honeypot/FAQ logs (X-Bot-Secret)',
         'DELETE /discord-bot/logs': 'Clear stored bot activity logs (Admin/Owner)',
         'GET /roles': 'Get team roles'

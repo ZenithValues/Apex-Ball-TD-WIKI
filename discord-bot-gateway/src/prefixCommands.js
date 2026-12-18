@@ -3,6 +3,10 @@ import { buildValueEmbed, buildWikiEmbed } from './autoAnswer.js';
 import { buildAffordPage } from './slashCommands.js';
 import { scrubReply, SlidingWindowLimiter } from './safety.js';
 
+import { sendBotLog } from './logging.js';
+import { getRemoteState, putRemoteState } from './remoteState.js';
+import { scheduleBanTimer } from './pendingBans.js';
+
 export const COMMAND_PREFIX = '!';
 
 const cooldowns = new SlidingWindowLimiter(5000);
@@ -17,6 +21,10 @@ export const PREFIX_COMMANDS_HELP = [
   `**${COMMAND_PREFIX}rank [@user]** — level, XP progress, and server rank`,
   `**${COMMAND_PREFIX}leaderboard [count] [all|weekly|monthly]** — XP leaderboards`,
   `**${COMMAND_PREFIX}bot-status** — live sync and feature status`,
+  `**${COMMAND_PREFIX}kick @user [reason]** — kick a member (moderators)`,
+  `**${COMMAND_PREFIX}ban @user [duration] [reason]** — ban; duration like 10m/2h/7d auto-unbans (moderators)`,
+  `**${COMMAND_PREFIX}warn @user [reason]** — record a warning (moderators)`,
+  `**${COMMAND_PREFIX}warnings [@user]** — review recorded warnings (moderators)`,
   `**${COMMAND_PREFIX}help** — this list`,
 ];
 
@@ -61,11 +69,187 @@ function rankEmbed(leveling, guildId, userId, displayName, settings) {
  * { handled, replied } — when handled is true the message was a known
  * command and the caller must not run auto-answer on it.
  */
-export async function handlePrefixCommand(message, { sync, leveling, client } = {}) {
+const MOD_PERMISSION = { kick: 'KickMembers', ban: 'BanMembers', warn: 'ModerateMembers', warnings: 'ModerateMembers' };
+
+function parseDurationMs(raw) {
+  const match = /^(\d{1,4})([smhdw])$/i.exec(String(raw || '').trim());
+  if (!match) return null;
+  const unitMs = { s: 1000, m: 60_000, h: 3_600_000, d: 86_400_000, w: 604_800_000 }[match[2].toLowerCase()];
+  const total = Number(match[1]) * unitMs;
+  if (!Number.isFinite(total) || total <= 0 || total > 30 * 86_400_000) return null;
+  return total;
+}
+
+async function resolveModerationTarget(message, rest) {
+  const match = /^(?:<@!?(\d{17,20})>|(\d{17,20}))(?:\s+([\s\S]*))?$/.exec(String(rest || '').trim());
+  if (!match) return null;
+  const userId = match[1] || match[2];
+  const tail = String(match[3] || '').trim();
+  let member = message.mentions?.members?.first?.() || null;
+  if (!member || String(member.id) !== userId) {
+    member = await message.guild?.members?.fetch?.(userId).catch(() => null) || null;
+  }
+  return { userId, member, tail };
+}
+
+async function handleModerationCommand(command, args, { message, reply, sync, client, state }) {
+  const stateStore = state || { get: getRemoteState, put: putRemoteState };
+  const needed = MOD_PERMISSION[command];
+  const perms = message.member?.permissions;
+  if (typeof perms?.has !== 'function' || !perms.has(needed)) {
+    await reply({ content: `You need the **${needed}** permission to use \`${COMMAND_PREFIX}${command}\`.` });
+    return { handled: true, replied: true };
+  }
+
+  if (command === 'warnings') {
+    const target = await resolveModerationTarget(message, args);
+    if (!target) {
+      await reply({ content: `Usage: \`${COMMAND_PREFIX}warnings @user\`` });
+      return { handled: true, replied: true };
+    }
+    const all = (await stateStore.get('warns')) || {};
+    const list = all[String(message.guild?.id || '')]?.[target.userId] || [];
+    if (!list.length) {
+      await reply({ content: `No warnings recorded for <@${target.userId}>.` });
+      return { handled: true, replied: true };
+    }
+    const lines = list.slice(-15).map((warn, index) =>
+      `#${index + 1} · <t:${Math.floor(Number(warn.ts || Date.now()) / 1000)}:f> · by <@${warn.by || 'unknown'}> · ${scrubReply(warn.reason || 'No reason', 120)}`);
+    await reply({
+      embeds: [{
+        title: `⚠️ Warnings for ${target.userId}`,
+        description: lines.join('\n'),
+        color: 0xf97316,
+        footer: { text: `${list.length} total warning(s)` },
+      }],
+    });
+    return { handled: true, replied: true };
+  }
+
+  const target = await resolveModerationTarget(message, args);
+  if (!target || !target.member) {
+    const usage = command === 'ban' ? '@user [duration] [reason]' : '@user [reason]';
+    await reply({ content: `Usage: \`${COMMAND_PREFIX}${command} ${usage}\`` });
+    return { handled: true, replied: true };
+  }
+  const member = target.member;
+  const tag = member.user?.tag || member.id;
+
+  if (member.id === message.author?.id) {
+    await reply({ content: 'You cannot use this command on yourself.' });
+    return { handled: true, replied: true };
+  }
+  if (member.user?.bot || (client?.user?.id && member.id === client.user.id)) {
+    await reply({ content: 'This action cannot be used on bots.' });
+    return { handled: true, replied: true };
+  }
+  const myTop = message.member?.roles?.highest?.comparePositionTo?.(member?.roles?.highest);
+  if (typeof myTop === 'number' && myTop <= 0) {
+    await reply({ content: 'Your highest role must be above theirs to use this command.' });
+    return { handled: true, replied: true };
+  }
+
+  let durationMs = null;
+  let reasonText = target.tail;
+  if (command === 'ban') {
+    const parts = target.tail.split(/\s+/).filter(Boolean);
+    if (parts[0]) {
+      const parsed = parseDurationMs(parts[0]);
+      if (parsed) {
+        durationMs = parsed;
+        reasonText = parts.slice(1).join(' ').trim();
+      }
+    }
+  }
+  const reason = scrubReply(reasonText || 'No reason provided', 400);
+
+  if (command === 'kick') {
+    await member.kick(reason);
+    await reply({ content: `\u2705 Kicked **${tag}** — ${reason}` });
+    await sendBotLog(client, sync?.config, {
+      embeds: [{
+        title: '\ud83d\udd28 Prefix Kick',
+        color: 0xf97316,
+        fields: [
+          { name: 'Member', value: `${tag} (${member.id})`, inline: false },
+          { name: 'By', value: message.author?.tag || 'Unknown', inline: true },
+          { name: 'Reason', value: reason, inline: false },
+        ],
+      }],
+    });
+    return { handled: true, replied: true };
+  }
+
+  if (command === 'ban') {
+    await member.ban({ reason });
+    let unbanNote = '';
+    if (durationMs) {
+      const list = (await stateStore.get('pendingBans')) || [];
+      const entry = {
+        guildId: String(message.guild?.id || ''),
+        userId: String(member.id),
+        until: Date.now() + durationMs,
+        reason,
+        by: String(message.author?.id || ''),
+      };
+      const next = list.filter((ban) => !(ban.guildId === entry.guildId && ban.userId === entry.userId));
+      next.push(entry);
+      await stateStore.put('pendingBans', next);
+      scheduleBanTimer(entry, {
+        client,
+        onDone: async (fired) => {
+          const current = (await stateStore.get('pendingBans')) || [];
+          await stateStore.put('pendingBans', current.filter((ban) => !(ban.guildId === fired.guildId && ban.userId === fired.userId && ban.until === fired.until)));
+        },
+      });
+      unbanNote = ` Auto-unban <t:${Math.floor(entry.until / 1000)}:f>.`;
+    }
+    await reply({ content: `\u2705 Banned **${tag}** — ${reason}${unbanNote}` });
+    await sendBotLog(client, sync?.config, {
+      embeds: [{
+        title: '\ud83d\udd28 Prefix Ban',
+        color: 0xef4444,
+        fields: [
+          { name: 'Member', value: `${tag} (${member.id})`, inline: false },
+          { name: 'By', value: message.author?.tag || 'Unknown', inline: true },
+          { name: 'Duration', value: durationMs ? `<t:${Math.floor((Date.now() + durationMs) / 1000)}:f>` : 'Permanent', inline: true },
+          { name: 'Reason', value: reason, inline: false },
+        ],
+      }],
+    });
+    return { handled: true, replied: true };
+  }
+
+  // warn
+  const all = (await stateStore.get('warns')) || {};
+  const guildId = String(message.guild?.id || '');
+  const guildWarns = all[guildId] || {};
+  const userWarns = Array.isArray(guildWarns[member.id]) ? guildWarns[member.id] : [];
+  userWarns.push({ ts: Date.now(), by: String(message.author?.id || ''), reason });
+  guildWarns[member.id] = userWarns;
+  all[guildId] = guildWarns;
+  await stateStore.put('warns', all);
+  await reply({ content: `\u26a0\ufe0f Warned **${tag}** — ${reason}\nThey now have **${userWarns.length}** warning(s).` });
+  await sendBotLog(client, sync?.config, {
+    embeds: [{
+      title: '\u26a0\ufe0f Prefix Warn',
+      color: 0xeab308,
+      fields: [
+        { name: 'Member', value: `${tag} (${member.id})`, inline: false },
+        { name: 'By', value: message.author?.tag || 'Unknown', inline: true },
+        { name: 'Total warns', value: String(userWarns.length), inline: true },
+        { name: 'Reason', value: reason, inline: false },
+      ],
+    }],
+  });
+  return { handled: true, replied: true };
+}
+
+export async function handlePrefixCommand(message, { sync, leveling, client, state } = {}) {
   const parsed = parsePrefixCommand(message?.content);
   if (!parsed) return { handled: false, replied: false };
   const { command, args } = parsed;
-  const known = QUERY_COMMANDS.has(command) || ['rank', 'leaderboard', 'bot-status', 'help', 'commands'].includes(command);
+  const known = QUERY_COMMANDS.has(command) || ['rank', 'leaderboard', 'bot-status', 'help', 'commands', 'kick', 'ban', 'warn', 'warnings'].includes(command);
   if (!known) return { handled: false, replied: false };
 
   const channelId = String(message.channelId || '');
@@ -257,6 +441,10 @@ export async function handlePrefixCommand(message, { sync, leveling, client } = 
       }],
     });
     return { handled: true, replied: true };
+  }
+
+  if (['kick', 'ban', 'warn', 'warnings'].includes(command)) {
+    return handleModerationCommand(command, args, { message, reply, sync, client, state });
   }
 
   // help / commands

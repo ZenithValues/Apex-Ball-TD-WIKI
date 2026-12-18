@@ -781,3 +781,42 @@ describe('discord bot interactions (merged from apex-discord-bot-worker)', () =>
     expect(raid.triggers).toContain('alt_wave');
   });
 });
+
+describe('discord bot generic state buckets', () => {
+  const botSecret = 'test-bot-secret-1234567890';
+  const botAuth = { 'X-Bot-Secret': botSecret };
+
+  it('round-trips state buckets with the bot secret and rejects unknown keys', async () => {
+    env.DISCORD_BOT_SECRET = botSecret;
+    const post = await call('/discord-bot/state-bucket', {
+      method: 'POST',
+      headers: botAuth,
+      body: JSON.stringify({ key: 'warns', value: { g1: { u1: [{ ts: 1, by: 'mod', reason: 'spam' }] } } }),
+    });
+    expect(post.status).toBe(200);
+    const get = await call('/discord-bot/state-bucket?key=warns', { headers: botAuth });
+    expect(get.status).toBe(200);
+    const body = await get.json();
+    expect(body.key).toBe('warns');
+    expect(body.value.g1.u1[0].reason).toBe('spam');
+    expect(body.updatedAt).toBeTruthy();
+
+    const badKey = await call('/discord-bot/state-bucket?key=notAKey', { headers: botAuth });
+    expect(badKey.status).toBe(400);
+    const badPost = await call('/discord-bot/state-bucket', {
+      method: 'POST',
+      headers: botAuth,
+      body: JSON.stringify({ key: 'pendingBans' }),
+    });
+    expect(badPost.status).toBe(400);
+  });
+
+  it('fails closed without the bot secret', async () => {
+    env.DISCORD_BOT_SECRET = botSecret;
+    const noAuth = await call('/discord-bot/state-bucket?key=stats', { method: 'POST', body: JSON.stringify({ key: 'stats', value: {} }) });
+    expect(noAuth.status).toBe(401);
+    delete env.DISCORD_BOT_SECRET;
+    const noSecret = await call('/discord-bot/state-bucket?key=stats');
+    expect(noSecret.status).toBe(503);
+  });
+});

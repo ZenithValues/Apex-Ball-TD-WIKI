@@ -20,6 +20,7 @@ import { MemberCounter, countHumans } from './memberCounter.js';
 import { ModerationHandler } from './moderation.js';
 import { handlePrefixCommand, COMMAND_PREFIX } from './prefixCommands.js';
 import { StarboardHandler } from './starboard.js';
+import { restorePendingBans } from './pendingBans.js';
 import { SLASH_COMMANDS, handleAutocomplete, handleSlashCommand, handleAffordButton } from './slashCommands.js';
 
 const DISCORD_TOKEN = process.env.DISCORD_TOKEN || '';
@@ -262,6 +263,7 @@ client.once(Events.ClientReady, async (readyClient) => {
   } catch (error) {
     console.error('[APEX Bot] Startup step failed — continuing with timers:', error.message);
   }
+  restorePendingBans({ client }).catch((err) => console.warn('[APEX Bot] Pending-ban restore failed:', err.message));
   voiceIntervalTimer = setInterval(() => {
     runVoiceTick().catch((err) => console.warn('[APEX Bot] Voice XP tick error:', err.message));
   }, 30_000);

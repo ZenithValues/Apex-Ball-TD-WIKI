@@ -69,7 +69,7 @@ test('human member counter excludes bots and renames the configured channel', as
   assert.equal(await counter.refreshGuild(guild), 2);
   assert.equal(counter.getCount(GUILD_ID), 2);
   assert.equal(await counter.flushRename(GUILD_ID), true);
-  assert.equal(renamed[0].name, 'members-2');
+  assert.equal(renamed[0].name, 'Members: 2');
   counter.stop();
 });
 
@@ -138,7 +138,8 @@ test('starboard posts on the fifth star, updates the post, and removes it below 
   const updated = await handler.handleReaction(reaction, { bot: false }, config, client);
   assert.equal(updated.updated, true);
   assert.equal(edits.length, 2);
-  assert.match(edits[1].embeds[0].footer.text, /6 ⭐/);
+  assert.match(edits[1].content, /⭐ \*\*6\*\*/);
+  assert.equal(edits[1].embeds[0].footer, undefined);
 
   starCount = 4;
   const removed = await handler.handleReaction(reaction, { bot: false }, config, client);
