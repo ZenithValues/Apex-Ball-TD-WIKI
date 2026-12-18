@@ -243,18 +243,24 @@ async function runSyncAndHeartbeat() {
 
 client.once(Events.ClientReady, async (readyClient) => {
   console.log(`[APEX Bot] Online as ${readyClient.user.tag} (${readyClient.guilds.cache.size} guilds).`);
-  await readyClient.user.setPresence({ status: 'online' }).catch(() => {});
-  await starboardHandler.load();
-  await runSyncAndHeartbeat();
-  await refreshAutoEmbedMessages();
-  const primaryGuild = getPrimaryGuild();
-  if (primaryGuild) await levelingHandler.load(primaryGuild.id);
-  const primaryGuildId = primaryGuild?.id || '';
-  await registerSlashCommands(primaryGuildId);
-  const cfg = sync.config || {};
-  console.log(`[APEX Bot] Armed features — prefix "${COMMAND_PREFIX}" commands: on · automod: ${cfg.moderation?.enabled !== false ? `on (mild ${cfg.moderation?.mildTimeoutMinutes ?? 0}m / standard ${cfg.moderation?.timeoutMinutes ?? 10}m / severe ${cfg.moderation?.severeTimeoutMinutes ?? 1440}m)` : 'OFF'} · honeypot: ${cfg.honeypot?.enabled && cfg.honeypot.channelId ? `armed in <#${cfg.honeypot.channelId}>` : 'OFF (enable in Admin Panel → Bot Dashboard)'} · leveling: ${cfg.leveling?.enabled !== false ? `${cfg.leveling?.curve || 'linear'} curve, rewards ${(cfg.leveling?.roleRewards || []).length}, reaction XP ${cfg.leveling?.reactionXp?.enabled ? 'on' : 'off'}, voice XP ${cfg.leveling?.voiceXp?.enabled ? 'on' : 'off'}` : 'OFF'} · config sync: ${sync.configStatus.synced ? 'ok' : `FAILED (${sync.configStatus.error})`}`);
-  if (!sync.configStatus.synced) {
-    console.warn('[APEX Bot] ⚠️ Dashboard config is NOT syncing — automod/honeypot/leveling are running on built-in defaults. Check APEX_DB_URL and DISCORD_BOT_SECRET, then check /health.');
+  try {
+    readyClient.user.setPresence({ status: 'online' });
+  } catch { /* presence is cosmetic — never block startup */ }
+  try {
+    await starboardHandler.load();
+    await runSyncAndHeartbeat();
+    await refreshAutoEmbedMessages();
+    const primaryGuild = getPrimaryGuild();
+    if (primaryGuild) await levelingHandler.load(primaryGuild.id);
+    const primaryGuildId = primaryGuild?.id || '';
+    await registerSlashCommands(primaryGuildId);
+    const cfg = sync.config || {};
+    console.log(`[APEX Bot] Armed features — prefix "${COMMAND_PREFIX}" commands: on · automod: ${cfg.moderation?.enabled !== false ? `on (mild ${cfg.moderation?.mildTimeoutMinutes ?? 0}m / standard ${cfg.moderation?.timeoutMinutes ?? 10}m / severe ${cfg.moderation?.severeTimeoutMinutes ?? 1440}m)` : 'OFF'} · honeypot: ${cfg.honeypot?.enabled && cfg.honeypot.channelId ? `armed in <#${cfg.honeypot.channelId}>` : 'OFF (enable in Admin Panel → Bot Dashboard)'} · leveling: ${cfg.leveling?.enabled !== false ? `${cfg.leveling?.curve || 'linear'} curve, rewards ${(cfg.leveling?.roleRewards || []).length}, reaction XP ${cfg.leveling?.reactionXp?.enabled ? 'on' : 'off'}, voice XP ${cfg.leveling?.voiceXp?.enabled ? 'on' : 'off'}` : 'OFF'} · config sync: ${sync.configStatus.synced ? 'ok' : `FAILED (${sync.configStatus.error})`}`);
+    if (!sync.configStatus.synced) {
+      console.warn('[APEX Bot] ⚠️ Dashboard config is NOT syncing — automod/honeypot/leveling are running on built-in defaults. Check APEX_DB_URL and DISCORD_BOT_SECRET, then check /health.');
+    }
+  } catch (error) {
+    console.error('[APEX Bot] Startup step failed — continuing with timers:', error.message);
   }
   voiceIntervalTimer = setInterval(() => {
     runVoiceTick().catch((err) => console.warn('[APEX Bot] Voice XP tick error:', err.message));
