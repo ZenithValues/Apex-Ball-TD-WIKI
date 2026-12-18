@@ -67,9 +67,11 @@ test('moderates scam links and rapid spam while strictly exempting staff', async
   assert.equal(sync.stats.modActions, 1);
   const moderationEmbed = modLogPayload.embeds[0];
   assert.equal(moderationEmbed.color, 0xef4444);
-  assert.ok(moderationEmbed.fields.every((field) => field.inline === false));
-  assert.match(moderationEmbed.fields[3].value, /🟢 Deleted/);
-  assert.match(moderationEmbed.fields[3].value, /🔴 Timed out/);
+  assert.ok(moderationEmbed.fields.filter((field) => field.name !== 'Severity').every((field) => field.inline === false));
+  assert.equal(moderationEmbed.fields[3].name, 'Severity');
+  assert.match(moderationEmbed.fields[3].value, /Moderate/);
+  assert.match(moderationEmbed.fields[4].value, /🟢 Deleted/);
+  assert.match(moderationEmbed.fields[4].value, /🔴 Timed out/);
 
   // Staff member posting discord.gg invite is never moderated
   const staffRes = await mod.handleMessage(
@@ -138,4 +140,48 @@ test('auto-reacts with configured emojis and creates discussion thread when enab
   assert.equal(res.threadCreated, true);
   assert.match(threadTitle, /^Suggestion:/);
   assert.equal(sync.stats.reactionsAdded, 2);
+});
+
+test('different severities get different timeouts: mild deletes only, severe gets 24h', async () => {
+  const mod = new ModerationHandler();
+  const cfg = defaultBotConfig();
+  const sync = { stats: { modActions: 0 }, queueLog() {} };
+  const client = { channels: { async fetch() { return { async send() {} }; } } };
+  const timeouts = [];
+  const makeMessage = (content) => ({
+    channelId: '111111111111111111',
+    channel: { name: 'general' },
+    content,
+    author: { id: '998', tag: 'user#2' },
+    member: {
+      id: '998',
+      user: { id: '998' },
+      guild: { ownerId: '1' },
+      permissions: { has: () => false },
+      moderatable: true,
+      async timeout(ms) { timeouts.push(ms); },
+    },
+    async delete() {},
+  });
+
+  const mildRes = await mod.handleMessage(makeMessage('well damn it'), cfg, sync, client, 20_000);
+  assert.equal(mildRes.moderated, true);
+  assert.equal(mildRes.violation.tier, 'mild');
+  assert.equal(mildRes.timedOut, false, 'mild tier deletes without a timeout by default');
+
+  const severeRes = await mod.handleMessage(makeMessage('you are a ch1nk'), cfg, sync, client, 30_000);
+  assert.equal(severeRes.moderated, true);
+  assert.equal(severeRes.violation.tier, 'severe');
+  assert.equal(severeRes.timedOut, true, 'severe tier must timeout');
+  assert.equal(timeouts[0], 1440 * 60_000, 'severe default is 24 hours');
+
+  const standardRes = await mod.handleMessage(makeMessage('what the fuck'), cfg, sync, client, 40_000);
+  assert.equal(standardRes.violation.tier, 'moderate');
+  assert.equal(standardRes.timedOut, true);
+  assert.equal(timeouts[1], 10 * 60_000, 'standard tier keeps the configured 10 minutes');
+
+  // Dashboard overrides win over defaults.
+  assert.equal(mod.resolveTimeoutMinutes({ tier: 'severe' }, { moderation: { severeTimeoutMinutes: 60 } }), 60);
+  assert.equal(mod.resolveTimeoutMinutes({ tier: 'mild' }, { moderation: { mildTimeoutMinutes: 5 } }), 5);
+  assert.equal(mod.resolveTimeoutMinutes({ tier: 'moderate' }, { moderation: { timeoutMinutes: 3 } }), 3);
 });

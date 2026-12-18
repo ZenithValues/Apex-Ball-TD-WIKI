@@ -520,6 +520,9 @@ describe('truthful audit storage', () => {
 
     const defaultBotConfig = await (await call('/discord-bot/config', { headers: auth })).json();
     expect(defaultBotConfig.config.autoReact.wflEmojis).toEqual(['🇼', '🇫', '🇱']);
+    expect(defaultBotConfig.config.moderation.mildTimeoutMinutes).toBe(0);
+    expect(defaultBotConfig.config.moderation.severeTimeoutMinutes).toBe(1440);
+    expect(defaultBotConfig.config.leveling.curve).toBe('linear');
     // Migrate older saved configs that contained an empty W/F/L emoji array.
     database.set('discordBotConfig', JSON.stringify({ config: { autoReact: { wflEmojis: [] } } }));
     const migratedBotConfig = await (await call('/discord-bot/config', { headers: auth })).json();
@@ -556,6 +559,24 @@ describe('truthful audit storage', () => {
             ],
           },
           autoReact: { wflEmojis: ['✅', '<:win:123456789012345678>', '🏆', '☠️'] },
+          moderation: { timeoutMinutes: 7, mildTimeoutMinutes: 2, severeTimeoutMinutes: 120 },
+          leveling: {
+            curve: 'exponential',
+            curveMultiplier: 1.5,
+            xpMode: 'perWord',
+            levelUpMessage: 'Level {user.level} reached!',
+            roleRewards: [
+              { level: 3, roleId: '444444444444444444' },
+              { level: 9, roleId: 'not-a-snowflake' },
+            ],
+            roleBoosters: [{ roleId: '555555555555555555', percent: 25 }],
+            channelBoosters: [{ channelId: '111111111111111111', percent: 10 }],
+            stackRoleRewards: true,
+            stackBoosters: true,
+            ignoredRoleIds: ['666666666666666666', 'nope'],
+            reactionXp: { enabled: true, min: 5, max: 15, cooldownSeconds: 45, targets: 'reactor' },
+            voiceXp: { enabled: true, min: 8, max: 12, intervalSeconds: 120, minParticipants: 3 },
+          },
         },
       }),
     });
@@ -570,6 +591,23 @@ describe('truthful audit storage', () => {
     expect(cfgJson.config.autoAnswer.faqRules[0].answer).not.toContain('@everyone');
     expect(cfgJson.config.autoAnswer.faqRules[1].linkPath).toBe('/bug-report');
     expect(cfgJson.config.autoReact.wflEmojis).toEqual(['✅', '<:win:123456789012345678>', '🏆']);
+    // Severity tiers and Arcane-style leveling keys survive sanitization
+    expect(cfgJson.config.moderation.timeoutMinutes).toBe(7);
+    expect(cfgJson.config.moderation.mildTimeoutMinutes).toBe(2);
+    expect(cfgJson.config.moderation.severeTimeoutMinutes).toBe(120);
+    expect(cfgJson.config.leveling.curve).toBe('exponential');
+    expect(cfgJson.config.leveling.curveMultiplier).toBe(1.5);
+    expect(cfgJson.config.leveling.xpMode).toBe('perWord');
+    expect(cfgJson.config.leveling.levelUpEnabled).toBe(true);
+    expect(cfgJson.config.leveling.levelUpMessage).toBe('Level {user.level} reached!');
+    expect(cfgJson.config.leveling.roleRewards).toEqual([{ level: 3, roleId: '444444444444444444' }]);
+    expect(cfgJson.config.leveling.roleBoosters).toEqual([{ roleId: '555555555555555555', percent: 25 }]);
+    expect(cfgJson.config.leveling.channelBoosters).toEqual([{ channelId: '111111111111111111', percent: 10 }]);
+    expect(cfgJson.config.leveling.stackRoleRewards).toBe(true);
+    expect(cfgJson.config.leveling.stackBoosters).toBe(true);
+    expect(cfgJson.config.leveling.ignoredRoleIds).toEqual(['666666666666666666']);
+    expect(cfgJson.config.leveling.reactionXp).toEqual({ enabled: true, min: 5, max: 15, cooldownSeconds: 45, targets: 'reactor' });
+    expect(cfgJson.config.leveling.voiceXp).toEqual({ enabled: true, min: 8, max: 12, intervalSeconds: 120, minParticipants: 3 });
 
     // Bot posts heartbeat + sanitized logs; admin sees online state & defanged log excerpt
     const hbRes = await call('/discord-bot/heartbeat', {

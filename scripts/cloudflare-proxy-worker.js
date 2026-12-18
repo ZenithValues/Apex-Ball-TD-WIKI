@@ -804,7 +804,9 @@ function defaultDiscordBotConfig() {
       antiSpamEnabled: true,
       spamMaxMessages: 6,
       spamWindowSeconds: 8,
-      timeoutMinutes: 10
+      timeoutMinutes: 10,
+      mildTimeoutMinutes: 0,
+      severeTimeoutMinutes: 1440
     },
     autoAnswer: {
       enabled: true,
@@ -832,9 +834,22 @@ function defaultDiscordBotConfig() {
       xpMin: 15,
       xpMax: 25,
       xpCooldownSeconds: 60,
+      xpMode: 'random',
+      curve: 'linear',
+      curveMultiplier: 1,
+      levelUpEnabled: true,
+      levelUpMessage: '🎉 {user.mention} reached **Level {user.level}**! ({user.xp} XP)',
       levelUpChannelId: '',
       allowedChannelIds: [],
-      ignoredChannelIds: []
+      ignoredChannelIds: [],
+      ignoredRoleIds: [],
+      roleRewards: [],
+      stackRoleRewards: false,
+      roleBoosters: [],
+      channelBoosters: [],
+      stackBoosters: false,
+      reactionXp: { enabled: false, min: 10, max: 20, cooldownSeconds: 300, targets: 'both' },
+      voiceXp: { enabled: false, min: 10, max: 25, intervalSeconds: 60, minParticipants: 2 },
     },
     autoEmbeds: {
       enabled: true,
@@ -900,6 +915,8 @@ function sanitizeDiscordBotConfig(input) {
   const reactSrc = src.autoReact && typeof src.autoReact === 'object' ? src.autoReact : {};
   const starSrc = src.starboard && typeof src.starboard === 'object' ? src.starboard : {};
   const levelSrc = src.leveling && typeof src.leveling === 'object' ? src.leveling : {};
+  const reactionXpSrc = levelSrc.reactionXp && typeof levelSrc.reactionXp === 'object' ? levelSrc.reactionXp : {};
+  const voiceXpSrc = levelSrc.voiceXp && typeof levelSrc.voiceXp === 'object' ? levelSrc.voiceXp : {};
   const embedSrc = src.autoEmbeds && typeof src.autoEmbeds === 'object' ? src.autoEmbeds : {};
 
   const hpChannel = sanitizeSnowflake(hpSrc.channelId);
@@ -1002,7 +1019,9 @@ function sanitizeDiscordBotConfig(input) {
         antiSpamEnabled: modSrc.antiSpamEnabled !== false,
         spamMaxMessages: clampInt(modSrc.spamMaxMessages, 3, 20, base.moderation.spamMaxMessages),
         spamWindowSeconds: clampInt(modSrc.spamWindowSeconds, 3, 60, base.moderation.spamWindowSeconds),
-        timeoutMinutes: clampInt(modSrc.timeoutMinutes, 1, 40320, base.moderation.timeoutMinutes)
+        timeoutMinutes: clampInt(modSrc.timeoutMinutes, 1, 40320, base.moderation.timeoutMinutes),
+        mildTimeoutMinutes: clampInt(modSrc.mildTimeoutMinutes, 0, 40320, base.moderation.mildTimeoutMinutes),
+        severeTimeoutMinutes: clampInt(modSrc.severeTimeoutMinutes, 1, 40320, base.moderation.severeTimeoutMinutes)
       },
       autoAnswer: {
         enabled: qaSrc.enabled !== false,
@@ -1030,9 +1049,43 @@ function sanitizeDiscordBotConfig(input) {
         xpMin: clampInt(levelSrc.xpMin, 1, 1000, base.leveling.xpMin),
         xpMax: clampInt(levelSrc.xpMax, 1, 1000, base.leveling.xpMax),
         xpCooldownSeconds: clampInt(levelSrc.xpCooldownSeconds, 0, 3600, base.leveling.xpCooldownSeconds),
+        xpMode: levelSrc.xpMode === 'perWord' ? 'perWord' : 'random',
+        curve: ['linear', 'exponential', 'flat'].includes(String(levelSrc.curve)) ? String(levelSrc.curve) : 'linear',
+        curveMultiplier: Number.isFinite(Number(levelSrc.curveMultiplier)) ? Math.min(1000, Math.max(0.1, Number(levelSrc.curveMultiplier))) : 1,
+        levelUpEnabled: levelSrc.levelUpEnabled !== false,
+        levelUpMessage: sanitizeBotText(levelSrc.levelUpMessage || base.leveling.levelUpMessage, 500) || base.leveling.levelUpMessage,
         levelUpChannelId: sanitizeSnowflake(levelSrc.levelUpChannelId),
         allowedChannelIds: sanitizeSnowflakeList(levelSrc.allowedChannelIds, 100),
-        ignoredChannelIds: sanitizeSnowflakeList(levelSrc.ignoredChannelIds, 100)
+        ignoredChannelIds: sanitizeSnowflakeList(levelSrc.ignoredChannelIds, 100),
+        ignoredRoleIds: sanitizeSnowflakeList(levelSrc.ignoredRoleIds, 100),
+        roleRewards: (Array.isArray(levelSrc.roleRewards) ? levelSrc.roleRewards : [])
+        .slice(0, 100)
+        .map((reward) => ({ level: clampInt(reward?.level, 1, 10000, 0), roleId: sanitizeSnowflake(reward?.roleId) }))
+        .filter((reward) => reward.roleId && reward.level > 0),
+        stackRoleRewards: levelSrc.stackRoleRewards === true,
+        roleBoosters: (Array.isArray(levelSrc.roleBoosters) ? levelSrc.roleBoosters : [])
+        .slice(0, 50)
+        .map((booster) => ({ roleId: sanitizeSnowflake(booster?.roleId), percent: clampInt(booster?.percent, 1, 1000, 0) }))
+        .filter((booster) => booster.roleId && booster.percent > 0),
+        channelBoosters: (Array.isArray(levelSrc.channelBoosters) ? levelSrc.channelBoosters : [])
+        .slice(0, 50)
+        .map((booster) => ({ channelId: sanitizeSnowflake(booster?.channelId), percent: clampInt(booster?.percent, 1, 1000, 0) }))
+        .filter((booster) => booster.channelId && booster.percent > 0),
+        stackBoosters: levelSrc.stackBoosters === true,
+        reactionXp: {
+          enabled: reactionXpSrc.enabled === true,
+          min: clampInt(reactionXpSrc.min, 1, 1000, base.leveling.reactionXp.min),
+          max: clampInt(reactionXpSrc.max, 1, 1000, base.leveling.reactionXp.max),
+          cooldownSeconds: clampInt(reactionXpSrc.cooldownSeconds, 0, 86400, base.leveling.reactionXp.cooldownSeconds),
+          targets: ['reactor', 'author', 'both'].includes(String(reactionXpSrc.targets)) ? String(reactionXpSrc.targets) : 'both'
+        },
+        voiceXp: {
+          enabled: voiceXpSrc.enabled === true,
+          min: clampInt(voiceXpSrc.min, 1, 1000, base.leveling.voiceXp.min),
+          max: clampInt(voiceXpSrc.max, 1, 1000, base.leveling.voiceXp.max),
+          intervalSeconds: clampInt(voiceXpSrc.intervalSeconds, 10, 3600, base.leveling.voiceXp.intervalSeconds),
+          minParticipants: clampInt(voiceXpSrc.minParticipants, 1, 50, base.leveling.voiceXp.minParticipants)
+        }
       },
       autoEmbeds: {
         enabled: embedSrc.enabled !== false,
@@ -1079,7 +1132,13 @@ function sanitizeBotLevelState(raw, guildId) {
     users[id] = {
       xp: clampInt(value.xp, 0, Number.MAX_SAFE_INTEGER, 0),
       messages: clampInt(value.messages, 0, Number.MAX_SAFE_INTEGER, 0),
-      lastAwardAt: clampInt(value.lastAwardAt, 0, Number.MAX_SAFE_INTEGER, 0)
+      lastAwardAt: clampInt(value.lastAwardAt, 0, Number.MAX_SAFE_INTEGER, 0),
+      lastVoiceAwardAt: clampInt(value.lastVoiceAwardAt, 0, Number.MAX_SAFE_INTEGER, 0),
+      lastReactionAwardAt: clampInt(value.lastReactionAwardAt, 0, Number.MAX_SAFE_INTEGER, 0),
+      weekXp: clampInt(value.weekXp, 0, Number.MAX_SAFE_INTEGER, 0),
+      weekStamp: clampInt(value.weekStamp, 0, Number.MAX_SAFE_INTEGER, 0),
+      monthXp: clampInt(value.monthXp, 0, Number.MAX_SAFE_INTEGER, 0),
+      monthStamp: clampInt(value.monthStamp, 0, Number.MAX_SAFE_INTEGER, 0)
     };
   }
   return { guildId, updatedAt: new Date().toISOString(), users };

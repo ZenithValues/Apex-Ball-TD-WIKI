@@ -171,7 +171,8 @@ test('auto-embed placeholders update bot-authored targets and keep mentions disa
 });
 
 test('level XP progression has no level cap and persists safely through the sync API', async () => {
-  assert.deepEqual(getLevelProgress(0), { level: 0, currentXp: 0, neededXp: 100, progress: 0 });
+  // Arcane-style linear curve: level L → L+1 costs (L*100)+75 XP.
+  assert.deepEqual(getLevelProgress(0), { level: 0, currentXp: 0, neededXp: 75, progress: 0 });
   assert.equal(getLevelProgress(100).level, 1);
   assert.equal(getLevelProgress(250).level, 2);
   const huge = getLevelProgress(Number.MAX_SAFE_INTEGER);
@@ -250,7 +251,17 @@ test('Worker stores and returns sanitized persistent level data behind the bot s
     body: JSON.stringify({
       guildId: GUILD_ID,
       users: {
-        [USER_ID]: { xp: 1234, messages: 45, lastAwardAt: 1_700_000_000_000 },
+        [USER_ID]: {
+          xp: 1234,
+          messages: 45,
+          lastAwardAt: 1_700_000_000_000,
+          lastVoiceAwardAt: 1_700_000_100_000,
+          lastReactionAwardAt: 1_700_000_200_000,
+          weekXp: 321,
+          weekStamp: 1_765_000_000_000,
+          monthXp: 654,
+          monthStamp: 1_764_000_000_000
+        },
         invalid: { xp: 99, messages: 2, lastAwardAt: 1 }
       }
     })
@@ -262,6 +273,11 @@ test('Worker stores and returns sanitized persistent level data behind the bot s
   assert.equal(fetched.status, 200);
   const body = await fetched.json();
   assert.equal(body.users[USER_ID].xp, 1234);
+  assert.equal(body.users[USER_ID].weekXp, 321, 'weekly XP bucket survives Worker sanitization');
+  assert.equal(body.users[USER_ID].monthXp, 654);
+  assert.equal(body.users[USER_ID].weekStamp, 1_765_000_000_000);
+  assert.equal(body.users[USER_ID].lastVoiceAwardAt, 1_700_000_100_000);
+  assert.equal(body.users[USER_ID].lastReactionAwardAt, 1_700_000_200_000);
   assert.equal(body.users.invalid, undefined);
 });
 

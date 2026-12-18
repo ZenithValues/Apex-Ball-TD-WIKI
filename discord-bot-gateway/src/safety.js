@@ -192,6 +192,27 @@ export const DEFAULT_INTERNET_SLOP_TERMS = Object.freeze([
   'tung tung tung sahur', 'bombardiro crocodilo', 'brr brr patapim', 'chimpanzini bananini',
 ]);
 
+// Severity tiers: explicit slurs get a much longer timeout than ordinary
+// profanity, while mild swears are deleted without a mute. Terms are matched
+// through the same canonicalization pipeline as the baseline blocklist, so
+// leetspeak and spaced-letter variants are classified with their plain form.
+export const DEFAULT_SEVERE_SLURS = Object.freeze([
+  'nigger', 'nigga', 'niggas', 'niggers', 'negro', 'coon', 'monkey',
+  'faggot', 'faggots', 'fag', 'fags', 'faget', 'dyke', 'dykes',
+  'retard', 'retarded', 'retards', 'spic', 'spics', 'chink', 'chinks',
+  'gook', 'gooks', 'wetback', 'wetbacks', 'beaner', 'beaners', 'towelhead', 'towelheads',
+  'tranny', 'trannies', 'shemale', 'kike', 'kikes', 'wop', 'wops',
+  'cracker', 'crackers', 'honky', 'honkies', 'darkie', 'paki', 'pakis',
+  'cripple', 'cripples', 'midget', 'midgets', 'special needs',
+  'go back to your country', 'go back to africa',
+]);
+
+export const DEFAULT_MILD_TERMS = Object.freeze([
+  'crap', 'crappy', 'damn', 'darn', 'goddamn', 'hell', 'piss', 'pissed',
+  'pissing', 'sucks', 'sucky', 'stupid', 'idiot', 'idiots', 'moron', 'morons',
+  'dumb', 'dumbass', 'freaking', 'frickin', 'frick', 'heck', 'screw you',
+]);
+
 const LEET_TRANSLATIONS = Object.freeze({
   '0': 'o', '1': 'i', '2': 'z', '3': 'e', '4': 'a', '5': 's', '6': 'g', '7': 't', '8': 'b', '9': 'g',
   '@': 'a', '$': 's', '!': 'i', '+': 't',
@@ -245,11 +266,16 @@ function getModerationCandidates(content) {
   return { spaced, candidates };
 }
 
+// Built lazily after normalizeModerationText exists (module init order).
+const SEVERE_TERM_SET = new Set(DEFAULT_SEVERE_SLURS.map((term) => normalizeModerationText(term)));
+const MILD_TERM_SET = new Set(DEFAULT_MILD_TERMS.map((term) => normalizeModerationText(term)));
+
 export function findBlockedWord(content, blockedWords = [], { blockInternetSlop = true } = {}) {
   if (!String(content ?? '').trim()) return null;
   const { spaced, candidates } = getModerationCandidates(content);
   const words = [
     ...DEFAULT_AUTOMOD_BLOCKLIST,
+    ...DEFAULT_SEVERE_SLURS,
     ...(blockInternetSlop ? DEFAULT_INTERNET_SLOP_TERMS : []),
     ...(Array.isArray(blockedWords) ? blockedWords.slice(0, 500) : []),
   ];
@@ -283,6 +309,20 @@ export function findBlockedWord(content, blockedWords = [], { blockInternetSlop 
     }
   }
   return null;
+}
+
+export function classifyBlockedTerm(word) {
+  const normalized = normalizeModerationText(String(word ?? ''));
+  if (!normalized) return 'moderate';
+  if (SEVERE_TERM_SET.has(normalized)) return 'severe';
+  if (MILD_TERM_SET.has(normalized)) return 'mild';
+  return 'moderate';
+}
+
+export function findBlockedWordMatch(content, blockedWords = [], options = {}) {
+  const word = findBlockedWord(content, blockedWords, options);
+  if (!word) return null;
+  return { word, tier: classifyBlockedTerm(word) };
 }
 
 export function countUniqueMentions(message) {

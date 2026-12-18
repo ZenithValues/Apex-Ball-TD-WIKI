@@ -92,6 +92,8 @@ export function defaultBotConfig() {
       spamMaxMessages: 6,
       spamWindowSeconds: 8,
       timeoutMinutes: 10,
+      mildTimeoutMinutes: 0,
+      severeTimeoutMinutes: 1440,
     },
     autoAnswer: {
       enabled: true,
@@ -119,9 +121,34 @@ export function defaultBotConfig() {
       xpMin: 15,
       xpMax: 25,
       xpCooldownSeconds: 60,
+      xpMode: 'random',
+      curve: 'linear',
+      curveMultiplier: 1,
+      levelUpEnabled: true,
+      levelUpMessage: '🎉 {user.mention} reached **Level {user.level}**! ({user.xp} XP)',
       levelUpChannelId: '',
       allowedChannelIds: [],
       ignoredChannelIds: [],
+      ignoredRoleIds: [],
+      roleRewards: [],
+      stackRoleRewards: false,
+      roleBoosters: [],
+      channelBoosters: [],
+      stackBoosters: false,
+      reactionXp: {
+        enabled: false,
+        min: 10,
+        max: 20,
+        cooldownSeconds: 300,
+        targets: 'both',
+      },
+      voiceXp: {
+        enabled: false,
+        min: 10,
+        max: 25,
+        intervalSeconds: 60,
+        minParticipants: 2,
+      },
     },
     autoEmbeds: {
       enabled: true,
@@ -150,7 +177,12 @@ export function mergeBotConfig(incoming = {}) {
     autoAnswer: { ...defaults.autoAnswer, ...(source.autoAnswer || {}) },
     autoReact: { ...defaults.autoReact, ...(source.autoReact || {}) },
     starboard: { ...defaults.starboard, ...(source.starboard || {}) },
-    leveling: { ...defaults.leveling, ...(source.leveling || {}) },
+    leveling: {
+      ...defaults.leveling,
+      ...(source.leveling || {}),
+      reactionXp: { ...defaults.leveling.reactionXp, ...((source.leveling || {}).reactionXp || {}) },
+      voiceXp: { ...defaults.leveling.voiceXp, ...((source.leveling || {}).voiceXp || {}) },
+    },
     autoEmbeds: {
       ...defaults.autoEmbeds,
       ...(source.autoEmbeds || {}),
@@ -322,6 +354,8 @@ export class ApexBotSync {
     this.config = defaultBotConfig();
     this.configStatus = { synced: false, lastSyncAt: null, error: 'not_synced' };
     this.catalog = buildCatalogFromBundle({});
+    this.bundleEtag = '';
+    this.bundleFetchedAt = 0;
     this.pendingLogs = [];
     this.lastBundleVersion = -1;
     this.startedAt = Date.now();
@@ -357,27 +391,40 @@ export class ApexBotSync {
   async syncOnce() {
     if (!this.apexDbUrl || typeof this.fetch !== 'function') return { ok: false, reason: 'missing_fetch' };
     const results = { dbUpdated: false, configUpdated: false };
+    // Version bumps catch publishes; the ETag + forced refresh below guarantee
+    // the catalog can never silently serve a stale fallback snapshot.
+    const FORCED_BUNDLE_REFRESH_MS = 10 * 60 * 1000;
 
     try {
       const verRes = await this.fetch(`${this.apexDbUrl}/overrides/version`, { headers: { Accept: 'application/json' } });
-      let shouldFetchBundle = this.catalog.allEntries.length === 0;
+      let shouldFetchBundle = this.catalog.allEntries.length === 0
+        || !this.bundleFetchedAt
+        || (Date.now() - this.bundleFetchedAt) >= FORCED_BUNDLE_REFRESH_MS;
       if (verRes.ok) {
         const verJson = await verRes.json().catch(() => null);
-        const liveV = Number(verJson?.v) || 0;
+        const liveV = Number(verJson?.v ?? verJson?.version) || 0;
         if (liveV !== this.lastBundleVersion) shouldFetchBundle = true;
-      } else {
-        shouldFetchBundle = true;
       }
+      // A failing version endpoint must NOT force a 13 MB refetch every tick —
+      // the empty-catalog check and the 10-minute forced window cover it.
 
       if (shouldFetchBundle) {
-        const res = await this.fetch(`${this.apexDbUrl}/overrides`, { headers: { Accept: 'application/json' } });
-        if (res.ok) {
+        const bundleHeaders = { Accept: 'application/json' };
+        if (this.bundleEtag) bundleHeaders['If-None-Match'] = this.bundleEtag;
+        const res = await this.fetch(`${this.apexDbUrl}/overrides`, { headers: bundleHeaders });
+        if (res.status === 304) {
+          this.bundleFetchedAt = Date.now();
+        } else if (res.ok) {
           const bundle = await res.json();
           this.catalog = buildCatalogFromBundle(bundle);
           this.lastBundleVersion = this.catalog.version;
+          this.bundleEtag = res.headers?.get?.('etag') || '';
+          this.bundleFetchedAt = Date.now();
           this.stats.dbEntryCount = this.catalog.allEntries.length;
           this.stats.dbSyncedAt = this.catalog.syncedAt;
           results.dbUpdated = true;
+        } else {
+          console.warn(`[apexSync] Bundle fetch returned HTTP ${res.status}; keeping the previous catalog.`);
         }
       }
     } catch (err) {

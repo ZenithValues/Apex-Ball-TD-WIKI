@@ -2,9 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   SlidingWindowLimiter,
+  classifyBlockedTerm,
   containsDiscordInvite,
   defangUrl,
   findBlockedWord,
+  findBlockedWordMatch,
   isStaffOrExempt,
   isValidSnowflake,
   looksLikeScamOrPhish,
@@ -88,4 +90,17 @@ test('SlidingWindowLimiter tracks counts within window cleanly', () => {
   assert.equal(limiter.record('u1', 5000, 2000), 2);
   assert.equal(limiter.record('u1', 5000, 3000), 3);
   assert.equal(limiter.record('u1', 5000, 9000), 1);
+});
+
+test('severity tiers classify severe slurs, mild swears, and standard profanity', () => {
+  const severe = findBlockedWordMatch('you are a ch1nk');
+  assert.ok(severe, 'leet variant of a severe slur must match');
+  assert.equal(severe.tier, 'severe');
+  assert.equal(findBlockedWordMatch('f u c k')?.tier, 'moderate');
+  assert.equal(findBlockedWordMatch('damn it')?.tier, 'mild');
+  assert.equal(findBlockedWordMatch('have a nice day'), null);
+  // Custom blocked words stay moderate unless they are known severe terms.
+  assert.equal(findBlockedWordMatch('badsite now', ['badsite'])?.tier, 'moderate');
+  assert.equal(classifyBlockedTerm('retarded'), 'severe');
+  assert.equal(classifyBlockedTerm('crap'), 'mild');
 });

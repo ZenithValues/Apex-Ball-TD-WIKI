@@ -3,7 +3,7 @@ import {
   containsDiscordInvite,
   countUniqueMentions,
   defangUrl,
-  findBlockedWord,
+  findBlockedWordMatch,
   isStaffOrExempt,
   looksLikeScamOrPhish,
   scrubReply,
@@ -29,19 +29,20 @@ export class ModerationHandler {
 
     const text = String(message.content || '');
     if (mod.blockScamLinks !== false && looksLikeScamOrPhish(text)) {
-      return { rule: 'scam_phish', label: 'Suspicious phishing / scam link' };
+      return { rule: 'scam_phish', label: 'Suspicious phishing / scam link', tier: 'moderate' };
     }
     if (mod.blockDiscordInvites !== false && containsDiscordInvite(text)) {
-      return { rule: 'discord_invite', label: 'Unauthorized Discord invite link' };
+      return { rule: 'discord_invite', label: 'Unauthorized Discord invite link', tier: 'moderate' };
     }
-    const matchedWord = findBlockedWord(text, mod.blockedWords, { blockInternetSlop: mod.blockInternetSlop !== false });
-    if (matchedWord) {
-      return { rule: 'blocked_word', label: 'Blocked term filter' };
+    const blockedMatch = findBlockedWordMatch(text, mod.blockedWords, { blockInternetSlop: mod.blockInternetSlop !== false });
+    if (blockedMatch) {
+      const tierLabel = blockedMatch.tier === 'severe' ? 'Severe slur' : blockedMatch.tier === 'mild' ? 'Mild term' : 'Blocked term';
+      return { rule: 'blocked_word', label: `${tierLabel} filter`, tier: blockedMatch.tier };
     }
 
     const maxMentions = Math.min(30, Math.max(2, Number(mod.maxMentions) || 5));
     if (countUniqueMentions(message) > maxMentions) {
-      return { rule: 'mention_flood', label: `Mention flood (>${maxMentions} mentions)` };
+      return { rule: 'mention_flood', label: `Mention flood (>${maxMentions} mentions)`, tier: 'moderate' };
     }
 
     if (mod.antiSpamEnabled !== false) {
@@ -51,12 +52,27 @@ export class ModerationHandler {
       if (userId) {
         const count = this.spamLimiter.record(`spam:${userId}:${message.channelId}`, windowMs, now);
         if (count > limit) {
-          return { rule: 'anti_spam', label: `Rapid message spam (${count} msgs in ${windowMs / 1000}s)` };
+          return { rule: 'anti_spam', label: `Rapid message spam (${count} msgs in ${windowMs / 1000}s)`, tier: 'moderate' };
         }
       }
     }
 
     return null;
+  }
+
+  resolveTimeoutMinutes(violation, config) {
+    const mod = config?.moderation || {};
+    const clamp = (value, fallback, min) => {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return fallback;
+      return Math.min(40320, Math.max(min, Math.round(num)));
+    };
+    const standard = clamp(mod.timeoutMinutes, 10, 1);
+    const severe = clamp(mod.severeTimeoutMinutes ?? 1440, 1440, 1);
+    const mild = clamp(mod.mildTimeoutMinutes ?? 0, 0, 0);
+    if (violation?.tier === 'severe') return severe;
+    if (violation?.tier === 'mild') return mild;
+    return standard;
   }
 
   async handleMessage(message, config, sync, client, now = Date.now()) {
@@ -73,11 +89,11 @@ export class ModerationHandler {
       }
     }
 
-    const timeoutMinutes = Math.min(40320, Math.max(1, Number(config?.moderation?.timeoutMinutes) || 10));
+    const timeoutMinutes = this.resolveTimeoutMinutes(violation, config);
     const member = message.member;
     let timedOut = false;
     const reason = `APEX Automod: ${violation.label}`;
-    if (member?.moderatable !== false && typeof member?.timeout === 'function') {
+    if (timeoutMinutes > 0 && member?.moderatable !== false && typeof member?.timeout === 'function') {
       try {
         await member.timeout(timeoutMinutes * 60_000, reason);
         timedOut = true;
@@ -91,6 +107,7 @@ export class ModerationHandler {
     const userTag = scrubReply(user?.tag || user?.username || userId, 64);
     const channelName = scrubReply(message.channel?.name || 'channel', 64);
     const excerpt = defangUrl(message.content || '[empty]', 220);
+    const severityLabel = violation.tier === 'severe' ? '🔴 Severe' : violation.tier === 'mild' ? '🟡 Mild' : '🟠 Moderate';
 
     if (sync?.stats) sync.stats.modActions += 1;
 
@@ -102,7 +119,8 @@ export class ModerationHandler {
           { name: 'Member', value: `${userTag} (${userId})`, inline: false },
           { name: 'Channel', value: `#${channelName}`, inline: false },
           { name: 'Rule', value: violation.label, inline: false },
-          { name: 'Result', value: `${deleted ? '🟢 Deleted' : '🟡 Kept'}${timedOut ? `\n🔴 Timed out ${timeoutMinutes}m` : ''}`, inline: false },
+          { name: 'Severity', value: severityLabel, inline: true },
+          { name: 'Result', value: `${deleted ? '🟢 Deleted' : '🟡 Kept'}${timedOut ? `\n🔴 Timed out ${timeoutMinutes}m` : timeoutMinutes === 0 ? '\n⚪ No timeout (mild tier)' : ''}`, inline: false },
           { name: 'Excerpt (defanged)', value: excerpt || '[empty]', inline: false },
         ],
         timestamp: new Date(now).toISOString(),

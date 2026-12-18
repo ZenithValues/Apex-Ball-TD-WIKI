@@ -99,6 +99,54 @@ export const SLASH_COMMANDS = [
         type: 4,
         required: false,
       },
+      {
+        name: 'period',
+        description: 'Which XP window to rank',
+        type: 3,
+        required: false,
+        choices: [
+          { name: 'All-time', value: 'all' },
+          { name: 'This week', value: 'weekly' },
+          { name: 'This month', value: 'monthly' },
+        ],
+      },
+    ],
+  },
+  {
+    name: 'rewards',
+    description: 'List the configured level-up role rewards',
+  },
+  {
+    name: 'xp',
+    description: 'Add, remove, set, or reset a member’s XP (Manage Server required)',
+    default_member_permissions: '32',
+    dm_permission: false,
+    options: [
+      {
+        name: 'action',
+        description: 'What to do',
+        type: 3,
+        required: true,
+        choices: [
+          { name: 'Add XP', value: 'add' },
+          { name: 'Remove XP', value: 'remove' },
+          { name: 'Set XP', value: 'set' },
+          { name: 'Reset XP', value: 'reset' },
+        ],
+      },
+      {
+        name: 'member',
+        description: 'The member to adjust',
+        type: 6,
+        required: true,
+      },
+      {
+        name: 'amount',
+        description: 'XP amount (ignored for reset)',
+        type: 4,
+        required: false,
+        min_value: 0,
+      },
     ],
   },
 ];
@@ -273,7 +321,58 @@ export async function handleSlashCommand(interaction, sync, leveling = null) {
       return;
     }
     const targetUser = interaction.options.getUser('member') || interaction.user;
-    await leveling.rankReply(interaction, targetUser.id);
+    await leveling.rankReply(interaction, targetUser.id, sync?.config?.leveling);
+    return;
+  }
+
+  if (name === 'rewards') {
+    const settings = sync?.config?.leveling || {};
+    const rewards = (Array.isArray(settings.roleRewards) ? settings.roleRewards : [])
+      .filter((reward) => reward?.roleId)
+      .sort((a, b) => Number(a.level) - Number(b.level));
+    if (!rewards.length) {
+      await interaction.reply({ content: 'No level-up role rewards are configured yet. Add them in the Admin Panel → Bot Dashboard → Server Systems.', ephemeral: true });
+      return;
+    }
+    const lines = rewards.map((reward) => `Level **${Number(reward.level)}** → <@&${reward.roleId}>${settings.stackRoleRewards === true ? '' : ' *(highest earned stays)*'}`);
+    await interaction.reply({
+      embeds: [{
+        title: '🎁 Level-Up Role Rewards',
+        description: lines.join('\n').slice(0, 4000),
+        color: 0x8b5cf6,
+        footer: { text: settings.stackRoleRewards === true ? 'Stacking: ON — all earned rewards are kept' : 'Stacking: OFF — only the highest earned reward is kept' },
+      }],
+      allowedMentions: { parse: [] },
+    });
+    return;
+  }
+
+  if (name === 'xp') {
+    if (!interaction.inGuild?.() || !interaction.memberPermissions?.has('ManageGuild')) {
+      await interaction.reply({ content: 'You need Manage Server permission to use this command.', ephemeral: true });
+      return;
+    }
+    if (!leveling || sync?.config?.leveling?.enabled === false) {
+      await interaction.reply({ content: 'The leveling system is currently disabled.', ephemeral: true });
+      return;
+    }
+    if (!leveling.loaded) {
+      await interaction.reply({ content: 'Level data is still loading for this server.', ephemeral: true });
+      return;
+    }
+    const action = interaction.options.getString('action', true);
+    const target = interaction.options.getUser('member', true);
+    const amount = interaction.options.getInteger('amount') ?? 0;
+    const result = await leveling.adminAdjustXp(interaction.guildId, target.id, action, amount);
+    if (!result) {
+      await interaction.reply({ content: 'That XP adjustment could not be applied.', ephemeral: true });
+      return;
+    }
+    await interaction.reply({
+      content: `✅ \`${action}\` for <@${target.id}>: **${result.previousXp.toLocaleString()} → ${result.xp.toLocaleString()} XP** (level ${result.level}).`,
+      ephemeral: true,
+      allowedMentions: { parse: [] },
+    });
     return;
   }
 
@@ -287,14 +386,20 @@ export async function handleSlashCommand(interaction, sync, leveling = null) {
       return;
     }
     const count = Math.min(20, Math.max(3, interaction.options.getInteger('count') || 10));
-    const top = leveling.getLeaderboard(interaction.guildId, count);
+    const periodArg = interaction.options.getString('period') || 'all';
+    const period = periodArg === 'weekly' ? 'week' : periodArg === 'monthly' ? 'month' : 'all';
+    const top = leveling.getLeaderboard(interaction.guildId, count, period, sync?.config?.leveling);
     if (!top.length) {
       await interaction.reply({ content: 'No one has earned XP yet.', ephemeral: true });
       return;
     }
-    const lines = top.map((entry, index) => `**#${index + 1}** <@${entry.userId}> — Level **${entry.level}** · ${entry.xp.toLocaleString()} XP`);
+    const lines = top.map((entry, index) => {
+      const xpShown = period === 'all' ? entry.xp : entry.periodXp;
+      return `**#${index + 1}** <@${entry.userId}> — Level **${entry.level}** · ${Number(xpShown || 0).toLocaleString()} XP`;
+    });
+    const periodLabel = period === 'week' ? 'Weekly ' : period === 'month' ? 'Monthly ' : '';
     await interaction.reply({
-      embeds: [{ title: '🏆 Level Leaderboard', description: lines.join('\n'), color: 0xf59e0b }],
+      embeds: [{ title: `🏆 ${periodLabel}Level Leaderboard`, description: lines.join('\n'), color: 0xf59e0b }],
       allowedMentions: { parse: [] },
     });
     return;
@@ -302,19 +407,28 @@ export async function handleSlashCommand(interaction, sync, leveling = null) {
 
   if (name === 'bot-status') {
     const cfg = sync?.config || {};
+    const status = sync?.configStatus || {};
+    const me = interaction.guild?.members?.me;
+    const perms = me?.permissions;
+    const hasPerm = (name) => { try { return Boolean(perms?.has?.(name)); } catch { return false; } };
+    const missingPerms = ['ManageMessages', 'ModerateMembers', 'ManageRoles'].filter((perm) => !hasPerm(perm));
+    const fetchedAt = sync?.bundleFetchedAt ? `<t:${Math.floor(sync.bundleFetchedAt / 1000)}:R>` : 'not yet';
     await interaction.reply({
       ephemeral: true,
       embeds: [{
         title: '🤖 APEX Gateway Bot Status',
-        color: 0x34d399,
+        color: status.synced ? 0x34d399 : 0xf97316,
         fields: [
           { name: 'Indexed Entries', value: String(sync?.catalog?.allEntries?.length || 0), inline: true },
           { name: 'DB Version', value: `v${sync?.catalog?.version || 0}`, inline: true },
-          { name: 'Honeypot', value: cfg.honeypot?.enabled ? `Active (#${cfg.honeypot.channelId})` : 'Off', inline: true },
-          { name: 'Automod', value: cfg.moderation?.enabled !== false ? 'Active' : 'Off', inline: true },
-          { name: 'Auto-Answer', value: cfg.autoAnswer?.enabled !== false ? `Active (${cfg.autoAnswer?.faqRules?.length || 0} FAQs)` : 'Off', inline: true },
-          { name: 'Auto-React', value: cfg.autoReact?.enabled !== false ? `Active (${cfg.autoReact?.rules?.length || 0} rules)` : 'Off', inline: true },
+          { name: 'Values Bundle', value: fetchedAt, inline: true },
+          { name: 'Dashboard Config', value: status.synced ? 'Synced' : `⚠️ ${status.error || 'not synced'}`, inline: true },
+          { name: 'Honeypot', value: cfg.honeypot?.enabled ? `Armed (<#${cfg.honeypot.channelId}>)` : 'Off', inline: true },
+          { name: 'Automod', value: cfg.moderation?.enabled !== false ? `Active (mild ${cfg.moderation?.mildTimeoutMinutes ?? 0}m / standard ${cfg.moderation?.timeoutMinutes ?? 10}m / severe ${cfg.moderation?.severeTimeoutMinutes ?? 1440}m)` : 'Off', inline: false },
+          { name: 'Leveling', value: cfg.leveling?.enabled !== false ? `On · ${cfg.leveling?.curve || 'linear'} ×${cfg.leveling?.curveMultiplier ?? 1} · rewards ${(cfg.leveling?.roleRewards || []).length}` : 'Off', inline: true },
+          { name: 'Bot Permissions', value: missingPerms.length ? `⚠️ Missing ${missingPerms.join(', ')}` : 'All key permissions present', inline: false },
         ],
+        footer: { text: 'Prefix commands work too — type !help' },
       }],
     });
   }

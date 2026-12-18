@@ -42,7 +42,9 @@ const DEFAULT_CONFIG = {
     antiSpamEnabled: true,
     spamMaxMessages: 6,
     spamWindowSeconds: 8,
-    timeoutMinutes: 10
+    timeoutMinutes: 10,
+    mildTimeoutMinutes: 0,
+    severeTimeoutMinutes: 1440
   },
   autoAnswer: {
     enabled: true,
@@ -70,9 +72,22 @@ const DEFAULT_CONFIG = {
     xpMin: 15,
     xpMax: 25,
     xpCooldownSeconds: 60,
+    xpMode: 'random',
+    curve: 'linear',
+    curveMultiplier: 1,
+    levelUpEnabled: true,
+    levelUpMessage: '\ud83c\udf89 {user.mention} reached **Level {user.level}**! ({user.xp} XP)',
     levelUpChannelId: '',
     allowedChannelIds: [],
-    ignoredChannelIds: []
+    ignoredChannelIds: [],
+    ignoredRoleIds: [],
+    roleRewards: [],
+    stackRoleRewards: false,
+    roleBoosters: [],
+    channelBoosters: [],
+    stackBoosters: false,
+    reactionXp: { enabled: false, min: 10, max: 20, cooldownSeconds: 300, targets: 'both' },
+    voiceXp: { enabled: false, min: 10, max: 25, intervalSeconds: 60, minParticipants: 2 },
   },
   autoEmbeds: {
     enabled: true,
@@ -97,7 +112,12 @@ function mergeConfig(incoming) {
     autoAnswer: { ...DEFAULT_CONFIG.autoAnswer, ...(src.autoAnswer || {}) },
     autoReact: { ...DEFAULT_CONFIG.autoReact, ...(src.autoReact || {}) },
     starboard: { ...DEFAULT_CONFIG.starboard, ...(src.starboard || {}) },
-    leveling: { ...DEFAULT_CONFIG.leveling, ...(src.leveling || {}) },
+    leveling: {
+      ...DEFAULT_CONFIG.leveling,
+      ...(src.leveling || {}),
+      reactionXp: { ...DEFAULT_CONFIG.leveling.reactionXp, ...((src.leveling || {}).reactionXp || {}) },
+      voiceXp: { ...DEFAULT_CONFIG.leveling.voiceXp, ...((src.leveling || {}).voiceXp || {}) },
+    },
     autoEmbeds: {
       ...DEFAULT_CONFIG.autoEmbeds,
       ...(src.autoEmbeds || {}),
@@ -114,6 +134,114 @@ function formatUptime(seconds) {
   const h = Math.floor(m / 60);
   const d = Math.floor(h / 24);
   return d > 0 ? `${d}d ${h % 24}h` : `${h}h ${m % 60}m`;
+}
+
+function LevelRewardRows({ rewards = [], roles = [], onChange }) {
+  const roleOptions = [{ value: '', label: '\u2014 select role \u2014' }, ...roles.map((r) => ({ value: r.id, label: `@${r.name}` }))];
+  return (
+    <div className="bot-field">
+      <span>Level-Up Role Rewards</span>
+      {rewards.length === 0 && <small>No reward roles yet — members only get cosmetic level-ups.</small>}
+      {rewards.map((reward, idx) => (
+        <div key={idx} style={{ display: 'flex', gap: 8, marginBottom: 6, alignItems: 'center' }}>
+          <input
+            type="number"
+            min={1}
+            max={10000}
+            style={{ width: 90 }}
+            value={reward.level ?? 1}
+            onChange={(e) => {
+              const next = [...rewards];
+              next[idx] = { ...reward, level: Number(e.target.value) || 1 };
+              onChange(next);
+            }}
+          />
+          {roles.length > 0 ? (
+            <Dropdown
+              ariaLabel="Reward role"
+              value={reward.roleId || ''}
+              onChange={(v) => {
+                const next = [...rewards];
+                next[idx] = { ...reward, roleId: v };
+                onChange(next);
+              }}
+              options={roleOptions}
+              placeholder="Select role"
+            />
+          ) : (
+            <input
+              type="text"
+              value={reward.roleId || ''}
+              placeholder="Role ID"
+              onChange={(e) => {
+                const next = [...rewards];
+                next[idx] = { ...reward, roleId: e.target.value.trim() };
+                onChange(next);
+              }}
+            />
+          )}
+          <button type="button" onClick={() => onChange(rewards.filter((_, i) => i !== idx))} aria-label="Remove reward">✕</button>
+        </div>
+      ))}
+      <button type="button" onClick={() => onChange([...rewards, { level: (rewards.length ? rewards[rewards.length - 1].level : 0) + 5, roleId: '' }])}>+ Add level reward</button>
+    </div>
+  );
+}
+
+function BoosterRows({ kind, label, items = [], roles = [], channels = [], onChange }) {
+  const list = kind === 'role' ? roles : channels;
+  const options = [{ value: '', label: '\u2014 select \u2014' }, ...list.map((item) => ({ value: item.id, label: kind === 'role' ? `@${item.name}` : `#${item.name}` }))];
+  const idKey = kind === 'role' ? 'roleId' : 'channelId';
+  return (
+    <div className="bot-field">
+      <span>{label}</span>
+      {items.length === 0 && <small>No boosters configured — everyone earns base XP.</small>}
+      {items.map((item, idx) => (
+        <div key={idx} style={{ display: 'flex', gap: 8, marginBottom: 6, alignItems: 'center' }}>
+          {list.length > 0 ? (
+            <Dropdown
+              ariaLabel={label}
+              value={item[idKey] || ''}
+              onChange={(v) => {
+                const next = [...items];
+                next[idx] = { ...item, [idKey]: v };
+                onChange(next);
+              }}
+              options={options}
+              placeholder="Select"
+            />
+          ) : (
+            <input
+              type="text"
+              style={{ flex: 1 }}
+              value={item[idKey] || ''}
+              placeholder={kind === 'role' ? 'Role ID' : 'Channel ID'}
+              onChange={(e) => {
+                const next = [...items];
+                next[idx] = { ...item, [idKey]: e.target.value.trim() };
+                onChange(next);
+              }}
+            />
+          )}
+          <input
+            type="number"
+            min={1}
+            max={1000}
+            style={{ width: 80 }}
+            value={item.percent ?? 10}
+            onChange={(e) => {
+              const next = [...items];
+              next[idx] = { ...item, percent: Number(e.target.value) || 1 };
+              onChange(next);
+            }}
+          />
+          <small>% XP</small>
+          <button type="button" onClick={() => onChange(items.filter((_, i) => i !== idx))} aria-label="Remove booster">✕</button>
+        </div>
+      ))}
+      <button type="button" onClick={() => onChange([...items, kind === 'role' ? { roleId: '', percent: 10 } : { channelId: '', percent: 10 } ])}>+ Add {kind} booster</button>
+    </div>
+  );
 }
 
 function ChannelPicker({ label, value, onChange, channels = [], placeholder = 'Discord Channel ID (17-22 digits)' }) {
@@ -565,13 +693,33 @@ export default function DiscordBotStudio({ onStatus }) {
             />
             </div>
             <div className="bot-field">
-              <label>Violation Timeout (minutes)</label>
+              <label>Standard Timeout (minutes) — moderate terms</label>
               <input
               type="number"
               min={1}
               max={40320}
               value={form.moderation.timeoutMinutes}
               onChange={(e) => updateSection('moderation', { timeoutMinutes: Number(e.target.value) || 10 })}
+            />
+            </div>
+            <div className="bot-field">
+              <label>Severe Slur Timeout (minutes)</label>
+              <input
+              type="number"
+              min={1}
+              max={40320}
+              value={form.moderation.severeTimeoutMinutes ?? 1440}
+              onChange={(e) => updateSection('moderation', { severeTimeoutMinutes: Number(e.target.value) || 1440 })}
+            />
+            </div>
+            <div className="bot-field">
+              <label>Mild Term Timeout (0 = delete only)</label>
+              <input
+              type="number"
+              min={0}
+              max={40320}
+              value={form.moderation.mildTimeoutMinutes ?? 0}
+              onChange={(e) => updateSection('moderation', { mildTimeoutMinutes: Math.max(0, Number(e.target.value) || 0) })}
             />
             </div>
             <div className="bot-field">
@@ -1116,6 +1264,174 @@ export default function DiscordBotStudio({ onStatus }) {
             channels={channels}
           />
           </div>
+
+          <div className="bot-grid-2">
+            <div className="bot-field">
+              <label>XP Curve (Arcane style)</label>
+              <Dropdown
+                ariaLabel="XP curve"
+                value={form.leveling.curve || 'linear'}
+                onChange={(v) => updateSection('leveling', { curve: v })}
+                options={[
+                  { value: 'linear', label: 'Linear \u2014 (level \u00d7 100) + 75' },
+                  { value: 'exponential', label: 'Exponential \u2014 5\u00d7level\u00b2 + 50\u00d7level + 75' },
+                  { value: 'flat', label: 'Flat \u2014 1,000 per level' },
+                ]}
+              />
+            </div>
+            <div className="bot-field">
+              <label>Curve Multiplier</label>
+              <input
+                type="number"
+                step="0.1"
+                min={0.1}
+                max={1000}
+                value={form.leveling.curveMultiplier ?? 1}
+                onChange={(e) => updateSection('leveling', { curveMultiplier: Number(e.target.value) || 1 })}
+              />
+            </div>
+            <div className="bot-field">
+              <label>Message XP Mode</label>
+              <Dropdown
+                ariaLabel="Message XP mode"
+                value={form.leveling.xpMode || 'random'}
+                onChange={(v) => updateSection('leveling', { xpMode: v })}
+                options={[
+                  { value: 'random', label: 'Random \u2014 min\u2026max per message' },
+                  { value: 'perWord', label: 'Per word \u2014 max XP per word (3+ letters)' },
+                ]}
+              />
+            </div>
+            <div className="bot-field">
+              <label>Level-Up Announcement Text</label>
+              <input
+                type="text"
+                value={form.leveling.levelUpMessage || ''}
+                onChange={(e) => updateSection('leveling', { levelUpMessage: e.target.value })}
+              />
+              <small>Tokens: <code>{'{user.mention}'}</code>, <code>{'{user.level}'}</code>, <code>{'{user.xp}'}</code>, <code>{'{user.rank}'}</code>, <code>{'{server.name}'}</code></small>
+            </div>
+          </div>
+
+          <label className="bot-toggle-row">
+            <span className="bot-toggle-copy">
+              <strong>Send Level-Up Messages</strong>
+              <small>Announce each level-up in the selected channel (or the current channel when empty).</small>
+            </span>
+            <input
+              type="checkbox"
+              checked={form.leveling.levelUpEnabled !== false}
+              onChange={(e) => updateSection('leveling', { levelUpEnabled: e.target.checked })}
+            />
+          </label>
+
+          <SnowflakeChipsField
+            label="No-XP Roles (blacklist)"
+            ids={form.leveling.ignoredRoleIds || []}
+            onChange={(next) => updateSection('leveling', { ignoredRoleIds: next })}
+            items={roles}
+            itemPrefix="@"
+            placeholder="Paste Role ID"
+          />
+
+          <LevelRewardRows
+            rewards={form.leveling.roleRewards || []}
+            roles={roles}
+            onChange={(next) => updateSection('leveling', { roleRewards: next })}
+          />
+          <label className="bot-toggle-row">
+            <span className="bot-toggle-copy">
+              <strong>Stack Level Rewards</strong>
+              <small>On: keep every earned reward role. Off: only the highest earned reward stays (lower configured rewards are removed).</small>
+            </span>
+            <input
+              type="checkbox"
+              checked={form.leveling.stackRoleRewards === true}
+              onChange={(e) => updateSection('leveling', { stackRoleRewards: e.target.checked })}
+            />
+          </label>
+
+          <BoosterRows
+            kind="role"
+            label="Role XP Boosters"
+            items={form.leveling.roleBoosters || []}
+            roles={roles}
+            onChange={(next) => updateSection('leveling', { roleBoosters: next })}
+          />
+          <BoosterRows
+            kind="channel"
+            label="Channel XP Boosters"
+            items={form.leveling.channelBoosters || []}
+            channels={channels}
+            onChange={(next) => updateSection('leveling', { channelBoosters: next })}
+          />
+          <label className="bot-toggle-row">
+            <span className="bot-toggle-copy">
+              <strong>Stack XP Boosters</strong>
+              <small>On: all matching boosters add up. Off: only the highest single booster applies.</small>
+            </span>
+            <input
+              type="checkbox"
+              checked={form.leveling.stackBoosters === true}
+              onChange={(e) => updateSection('leveling', { stackBoosters: e.target.checked })}
+            />
+          </label>
+
+          <div className="bot-grid-2">
+            <label className="bot-toggle-row">
+              <span className="bot-toggle-copy">
+                <strong>Reaction XP</strong>
+                <small>Award XP for adding reactions, with its own cooldown.</small>
+              </span>
+              <input
+                type="checkbox"
+                checked={form.leveling.reactionXp?.enabled === true}
+                onChange={(e) => updateSection('leveling', { reactionXp: { ...(form.leveling.reactionXp || {}), enabled: e.target.checked } })}
+              />
+            </label>
+            <label className="bot-toggle-row">
+              <span className="bot-toggle-copy">
+                <strong>Voice XP</strong>
+                <small>Reward unmuted, undeafened members in voice channels — no call is ever joined.</small>
+              </span>
+              <input
+                type="checkbox"
+                checked={form.leveling.voiceXp?.enabled === true}
+                onChange={(e) => updateSection('leveling', { voiceXp: { ...(form.leveling.voiceXp || {}), enabled: e.target.checked } })}
+              />
+            </label>
+            <div className="bot-field">
+              <label>Reaction XP — Min / Max / Cooldown (s)</label>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input type="number" min={1} max={1000} value={form.leveling.reactionXp?.min ?? 10} onChange={(e) => updateSection('leveling', { reactionXp: { ...(form.leveling.reactionXp || {}), min: Number(e.target.value) || 10 } })} />
+                <input type="number" min={1} max={1000} value={form.leveling.reactionXp?.max ?? 20} onChange={(e) => updateSection('leveling', { reactionXp: { ...(form.leveling.reactionXp || {}), max: Number(e.target.value) || 20 } })} />
+                <input type="number" min={0} max={86400} value={form.leveling.reactionXp?.cooldownSeconds ?? 300} onChange={(e) => updateSection('leveling', { reactionXp: { ...(form.leveling.reactionXp || {}), cooldownSeconds: Number(e.target.value) || 300 } })} />
+              </div>
+            </div>
+            <div className="bot-field">
+              <label>Reaction XP Recipients</label>
+              <Dropdown
+                ariaLabel="Reaction XP recipients"
+                value={form.leveling.reactionXp?.targets || 'both'}
+                onChange={(v) => updateSection('leveling', { reactionXp: { ...(form.leveling.reactionXp || {}), targets: v } })}
+                options={[
+                  { value: 'both', label: 'Reactor and author' },
+                  { value: 'reactor', label: 'Reactor only' },
+                  { value: 'author', label: 'Message author only' },
+                ]}
+              />
+            </div>
+            <div className="bot-field">
+              <label>Voice XP — Min / Max / Interval (s) / Min humans</label>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input type="number" min={1} max={1000} value={form.leveling.voiceXp?.min ?? 10} onChange={(e) => updateSection('leveling', { voiceXp: { ...(form.leveling.voiceXp || {}), min: Number(e.target.value) || 10 } })} />
+                <input type="number" min={1} max={1000} value={form.leveling.voiceXp?.max ?? 25} onChange={(e) => updateSection('leveling', { voiceXp: { ...(form.leveling.voiceXp || {}), max: Number(e.target.value) || 25 } })} />
+                <input type="number" min={10} max={3600} value={form.leveling.voiceXp?.intervalSeconds ?? 60} onChange={(e) => updateSection('leveling', { voiceXp: { ...(form.leveling.voiceXp || {}), intervalSeconds: Number(e.target.value) || 60 } })} />
+                <input type="number" min={1} max={50} value={form.leveling.voiceXp?.minParticipants ?? 2} onChange={(e) => updateSection('leveling', { voiceXp: { ...(form.leveling.voiceXp || {}), minParticipants: Number(e.target.value) || 2 } })} />
+              </div>
+            </div>
+          </div>
+
 
           <div className="bot-toggle-row">
             <span className="bot-toggle-copy">

@@ -18,6 +18,7 @@ import { HoneypotHandler } from './honeypot.js';
 import { LevelingHandler } from './leveling.js';
 import { MemberCounter, countHumans } from './memberCounter.js';
 import { ModerationHandler } from './moderation.js';
+import { handlePrefixCommand, COMMAND_PREFIX } from './prefixCommands.js';
 import { StarboardHandler } from './starboard.js';
 import { SLASH_COMMANDS, handleAutocomplete, handleSlashCommand, handleAffordButton } from './slashCommands.js';
 
@@ -137,6 +138,53 @@ function getPrimaryGuild() {
   return client.guilds.cache.first() || null;
 }
 
+// The bot cannot act (delete/timeout/kick, assign reward roles) without these
+// guild permissions — surface gaps loudly instead of failing silently.
+const REQUIRED_GUILD_PERMISSIONS = ['ManageMessages', 'ModerateMembers', 'ManageRoles', 'SendMessages', 'EmbedLinks'];
+let lastPermissionGaps = [];
+
+function auditGuildPermissions(guild) {
+  const perms = guild?.members?.me?.permissions;
+  if (!perms || typeof perms.has !== 'function') return lastPermissionGaps;
+  const missing = [];
+  for (const permission of REQUIRED_GUILD_PERMISSIONS) {
+    try {
+      if (!perms.has(permission)) missing.push(permission);
+    } catch {
+      // Custom/mocked permission objects may not support every flag.
+    }
+  }
+  if (missing.join(',') !== lastPermissionGaps.join(',')) {
+    if (missing.length) {
+      console.warn(`[APEX Bot] ⚠️ Missing guild permissions: ${missing.join(', ')} — automod deletes/timeouts, honeypot actions, and level role rewards will fail until granted (Server Settings → Roles → bot role → Permissions).`);
+    } else {
+      console.log('[APEX Bot] Guild permission audit clean: all key permissions present.');
+    }
+    lastPermissionGaps = missing;
+  }
+  return missing;
+}
+
+let voiceTickTimer = null;
+let voiceIntervalTimer = null;
+
+async function runVoiceTick() {
+  if (!client.isReady()) return;
+  const guild = getPrimaryGuild();
+  if (!guild) return;
+  if (!levelingHandler.loaded) await levelingHandler.load(guild.id);
+  await levelingHandler.tickVoice(guild, sync.config, client);
+}
+
+function scheduleVoiceTick() {
+  if (voiceTickTimer) return;
+  voiceTickTimer = setTimeout(() => {
+    voiceTickTimer = null;
+    runVoiceTick().catch((err) => console.warn('[APEX Bot] Voice XP tick error:', err.message));
+  }, 5_000);
+  voiceTickTimer.unref?.();
+}
+
 async function refreshAutoEmbedMessages() {
   const guild = getPrimaryGuild();
   if (!guild || !client.isReady()) return;
@@ -182,6 +230,7 @@ async function runSyncAndHeartbeat() {
 
   const guild = getPrimaryGuild();
   if (guild) {
+    auditGuildPermissions(guild);
     if (!levelingHandler.loaded) await levelingHandler.load(guild.id);
     if (Date.now() - lastMemberCountRefreshAt >= MEMBER_COUNT_FULL_REFRESH_MS) {
       const count = await memberCounter.refreshGuild(guild, sync.config.memberCountChannelId);
@@ -202,6 +251,15 @@ client.once(Events.ClientReady, async (readyClient) => {
   if (primaryGuild) await levelingHandler.load(primaryGuild.id);
   const primaryGuildId = primaryGuild?.id || '';
   await registerSlashCommands(primaryGuildId);
+  const cfg = sync.config || {};
+  console.log(`[APEX Bot] Armed features — prefix "${COMMAND_PREFIX}" commands: on · automod: ${cfg.moderation?.enabled !== false ? `on (mild ${cfg.moderation?.mildTimeoutMinutes ?? 0}m / standard ${cfg.moderation?.timeoutMinutes ?? 10}m / severe ${cfg.moderation?.severeTimeoutMinutes ?? 1440}m)` : 'OFF'} · honeypot: ${cfg.honeypot?.enabled && cfg.honeypot.channelId ? `armed in <#${cfg.honeypot.channelId}>` : 'OFF (enable in Admin Panel → Bot Dashboard)'} · leveling: ${cfg.leveling?.enabled !== false ? `${cfg.leveling?.curve || 'linear'} curve, rewards ${(cfg.leveling?.roleRewards || []).length}, reaction XP ${cfg.leveling?.reactionXp?.enabled ? 'on' : 'off'}, voice XP ${cfg.leveling?.voiceXp?.enabled ? 'on' : 'off'}` : 'OFF'} · config sync: ${sync.configStatus.synced ? 'ok' : `FAILED (${sync.configStatus.error})`}`);
+  if (!sync.configStatus.synced) {
+    console.warn('[APEX Bot] ⚠️ Dashboard config is NOT syncing — automod/honeypot/leveling are running on built-in defaults. Check APEX_DB_URL and DISCORD_BOT_SECRET, then check /health.');
+  }
+  voiceIntervalTimer = setInterval(() => {
+    runVoiceTick().catch((err) => console.warn('[APEX Bot] Voice XP tick error:', err.message));
+  }, 30_000);
+  voiceIntervalTimer.unref?.();
   syncTimer = setInterval(() => {
     runSyncAndHeartbeat().catch((err) => console.warn('[APEX Bot] Sync tick error:', err.message));
   }, SYNC_INTERVAL_MS);
@@ -233,6 +291,8 @@ gatewayWatchdog.unref?.();
 client.on(Events.GuildMemberAdd, (member) => {
   if (sync.config?.guildId && member.guild.id !== sync.config.guildId) return;
   memberCounter.onMemberAdd(member, sync.config.memberCountChannelId);
+  levelingHandler.handleMemberJoin(member, sync.config)
+    .catch((error) => console.warn('[APEX Bot] Rejoin role-reward check failed:', error.message));
 });
 client.on(Events.GuildMemberRemove, (member) => {
   if (sync.config?.guildId && member.guild.id !== sync.config.guildId) return;
@@ -261,7 +321,11 @@ client.on(Events.MessageCreate, async (message) => {
     // 4. Persistent XP and unlimited levels, with a per-user anti-spam cooldown
     await levelingHandler.handleMessage(message, cfg, client);
 
-    // 5. Deterministic Auto-Answer (Dashboard FAQ + Live apex-db Lookup)
+    // 5. Explicit ! prefix commands (kept working alongside slash commands)
+    const prefixResult = await handlePrefixCommand(message, { sync, leveling: levelingHandler, client });
+    if (prefixResult.handled) return;
+
+    // 6. Deterministic Auto-Answer (Dashboard FAQ + Live apex-db Lookup)
     await autoAnswerHandler.handleMessage(message, cfg, sync, client);
   } catch (err) {
     console.error('[APEX Bot] MessageCreate error:', err.message);
@@ -279,6 +343,26 @@ async function handleStarboardReaction(reaction, user) {
 
 client.on(Events.MessageReactionAdd, handleStarboardReaction);
 client.on(Events.MessageReactionRemove, handleStarboardReaction);
+
+// Arcane-style reaction XP (reactor, author, or both — dashboard setting).
+client.on(Events.MessageReactionAdd, async (reaction, user) => {
+  try {
+    if (user?.id === client.user?.id) return;
+    if (reaction.partial) reaction = await reaction.fetch().catch(() => null);
+    if (!reaction?.message) return;
+    if (reaction.message.partial) await reaction.message.fetch().catch(() => null);
+    const cfg = sync.config;
+    if (cfg?.leveling?.reactionXp?.enabled !== true) return;
+    if (cfg?.guildId && reaction.message.guild?.id !== cfg.guildId) return;
+    await levelingHandler.handleReaction(reaction, user, cfg, client);
+  } catch (err) {
+    console.error('[APEX Bot] Reaction XP error:', err.message);
+  }
+});
+
+client.on(Events.VoiceStateUpdate, () => {
+  scheduleVoiceTick();
+});
 client.on(Events.MessageDelete, (message) => {
   starboardHandler.handleMessageDelete(message, client, sync.config)
     .catch((error) => console.warn('[APEX Bot] Starboard delete cleanup error:', error.message));
@@ -327,6 +411,20 @@ const healthServer = http.createServer((req, res) => {
       customFaqRules: Array.isArray(sync.config.autoAnswer?.faqRules) ? sync.config.autoAnswer.faqRules.length : 0,
       builtInPageReplies: BUILT_IN_PAGE_FAQ_RULES.length,
       automodEnabled: sync.config.enabled !== false && sync.config.moderation?.enabled !== false,
+      honeypotEnabled: Boolean(sync.config.honeypot?.enabled && sync.config.honeypot?.channelId),
+      prefixCommand: COMMAND_PREFIX,
+      bundleVersion: sync.catalog.version || 0,
+      bundleFetchedAt: sync.bundleFetchedAt ? new Date(sync.bundleFetchedAt).toISOString() : null,
+      permissionGaps: lastPermissionGaps,
+      severityTimeouts: {
+        mild: sync.config.moderation?.mildTimeoutMinutes ?? 0,
+        standard: sync.config.moderation?.timeoutMinutes ?? 10,
+        severe: sync.config.moderation?.severeTimeoutMinutes ?? 1440,
+      },
+      levelingCurve: sync.config.leveling?.curve || 'linear',
+      reactionXpEnabled: sync.config.leveling?.reactionXp?.enabled === true,
+      voiceXpEnabled: sync.config.leveling?.voiceXp?.enabled === true,
+      roleRewards: Array.isArray(sync.config.leveling?.roleRewards) ? sync.config.leveling.roleRewards.length : 0,
     }));
     return;
   }
@@ -345,6 +443,8 @@ function shutdown(signal) {
   console.log(`[APEX Bot] Shutting down (${signal})...`);
   if (syncTimer) clearInterval(syncTimer);
   if (autoEmbedTimer) clearInterval(autoEmbedTimer);
+  if (voiceIntervalTimer) clearInterval(voiceIntervalTimer);
+  if (voiceTickTimer) clearTimeout(voiceTickTimer);
   clearInterval(gatewayWatchdog);
   memberCounter.stop();
   const exitCode = ['uncaughtException', 'unhandledRejection', 'gateway_unavailable'].includes(signal) ? 1 : 0;
