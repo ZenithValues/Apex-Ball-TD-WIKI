@@ -102,7 +102,6 @@ export default function AdminDashboard({
     wikiAllowed && { view: 'create', icon: 'sparkles', label: 'Add new', sub: 'Unit, map, crate, material' },
     { view: 'logs', icon: 'activity', label: 'Change history', sub: 'Who changed what, and undo' },
     canManage && { view: 'announcements', icon: 'bulb', label: 'Site banner', sub: 'Message every visitor sees' },
-    canManage && { view: 'bot', icon: 'bolt', label: 'Bot dashboard', sub: 'Discord gateway, honeypot, FAQ' },
   ].filter(Boolean);
 
   const cells = [

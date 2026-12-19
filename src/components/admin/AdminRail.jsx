@@ -45,8 +45,7 @@ const GROUPS = [
   label: 'Community',
   items: [
   { id: 'bugs', label: 'Bug reports', icon: ICON.bugs, manage: true },
-  { id: 'announcements', label: 'Announcements', icon: ICON.announcements, manage: true },
-  { id: 'bot', label: 'Bot dashboard', icon: ICON.bot, manage: true }]
+  { id: 'announcements', label: 'Announcements', icon: ICON.announcements, manage: true }]
 
 }];
 

@@ -134,14 +134,6 @@ export default function AdminCommandHeader({
           >
               {__iconText("\uD83D\uDCE2")} Announcements
             </button>
-            <button
-            type="button"
-            className={`admin-cmd-pill ${activeView === 'bot' ? 'active' : ''}`}
-            onClick={() => setActiveView('bot')}
-            title="Configure the 24/7 Discord Gateway Bot, Honeypot, Automod, FAQ & Auto-Reactions"
-          >
-              {__iconText("\uD83E\uDD16")} Bot Dashboard
-            </button>
           </>
         }
       </div>

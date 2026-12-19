@@ -76,7 +76,7 @@ function KpiCard({ icon, label, value, hint, tone = '' }) {
   return (
     <article className={`botdash-kpi ${tone ? `botdash-kpi-${tone}` : ''}`}>
       <span className="botdash-kpi-icon">
-        <BotIcon name={icon} size={20} />
+        <BotIcon name={icon} size={24} />
       </span>
       <div className="botdash-kpi-body">
         <span className="botdash-kpi-label">{label}</span>

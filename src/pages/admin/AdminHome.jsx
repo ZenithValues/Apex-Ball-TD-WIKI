@@ -21,7 +21,6 @@ import { noteWrites, isQuotaFailure, quotaState, formatResetIn } from '../../uti
 import { enqueuePublish, removePublish, listPublishes, asBatchEntries, clearOutbox } from '../../utils/publishOutbox';
 import { saveAdminCredentials, saveAdminRole, getAdminCredentials, getAdminEmail, getAdminRole, getAdminSessionToken, clearAdminCredentials } from '../../utils/adminSession';
 import AnnouncementStudio from '../../components/admin/AnnouncementStudio';
-import DiscordBotStudio from '../../components/admin/DiscordBotStudio';
 import AdminDashboard from '../../components/admin/AdminDashboard';
 import ConfirmedTradesPanel from '../../components/admin/ConfirmedTradesPanel';
 import AdminCommandHeader from '../../components/admin/AdminCommandHeader';
@@ -117,7 +116,7 @@ async function autoSyncShinyVariant(normalPayload, normalUnit, allUnits, session
 
 
 
-const ADMIN_VIEW_IDS = ['dashboard', 'values', 'wiki', 'logs', 'bugs', 'announcements', 'bot'];
+const ADMIN_VIEW_IDS = ['dashboard', 'values', 'wiki', 'logs', 'bugs', 'announcements'];
 
 // VALUE EDITOR CATEGORIES
 // Artifacts, Gamepasses, and Crates are non-unit families priced here.
@@ -2461,11 +2460,6 @@ export default function AdminHome() {
           {/* Announcements Studio & Discord Webhooks / Update Logs */}
           {activeView === 'announcements' && (role === 'owner' || role === 'admin') &&
             <AnnouncementStudio role={role} onStatus={setMessage} />
-            }
-
-          {/* 24/7 Discord Gateway Bot Dashboard */}
-          {activeView === 'bot' && (role === 'owner' || role === 'admin') &&
-            <DiscordBotStudio onStatus={setMessage} />
             }
 
           {/* Logs & Info */}

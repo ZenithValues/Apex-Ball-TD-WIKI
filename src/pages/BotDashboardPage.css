@@ -7,9 +7,9 @@
   --botdash-accent: var(--accent, #7c6cff);
   --botdash-good: var(--success, #35d07f);
   --botdash-bad: var(--danger, #ff5d73);
-  width: min(1200px, 100% - 32px);
+  width: min(1600px, 100% - 40px);
   margin: 0 auto;
-  padding: 28px 0 56px;
+  padding: 32px 0 72px;
   color: var(--text, #eef0f8);
 }
 
@@ -102,8 +102,8 @@
   position: relative;
   overflow: hidden;
   border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
-  border-radius: 24px;
-  padding: 30px 32px;
+  border-radius: 26px;
+  padding: 34px 38px;
   background:
     radial-gradient(1100px 380px at 8% -30%, color-mix(in srgb, var(--botdash-accent) 34%, transparent), transparent 62%),
     radial-gradient(700px 300px at 96% 120%, color-mix(in srgb, var(--botdash-accent) 16%, transparent), transparent 60%),
@@ -133,12 +133,12 @@
 }
 
 .botdash-avatar {
-  width: 66px;
-  height: 66px;
-  border-radius: 20px;
+  width: 76px;
+  height: 76px;
+  border-radius: 22px;
   display: grid;
   place-items: center;
-  font-size: 1.9rem;
+  font-size: 2.3rem;
   background: color-mix(in srgb, var(--botdash-accent) 22%, var(--bg-card, rgba(0, 0, 0, 0.25)));
   border: 1px solid color-mix(in srgb, var(--botdash-accent) 55%, transparent);
   box-shadow: 0 0 26px color-mix(in srgb, var(--botdash-accent) 40%, transparent);
@@ -146,7 +146,7 @@
 
 .botdash-kicker {
   display: block;
-  font-size: 0.7rem;
+  font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -156,7 +156,7 @@
 
 .botdash-title-block h1 {
   margin: 0;
-  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-size: clamp(1.75rem, 3vw, 2.6rem);
   line-height: 1.1;
   letter-spacing: -0.01em;
 }
@@ -164,7 +164,7 @@
 .botdash-sub {
   margin: 6px 0 0;
   color: var(--text-dim, #9aa3b8);
-  font-size: 0.92rem;
+  font-size: 1.02rem;
 }
 
 .botdash-hero-pills {
@@ -180,9 +180,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px;
+  padding: 9px 15px;
   border-radius: var(--radius-pill, 999px);
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -221,9 +221,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 12px;
+  padding: 8px 14px;
   border-radius: var(--radius-pill, 999px);
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   font-weight: 600;
   color: var(--text-dim, #9aa3b8);
   background: color-mix(in srgb, var(--text, #fff) 7%, transparent);
@@ -234,18 +234,18 @@
 
 .botdash-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 12px;
-  margin-bottom: 26px;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
 }
 
 .botdash-kpi {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
+  gap: 14px;
+  padding: 17px 18px;
   border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--bg-card, rgba(255, 255, 255, 0.04));
   transition: transform 0.15s var(--ease-out, ease), border-color 0.15s ease;
 }
@@ -257,9 +257,9 @@
 
 .botdash-kpi-icon {
   flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
   display: grid;
   place-items: center;
   background: color-mix(in srgb, var(--botdash-accent) 16%, transparent);
@@ -283,7 +283,7 @@
 }
 
 .botdash-kpi-label {
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -291,7 +291,7 @@
 }
 
 .botdash-kpi-value {
-  font-size: 1.12rem;
+  font-size: 1.4rem;
   font-weight: 800;
   line-height: 1.2;
   white-space: nowrap;
@@ -303,7 +303,7 @@
 .botdash-kpi-bad .botdash-kpi-value { color: var(--botdash-bad); }
 
 .botdash-kpi-hint {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   color: var(--text-dim, #9aa3b8);
   white-space: nowrap;
   overflow: hidden;
@@ -322,13 +322,13 @@
 
 .botdash-section-head h2 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.4rem;
   letter-spacing: -0.01em;
 }
 
 .botdash-section-head p {
-  margin: 4px 0 0;
-  font-size: 0.8rem;
+  margin: 5px 0 0;
+  font-size: 0.9rem;
   color: var(--text-faint, #6f7890);
 }
 
@@ -336,9 +336,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  padding: 7px 14px;
   border-radius: var(--radius-pill, 999px);
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--botdash-accent);
   background: color-mix(in srgb, var(--botdash-accent) 14%, transparent);
@@ -350,9 +350,9 @@
 
 .botdash-studio {
   border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
-  border-radius: 20px;
+  border-radius: 24px;
   background: color-mix(in srgb, var(--bg-elevated, rgba(255, 255, 255, 0.03)) 70%, transparent);
-  padding: 18px;
+  padding: 22px;
 }
 
 .botdash-studio .bot-studio {
@@ -423,15 +423,15 @@
   }
 
   .botdash-avatar {
-    width: 54px;
-    height: 54px;
-    font-size: 1.5rem;
+    width: 60px;
+    height: 60px;
+    font-size: 1.7rem;
     border-radius: 16px;
   }
 
   .botdash-kpis {
-    grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
-    gap: 9px;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 11px;
   }
 
   .botdash-section-head {

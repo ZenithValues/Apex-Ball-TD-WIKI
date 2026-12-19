@@ -127,16 +127,6 @@ function mergeConfig(incoming) {
   };
 }
 
-function formatUptime(seconds) {
-  const s = Number(seconds) || 0;
-  if (s < 60) return `${s}s`;
-  const m = Math.floor(s / 60);
-  if (m < 60) return `${m}m`;
-  const h = Math.floor(m / 60);
-  const d = Math.floor(h / 24);
-  return d > 0 ? `${d}d ${h % 24}h` : `${h}h ${m % 60}m`;
-}
-
 /* ------------------------------------------------------------------ *
  * BdxIcon — self-contained stroke icon set for the new dashboard UI. *
  * ------------------------------------------------------------------ */
@@ -696,7 +686,6 @@ export default function DiscordBotStudio({ onStatus }) {
     return botState.logs.filter((row) => row.level === logFilter || row.category === logFilter);
   }, [botState.logs, logFilter]);
 
-  const online = Boolean(botState.online);
   const secretSet = Boolean(botState.botSecretConfigured);
   const st = botState.state || {};
 
@@ -718,32 +707,15 @@ export default function DiscordBotStudio({ onStatus }) {
 
   return (
     <section className="bdx" aria-label="Discord Bot Dashboard">
-      {/* ---------- status bar ---------- */}
-      <div className="bdx-statusbar">
-        <div className="bdx-status-left">
-          <span className={`bdx-live ${online ? 'on' : 'off'}`}>
-            <span className="bdx-live-dot" aria-hidden="true" />
-            {online ? 'Gateway online' : 'Gateway offline'}
-          </span>
-          <span className={`bdx-chip ${secretSet ? '' : 'warn'}`}>
-            Worker secret {secretSet ? 'set' : 'missing'}
-          </span>
-          {st.guildName && (
-            <span className="bdx-chip">
-              🏠 {st.guildName}
-              {typeof st.memberCount === 'number' ? ` · ${st.memberCount} members` : ''}
-            </span>
-          )}
-          {st.stats?.dbEntryCount > 0 && <span className="bdx-chip">🗄 {st.stats.dbEntryCount} live db entries</span>}
-          {st.uptimeSeconds > 0 && <span className="bdx-chip">⏱ {formatUptime(st.uptimeSeconds)} uptime</span>}
-        </div>
+      {/* ---------- toolbar (live status lives in the page hero above) ---------- */}
+      <div className="bdx-statusbar bdx-toolbar">
+        <small className="bdx-meta">
+          {st.botTag ? `Connected as ${st.botTag} · ` : ''}
+          {updatedMeta.updatedAt
+            ? `Saved ${formatSiteDate(updatedMeta.updatedAt)}${updatedMeta.updatedByName ? ` by ${updatedMeta.updatedByName}` : ''}`
+            : 'Using safe defaults'}
+        </small>
         <div className="bdx-status-right">
-          <small className="bdx-meta">
-            {st.botTag ? `Connected as ${st.botTag} · ` : ''}
-            {updatedMeta.updatedAt
-              ? `Saved ${formatSiteDate(updatedMeta.updatedAt)}${updatedMeta.updatedByName ? ` by ${updatedMeta.updatedByName}` : ''}`
-              : 'Using safe defaults'}
-          </small>
           <button type="button" className="bdx-ghost-btn" onClick={() => setShowSetup((v) => !v)}>
             <BdxIcon name="gear" size={14} /> {showSetup ? 'Hide setup' : 'Setup guide'}
           </button>
