@@ -44,6 +44,14 @@ export const TOP_NAV_LINKS = [
   },
 ];
 
+export const BOT_TOP_NAV = {
+  to: '/bot',
+  label: 'BOT',
+  children: [
+    { to: '/bot', label: 'Bot Dashboard', desc: 'Live gateway status, systems & logs', icon: 'dashboard' },
+  ],
+};
+
 export const ADMIN_TOP_NAV = {
   to: '/admin',
   label: 'ADMIN',
@@ -54,6 +62,7 @@ export const ADMIN_TOP_NAV = {
     { to: '/admin?view=logs', label: 'Logs & Info', desc: 'Audit history & contributions', icon: 'logs' },
     { to: '/admin?view=bugs', label: 'Bug Reports', desc: 'Review community bug reports', icon: 'bugs' },
     { to: '/admin?view=announcements', label: 'Announcements', desc: 'Site-wide banners & notices', icon: 'announcements' },
+    { to: '/bot', label: 'Bot Dashboard', desc: 'Live Discord gateway status & controls', icon: 'dashboard' },
   ],
 };
 

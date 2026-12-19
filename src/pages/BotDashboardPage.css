@@ -1,0 +1,446 @@
+/* ============================================================
+   Bot Dashboard — full-page view (/bot), its own top-bar tab.
+   Hero + KPI cards + framed control center (DiscordBotStudio).
+   ============================================================ */
+
+.botdash {
+  --botdash-accent: var(--accent, #7c6cff);
+  --botdash-good: var(--success, #35d07f);
+  --botdash-bad: var(--danger, #ff5d73);
+  width: min(1200px, 100% - 32px);
+  margin: 0 auto;
+  padding: 28px 0 56px;
+  color: var(--text, #eef0f8);
+}
+
+.botdash-centered {
+  min-height: 55vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+}
+
+/* ---------- loading ---------- */
+
+.botdash-muted {
+  margin: 0;
+  color: var(--text-dim, #9aa3b8);
+  font-size: 0.9rem;
+}
+
+.botdash-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid var(--border, rgba(255, 255, 255, 0.14));
+  border-top-color: var(--botdash-accent);
+  animation: botdash-spin 0.8s linear infinite;
+}
+
+@keyframes botdash-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- admin gate ---------- */
+
+.botdash-gate {
+  max-width: 460px;
+  padding: 36px 32px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  border-radius: 20px;
+  background: var(--bg-card, rgba(255, 255, 255, 0.04));
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+
+.botdash-gate-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--botdash-accent) 18%, transparent);
+  color: var(--botdash-accent);
+}
+
+.botdash-gate h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.botdash-gate p {
+  margin: 0;
+  color: var(--text-dim, #9aa3b8);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.botdash-gate-btn {
+  margin-top: 6px;
+  padding: 10px 20px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--botdash-accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: transform 0.15s var(--ease-out, ease), filter 0.15s ease;
+}
+
+.botdash-gate-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+/* ---------- hero ---------- */
+
+.botdash-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  border-radius: 24px;
+  padding: 30px 32px;
+  background:
+    radial-gradient(1100px 380px at 8% -30%, color-mix(in srgb, var(--botdash-accent) 34%, transparent), transparent 62%),
+    radial-gradient(700px 300px at 96% 120%, color-mix(in srgb, var(--botdash-accent) 16%, transparent), transparent 60%),
+    var(--bg-elevated, rgba(255, 255, 255, 0.05));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.botdash-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 42%, rgba(255, 255, 255, 0.05) 50%, transparent 58%);
+  pointer-events: none;
+}
+
+.botdash-hero-main {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  position: relative;
+  z-index: 1;
+}
+
+.botdash-avatar {
+  width: 66px;
+  height: 66px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  font-size: 1.9rem;
+  background: color-mix(in srgb, var(--botdash-accent) 22%, var(--bg-card, rgba(0, 0, 0, 0.25)));
+  border: 1px solid color-mix(in srgb, var(--botdash-accent) 55%, transparent);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--botdash-accent) 40%, transparent);
+}
+
+.botdash-kicker {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--botdash-accent);
+  margin-bottom: 4px;
+}
+
+.botdash-title-block h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.botdash-sub {
+  margin: 6px 0 0;
+  color: var(--text-dim, #9aa3b8);
+  font-size: 0.92rem;
+}
+
+.botdash-hero-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.botdash-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill, 999px);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+}
+
+.botdash-live.on {
+  background: color-mix(in srgb, var(--botdash-good) 16%, transparent);
+  color: var(--botdash-good);
+  border-color: color-mix(in srgb, var(--botdash-good) 45%, transparent);
+}
+
+.botdash-live.off {
+  background: color-mix(in srgb, var(--botdash-bad) 14%, transparent);
+  color: var(--botdash-bad);
+  border-color: color-mix(in srgb, var(--botdash-bad) 45%, transparent);
+}
+
+.botdash-live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.botdash-live.on .botdash-live-dot {
+  animation: botdash-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes botdash-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 color-mix(in srgb, var(--botdash-good) 60%, transparent); }
+  50% { opacity: 0.7; box-shadow: 0 0 0 6px transparent; }
+}
+
+.botdash-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill, 999px);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-dim, #9aa3b8);
+  background: color-mix(in srgb, var(--text, #fff) 7%, transparent);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+}
+
+/* ---------- KPI grid ---------- */
+
+.botdash-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.botdash-kpi {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  border-radius: 16px;
+  background: var(--bg-card, rgba(255, 255, 255, 0.04));
+  transition: transform 0.15s var(--ease-out, ease), border-color 0.15s ease;
+}
+
+.botdash-kpi:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--botdash-accent) 45%, var(--border, rgba(255, 255, 255, 0.12)));
+}
+
+.botdash-kpi-icon {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--botdash-accent) 16%, transparent);
+  color: var(--botdash-accent);
+}
+
+.botdash-kpi-good .botdash-kpi-icon {
+  background: color-mix(in srgb, var(--botdash-good) 16%, transparent);
+  color: var(--botdash-good);
+}
+
+.botdash-kpi-bad .botdash-kpi-icon {
+  background: color-mix(in srgb, var(--botdash-bad) 16%, transparent);
+  color: var(--botdash-bad);
+}
+
+.botdash-kpi-body {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.botdash-kpi-label {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-faint, #6f7890);
+}
+
+.botdash-kpi-value {
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.botdash-kpi-good .botdash-kpi-value { color: var(--botdash-good); }
+.botdash-kpi-bad .botdash-kpi-value { color: var(--botdash-bad); }
+
+.botdash-kpi-hint {
+  font-size: 0.72rem;
+  color: var(--text-dim, #9aa3b8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- section head ---------- */
+
+.botdash-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.botdash-section-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+
+.botdash-section-head p {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-faint, #6f7890);
+}
+
+.botdash-section-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill, 999px);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--botdash-accent);
+  background: color-mix(in srgb, var(--botdash-accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--botdash-accent) 35%, transparent);
+  white-space: nowrap;
+}
+
+/* ---------- studio frame ---------- */
+
+.botdash-studio {
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--bg-elevated, rgba(255, 255, 255, 0.03)) 70%, transparent);
+  padding: 18px;
+}
+
+.botdash-studio .bot-studio {
+  display: grid;
+  gap: 14px;
+}
+
+/* Compact the studio status card — the hero already shows live status. */
+.botdash-studio .bot-status-card {
+  padding: 12px 16px;
+  border-radius: 14px;
+}
+
+/* Segmented-control subtab strip inside the framed control center. */
+.botdash-studio .bot-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--text, #fff) 4%, transparent);
+}
+
+.botdash-studio .bot-subtab {
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-dim, #9aa3b8);
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 8px 13px;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.botdash-studio .bot-subtab:hover {
+  color: var(--text, #eef0f8);
+  background: color-mix(in srgb, var(--text, #fff) 8%, transparent);
+}
+
+.botdash-studio .bot-subtab.active {
+  background: var(--botdash-accent);
+  color: #fff;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--botdash-accent) 40%, transparent);
+}
+
+.botdash-studio .bot-panel,
+.botdash-studio .card {
+  border-radius: 14px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 860px) {
+  .botdash {
+    width: min(100% - 20px, 1200px);
+    padding-top: 18px;
+  }
+
+  .botdash-hero {
+    padding: 22px 18px;
+    border-radius: 18px;
+  }
+
+  .botdash-hero-main {
+    gap: 13px;
+  }
+
+  .botdash-avatar {
+    width: 54px;
+    height: 54px;
+    font-size: 1.5rem;
+    border-radius: 16px;
+  }
+
+  .botdash-kpis {
+    grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+    gap: 9px;
+  }
+
+  .botdash-section-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .botdash-studio {
+    padding: 12px;
+    border-radius: 16px;
+  }
+}

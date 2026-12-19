@@ -3,14 +3,14 @@ import { iconText as __iconText } from "./IconText";import { useEffect, useRef, 
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import apexLogo from '../assets/apex-logo.png';
-import { ADMIN_TOP_NAV, TOP_NAV_LINKS } from '../config/navigation';
+import { ADMIN_TOP_NAV, BOT_TOP_NAV, TOP_NAV_LINKS } from '../config/navigation';
 import { useAdminStatus } from '../hooks/useAdminStatus';
 import { prefetchRoute } from '../AppRoutes';
 import { DEFAULT_THEME, loadTheme } from '../config/theme';
 import { applyUXSettings, HEADER_STYLES, loadUXSettings, saveUXSettings, SURFACE_STYLES } from '../utils/uxSettings';
 import './Header.css';
 
-const NAV_ICONS = { '/wiki': 'book-open', '/values': 'gem', '/minigames': 'dice', '/theme-editor': 'palette', '/admin': 'key' };
+const NAV_ICONS = { '/wiki': 'book-open', '/values': 'gem', '/minigames': 'dice', '/theme-editor': 'palette', '/bot': 'bolt', '/admin': 'key' };
 const SUBNAV_ICONS = { hub: 'box', search: 'search', compare: 'scale', calculator: 'scale', afford: 'bag', minigames: 'dice', achievements: 'target', rewards: 'bag', studio: 'palette', colors: 'palette', surfaces: 'box', motion: 'activity', access: 'users', vault: 'save', dashboard: 'activity', 'edit-values': 'gem', 'edit-wiki': 'book-open', logs: 'book-open', bugs: 'warning', announcements: 'bulb' };
 
 function matchesNavLink(link, pathname) {
@@ -25,7 +25,7 @@ function matchesNavLink(link, pathname) {
 export default function Header() {
   const { isAdmin } = useAdminStatus();
   const location = useLocation();
-  const navItems = isAdmin ? [...TOP_NAV_LINKS, ADMIN_TOP_NAV] : TOP_NAV_LINKS;
+  const navItems = isAdmin ? [...TOP_NAV_LINKS, BOT_TOP_NAV, ADMIN_TOP_NAV] : TOP_NAV_LINKS;
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openMobileGroup, setOpenMobileGroup] = useState(null);

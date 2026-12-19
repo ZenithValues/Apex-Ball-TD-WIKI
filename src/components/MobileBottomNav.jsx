@@ -4,7 +4,7 @@ import { MOBILE_NAV_LINKS } from '../config/navigation';
 import { useAdminStatus } from '../hooks/useAdminStatus';
 import './MobileBottomNav.css';
 
-const NAV_ICONS = { Wiki: 'book-open', Values: 'gem', Calc: 'scale', Games: 'dice', Awards: 'target', Theme: 'palette', Admin: 'key' };
+const NAV_ICONS = { Wiki: 'book-open', Values: 'gem', Calc: 'scale', Games: 'dice', Awards: 'target', Theme: 'palette', Bot: 'bolt', Admin: 'key' };
 
 const MOBILE_TUTORIAL_TARGET = {
   '/wiki': 'mobile-nav-wiki',
@@ -18,7 +18,7 @@ const MOBILE_TUTORIAL_TARGET = {
 export default function MobileBottomNav() {
   const { isAdmin } = useAdminStatus();
   const location = useLocation();
-  const links = isAdmin ? [...MOBILE_NAV_LINKS, { to: '/admin', label: 'Admin', icon: '🛡️' }] : MOBILE_NAV_LINKS;
+  const links = isAdmin ? [...MOBILE_NAV_LINKS, { to: '/bot', label: 'Bot', icon: '🤖' }, { to: '/admin', label: 'Admin', icon: '🛡️' }] : MOBILE_NAV_LINKS;
   const isCalcRoute = location.pathname.startsWith('/values/calculator');
 
   return (

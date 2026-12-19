@@ -36,6 +36,7 @@ const Afford = lazyWithRetry(() => import('./pages/values/Afford'));
 const ValueItemSectionList = lazyWithRetry(() => import('./pages/values/ValueItemSectionList'));
 const UnitCompareV2 = lazyWithRetry(() => import('./pages/wiki/UnitCompareV2'));
 const AdminHome = lazyWithRetry(() => import('./pages/admin/AdminHome'));
+const BotDashboardPage = lazyWithRetry(() => import('./pages/BotDashboardPage'));
 const NotFound = lazyWithRetry(() => import('./pages/NotFound'));
 const Credits = lazyWithRetry(() => import('./pages/Credits'));
 const Privacy = lazyWithRetry(() => import('./pages/Privacy'));
@@ -121,6 +122,7 @@ export default function AppRoutes() {
       <Route path="/values/items/*" element={<Navigate to="/values/artifacts" replace />} />
       <Route path="/admin" element={page(<AdminHome />)} />
       <Route path="/admin/reset-password" element={page(<AdminHome />)} />
+      <Route path="/bot" element={page(<BotDashboardPage />)} />
       <Route path="/theme-editor" element={page(<ThemeStudio />)} />
       <Route path="/themes" element={<Navigate to="/theme-editor" replace />} />
       <Route path="/about" element={page(<About />)} />
@@ -210,6 +212,7 @@ const PREFETCH_ROUTES = [
   ['/theme-editor', () => import('./pages/ThemeStudio')],
   ['/wiki', () => import('./pages/wiki/WikiHome')],
   ['/admin', () => import('./pages/admin/AdminHome')],
+  ['/bot', () => import('./pages/BotDashboardPage')],
 ];
 
 const prefetchedChunks = new Set();

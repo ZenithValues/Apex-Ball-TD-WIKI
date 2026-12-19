@@ -100,7 +100,7 @@
 }
 
 .mobile-bottom-nav.with-admin {
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(8, 1fr);
 }
 
 @media (max-width: 420px) {
