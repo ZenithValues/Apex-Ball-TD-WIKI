@@ -17,6 +17,16 @@ main = "scripts/cloudflare-proxy-worker.js"
 compatibility_date = "2026-07-19"
 
 # ============================================================================
+# CRON TRIGGER — keep the Render gateway bot awake.
+# Pings https://apex-test-bot.onrender.com/health every 10 minutes so the
+# free-tier instance never idles into a sleep (Render kills it after 15 min
+# with no inbound HTTP; a sleeping bot is offline in Discord). The ping logic
+# lives in scheduled() at the bottom of scripts/cloudflare-proxy-worker.js.
+# ============================================================================
+[triggers]
+crons = ["*/10 * * * *"]
+
+# ============================================================================
 # KV NAMESPACE BINDING (REQUIRED for persistence!)
 # The worker expects the binding name "APEX_OVERRIDES". Without it the worker
 # silently degrades to per-isolate IN-MEMORY storage and all overrides +

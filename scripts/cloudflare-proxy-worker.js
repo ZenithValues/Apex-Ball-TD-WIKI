@@ -1864,8 +1864,28 @@ export default {
         })
       );
     }
-  }
+  },
+
+  // Cloudflare cron (wrangler.toml [triggers] = */10): ping the Render
+  // gateway so the free instance never idles into a sleep. Render's idle
+  // timer only looks at INBOUND HTTP — the bot's own outbound heartbeats
+  // do not count — and GitHub's scheduled keep-alive workflow proved
+  // unreliable (4 runs/day instead of ~288). Even a ping that times out
+  // wakes the instance, because the request reaches Render's router first.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(pingRenderGateway());
+  },
 };
+
+async function pingRenderGateway() {
+  const url = 'https://apex-test-bot.onrender.com/health';
+  try {
+    const response = await fetch(url, { method: 'GET', signal: AbortSignal.timeout(45000) });
+    console.log(`[keep-alive] Render gateway ping -> HTTP ${response.status}`);
+  } catch (error) {
+    console.log(`[keep-alive] Render gateway ping did not complete: ${error && error.message} (the inbound request still wakes the instance)`);
+  }
+}
 
 
 // Canonical Cache API key for the public /overrides bundle. Every read, write
