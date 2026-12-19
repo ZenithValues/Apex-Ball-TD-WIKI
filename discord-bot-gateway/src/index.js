@@ -9,7 +9,7 @@ import {
   REST,
   Routes,
 } from 'discord.js';
-import { ApexBotSync, PRODUCTION_SITE_BASE_URL } from './apexSync.js';
+import { ApexBotSync, TEST_REALM_SITE_BASE_URL } from './apexSync.js';
 import { AutoAnswerHandler } from './autoAnswer.js';
 import { BUILT_IN_PAGE_FAQ_RULES } from './pageFaqs.js';
 import { handleAutoReactions } from './autoReact.js';
@@ -31,7 +31,7 @@ const DISCORD_CLIENT_ID = process.env.DISCORD_CLIENT_ID || '';
 const DISCORD_GUILD_ID = process.env.DISCORD_GUILD_ID || '';
 const APEX_DB_URL = process.env.APEX_DB_URL || 'https://apex-db.apexballtd-admin.workers.dev';
 const DISCORD_BOT_SECRET = process.env.DISCORD_BOT_SECRET || '';
-const SITE_BASE_URL = process.env.SITE_BASE_URL || PRODUCTION_SITE_BASE_URL;
+const SITE_BASE_URL = process.env.SITE_BASE_URL || TEST_REALM_SITE_BASE_URL;
 const SYNC_INTERVAL_MS = Math.max(15_000, Number(process.env.SYNC_INTERVAL_MS) || 60_000);
 const BOT_HEALTH_PORT = Number(process.env.PORT || process.env.BOT_HEALTH_PORT || 8787);
 
