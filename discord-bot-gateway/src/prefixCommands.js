@@ -6,6 +6,7 @@ import { scrubReply, SlidingWindowLimiter } from './safety.js';
 import { sendBotLog } from './logging.js';
 import { getRemoteState, putRemoteState } from './remoteState.js';
 import { scheduleBanTimer } from './pendingBans.js';
+import { recordStat } from './statsCollector.js';
 
 export const COMMAND_PREFIX = '!';
 
@@ -249,7 +250,7 @@ export async function handlePrefixCommand(message, { sync, leveling, client, sta
   const parsed = parsePrefixCommand(message?.content);
   if (!parsed) return { handled: false, replied: false };
   const { command, args } = parsed;
-  const known = QUERY_COMMANDS.has(command) || ['rank', 'leaderboard', 'bot-status', 'help', 'commands', 'kick', 'ban', 'warn', 'warnings'].includes(command);
+  const known = QUERY_COMMANDS.has(command) || ['rank', 'leaderboard', 'bot-status', 'help', 'commands', 'kick', 'ban', 'warn', 'warnings', 'giveaway'].includes(command);
   if (!known) return { handled: false, replied: false };
 
   const channelId = String(message.channelId || '');
@@ -443,8 +444,16 @@ export async function handlePrefixCommand(message, { sync, leveling, client, sta
     return { handled: true, replied: true };
   }
 
+  if (command === 'giveaway') {
+    await reply({ content: 'Giveaways run from the slash command `/giveaway` - try `/giveaway create` or `/giveaway list`.' });
+    return { handled: true, replied: true };
+  }
+
   if (['kick', 'ban', 'warn', 'warnings'].includes(command)) {
-    return handleModerationCommand(command, args, { message, reply, sync, client, state });
+    const outcome = await handleModerationCommand(command, args, { message, reply, sync, client, state });
+    const statKey = command === 'kick' ? 'kicks' : command === 'ban' ? 'bans' : command === 'warn' ? 'warns' : null;
+    if (statKey && outcome) recordStat(statKey);
+    return outcome;
   }
 
   // help / commands

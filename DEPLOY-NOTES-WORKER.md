@@ -40,8 +40,10 @@ Deploy (same command as the main worker — there is no second worker):
 npx wrangler deploy scripts/cloudflare-proxy-worker.js
 npx wrangler secret put DISCORD_PUBLIC_KEY
 ```
-Then point the Discord application's Interactions Endpoint URL at
-`https://apex-db.apexballtd-admin.workers.dev/interactions`.
+**Current (2026-12-19): the live endpoint is the Render gateway**
+`https://apex-test-bot.onrender.com/interactions` (all slash commands served
+by `discord-bot-gateway/src/httpInteractions.js`). This Worker route stays
+deployed as a valid alternate for value/verify/sessions/ping.
 `DISCORD_BOT_TOKEN` / `DISCORD_APP_ID` are not used by these routes.
 Never commit tokens/keys. The bot NEVER shuts down: pure HTTP, every request
 is served cold or warm, always online.

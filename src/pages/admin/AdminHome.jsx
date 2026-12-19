@@ -1147,7 +1147,24 @@ export default function AdminHome() {
       const idx = UNIT_RARITIES.indexOf(unit.rarity);
       return idx === -1 ? UNIT_RARITIES.length : idx;
     };
+    // While a query is active, rank by match quality (exact name → name
+    // prefix → name contains → slug) so the best hit is always first;
+    // otherwise keep the rarity order operators are used to.
+    const score = (unit) => {
+      const name = String(unit.name || '').toLowerCase();
+      const slug = String(unit.slug || '').toLowerCase();
+      if (name === q) return 0;
+      if (name.startsWith(q)) return 1;
+      if (name.includes(q)) return 2;
+      if (slug.startsWith(q)) return 3;
+      if (slug.includes(q)) return 4;
+      return 5;
+    };
     const sorted = [...filtered].sort((a, b) => {
+      if (q) {
+        const byScore = score(a) - score(b);
+        if (byScore !== 0) return byScore;
+      }
       const byRank = rank(a) - rank(b);
       if (byRank !== 0) return byRank;
       return String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true, sensitivity: 'base' });
@@ -2348,7 +2365,7 @@ export default function AdminHome() {
                   {activeTool === 'units' &&
                 <ShinySyncPanel units={units} wikiRows={wikiRows} canEdit={wikiAllowed} onSyncSelected={handleShinySync} />
                 }
-                  <section className="admin-content-layout">
+                  <section className="admin-content-layout units-layout">
                     {activeTool === 'values' ?
                   <ValueEditor
                     unit={valueTarget}

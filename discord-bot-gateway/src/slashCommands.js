@@ -6,6 +6,16 @@ import {
 } from './apexSync.js';
 import { buildValueEmbed, buildWikiEmbed } from './autoAnswer.js';
 import { scrubReply } from './safety.js';
+import {
+  initGiveaways,
+  getGiveawayRuntime,
+  getGiveawayManager,
+  parseDuration,
+  parseIdList as parseRoleIdList,
+  parseBonusRoles,
+  buildGiveawayEmbed,
+  entryModeRow,
+} from './giveaways.js';
 
 export const SLASH_COMMANDS = [
   {
@@ -149,6 +159,33 @@ export const SLASH_COMMANDS = [
       },
     ],
   },
+  {
+    name: 'giveaway',
+    description: 'Run giveaways — create, end, reroll, delete, list',
+    default_member_permissions: '8192',
+    dm_permission: false,
+    options: [
+      { type: 1, name: 'create', description: 'Start a new giveaway', options: [
+        { type: 3, name: 'prize', description: 'What the winners receive', required: true },
+        { type: 3, name: 'duration', description: 'Length, e.g. 10m, 2h, 1d (30s-365d)', required: true },
+        { type: 4, name: 'winners', description: 'How many winners (default 1)', required: false, min_value: 1, max_value: 100 },
+        { type: 7, name: 'channel', description: 'Where to post it (default: this channel)', required: false, channel_types: [0] },
+        { type: 3, name: 'description', description: 'Extra details in the embed', required: false },
+        { type: 3, name: 'entry_mode', description: 'Button (default) or reaction entry', required: false, choices: [{ name: 'Button', value: 'button' }, { name: 'Reaction', value: 'reaction' }] },
+        { type: 3, name: 'emoji', description: 'Entry emoji for reaction mode (default party popper)', required: false },
+        { type: 3, name: 'required_roles', description: 'Roles required to enter (mentions or IDs, comma-separated)', required: false },
+        { type: 3, name: 'excluded_roles', description: 'Roles blocked from entering', required: false },
+        { type: 3, name: 'bonus_roles', description: 'Bonus entries - roleId:count, roleId:count', required: false },
+        { type: 4, name: 'min_level', description: 'Minimum level to enter', required: false, min_value: 1 },
+        { type: 4, name: 'claim_minutes', description: 'Claim window in minutes before auto-reroll; 0 = off', required: false, min_value: 0, max_value: 43200 },
+        { type: 3, name: 'winner_roles', description: 'Roles given to winners (max 10)', required: false },
+      ] },
+      { type: 1, name: 'end', description: 'End a running giveaway now', options: [{ type: 3, name: 'message', description: 'Giveaway message ID, link, or giveaway ID', required: true }] },
+      { type: 1, name: 'reroll', description: 'Pick new winners for an ended giveaway', options: [{ type: 3, name: 'message', description: 'Giveaway message ID, link, or giveaway ID', required: true }] },
+      { type: 1, name: 'delete', description: 'Remove a giveaway message entirely', options: [{ type: 3, name: 'message', description: 'Giveaway message ID, link, or giveaway ID', required: true }] },
+      { type: 1, name: 'list', description: 'List running giveaways', options: [] },
+    ],
+  },
 ];
 
 export async function handleAutocomplete(interaction, sync) {
@@ -192,6 +229,90 @@ export async function handleAffordButton(interaction, sync) {
 export async function handleSlashCommand(interaction, sync, leveling = null) {
   const siteBase = sync?.siteBaseUrl || 'https://zenithvalues.github.io/Apex-Ball-TD-WIKI';
   const name = interaction.commandName;
+
+  if (name === 'giveaway') {
+    initGiveaways({ client: interaction.client, leveling });
+    const rt = getGiveawayRuntime();
+    rt.logConfig = sync?.config || {};
+    const manager = getGiveawayManager();
+    const sub = interaction.options.getSubcommand();
+    const canManage = Boolean(interaction.inGuild?.() && interaction.memberPermissions?.has('ManageMessages'));
+    if (sub !== 'list' && !canManage) {
+      await interaction.reply({ content: 'You need the Manage Messages permission to run this.', ephemeral: true });
+      return;
+    }
+    try {
+      if (sub === 'create') {
+        const durationMs = parseDuration(interaction.options.getString('duration', true));
+        if (!durationMs) {
+          await interaction.reply({ content: 'Use a duration like 30s, 10m, 2h, or 1d (max 365d).', ephemeral: true });
+          return;
+        }
+        const channel = interaction.options.getChannel('channel') || interaction.channel;
+        const emojiRaw = String(interaction.options.getString('emoji') || '\ud83c\udf89');
+        const emojiMatch = emojiRaw.match(/<a?:([A-Za-z0-9_]+):(\d{17,20})>/);
+        const gw = await manager.create({
+          guildId: interaction.guildId,
+          channelId: channel.id,
+          prize: interaction.options.getString('prize', true),
+          description: interaction.options.getString('description') || '',
+          winnerCount: interaction.options.getInteger('winners') || 1,
+          hostId: interaction.user.id,
+          hostTag: interaction.user.tag,
+          guildName: interaction.guild?.name || '',
+          durationMs,
+          entryMode: interaction.options.getString('entry_mode') || 'button',
+          emoji: emojiMatch ? emojiMatch[1] : emojiRaw,
+          emojiId: emojiMatch ? emojiMatch[2] : null,
+          requiredRoleIds: parseRoleIdList(interaction.options.getString('required_roles')),
+          excludedRoleIds: parseRoleIdList(interaction.options.getString('excluded_roles')),
+          bonusRoles: parseBonusRoles(interaction.options.getString('bonus_roles')),
+          minLevel: interaction.options.getInteger('min_level') || 0,
+          claimMinutes: interaction.options.getInteger('claim_minutes') || 0,
+          winnerRoleIds: parseRoleIdList(interaction.options.getString('winner_roles')).slice(0, 10),
+        });
+        const sent = await channel.send({ embeds: [buildGiveawayEmbed(gw)], components: entryModeRow(gw), allowedMentions: { parse: [] } });
+        await manager.attachMessage(gw, sent);
+        manager.scheduleEnd(gw);
+        await interaction.reply({ content: `\ud83c\udf89 Giveaway started in <#${channel.id}> - ID \`${gw.id}\``, ephemeral: true });
+        return;
+      }
+      const rawKey = String(interaction.options.getString('message', true) || '');
+      const key = (rawKey.match(/\d{17,20}/) || [])[0] || rawKey.trim();
+      if (sub === 'end') {
+        const result = await manager.endByKey(interaction.guildId, key);
+        await interaction.reply({ content: result.ok ? `Giveaway \`${result.gw.id}\` ended.` : result.reason, ephemeral: true });
+        return;
+      }
+      if (sub === 'reroll') {
+        const result = await manager.reroll(interaction.guildId, key);
+        const winnerList = result.ok ? (result.gw.winners || []).map((id) => `<@${id}>`).join(', ') || 'no valid entries' : '';
+        await interaction.reply({ content: result.ok ? `Rerolled \`${key}\` - new winner(s): ${winnerList}` : result.reason, ephemeral: true, allowedMentions: { parse: [] } });
+        return;
+      }
+      if (sub === 'delete') {
+        const result = await manager.remove(interaction.guildId, key);
+        await interaction.reply({ content: result.ok ? 'Giveaway removed.' : result.reason, ephemeral: true });
+        return;
+      }
+      if (sub === 'list') {
+        const active = await manager.list(interaction.guildId);
+        const lines = active.map((gw) => `\u2022 \`${gw.id}\` **${gw.prize}** - <t:${Math.floor(gw.endsAt / 1000)}:R> in <#${gw.channelId}> (${gw.entrants.length} entries)`);
+        await interaction.reply({
+          embeds: [{
+            title: 'Active giveaways',
+            description: lines.length ? lines.join('\n') : 'No giveaways running. Use `/giveaway create`.',
+            color: 0xf5c542,
+          }],
+          ephemeral: true,
+        });
+        return;
+      }
+    } catch (error) {
+      await interaction.reply({ content: `Giveaway error: ${error.message}`, ephemeral: true }).catch(() => {});
+    }
+    return;
+  }
 
   if (['value', 'price', 'demand', 'scarcity'].includes(name)) {
     const query = interaction.options.getString('unit', true);

@@ -1,3 +1,4 @@
+import { recordStat } from './statsCollector.js';
 import {
   SlidingWindowLimiter,
   containsDiscordInvite,
@@ -110,6 +111,8 @@ export class ModerationHandler {
     const severityLabel = violation.tier === 'severe' ? '🔴 Severe' : violation.tier === 'mild' ? '🟡 Mild' : '🟠 Moderate';
 
     if (sync?.stats) sync.stats.modActions += 1;
+    recordStat('automod');
+    if (timedOut) recordStat('timeouts');
 
     await sendBotLog(client, config, {
       embeds: [{

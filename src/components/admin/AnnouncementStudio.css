@@ -1,9 +1,172 @@
+/* Announcement Studio — Broadcast / Update Logs / Webhooks panels.
+   Task 21 Announcements redesign: the studio previously shipped with only
+   .ann-current/.ann-trash styled, so the screen rendered as bare stacked
+   inputs. This sheet gives it the same panel language as the rest of the
+   admin (surface cards, chips, a live-preview mock, scrollable live list). */
 
-.ann-current { position: relative; padding-right: 34px; }
-.ann-trash {
-  position: absolute; top: 0; right: 0;
-  border: 1px solid var(--border); background: transparent; color: var(--text-dim);
-  border-radius: var(--radius-xs, 8px); width: 26px; height: 26px; font-size: 0.8rem; cursor: pointer;
-  display: grid; place-items: center; transition: transform var(--motion-fast, 0.15s), opacity var(--motion-fast, 0.15s), background-color var(--motion-fast, 0.15s), border-color var(--motion-fast, 0.15s), color var(--motion-fast, 0.15s), box-shadow var(--motion-fast, 0.15s), filter var(--motion-fast, 0.15s);
+.ann-studio {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  background: var(--ad-surface);
+  border: 1px solid var(--ad-line);
+  border-radius: var(--ad-radius);
+  position: relative;
+  overflow: hidden;
 }
-.ann-trash:hover { border-color: var(--c-danger); color: var(--c-danger); transform: scale(1.1); }
+.ann-studio::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--ad-accent), transparent 70%);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.ann-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .ann-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.ann-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-width: 0;
+}
+
+.ann-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ann-row-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ad-dim);
+  min-width: 74px;
+}
+
+.ann-chips {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.ann-chip {
+  border: 1px solid var(--ad-line);
+  background: var(--ad-surface-2);
+  color: var(--ad-dim);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 0.76rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s, transform 0.15s;
+}
+.ann-chip:hover {
+  border-color: color-mix(in srgb, var(--ad-accent) 55%, transparent);
+  color: var(--ad-text);
+}
+.ann-chip.active {
+  background: color-mix(in srgb, var(--ad-accent) 18%, transparent);
+  border-color: var(--ad-accent);
+  color: var(--ad-text);
+  font-weight: 850;
+}
+.ann-custom-mins {
+  width: 96px;
+}
+
+.ann-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.ann-side-title {
+  font-size: 0.7rem;
+  font-weight: 850;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ad-dim);
+}
+
+.ann-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: var(--ad-surface-2);
+}
+.ann-preview-tag {
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.ann-preview-text {
+  font-size: 0.88rem;
+  font-weight: 650;
+  line-height: 1.5;
+  color: var(--ad-text);
+}
+
+.ann-live-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 340px;
+  overflow-y: auto;
+  padding-right: 2px;
+  min-height: 0;
+}
+.ann-current {
+  position: relative;
+  padding: 10px 34px 10px 12px;
+  background: var(--ad-surface-2);
+  border: 1px solid var(--ad-line);
+  border-radius: 10px;
+}
+.ann-current-msg {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+.ann-current-meta {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.7rem;
+  color: var(--ad-dim);
+}
+.ann-trash {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  border-radius: var(--radius-xs, 8px);
+  width: 26px;
+  height: 26px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform var(--motion-fast, 0.15s), opacity var(--motion-fast, 0.15s), background-color var(--motion-fast, 0.15s), border-color var(--motion-fast, 0.15s), color var(--motion-fast, 0.15s), box-shadow var(--motion-fast, 0.15s), filter var(--motion-fast, 0.15s);
+}
+.ann-trash:hover {
+  border-color: var(--c-danger);
+  color: var(--c-danger);
+  transform: scale(1.1);
+}

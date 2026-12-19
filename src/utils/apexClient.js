@@ -528,6 +528,23 @@ export async function fetchDiscordBotState() {
   };
 }
 
+/** Read daily Bot Dashboard chart snapshots — member growth, XP activity, moderation counters (Owner/Admin). */
+export async function fetchDiscordBotStats() {
+  const response = await fetch(`${APEX_KV_URL}/discord-bot/state-bucket?key=stats`, {
+    headers: getAdminHeaders(),
+    cache: 'no-store'
+  }).catch(() => null);
+  const data = response ? await response.json().catch(() => ({})) : {};
+  const value = data.value && typeof data.value === 'object' ? data.value : null;
+  return {
+    ok: Boolean(response && response.ok),
+    status: response ? response.status : 0,
+    days: value && Array.isArray(value.days) ? value.days : [],
+    updatedAt: value?.updatedAt || data.updatedAt || null,
+    error: data.error
+  };
+}
+
 /** Clear stored Discord Bot activity logs (Owner/Admin). */
 export async function clearDiscordBotLogs() {
   const response = await fetch(`${APEX_KV_URL}/discord-bot/logs`, {

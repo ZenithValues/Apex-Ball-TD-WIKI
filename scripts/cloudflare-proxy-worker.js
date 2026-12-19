@@ -1991,9 +1991,10 @@ async function handleRequest(request, env, ctx) {
   //   POST /interactions     -> Ed25519-verified slash commands (/value, /verify,
   //                             /sessions) + PING/PONG handshake
   //   GET  /anti-raid/status -> anti-raid engine heartbeat
-  // Secret: DISCORD_PUBLIC_KEY (wrangler secret put on THIS worker). Point the
-  // Discord application's Interactions Endpoint URL at
-  // https://apex-db.apexballtd-admin.workers.dev/interactions
+  // Secret: DISCORD_PUBLIC_KEY (wrangler secret put on THIS worker). The live
+  // Interactions Endpoint URL is the Render gateway
+  // (https://apex-test-bot.onrender.com/interactions); this Worker route stays
+  // deployed as a valid alternate endpoint (value/verify/sessions/ping).
   // ============================================================
   if (path === '/anti-raid/status' && request.method === 'GET') {
     return jsonResponse({ ok: true, engine: 'apex-anti-raid-v1' }, 200);
@@ -2780,7 +2781,11 @@ async function handleRequest(request, env, ctx) {
     if (!env.DISCORD_BOT_SECRET || String(env.DISCORD_BOT_SECRET).length < 16) {
       return jsonResponse({ error: 'DISCORD_BOT_SECRET is not configured on this worker.' }, 503);
     }
-    if (!isAuthorizedBot(request, env)) return authFailure('unauthorized', 401);
+    const stateBotOk = isAuthorizedBot(request, env);
+    if (!stateBotOk) {
+      const stateAdmin = await requireAdminRole(['owner', 'admin']);
+      if (!stateAdmin) return authFailure('unauthorized', 401);
+    }
     const STATE_KEYS = ['warns', 'pendingBans', 'giveaways', 'stats'];
     if (request.method === 'GET') {
       const key = String(url.searchParams.get('key') || '');

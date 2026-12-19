@@ -541,6 +541,11 @@
   gap: var(--ad-gap);
   align-items: start;
 }
+/* WIKI/Value units editor: the editor takes the wide left column and the unit
+   search sits compact on the right (operator ask: editor much wider, search right). */
+.admin-content-layout.units-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 340px);
+}
 .admin-unit-picker {
   display: flex;
   flex-direction: column;
@@ -588,6 +593,8 @@
 }
 @media (max-width: 980px) {
   .admin-content-layout { grid-template-columns: minmax(0, 1fr); }
+  /* Stacked: the unit search moves above the editor. */
+  .admin-content-layout.units-layout > .admin-unit-picker { order: -1; }
   .admin-unit-picker { position: static; max-height: 42vh; }
 }
 

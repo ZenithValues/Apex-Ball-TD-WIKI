@@ -3,6 +3,7 @@ import {
   clearDiscordBotLogs,
   fetchDiscordBotConfig,
   fetchDiscordBotState,
+  fetchDiscordBotStats,
   saveDiscordBotConfig } from
 '../../utils/apexClient';
 import Dropdown from '../Dropdown';
@@ -333,6 +334,106 @@ function SnowflakeChipsField({ label, ids = [], onChange, items = [], itemPrefix
 
 }
 
+function Bars({ values, color, height = 110, title, subtitle }) {
+  const max = Math.max(...values, 1);
+  const n = Math.max(values.length, 1);
+  const barW = 100 / n;
+  return (
+    <div style={{ flex: '1 1 260px', minWidth: 240 }}>
+      <div style={{ fontWeight: 700, fontSize: 13 }}>{title}</div>
+      <div style={{ fontSize: 11, opacity: 0.7, marginBottom: 6 }}>{subtitle}</div>
+      {values.length === 0 ? (
+        <div style={{ height, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, opacity: 0.6, border: '1px dashed rgba(148,163,184,.5)', borderRadius: 8 }}>
+          No snapshots yet — the bot saves one every 6 hours.
+        </div>
+      ) : (
+        <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" style={{ width: '100%', height, display: 'block' }} role="img" aria-label={title}>
+          {values.map((v, i) => {
+            const h = Math.max((v / max) * (height - 8), v > 0 ? 2 : 0);
+            return <rect key={i} x={i * barW + barW * 0.18} y={height - h} width={barW * 0.64} height={h} fill={color} rx="0.6" />;
+          })}
+        </svg>
+      )}
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, opacity: 0.65, marginTop: 4 }}>
+        <span>{values.length ? '14d ago' : ''}</span>
+        <span>{values.length ? `max ${max.toLocaleString()}` : ''}</span>
+        <span>{values.length ? 'today' : ''}</span>
+      </div>
+    </div>
+  );
+}
+
+function BotChartsPanel() {
+  const [snap, setSnap] = useState({ days: [], loading: true, error: '', updatedAt: null });
+  const load = useCallback(async () => {
+    setSnap((prev) => ({ ...prev, loading: true }));
+    const res = await fetchDiscordBotStats();
+    setSnap({
+      days: Array.isArray(res.days) ? res.days : [],
+      loading: false,
+      error: res.ok ? '' : (res.error || `HTTP ${res.status}`),
+      updatedAt: res.updatedAt,
+    });
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  const days = snap.days;
+  const recent = days.slice(-14);
+  const memberSeries = recent.map((d) => Number(d.members) || 0);
+  const xpDeltas = days.map((d, i) => (i === 0 ? 0 : Math.max(0, (Number(d.totalXp) || 0) - (Number(days[i - 1].totalXp) || 0)))).slice(-14);
+  const modTotals = recent.map((d) => (Number(d.warns) || 0) + (Number(d.kicks) || 0) + (Number(d.bans) || 0) + (Number(d.timeouts) || 0) + (Number(d.automod) || 0));
+  const sum7 = (key) => days.slice(-7).reduce((acc, d) => acc + (Number(d[key]) || 0), 0);
+  const currentMembers = memberSeries.length ? memberSeries[memberSeries.length - 1] : 0;
+  const xp7 = xpDeltas.slice(-7).reduce((a, b) => a + b, 0);
+  const mod7 = sum7('warns') + sum7('kicks') + sum7('bans') + sum7('timeouts') + sum7('automod');
+
+  return (
+    <div className="card bot-panel">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+        <div>
+          <div style={{ fontWeight: 800 }}>📊 Dashboard Charts</div>
+          <div style={{ fontSize: 12, opacity: 0.7 }}>
+            Daily snapshots from the gateway (member growth, XP activity, moderation actions)
+            {snap.updatedAt ? ` · updated ${formatSiteDate(snap.updatedAt)}` : ''}
+          </div>
+        </div>
+        <button type="button" onClick={load} disabled={snap.loading}>
+          {snap.loading ? 'Loading…' : '⟳ Refresh'}
+        </button>
+      </div>
+      {snap.error && <div style={{ color: '#f87171', fontSize: 12, marginBottom: 10 }}>Could not load stats: {snap.error}</div>}
+      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 16 }}>
+        {[
+          { label: 'Members now', value: currentMembers.toLocaleString() },
+          { label: 'XP gained (7d)', value: xp7.toLocaleString() },
+          { label: 'Mod actions (7d)', value: mod7.toLocaleString() },
+          { label: 'Snapshot days', value: String(days.length) },
+        ].map((tile) => (
+          <div key={tile.label} style={{ flex: '1 1 140px', minWidth: 130, background: 'rgba(148,163,184,.12)', border: '1px solid rgba(148,163,184,.25)', borderRadius: 10, padding: '10px 12px' }}>
+            <div style={{ fontSize: 11, opacity: 0.75 }}>{tile.label}</div>
+            <div style={{ fontSize: 20, fontWeight: 800 }}>{tile.value}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap' }}>
+        <Bars values={memberSeries} color="#38bdf8" title="Member growth" subtitle="Human members at each daily snapshot" />
+        <Bars values={xpDeltas} color="#4ade80" title="XP activity" subtitle="XP earned per day (leveling)" />
+        <Bars values={modTotals} color="#f59e0b" title="Moderation actions" subtitle="Warns + kicks + bans + timeouts + automod per day" />
+      </div>
+      {days.length > 0 && (
+        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 12, opacity: 0.8, marginTop: 14 }}>
+          <span>🟡 warns {sum7('warns')}</span>
+          <span>👢 kicks {sum7('kicks')}</span>
+          <span>🔨 bans {sum7('bans')}</span>
+          <span>⏱ timeouts {sum7('timeouts')}</span>
+          <span>🛡 automod {sum7('automod')}</span>
+          <span style={{ opacity: 0.6 }}>(last 7 days)</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function DiscordBotStudio({ onStatus }) {
   const [tab, setTab] = useState('honeypot');
   const [loading, setLoading] = useState(true);
@@ -526,6 +627,7 @@ export default function DiscordBotStudio({ onStatus }) {
         { id: 'autoAnswer', label: '💬 Auto-Answer & FAQ' },
         { id: 'autoReact', label: '⚡ Auto-Reactions' },
         { id: 'systems', label: '⭐ Server Systems' },
+        { id: 'charts', label: '📊 Charts' },
         { id: 'logs', label: `📜 Activity Logs (${botState.logs.length})` }].
         map((item) =>
         <button
@@ -1460,6 +1562,8 @@ export default function DiscordBotStudio({ onStatus }) {
           </div>
         </div>
       }
+
+      {tab === 'charts' && <BotChartsPanel />}
 
       {__iconText(tab === 'logs' &&
       <div className="card bot-panel">

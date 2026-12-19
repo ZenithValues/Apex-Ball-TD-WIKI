@@ -231,6 +231,16 @@ export class LevelingHandler {
       .map((entry) => ({ ...entry, periodXp: scoreOf(entry) }));
   }
 
+  summarizeXp(guildId) {
+    if (String(guildId || '') !== this.guildId) return { members: 0, totalXp: 0 };
+    let totalXp = 0;
+    const members = Object.keys(this.scores).length;
+    for (const record of Object.values(this.scores)) {
+      totalXp += Math.max(0, Number(normalizeLevelRecord(record, Date.now()).xp) || 0);
+    }
+    return { members, totalXp };
+  }
+
   getRank(guildId, userId, settings = null) {
     if (String(guildId || '') !== this.guildId) return null;
     const resolved = settings ? resolveLevelingSettings(settings) : this.activeSettings;
