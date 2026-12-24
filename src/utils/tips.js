@@ -1,5 +1,5 @@
 // ============================================================================
-// TIP WALLET, the ONE currency used by every minigame and by the Rewards Shop.
+// TIP WALLET, the ONE currency used by every minigame (a score that carries.
 //
 // History: there used to be two wallets. `hints.js` kept an in-game "hint"
 // balance under 'apex-hints-v1' and `tips.js` kept an "apex-tips-v1" balance
@@ -91,7 +91,7 @@ export function spendTips(amount) {
 }
 
 // ---------------------------------------------------------------------------
-// COSMETIC CATALOG, what tips buy in the Rewards Shop.
+// COSMETIC CATALOG, what tips could buy (the Rewards Shop was removed).
 // id, label, price in tips, kind, optional accent for the swatch preview.
 // ---------------------------------------------------------------------------
 export const COSMETIC_CATALOG = [

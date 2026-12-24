@@ -41,7 +41,7 @@ export default function ValuesHome() {
         <div className="catalog-hero-copy"><span className="catalog-eyebrow"><CoolIcon name="gem" size={16} /> COMMUNITY VALUES</span>
           <h1>Values<span> / trading tools</span></h1>
           <p>Check unit values, compare an offer, or find what fits your budget.</p>
-          <div className="catalog-hero-actions"><Link className="catalog-button primary" to="/values/calculator"><CoolIcon name="scale" size={17} /> Trade calculator</Link><Link className="catalog-button" to="/values/units/search"><CoolIcon name="search" size={17} /> Search values</Link><Link className="catalog-button" to="/values/afford">What can I afford?</Link><Link className="catalog-button" to="/values/ratio">Coin–gem ratio</Link></div>
+          <div className="catalog-hero-actions"><Link className="catalog-button primary" to="/values/calculator"><CoolIcon name="scale" size={17} /> Trade calculator</Link><Link className="catalog-button" to="/values/units/search"><CoolIcon name="search" size={17} /> Search values</Link><Link className="catalog-button" to="/values/afford">What can I afford?</Link></div>
         </div>
         <div className="catalog-hero-panel"><span className="catalog-panel-label">VALUE GUIDE</span><strong>{rarityCards.reduce((sum, item) => sum + item.count, 0)}</strong><span>units to explore</span><div className="catalog-panel-line" /><p>Demand and scarcity are shown as information. They do not multiply a unit’s value.</p></div>
       </header>

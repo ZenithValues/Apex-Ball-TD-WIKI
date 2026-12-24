@@ -85,6 +85,10 @@ const LEGACY_PUBLIC_UNIT_ICON_PATHS = Object.freeze({
   survivorball: '/images/units/unit-images-survivorball.png',
   wormball: '/images/units/unit-images-wormball.png',
   wukongball: '/images/units/unit-images-wukongball.png',
+  meteor: '/images/units/unit-images-Meteor.png',
+  island: '/images/units/unit-images-Island.png',
+  popdrop: '/images/units/unit-images-PopdropV2.png',
+  spawnpointball: '/images/units/unit-images-SpawnpointBall.png',
 });
 
 export const PUBLIC_UNIT_ICON_PATHS = Object.freeze({

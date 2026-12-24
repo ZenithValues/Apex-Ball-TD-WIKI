@@ -22,7 +22,6 @@ import PageShell from '../components/PageShell';
 import CoolIcon from '../components/CoolIcon';
 import KineticText from '../components/KineticText';
 import DepthScene from '../components/DepthScene';
-import ShopPanel from '../components/ShopPanel';
 import { useData } from '../context/DataContext';
 import UnitValueCard from '../components/UnitValueCard';
 import { formatCompactNumber } from '../utils/formatNumber';
@@ -91,7 +90,6 @@ const PRESET_CATEGORIES = [
 const SECTION_TABS = [
 { id: 'colors', label: 'Colors & Palette' },
 { id: 'surfaces', label: 'Surfaces & Chrome' },
-{ id: 'shop', label: 'Rewards Shop' },
 { id: 'motion', label: 'Motion & FX' },
 { id: 'access', label: 'Accessibility' },
 { id: 'advanced', label: 'Rewards & FX' },
@@ -629,7 +627,7 @@ export default function ThemeStudio() {
             onClick={() => setActiveSection(tab.id)}
           >
               <span className="ts-tab-num">{String(i + 1).padStart(2, '0')}</span>
-              <CoolIcon name={{ colors: 'palette', surfaces: 'box', shop: 'bag', motion: 'activity', access: 'users', advanced: 'sparkles', vault: 'save' }[tab.id]} size={15} /><span className="ts-tab-label">{__iconText(tab.label)}</span>
+              <CoolIcon name={{ colors: 'palette', surfaces: 'box', motion: 'activity', access: 'users', advanced: 'sparkles', vault: 'save' }[tab.id]} size={15} /><span className="ts-tab-label">{__iconText(tab.label)}</span>
             </button>
           )}
         </div>
@@ -637,10 +635,6 @@ export default function ThemeStudio() {
         <div className="theme-studio-grid">
           {/* LEFT: CONTROLS */}
           <div className="theme-studio-controls" data-section={activeSection}>
-            {/* ---- SECTION: REWARDS SHOP (tips, cosmetics) ---- */}
-            <div className="theme-section-card theme-section-shop">
-              <ShopPanel />
-            </div>
             {/* ---- SECTION 01: COLORS & PALETTE ---- */}
             <div className="theme-section-card theme-section-colors">
               <h2><KineticText text="Quick accent & generator" step={0.06} /></h2>

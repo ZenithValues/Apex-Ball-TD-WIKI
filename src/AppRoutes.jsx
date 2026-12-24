@@ -3,6 +3,7 @@ import { AnimatePresence } from 'framer-motion';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import AnimatedPage from './components/AnimatedPage';
 import { WIKI_ITEM_SECTIONS } from './config/wikiSections';
+import { hasAdminAuth } from './utils/adminSession';
 
 function lazyWithRetry(importFunc) {
   return lazy(() =>
@@ -31,7 +32,6 @@ const MinigamesHome = lazyWithRetry(() => import('./pages/minigames/MinigamesHom
 const Ballonomics = lazyWithRetry(() => import('./pages/minigames/Ballonomics'));
 const Balling = lazyWithRetry(() => import('./pages/minigames/Balling'));
 const InviteClaim = lazyWithRetry(() => import('./pages/InviteClaim'));
-const CoinGemRatio = lazyWithRetry(() => import('./pages/values/CoinGemRatio'));
 const Afford = lazyWithRetry(() => import('./pages/values/Afford'));
 const ValueItemSectionList = lazyWithRetry(() => import('./pages/values/ValueItemSectionList'));
 const UnitCompareV2 = lazyWithRetry(() => import('./pages/wiki/UnitCompareV2'));
@@ -102,12 +102,12 @@ export default function AppRoutes() {
       <Route path="/minigames/balling" element={page(<Balling />)} />
       <Route path="/minigames/ballinionaire" element={page(<Ballinionaire />)} />
       <Route path="/minigames/memory-match" element={page(<MemoryMatch />)} />
-      <Route path="/shop" element={<Navigate to="/theme-editor?tab=shop" replace />} />
-      <Route path="/rewards" element={<Navigate to="/theme-editor?tab=shop" replace />} />
+      <Route path="/shop" element={<Navigate to="/theme-editor" replace />} />
+      <Route path="/rewards" element={<Navigate to="/theme-editor" replace />} />
       <Route path="/search" element={page(<SearchPage />)} />
       <Route path="/ball-knowledge" element={<Navigate to="/minigames/ball-knowledge" replace />} />
       <Route path="/invite" element={page(<InviteClaim />)} />
-      <Route path="/values/ratio" element={page(<CoinGemRatio />)} />
+      <Route path="/values/ratio" element={<Navigate to="/values" replace />} />
       <Route path="/values/afford" element={page(<Afford />)} />
       {/* rev 8: non-unit trade values (Artifacts, Gamepasses, Crates, Materials are WIKI-only). */}
       {['artifacts', 'gamepasses', 'crates'].map((section) => (
@@ -122,7 +122,7 @@ export default function AppRoutes() {
       <Route path="/values/items/*" element={<Navigate to="/values/artifacts" replace />} />
       <Route path="/admin" element={page(<AdminHome />)} />
       <Route path="/admin/reset-password" element={page(<AdminHome />)} />
-      <Route path="/bot" element={page(<BotDashboardPage />)} />
+      <Route path="/bot" element={page(hasAdminAuth() ? <BotDashboardPage /> : <Navigate to="/admin" replace />)} />
       <Route path="/theme-editor" element={page(<ThemeStudio />)} />
       <Route path="/themes" element={<Navigate to="/theme-editor" replace />} />
       <Route path="/about" element={page(<About />)} />

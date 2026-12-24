@@ -65,7 +65,6 @@ export const PAGE_LESSONS = {
 
   '/theme-editor': [
   "Theme Studio: colors, surfaces, motion controls and previews.",
-  "The Rewards Shop lives here too. Tips unlock themes, effects and special finishes.",
   "Achievement themes unlock here as you collect trophies."],
 
   '/admin': [

@@ -1,18 +1,19 @@
-import { iconText as __iconText } from "../../components/IconText";import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { BASE_UNITS } from '../../data/units';
 import { dailySeed, seededSample, seededShuffle, scoreStamp, claimAttempt } from '../../utils/minigameAntiCheat';
 import { awardTips } from '../../utils/tips';
-import { playSfx } from '../../utils/sfx';
 import UnitIcon from '../../components/UnitIcon';
 import useDailyClock from '../../hooks/useDailyClock';
-import { MinigameHeader, MinigameStats, MinigamePanel } from '../../components/minigames/MinigameChrome';
+import { MinigameHeader } from '../../components/minigames/MinigameChrome';
 import '../../styles/site-panels.css';
 import './MemoryMatch.css';
 import './Minigames.css';
 
-// MEMORY MATCH, daily: 16 unit-art pairs (32 cards), fresh shuffle every day.
-// One daily run; tips awarded (never endless). Anti-cheat: deterministic daily
-// seed + attempt claim + timing-checked score stamp.
+// MEMORY MATCH — arcade redesign (v2). Daily:16 unit-art pairs (32 cards),
+// fresh shuffle every day. One daily run; tips awarded (never endless).
+// Anti-cheat: deterministic daily seed + attempt claim + timing-checked score
+// stamp. Game logic is unchanged from v1 — only the UI was rebuilt.
 
 const PAIRS = 16;
 
@@ -25,9 +26,9 @@ export default function MemoryMatch() {
     const pool = BASE_UNITS.filter((u) => u.slug && u.name);
     const picked = seededSample(pool, PAIRS, dailySeed('memory-match', TODAY));
     const cards = picked.flatMap((u, idx) => [
-    { key: `${u.slug}-a`, pair: idx, unit: u },
-    { key: `${u.slug}-b`, pair: idx, unit: u }]
-    );
+      { key: `${u.slug}-a`, pair: idx, unit: u },
+      { key: `${u.slug}-b`, pair: idx, unit: u },
+    ]);
     return seededShuffle(cards, dailySeed('memory-match-shuffle', TODAY));
   }, [TODAY]);
 
@@ -48,7 +49,6 @@ export default function MemoryMatch() {
 
   function flip(i) {
     if (lock || finished || flipped.includes(i) || matched.includes(deck[i].pair)) return;
-    playSfx('flip');
     const next = [...flipped, i];
     setFlipped(next);
     if (next.length === 2) {
@@ -56,7 +56,6 @@ export default function MemoryMatch() {
       setLock(true);
       const [a, b] = next;
       if (deck[a].pair === deck[b].pair) {
-        playSfx('coin');
         const nextMatched = [...matched, deck[a].pair];
         setMatched(nextMatched);
         setFlipped([]);
@@ -72,67 +71,86 @@ export default function MemoryMatch() {
             awardTips(Math.max(10, 60 - moves), { endless: false });
           }
           if (moves < 20) {
-            import('../../utils/achievements').then((m) => {m.incrementStat?.('memory_perfect', 1);m.checkUnlocks?.();}).catch(() => {});
+            import('../../utils/achievements').then((m) => { m.incrementStat?.('memory_perfect', 1); m.checkUnlocks?.(); }).catch(() => {});
           }
-          try {localStorage.setItem(`apex-memory-${TODAY}`, 'done');} catch {/* ignore */}
+          try { localStorage.setItem(`apex-memory-${TODAY}`, 'done'); } catch {/* ignore */}
           setFinished(true);
-          playSfx('achievement');
         }
       } else {
-        setTimeout(() => {setFlipped([]);setLock(false);}, 750);
+        setTimeout(() => { setFlipped([]); setLock(false); }, 750);
       }
     }
   }
 
   return (
-    <main id="main-content" className="mg-page mm-page" style={{ "--mg-game-tint": "#f472b6" }}>
+    <main id="main-content" className="mg-page mmx-page">
       <MinigameHeader
         kicker="Memory arcade"
         title="Memory Match"
-        tagline="16 unit art pairs, fresh shuffle every day. Match them all in as few moves as you can."
-        note="Daily reset at 3PM EST · perfect boards earn tips for the Rewards Shop."
+        tagline="16 unit art pairs, fresh shuffle every day. Clear the board in as few moves as you can."
+        note="Daily reset at 3PM EST · perfect boards earn bonus tips."
       />
 
-      <MinigameStats items={[
-      { label: 'Moves', value: moves },
-      { label: 'Pairs', value: `${matched.length}/${PAIRS}`, accent: true }]
-      } />
-
-      <MinigamePanel
-        className="mm-vault"
-        kicker="Daily board"
-        title={`Memory match · ${TODAY || 'today'}`}
-        actions={finished ? <span className="apx-pill" style={{ '--pill-glow': '#34d399' }}>Daily complete ✓</span> : null}
-      >
-
-        <div className="mm-grid" aria-label="Memory board">
-          {deck.map((card, i) => {
-            const isUp = flipped.includes(i) || matched.includes(card.pair);
-            return (
-              <button
-                key={card.key}
-                type="button"
-                className={`mm-card ${isUp ? 'up' : ''} ${matched.includes(card.pair) ? 'matched' : ''}`}
-                onClick={() => flip(i)}
-                aria-label={isUp ? card.unit.name : 'Hidden card'}
-              >
-                {isUp ?
-                <>
-                    <UnitIcon unit={card.unit} size={56} />
-                    <span className="mm-name">{__iconText(card.unit.name)}</span>
-                  </> :
-
-                <span className="mm-back">?</span>
-                }
-              </button>);
-
-          })}
+      {/* Arcade HUD */}
+      <div className="mmx-hud">
+        <div className="mmx-counter">
+          <span>Moves</span>
+          <strong>{moves}</strong>
         </div>
+        <div className="mmx-counter accent">
+          <span>Pairs</span>
+          <strong>{matched.length}<i> / {PAIRS}</i></strong>
+        </div>
+        <div className={`mmx-status ${finished ? 'clear' : ''}`}>
+          {finished ? 'Board cleared ✓' : (TODAY ? `Daily · ${TODAY}` : 'Standby')}
+        </div>
+      </div>
 
-        {finished &&
-        <p className="mm-notice">Daily board complete, tips awarded. Come back tomorrow for a new shuffle.</p>
-        }
-      </MinigamePanel>
+      {!deck.length && (
+        <section className="mmx-standby" aria-live="polite">
+          Loading today&rsquo;s board…
+        </section>
+      )}
+
+      {!!deck.length && (
+        <section className="mmx-arena">
+          <div className="mmx-grid" aria-label="Memory board">
+            {deck.map((card, i) => {
+              const isUp = flipped.includes(i) || matched.includes(card.pair);
+              const isDone = matched.includes(card.pair);
+              return (
+                <button
+                  key={card.key}
+                  type="button"
+                  className={`mmx-card ${isUp ? 'up' : ''} ${isDone ? 'done' : ''}`}
+                  onClick={() => flip(i)}
+                  aria-label={isUp ? card.unit.name : 'Hidden card'}
+                >
+                  <span className="mmx-inner">
+                    <span className="mmx-face mmx-back" aria-hidden="true">
+                      <span className="mmx-glyph">?</span>
+                    </span>
+                    <span className="mmx-face mmx-front">
+                      <UnitIcon unit={card.unit} size={52} />
+                      <span className="mmx-name">{card.unit.name}</span>
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {finished && (
+            <div className="mmx-clear">
+              <strong>Board cleared · {moves} moves</strong>
+              <p>Tips awarded. A new shuffle arrives with tomorrow&rsquo;s reset.</p>
+              <div className="mmx-clear-actions">
+                <Link className="hero-btn primary" to="/minigames">Play more minigames</Link>
+                <Link className="hero-btn secondary" to="/achievements">View achievements</Link>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
     </main>);
-
 }

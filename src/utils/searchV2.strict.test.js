@@ -79,7 +79,7 @@ describe('index + query, every product surface is reachable', () => {
 
   it('covers tools, editors, games and both data domains', () => {
     const targets = SEARCH_TARGETS.map((t) => t.to);
-    for (const must of ['/values/calculator', '/values/afford', '/theme-editor?tab=shop',
+    for (const must of ['/values/calculator', '/values/afford', '/theme-editor',
       '/minigames/ballinionaire', '/minigames/memory-match', '/admin', '/search', '/wiki/compare']) {
       expect(targets).toContain(must);
     }

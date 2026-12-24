@@ -22,7 +22,6 @@ export const TOP_NAV_LINKS = [
       { to: '/values', label: 'Values Hub', desc: 'Overview & all rarity tiers', icon: 'hub' },
       { to: '/values/units/search', label: 'Search Unit Values', desc: 'Find any unit estimate & demand', icon: 'search' },
       { to: '/values/calculator', label: 'Trade Calculator', desc: 'Compare values on both sides', icon: 'calculator' },
-      { to: '/values/ratio', label: 'Coin–Gem Ratio', desc: 'Convert coins and gems', icon: 'calculator' },
       { to: '/values/afford', label: 'What Can I Afford?', desc: 'Reverse budget unit finder', icon: 'afford' },
     ],
   },

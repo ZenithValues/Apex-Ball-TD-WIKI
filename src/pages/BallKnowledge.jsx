@@ -603,7 +603,7 @@ export default function BallKnowledge() {
                 { label: 'Letter', cost: 1, onUse: () => applyHint('letter'), disabled: Boolean(usedHints.letter) },
                 { label: 'Rarity', cost: 1, onUse: () => applyHint('rarity'), disabled: Boolean(usedHints.rarity) }]
                 }
-                hint="Spend the same tips you earn in dailies and spend in the Rewards Shop."
+                hint="Tips are earned by scoring well in the daily games."
               />
               </div>
               <div className="bk-guess-row">

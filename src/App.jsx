@@ -44,7 +44,6 @@ import './styles/ux-enhancements.css';
 import './styles/motion-refresh.css';
 import './styles/light-polarity.css';
 import { initHeaderSpotlight } from './utils/spotlight.js';
-import { isSfxEnabled, setSfxEnabled } from './utils/sfx';
 
 initHeaderSpotlight();
 
@@ -58,7 +57,6 @@ export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const [shortcutOpen, setShortcutOpen] = useState(false);
-  const [sfxOn, setSfxOn] = useState(() => isSfxEnabled());
   const [searchOpen, setSearchOpen] = useState(false);
   const [maintenance, setMaintenance] = useState({ on: false, message: '', loading: true });
   // Test Realm gate, fail-closed: ON (default) = sign-in required until the
@@ -331,16 +329,6 @@ export default function App() {
           <Link to="/credits">Credits</Link>
           <span aria-hidden="true">·</span>
           <button type="button" className="footer-privacy-button" onClick={openApexGuide}>Quick start</button>
-          <span aria-hidden="true">·</span>
-          <button
-              type="button"
-              className="footer-privacy-button"
-              aria-pressed={sfxOn}
-              title={sfxOn ? 'Sound effects are on' : 'Sound effects are off (default)'}
-              onClick={() => {const next = !sfxOn;setSfxEnabled(next);setSfxOn(next);}}
-            >
-            Sound: {sfxOn ? 'on' : 'off'}
-          </button>
         </span>
       </footer>
       <PrivacyChoices />

@@ -386,7 +386,7 @@ export default function Ballonomics() {
               </button>
             </div>
 
-            {/* Same tip wallet as the Rewards Shop and the other games, right
+            {/* Same tip wallet as the other games, right
                  under the two cards it helps with (it used to hide in the
                  endless-only mode bar, so the daily had no spend affordance). */}
             <div className="bono-tips">

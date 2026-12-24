@@ -12,7 +12,7 @@ import './TipWallet.css';
 //   Ballonomics     .bono-hint-btn rendered "💡 Hint ({n})"
 //
 // They now all render this component, and the balance it shows is the SAME
-// wallet the Rewards Shop spends (utils/tips.js). The icon is drawn, not an
+// wallet the games share (utils/tips.js). The icon is drawn, not an
 // emoji, so it matches the rest of the chrome and can be tinted per game.
 //
 //   <TipWallet balance={n} />                       read-only counter
@@ -38,7 +38,7 @@ export default function TipWallet({
 
   return (
     <div className="tip-wallet" role="group" aria-label={`${label}: ${balance ?? '—'}`}>
-      <span className="tip-wallet-count" title={hint || 'Same tips you spend in the Rewards Shop'}>
+      <span className="tip-wallet-count" title={hint || 'Tips earned across the daily games'}>
         <TipIcon size={17} />
         <strong>{balance ?? '—'}</strong>
         <span className="tip-wallet-word">{__iconText(label)}</span>

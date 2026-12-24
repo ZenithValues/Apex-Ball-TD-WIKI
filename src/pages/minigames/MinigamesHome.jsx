@@ -117,7 +117,7 @@ export default function MinigamesHome() {
           kicker="Daily arcade"
           title="Minigames"
           tagline="Five daily games built on Ball TD unit stats, values and icons. Every one resets at the same time."
-          note="Daily puzzles reset at 3PM EST. Score well to earn tips for the Rewards Shop."
+          note="Daily puzzles reset at 3PM EST. Score well to earn tips."
           back="/"
           backLabel="Back to home"
         />

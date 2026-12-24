@@ -469,7 +469,7 @@ export default function Balling() {
                 useLabel="Sharpen picture"
                 onUse={usePixelHint}
                 disabled={!answer || finished}
-                hint="Costs 1 tip. Tips are earned by winning dailies and spent in the Rewards Shop."
+                hint="Costs 1 tip. Tips are earned by winning dailies."
               />
             </form>
           </>
